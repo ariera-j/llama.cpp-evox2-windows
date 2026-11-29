@@ -591,7 +591,8 @@ function Assert-Evox2DependencyInputs {
     $reviewedB12651Baseline = 'f5e6915c28f10330885fcb9243a93ae98d3115ab'
     $reviewedCMakeExceptions = @(
         @{ Path = 'ggml/src/CMakeLists.txt'; Blob = 'cfdb9a0ac0fe698592cf448657fc81bf7d247cdc' },
-        @{ Path = 'ggml/src/ggml-hip/CMakeLists.txt'; Blob = 'b683a1d32fd8cf8e3bf15a788b16b1f2c083bd76' }
+        @{ Path = 'ggml/src/ggml-hip/CMakeLists.txt'; Blob = 'b683a1d32fd8cf8e3bf15a788b16b1f2c083bd76' },
+        @{ Path = 'ggml/src/ggml-hip/CMakeLists.txt'; Blob = 'aa9d2956cee703af4e7821532a1055f396b3d0ff' }
     )
     $approvedTrackedPaths = @()
     if ($AuditedCommit -ceq $reviewedB12651Baseline) {
