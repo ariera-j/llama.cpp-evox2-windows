@@ -184,6 +184,13 @@ runtime/build facts rather than trusting lookup-key labels.
 - [R5-MTP-PP-RGP-DISPATCH-CALIBRATION-2026-10-14.md](R5-MTP-PP-RGP-DISPATCH-CALIBRATION-2026-10-14.md): opt-in dispatch ordinal logger; **b11587 RGP confirms Draft dense FA 139.918/139.159ms GPU per 1024 queries at KV=50176/51200, mask ~1.1ms, plus separate draft projection ~57ms**.
 - [R4-BUILD-LOAD-VALIDATION-2026-10-03.md](R4-BUILD-LOAD-VALIDATION-2026-10-03.md): build/load results and ROCm test discrepancy
 
+### ROCmFP4 / ROCmFPX HIP records
+
+- [HIP-2E-4A scheduler placement investigation and preservation status](B12651-ROCMFP4-HIP2E4A-INVESTIGATION-STATUS-20261129.md)
+- [HIP-3A FP3 GET_ROWS implementation](B12651-ROCMFP4-HIP3A-IMPLEMENTATION-20261129.md)
+- [HIP-3B independent reviews](B12651-ROCMFP4-HIP3B-INDEPENDENT-REVIEW-20261129.md)
+- [HIP-3B-1 fixes and HIP-3C / HIP-3D handoff](B12651-ROCMFP4-HIP3B1-REVIEW-FIXES-20261129.md)
+
 ## Historical investigation documents imported from r4 (2026-10-10)
 
 These records were copied from the two now-superseded `investigation/` branches **with the original experiment narrative preserved**. Their opening/closing annotations describe the later r5 ports and point to the current comparisons. The original investigations refer to older b11427/b11433 code, environment flags, and some different source-text slices; do not reuse them as current r5 settings.

@@ -626,3 +626,19 @@ Hydrogen Medium により HIP-2C（テスト版ビルド）および HIP-2D（�
 | **HIP-2D**（`run_hip2d_case.py`） | 10 ケース実行 | 15 回 |
 | **HIP-2E 初回**（`run_hip2e_suite.py`） | 12 ケース実行、12 件目の異常で安全停止 | 1 回 |
 | **HIP-2E-4D**（`run_hip2e4_suite.py`） | 14 ケース実行、56 原ログ一括回収 | 2 回 |
+
+## 26. HIP-3A実装・HIP-3B独立レビュー・HIP-3B-1修正（2026-11-29）
+
+| モデル / effort | 週間枠表示 | 作業時間 | Context表示 | 追加承認 |
+|---|---|---|---|---:|
+| Codex Sol High | 59% → 56%（3 pt） | Codex表示13分33秒、作業報告12分30秒 | 185K used / 475K | 0 |
+| Codex CLI Astra Medium | 56% → 51%（5 pt） | Codex表示6分40秒、原報告初稿まで6分16秒 | 104K used / 258K | 0 |
+| Antigravity Cloud Neon Medium | Gemini Web週間61% → 59%（暫定2 pt）、5時間78% → 70%（暫定8 pt） | 約10分 | 未確認 | 0（設定default） |
+| Codex Sol Medium | 開始51%。終了値は運用者が後日追記 | 文書作成時点で5分08秒 | 取得不能 | 0 |
+
+- **Sol High / HIP-3A**。実機SSH14回。変更9ファイル、817追加・3削除。一時mockのヘッダー不足で初回コンパイル失敗1回、修正後成功。実機SSH・push失敗0回。[実装記録](B12651-ROCMFP4-HIP3A-IMPLEMENTATION-20261129.md)
+- **Astra Medium / HIP-3B**。読取りSSH2回。CPU比較の失敗・再実行0回。Critical 0 / High 1 / Medium 2 / Low 1。GO。実機TheRock SDKヘッダーを確認。監督合否契約と原ログ転送照合、負例の証明力を指摘。[原報告書](HIP-3B-INDEPENDENT-REVIEW-20261129.md)
+- **Neon Medium Cloud / HIP-3B**。コマンド40回、初回の未取得SHA確認で失敗1回、ファイル閲覧13回、Web検索1回、実機SSH0回。Critical 0 / High 0 / Medium 3 / Low 4。GO。CPU参照hash6/6、ホストdecoder 8,192出力一致。HIPエラー状態、末端負例の偽陽性、将来のintegrated=trueを独自指摘。CLI小数点以下の使用量は未確認で後日追記予定。[提供要約と原本の保存状況](B12651-ROCMFP4-HIP3B-INDEPENDENT-REVIEW-20261129.md)
+- **Sol Medium / HIP-3B-1**。実装pushと事後照合までの実機SSH10回（うちSDKヘッダー読取りのパス解釈エラー1回、別コマンドで再実行し成功）。controllerのツール状態復元前の呼出し失敗1回。CPU検査の意図的な故障注入5件がテストで拒否された。Windows HIPビルド・実機GPU実行は0。[修正記録](B12651-ROCMFP4-HIP3B1-REVIEW-FIXES-20261129.md)
+
+Context表示は累積APIトークン消費量とは区別する。CodexとAntigravityの利用枠%は共通のトークン尺度に換算しない。Astraの実機SDK確認とNeonの公開資料確認は環境差を含む。指摘件数だけではレビュー能力を比較できない。Neonのcapture除外の性能影響なしとの見解は未証明。両レビューでGPU数値は未検証。今回の各モデル評価は単一タスクに基づく暫定記録。
