@@ -1,0 +1,793 @@
+{
+  "run_id": "hip3d-full-20261129",
+  "pre_audit_only": false,
+  "started_utc": "2026-11-29T07:55:49.060988+00:00",
+  "pinned": {
+    "main_sha": "bed600b820ab6b14ba074a3e876985b8993fc3ae",
+    "branch": "codex/b12651-rocmfp4-hip3a-20261129",
+    "product_branch": "codex/vulkan-manifest-cpu-variants-20261124",
+    "source_commit": "ce6ce3646d7da98b028447b8f42697c78f26f897",
+    "hip3b1_impl_sha": "dfc49b218c97d978256507f23acf8c9f8032a5b2",
+    "product_sha": "a650d641ee99198543697e1e3913c593059721f7",
+    "worktree": "C:\\llama-build\\automation\\w68",
+    "build_dir": "C:\\llama-build\\automation\\w68\\build-h3t",
+    "binary_dir": "C:\\llama-build\\automation\\w68\\build-h3t\\bin\\Release",
+    "python_exe": "C:\\Python314\\python.exe",
+    "normal_hip_dll_sha256": "0011AA3B85DD62CD117A65789E00A1156B70388C312F88BBF5495CAEEFBB0D37",
+    "handoff_json_sha256": "001434e66865ff1064bdc11b43bdcd3e083361b115ce1f9e875e689285dbf253",
+    "fixtures_py_sha256": "D4BFBC7290FCE4D3AA4559DDA0BA797841C4C9B49EB6A1DC52271DA30BF487D2",
+    "cases_inc_sha256": "CF1BD52455DCAA2681B2DA17CE7F327167D0FF36DE8F5C7AAC67149AA57EE74E",
+    "remote_log_root": "C:\\llama-build\\_logs\\codex"
+  },
+  "expected_artifacts_sha256": {
+    "evox2-build.json": "76B71BEE23C3A806AE51BD61A86460AECC5A2D1D009B4163BEBAA30D7C3EAC59",
+    "llama-cli.exe": "81D753DE4B666C66C6B7BFAB6771660EA8D9C818E9CC04165FD40921FF84F9DE",
+    "llama-cli-impl.dll": "805D6247B732C9E8A3D315FC80F21AFE72B61D594D4679F6103213ED328F70B5",
+    "llama-bench.exe": "1F63AD93992FEDE981EBED44A4C77083BCB24044A7113531C8DC96949A1D55BA",
+    "llama-bench-impl.dll": "B62EF06C12D18D320396C44CD90310389A320A392A528DF9E606A8AC669CB43D",
+    "llama-server.exe": "85297B555375C75D91DF60DC0B8DF28047A58C5D06FEB89C7A65D31D466D8890",
+    "llama-server-impl.dll": "FBF4D6E482CB1B2AD6C15F54E8274846CA3E8DB41B51FBEAA909AC43A99D5223",
+    "llama.dll": "7185466A997F622078E6D5EF3944347995A9B0FF362605A76341EDC1023A3124",
+    "llama-common.dll": "F74F15B169C0399CD5586BE3ABB38D6A5C78ADDF1BD542B53DB289C64106D19D",
+    "mtmd.dll": "6F988A7CFE0422DDB91BDD054DD17E43FA93ACC1591678B77D5729E13A15B996",
+    "ggml.dll": "FA6DA67ECB35998CCAB61E3335360698490094344B7A1D1D6E3ACDEBB1579D7A",
+    "ggml-base.dll": "0FC593689DAF948D4AFC5B82062201532A836C4D996A55282F201288465F1AB6",
+    "ggml-cpu.dll": "C6E547A4ACDB78A81189F14E9BBBCC18657CD2D25D622361A0E1A817E66ED598",
+    "ggml-hip.dll": "43161AE14A5534BAA9227454E265824CEA37E276624B2E7C612D79FD34E5EBD9",
+    "ggml-rpc.dll": "6170D16A7318C4631CE3920A8CB921980B7A9EF0D4719B40C2E08A18CE2245EA",
+    "amd_comgr.dll": "213DB0BEDAA07027CE136BA1797299A2B0CFA2C6BB33584CE3861BE8BE067937",
+    "amdhip64_7.dll": "546FB3D6E2D2194A9526FB94EC2FD3AA5B92A48A7595F04EFECE80162047EF69",
+    "hipblas.dll": "343BD57671DC96D035FF0E7591ECCE926A102DF1D52B50025F4A41A45CDF9581",
+    "libhipblaslt.dll": "746FA2F7E037B3D03A0B904659BFC21BFBF0FE1A86F127564AC2DEE38B85442E",
+    "origami.dll": "F10A142EFC441E90F4BA116F2F901A9433899D0F74860C20B58BF4F1381E2B56",
+    "rocblas.dll": "8ECBE340D8052E5292A47B96F3C93C20767CED0032DB47851B792DA7039D1E0B",
+    "rocm_kpack.dll": "97B59CA4E7B5EDFCDA72D66C5B6643F557168B3C60091CF5C6FE9BB226597BF1",
+    "rocsolver.dll": "9EEDF3904E548F6B9B049ABB41728CE6DC25A3B26266A5E1E94AF55BE1E779BD",
+    "test-backend-ops.exe": "0989310B7635DAEC9F8B56D74D0DAD897CB907CC8DD42AE17C12B4E4CD056A48"
+  },
+  "pre_audit": {
+    "Head": "ce6ce3646d7da98b028447b8f42697c78f26f897",
+    "RemoteMain": "bed600b820ab6b14ba074a3e876985b8993fc3ae",
+    "RemoteBranch": "ce6ce3646d7da98b028447b8f42697c78f26f897",
+    "RemoteProduct": "a650d641ee99198543697e1e3913c593059721f7",
+    "Clean": true,
+    "Hashes": {
+      "evox2-build.json": "76B71BEE23C3A806AE51BD61A86460AECC5A2D1D009B4163BEBAA30D7C3EAC59",
+      "llama-cli.exe": "81D753DE4B666C66C6B7BFAB6771660EA8D9C818E9CC04165FD40921FF84F9DE",
+      "llama-cli-impl.dll": "805D6247B732C9E8A3D315FC80F21AFE72B61D594D4679F6103213ED328F70B5",
+      "llama-bench.exe": "1F63AD93992FEDE981EBED44A4C77083BCB24044A7113531C8DC96949A1D55BA",
+      "llama-bench-impl.dll": "B62EF06C12D18D320396C44CD90310389A320A392A528DF9E606A8AC669CB43D",
+      "llama-server.exe": "85297B555375C75D91DF60DC0B8DF28047A58C5D06FEB89C7A65D31D466D8890",
+      "llama-server-impl.dll": "FBF4D6E482CB1B2AD6C15F54E8274846CA3E8DB41B51FBEAA909AC43A99D5223",
+      "llama.dll": "7185466A997F622078E6D5EF3944347995A9B0FF362605A76341EDC1023A3124",
+      "llama-common.dll": "F74F15B169C0399CD5586BE3ABB38D6A5C78ADDF1BD542B53DB289C64106D19D",
+      "mtmd.dll": "6F988A7CFE0422DDB91BDD054DD17E43FA93ACC1591678B77D5729E13A15B996",
+      "ggml.dll": "FA6DA67ECB35998CCAB61E3335360698490094344B7A1D1D6E3ACDEBB1579D7A",
+      "ggml-base.dll": "0FC593689DAF948D4AFC5B82062201532A836C4D996A55282F201288465F1AB6",
+      "ggml-cpu.dll": "C6E547A4ACDB78A81189F14E9BBBCC18657CD2D25D622361A0E1A817E66ED598",
+      "ggml-hip.dll": "43161AE14A5534BAA9227454E265824CEA37E276624B2E7C612D79FD34E5EBD9",
+      "ggml-rpc.dll": "6170D16A7318C4631CE3920A8CB921980B7A9EF0D4719B40C2E08A18CE2245EA",
+      "amd_comgr.dll": "213DB0BEDAA07027CE136BA1797299A2B0CFA2C6BB33584CE3861BE8BE067937",
+      "amdhip64_7.dll": "546FB3D6E2D2194A9526FB94EC2FD3AA5B92A48A7595F04EFECE80162047EF69",
+      "hipblas.dll": "343BD57671DC96D035FF0E7591ECCE926A102DF1D52B50025F4A41A45CDF9581",
+      "libhipblaslt.dll": "746FA2F7E037B3D03A0B904659BFC21BFBF0FE1A86F127564AC2DEE38B85442E",
+      "origami.dll": "F10A142EFC441E90F4BA116F2F901A9433899D0F74860C20B58BF4F1381E2B56",
+      "rocblas.dll": "8ECBE340D8052E5292A47B96F3C93C20767CED0032DB47851B792DA7039D1E0B",
+      "rocm_kpack.dll": "97B59CA4E7B5EDFCDA72D66C5B6643F557168B3C60091CF5C6FE9BB226597BF1",
+      "rocsolver.dll": "9EEDF3904E548F6B9B049ABB41728CE6DC25A3B26266A5E1E94AF55BE1E779BD",
+      "test-backend-ops.exe": "0989310B7635DAEC9F8B56D74D0DAD897CB907CC8DD42AE17C12B4E4CD056A48"
+    },
+    "FixturesPySha256": "D4BFBC7290FCE4D3AA4559DDA0BA797841C4C9B49EB6A1DC52271DA30BF487D2",
+    "CasesIncSha256": "CF1BD52455DCAA2681B2DA17CE7F327167D0FF36DE8F5C7AAC67149AA57EE74E",
+    "LibompSystem32": "4a20c1e5c115c29771a12324513eb109badac72180f79481527ad79d996ffb33",
+    "PythonExe": "C:\\Python314\\python.exe",
+    "PythonSha256": "e67f33a86fc64a07798a136af126f38a8e0d3c0a25787c635fb1678c2b66b12a",
+    "PythonVersion": "Python 3.14.9",
+    "PythonSysExecutable": "C:\\Python314\\python.exe",
+    "PythonBasePrefix": "C:\\Python314",
+    "PythonPrefix": "C:\\Python314",
+    "GpuEnv": {
+      "GGML_CUDA_ENABLE_UNIFIED_MEMORY": null,
+      "GGML_CUDA_NO_PINNED": null,
+      "GGML_CUDA_NO_VMM": null,
+      "HIP_VISIBLE_DEVICES": null,
+      "ROCR_VISIBLE_DEVICES": null,
+      "CUDA_VISIBLE_DEVICES": null,
+      "GPU_DEVICE_ORDINAL": null,
+      "HSA_OVERRIDE_GFX_VERSION": null
+    },
+    "EnumeratedDevices": [
+      "ROCm0: AMD Radeon(TM) 8060S Graphics (110456 MiB, 110301 MiB free)"
+    ],
+    "RuntimeDetails": {
+      "RuntimePolicy": {
+        "Mode": "TheRockUnified",
+        "EffectiveFrom": "2026-10-21",
+        "ExpectedSdkVersion": "10.0.0",
+        "ObservedSdkVersion": "10.0.0",
+        "SourceBin": "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel\\bin",
+        "AmdGpuTarget": "gfx1151",
+        "StagingPerformed": true,
+        "Verification": "DllAndRuntimeDataHashesVerified",
+        "HistoricalNote": "ROCm builds produced before 2026-10-21 by this script staged only HIP core DLLs; Windows PATH could therefore supply the BLAS stack from another ROCm/HIP installation (observed from C:\\Program Files\\AMD\\ROCm\\7.2\\bin on the b11521 investigation build).",
+        "CurrentNote": "With runtime staging enabled, copy the complete TheRock HIP/BLAS DLL closure plus rocBLAS and hipBLASLt architecture data beside the executables."
+      },
+      "RuntimeDataTrees": [
+        {
+          "Name": "rocblas",
+          "Target": "gfx1151",
+          "Source": {
+            "Path": "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel\\bin\\rocblas",
+            "FileCount": 150,
+            "TotalBytes": 16956915,
+            "DigestSha256": "3a6de928ed5ec7c2c7eac5cd98d1fa5e872c20643a81488bdfc755f9a94e11b3"
+          },
+          "Destination": {
+            "Path": "C:\\llama-build\\automation\\w68\\build-h3t\\bin\\Release\\rocblas",
+            "FileCount": 150,
+            "TotalBytes": 16956915,
+            "DigestSha256": "3a6de928ed5ec7c2c7eac5cd98d1fa5e872c20643a81488bdfc755f9a94e11b3"
+          },
+          "TargetDataPath": "C:\\llama-build\\automation\\w68\\build-h3t\\bin\\Release\\rocblas\\library\\gfx1151"
+        },
+        {
+          "Name": "hipblaslt",
+          "Target": "gfx1151",
+          "Source": {
+            "Path": "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel\\bin\\hipblaslt",
+            "FileCount": 100,
+            "TotalBytes": 13057062,
+            "DigestSha256": "0a9dd8a70063551cbc7e358599165fd8c007af8e458e4554ea858ae8ff5a759d"
+          },
+          "Destination": {
+            "Path": "C:\\llama-build\\automation\\w68\\build-h3t\\bin\\Release\\hipblaslt",
+            "FileCount": 100,
+            "TotalBytes": 13057062,
+            "DigestSha256": "0a9dd8a70063551cbc7e358599165fd8c007af8e458e4554ea858ae8ff5a759d"
+          },
+          "TargetDataPath": "C:\\llama-build\\automation\\w68\\build-h3t\\bin\\Release\\hipblaslt\\library\\gfx1151"
+        }
+      ],
+      "RuntimeDependenciesExternal": [
+        {
+          "Name": "advapi32.dll",
+          "ObservedPath": "C:\\windows\\system32\\advapi32.dll",
+          "FileVersion": "10.0.26100.9949 (WinBuild.160101.0800)",
+          "Sha256": "0b8c3a5f8af0ff25eb8b21a08222e7987d3c3fff1da05dba85297972a82991f6",
+          "Evidence": "SystemDirectoryCandidate"
+        },
+        {
+          "Name": "api-ms-win-crt-convert-l1-1-0.dll",
+          "ObservedPath": null,
+          "FileVersion": null,
+          "Sha256": null,
+          "Evidence": "ImportNameOnly"
+        },
+        {
+          "Name": "api-ms-win-crt-environment-l1-1-0.dll",
+          "ObservedPath": null,
+          "FileVersion": null,
+          "Sha256": null,
+          "Evidence": "ImportNameOnly"
+        },
+        {
+          "Name": "api-ms-win-crt-filesystem-l1-1-0.dll",
+          "ObservedPath": null,
+          "FileVersion": null,
+          "Sha256": null,
+          "Evidence": "ImportNameOnly"
+        },
+        {
+          "Name": "api-ms-win-crt-heap-l1-1-0.dll",
+          "ObservedPath": null,
+          "FileVersion": null,
+          "Sha256": null,
+          "Evidence": "ImportNameOnly"
+        },
+        {
+          "Name": "api-ms-win-crt-locale-l1-1-0.dll",
+          "ObservedPath": null,
+          "FileVersion": null,
+          "Sha256": null,
+          "Evidence": "ImportNameOnly"
+        },
+        {
+          "Name": "api-ms-win-crt-math-l1-1-0.dll",
+          "ObservedPath": null,
+          "FileVersion": null,
+          "Sha256": null,
+          "Evidence": "ImportNameOnly"
+        },
+        {
+          "Name": "api-ms-win-crt-runtime-l1-1-0.dll",
+          "ObservedPath": null,
+          "FileVersion": null,
+          "Sha256": null,
+          "Evidence": "ImportNameOnly"
+        },
+        {
+          "Name": "api-ms-win-crt-stdio-l1-1-0.dll",
+          "ObservedPath": null,
+          "FileVersion": null,
+          "Sha256": null,
+          "Evidence": "ImportNameOnly"
+        },
+        {
+          "Name": "api-ms-win-crt-string-l1-1-0.dll",
+          "ObservedPath": null,
+          "FileVersion": null,
+          "Sha256": null,
+          "Evidence": "ImportNameOnly"
+        },
+        {
+          "Name": "api-ms-win-crt-time-l1-1-0.dll",
+          "ObservedPath": null,
+          "FileVersion": null,
+          "Sha256": null,
+          "Evidence": "ImportNameOnly"
+        },
+        {
+          "Name": "api-ms-win-crt-utility-l1-1-0.dll",
+          "ObservedPath": null,
+          "FileVersion": null,
+          "Sha256": null,
+          "Evidence": "ImportNameOnly"
+        },
+        {
+          "Name": "crypt32.dll",
+          "ObservedPath": "C:\\windows\\system32\\crypt32.dll",
+          "FileVersion": "10.0.26100.9949 (WinBuild.160101.0800)",
+          "Sha256": "869e6dfca8c6579164a956cfc8b7d4bc92985a597ac624b62171460a8884498e",
+          "Evidence": "SystemDirectoryCandidate"
+        },
+        {
+          "Name": "gdi32.dll",
+          "ObservedPath": "C:\\windows\\system32\\gdi32.dll",
+          "FileVersion": "10.0.26100.8328 (WinBuild.160101.0800)",
+          "Sha256": "772c73e294a4c5f5e0d4146288af95287a85c074d3aee3fa9f320dc010d7dbfe",
+          "Evidence": "SystemDirectoryCandidate"
+        },
+        {
+          "Name": "kernel32.dll",
+          "ObservedPath": "C:\\windows\\system32\\kernel32.dll",
+          "FileVersion": "10.0.26100.10068 (WinBuild.160101.0800)",
+          "Sha256": "6fa302f4cb70a130778615afbb52578c94bd196a70f0410256190a1e737d07ea",
+          "Evidence": "SystemDirectoryCandidate"
+        },
+        {
+          "Name": "libomp140.x86_64.dll",
+          "ObservedPath": "C:\\windows\\system32\\libomp140.x86_64.dll",
+          "FileVersion": "20140926",
+          "Sha256": "4a20c1e5c115c29771a12324513eb109badac72180f79481527ad79d996ffb33",
+          "Evidence": "SystemDirectoryCandidate"
+        },
+        {
+          "Name": "msvcp140.dll",
+          "ObservedPath": "C:\\windows\\system32\\msvcp140.dll",
+          "FileVersion": "14.51.36247.0",
+          "Sha256": "7c26614e1d733892c2deac7e245ce115504b1d80592dd0a01b08e3e5a55f89ca",
+          "Evidence": "SystemDirectoryCandidate"
+        },
+        {
+          "Name": "ntdll.dll",
+          "ObservedPath": "C:\\windows\\system32\\ntdll.dll",
+          "FileVersion": "10.0.26100.10068 (WinBuild.160101.0800)",
+          "Sha256": "4c5d5bed58aaf46cbc9c4217a1857aa980e533a15c1b939ef0f207066de4ff32",
+          "Evidence": "SystemDirectoryCandidate"
+        },
+        {
+          "Name": "ole32.dll",
+          "ObservedPath": "C:\\windows\\system32\\ole32.dll",
+          "FileVersion": "10.0.26100.9949 (WinBuild.160101.0800)",
+          "Sha256": "b7cb3e57ddf2d25032889f648ea5eb0121f7f4267ef3ac6da8560dcff64921ba",
+          "Evidence": "SystemDirectoryCandidate"
+        },
+        {
+          "Name": "oleaut32.dll",
+          "ObservedPath": "C:\\windows\\system32\\oleaut32.dll",
+          "FileVersion": "10.0.26100.9974 (WinBuild.160101.0800)",
+          "Sha256": "3b1e3a9338a0d56dff16ad80423654eb6d63d16f0672666d5f7de6a90b7b1e86",
+          "Evidence": "SystemDirectoryCandidate"
+        },
+        {
+          "Name": "setupapi.dll",
+          "ObservedPath": "C:\\windows\\system32\\setupapi.dll",
+          "FileVersion": "10.0.26100.9949 (WinBuild.160101.0800)",
+          "Sha256": "3e6c25f5816099e77e0d739b0b433279d19e0bb5c507fe2a6102920dce71b597",
+          "Evidence": "SystemDirectoryCandidate"
+        },
+        {
+          "Name": "shell32.dll",
+          "ObservedPath": "C:\\windows\\system32\\shell32.dll",
+          "FileVersion": "10.0.26100.9949 (WinBuild.160101.0800)",
+          "Sha256": "603275365baba689e9773942f6933bb2e7df010f03c98bb7a678c8a8d9a62053",
+          "Evidence": "SystemDirectoryCandidate"
+        },
+        {
+          "Name": "shlwapi.dll",
+          "ObservedPath": "C:\\windows\\system32\\shlwapi.dll",
+          "FileVersion": "10.0.26100.9949 (WinBuild.160101.0800)",
+          "Sha256": "869bdd06110661c194b777d03db78b32fd164bc1a48d85bfab35a82166f978d6",
+          "Evidence": "SystemDirectoryCandidate"
+        },
+        {
+          "Name": "user32.dll",
+          "ObservedPath": "C:\\windows\\system32\\user32.dll",
+          "FileVersion": "10.0.26100.9949 (WinBuild.160101.0800)",
+          "Sha256": "6f756dbae7c699a8b909be2c27da94b427cc7927272b8187c90076e65b941f3b",
+          "Evidence": "SystemDirectoryCandidate"
+        },
+        {
+          "Name": "vcruntime140.dll",
+          "ObservedPath": "C:\\windows\\system32\\vcruntime140.dll",
+          "FileVersion": "14.51.36247.0",
+          "Sha256": "d1f4225df2cd877dbf130d5668a021dce3f94118455ff5ec952061c30afc9ce7",
+          "Evidence": "SystemDirectoryCandidate"
+        },
+        {
+          "Name": "vcruntime140_1.dll",
+          "ObservedPath": "C:\\windows\\system32\\vcruntime140_1.dll",
+          "FileVersion": "14.51.36247.0",
+          "Sha256": "a7146c08f89fe5b04541ab507cdb59ff7b44534d4ba3c668a426c6450a03434e",
+          "Evidence": "SystemDirectoryCandidate"
+        },
+        {
+          "Name": "version.dll",
+          "ObservedPath": "C:\\windows\\system32\\version.dll",
+          "FileVersion": "10.0.26100.1150 (WinBuild.160101.0800)",
+          "Sha256": "cea99f212af557a9613150c5509631403ed0f05f5d9a06ac42039bd59b40e39a",
+          "Evidence": "SystemDirectoryCandidate"
+        },
+        {
+          "Name": "ws2_32.dll",
+          "ObservedPath": "C:\\windows\\system32\\ws2_32.dll",
+          "FileVersion": "10.0.26100.9949 (WinBuild.160101.0800)",
+          "Sha256": "f225bf8f106493143f3e13595d9c41405964efc38695bfa5e5397019930698af",
+          "Evidence": "SystemDirectoryCandidate"
+        }
+      ],
+      "RuntimeDependenciesDataTrees": [
+        {
+          "Name": "rocblas",
+          "Sha256": "3a6de928ed5ec7c2c7eac5cd98d1fa5e872c20643a81488bdfc755f9a94e11b3",
+          "Target": "gfx1151"
+        },
+        {
+          "Name": "hipblaslt",
+          "Sha256": "0a9dd8a70063551cbc7e358599165fd8c007af8e458e4554ea858ae8ff5a759d",
+          "Target": "gfx1151"
+        }
+      ]
+    },
+    "PMode": "Performance",
+    "BootUtc": "2026-11-28T02:39:40.0575102Z",
+    "SysId": 70284,
+    "AppId": 45143,
+    "PhysAvailGiB": 24.944,
+    "CommitGiB": 9.037,
+    "CommitLimitGiB": 127.647,
+    "DedicatedGiB": 0.421,
+    "SharedGiB": 0.065
+  },
+  "cases": [
+    {
+      "case_id": "3",
+      "kind": "numerical",
+      "status": "PASS",
+      "reason": "OK",
+      "pid": 14656,
+      "process_start_utc": "2026-11-29T07:56:08.3706814Z",
+      "elapsed_seconds": 0.296,
+      "exit_code": 0,
+      "timed_out": false,
+      "unconfirmed": false,
+      "during_samples_count": 0,
+      "during_peak_note": "unmeasured (duration < 2s)",
+      "expected_ref_sha256": "0693cf78b3b6fa966ecad22937900dbd21e390c00acba198f35d80cb9ebdc24a",
+      "route_diag": {
+        "backend": "ROCm0",
+        "weight": "ROCm0",
+        "index": "ROCm0->ROCm0",
+        "dst": "ROCm0",
+        "split_copy": 0,
+        "weight_offset": 0,
+        "index_offset": 0,
+        "index_span": 12,
+        "compute": 1,
+        "ops": 1,
+        "kernels": 1
+      },
+      "remote_log_hashes": {
+        "stdout.log": "e4faf90e09528285d4ab6eeaa5d11ed87b914cb54e70ef152668a80143ee8f36",
+        "stderr.log": "a80b2f3dc70c82c4b54ff8a1156f0a0097c849dc0b8038c29d05dcaf9234f335",
+        "report.json": "7ce57bdda255ef40f82e39602677d3b211d58de92e165d9f6b76ce901009464c",
+        "state.json": "7ebb8d0ff400a61e5c1e90f853c62c3267be36bc4e475353ccd2d9cee1d995f7"
+      },
+      "post_mem": {
+        "PhysAvailGiB": 24.983,
+        "CommitGiB": 9,
+        "CommitLimGiB": 127.647
+      },
+      "post_wddm": {
+        "DedicatedGiB": 0.421,
+        "SharedGiB": 0.065
+      },
+      "post_sys_id": 70284,
+      "post_app_id": 45143,
+      "log_stem": "C:\\llama-build\\_logs\\codex\\hip3d-full-20261129-3"
+    },
+    {
+      "case_id": "3-X",
+      "kind": "numerical",
+      "status": "PASS",
+      "reason": "OK",
+      "pid": 13184,
+      "process_start_utc": "2026-11-29T07:56:18.9867662Z",
+      "elapsed_seconds": 0.286,
+      "exit_code": 0,
+      "timed_out": false,
+      "unconfirmed": false,
+      "during_samples_count": 0,
+      "during_peak_note": "unmeasured (duration < 2s)",
+      "expected_ref_sha256": "07fcc077e308a91928559cd1d834a26ec0d4de4053d0cb4db85cb2c1a8d86f26",
+      "route_diag": {
+        "backend": "ROCm0",
+        "weight": "ROCm0",
+        "index": "ROCm0->ROCm0",
+        "dst": "ROCm0",
+        "split_copy": 0,
+        "weight_offset": 0,
+        "index_offset": 0,
+        "index_span": 512,
+        "compute": 1,
+        "ops": 1,
+        "kernels": 1
+      },
+      "remote_log_hashes": {
+        "stdout.log": "66a110406359d89410510e8b2f9307d737907b1465c14cb186a58eab8faa58d5",
+        "stderr.log": "1bc22d8e3a0d559f71d2e1e11ac4e74be929f23df5252d387df58495bb3a0bb8",
+        "report.json": "a489c8d7ece1e1a40d55d3390dfddde9d8ec2c577e3afbffabaadc12cdbd4b44",
+        "state.json": "014ac0903f4629d44237dccb52f5e6f84ec9ff2663375c86f0a219594de5bbdb"
+      },
+      "post_mem": {
+        "PhysAvailGiB": 24.976,
+        "CommitGiB": 9.006,
+        "CommitLimGiB": 127.647
+      },
+      "post_wddm": {
+        "DedicatedGiB": 0.421,
+        "SharedGiB": 0.065
+      },
+      "post_sys_id": 70284,
+      "post_app_id": 45143,
+      "log_stem": "C:\\llama-build\\_logs\\codex\\hip3d-full-20261129-3-X"
+    },
+    {
+      "case_id": "4",
+      "kind": "numerical",
+      "status": "PASS",
+      "reason": "OK",
+      "pid": 3572,
+      "process_start_utc": "2026-11-29T07:56:29.4623344Z",
+      "elapsed_seconds": 0.285,
+      "exit_code": 0,
+      "timed_out": false,
+      "unconfirmed": false,
+      "during_samples_count": 0,
+      "during_peak_note": "unmeasured (duration < 2s)",
+      "expected_ref_sha256": "6e5a0a0fae91e6bcfe5744e327ecd6149b30aacb64a59132541e29a1b1f307df",
+      "route_diag": {
+        "backend": "ROCm0",
+        "weight": "ROCm0",
+        "index": "ROCm0->ROCm0",
+        "dst": "ROCm0",
+        "split_copy": 0,
+        "weight_offset": 73,
+        "index_offset": 0,
+        "index_span": 12,
+        "compute": 1,
+        "ops": 1,
+        "kernels": 1
+      },
+      "remote_log_hashes": {
+        "stdout.log": "d7eac5cb98568a00b67f13655184161e27feb3107359bf837b5202bf497a780a",
+        "stderr.log": "18076a0eb6521854ea96cfee78ad7c337a9cfa9d724eb42a5b41d61c1fac5469",
+        "report.json": "616430e986bb70f2858a5968ff598b4814c83613cafad482d3259a6f70d3a1de",
+        "state.json": "8d9a602bf34e8ab61adfaa02fafd98a871d7f54763e77a3820b3dcb3d5aa4961"
+      },
+      "post_mem": {
+        "PhysAvailGiB": 24.97,
+        "CommitGiB": 9.011,
+        "CommitLimGiB": 127.647
+      },
+      "post_wddm": {
+        "DedicatedGiB": 0.421,
+        "SharedGiB": 0.065
+      },
+      "post_sys_id": 70284,
+      "post_app_id": 45143,
+      "log_stem": "C:\\llama-build\\_logs\\codex\\hip3d-full-20261129-4"
+    },
+    {
+      "case_id": "4-V",
+      "kind": "numerical",
+      "status": "PASS",
+      "reason": "OK",
+      "pid": 15052,
+      "process_start_utc": "2026-11-29T07:56:39.9166564Z",
+      "elapsed_seconds": 0.289,
+      "exit_code": 0,
+      "timed_out": false,
+      "unconfirmed": false,
+      "during_samples_count": 0,
+      "during_peak_note": "unmeasured (duration < 2s)",
+      "expected_ref_sha256": "6e5a0a0fae91e6bcfe5744e327ecd6149b30aacb64a59132541e29a1b1f307df",
+      "route_diag": {
+        "backend": "ROCm0",
+        "weight": "ROCm0",
+        "index": "ROCm0->ROCm0",
+        "dst": "ROCm0",
+        "split_copy": 0,
+        "weight_offset": 73,
+        "index_offset": 12,
+        "index_span": 12,
+        "compute": 1,
+        "ops": 1,
+        "kernels": 1
+      },
+      "remote_log_hashes": {
+        "stdout.log": "e9f38ef97d871c9a94657bae1e72ae706eb31af0e44a56284c13137ae832bf84",
+        "stderr.log": "90d35f1f11fd2a651e57c8724a1a1083d19d847de64e9c494a8e93e3c6873152",
+        "report.json": "ab0c4be516a45f0d11a6d2342215b106886a58336074754cf61140d35c3a38d5",
+        "state.json": "3dc28c2cdf178a1f25089193567c2c8176525726028485b7c9533ec97bc6f1a8"
+      },
+      "post_mem": {
+        "PhysAvailGiB": 24.978,
+        "CommitGiB": 9.004,
+        "CommitLimGiB": 127.647
+      },
+      "post_wddm": {
+        "DedicatedGiB": 0.421,
+        "SharedGiB": 0.065
+      },
+      "post_sys_id": 70284,
+      "post_app_id": 45143,
+      "log_stem": "C:\\llama-build\\_logs\\codex\\hip3d-full-20261129-4-V"
+    },
+    {
+      "case_id": "S-FP3-ID-CPU",
+      "kind": "numerical",
+      "status": "PASS",
+      "reason": "OK",
+      "pid": 10960,
+      "process_start_utc": "2026-11-29T07:56:50.3565043Z",
+      "elapsed_seconds": 0.282,
+      "exit_code": 0,
+      "timed_out": false,
+      "unconfirmed": false,
+      "during_samples_count": 0,
+      "during_peak_note": "unmeasured (duration < 2s)",
+      "expected_ref_sha256": "6e5a0a0fae91e6bcfe5744e327ecd6149b30aacb64a59132541e29a1b1f307df",
+      "route_diag": {
+        "backend": "ROCm0",
+        "weight": "ROCm0",
+        "index": "CPU->ROCm0",
+        "dst": "ROCm0",
+        "split_copy": 1,
+        "weight_offset": 73,
+        "index_offset": 12,
+        "index_span": 12,
+        "compute": 1,
+        "ops": 1,
+        "kernels": 1
+      },
+      "remote_log_hashes": {
+        "stdout.log": "1d206458712b762d1f5c56a885f162e4432c6712b29853da5d05571bd4ccdd5a",
+        "stderr.log": "efa6fa8c474afaaf368d342f3fbb9797c9da02ff856e963e66732ec2ab3d4357",
+        "report.json": "06add178ff943f6956ed607d026f1abccf68ab0b327883dbbd5833b0f466a280",
+        "state.json": "765790e495daff165c16ce6c69fbafbba24fb822c060904f6d3935cd88ad19c3"
+      },
+      "post_mem": {
+        "PhysAvailGiB": 24.974,
+        "CommitGiB": 9.005,
+        "CommitLimGiB": 127.647
+      },
+      "post_wddm": {
+        "DedicatedGiB": 0.421,
+        "SharedGiB": 0.065
+      },
+      "post_sys_id": 70284,
+      "post_app_id": 45143,
+      "log_stem": "C:\\llama-build\\_logs\\codex\\hip3d-full-20261129-S-FP3-ID-CPU"
+    },
+    {
+      "case_id": "S-FP3-ID-PIN",
+      "kind": "numerical",
+      "status": "PASS",
+      "reason": "OK",
+      "pid": 11468,
+      "process_start_utc": "2026-11-29T07:57:00.8207283Z",
+      "elapsed_seconds": 0.303,
+      "exit_code": 0,
+      "timed_out": false,
+      "unconfirmed": false,
+      "during_samples_count": 0,
+      "during_peak_note": "unmeasured (duration < 2s)",
+      "expected_ref_sha256": "6e5a0a0fae91e6bcfe5744e327ecd6149b30aacb64a59132541e29a1b1f307df",
+      "route_diag": {
+        "backend": "ROCm0",
+        "weight": "ROCm0",
+        "index": "ROCm_Host->ROCm0",
+        "dst": "ROCm0",
+        "split_copy": 1,
+        "weight_offset": 73,
+        "index_offset": 12,
+        "index_span": 12,
+        "compute": 1,
+        "ops": 1,
+        "kernels": 1
+      },
+      "remote_log_hashes": {
+        "stdout.log": "75e02caf6a711c4d012d49e0599cf4e6530c28dafecf2aa00e2f257126b7dcf7",
+        "stderr.log": "bb73e1086dce62c08140c4e28bba68daa0bc00e1886343689817da70b451c79d",
+        "report.json": "cdb74891ba96b3a9453c8805d5feffbdcbbcfc351e5c39909d46d8a7d4407a0d",
+        "state.json": "33742e1ff83d5bf5312b130cfc9017bc25b140e2e78d81802d31a4d18b9cf666"
+      },
+      "post_mem": {
+        "PhysAvailGiB": 24.975,
+        "CommitGiB": 9.004,
+        "CommitLimGiB": 127.647
+      },
+      "post_wddm": {
+        "DedicatedGiB": 0.421,
+        "SharedGiB": 0.065
+      },
+      "post_sys_id": 70284,
+      "post_app_id": 45143,
+      "log_stem": "C:\\llama-build\\_logs\\codex\\hip3d-full-20261129-S-FP3-ID-PIN"
+    },
+    {
+      "case_id": "N-FP3-META",
+      "kind": "non_numerical",
+      "status": "PASS",
+      "reason": "OK",
+      "pid": 11192,
+      "process_start_utc": "2026-11-29T07:57:11.2850936Z",
+      "elapsed_seconds": 0.127,
+      "exit_code": 0,
+      "timed_out": false,
+      "unconfirmed": false,
+      "during_samples_count": 0,
+      "during_peak_note": "unmeasured (duration < 2s)",
+      "expected_ref_sha256": null,
+      "route_diag": {
+        "kind": "metadata",
+        "probe": "ROCm0",
+        "hip_op": 0,
+        "compute": 0,
+        "ops": 0,
+        "kernels": 0
+      },
+      "remote_log_hashes": {
+        "stdout.log": "cf1569557d47595ed5596a0d497f7a6e1addaf2ded9c2cb2bbc11fecd72dcb3f",
+        "stderr.log": "81f629b18196daef4f88fc9837007e42b4dcfc5685e663cf57586acdd2571bf5",
+        "report.json": "61add19cc5aec2e124cb862c61ebfc2c79033597389d7f61b61d0feea40b9e3c",
+        "state.json": "b323a82bb7d01f203a318ce07eedb183bd29be30b83225f23ea2b6d98bb933d2"
+      },
+      "post_mem": {
+        "PhysAvailGiB": 24.987,
+        "CommitGiB": 8.991,
+        "CommitLimGiB": 127.647
+      },
+      "post_wddm": {
+        "DedicatedGiB": 0.421,
+        "SharedGiB": 0.065
+      },
+      "post_sys_id": 70284,
+      "post_app_id": 45143,
+      "log_stem": "C:\\llama-build\\_logs\\codex\\hip3d-full-20261129-N-FP3-META"
+    },
+    {
+      "case_id": "N-FP3-BUF",
+      "kind": "non_numerical",
+      "status": "PASS",
+      "reason": "OK",
+      "pid": 4644,
+      "process_start_utc": "2026-11-29T07:57:21.6327126Z",
+      "elapsed_seconds": 0.277,
+      "exit_code": 0,
+      "timed_out": false,
+      "unconfirmed": false,
+      "during_samples_count": 0,
+      "during_peak_note": "unmeasured (duration < 2s)",
+      "expected_ref_sha256": null,
+      "route_diag": {
+        "kind": "buffers",
+        "probe": "ROCm0",
+        "hip_op": 0,
+        "compute": 0,
+        "ops": 0,
+        "kernels": 0
+      },
+      "remote_log_hashes": {
+        "stdout.log": "3299ae20cb48a0964593f92366c3a3a94770cfffe7b7120b27a54ff51a0add89",
+        "stderr.log": "0ecdcafe116a819571ff800ad55f1e68e461146eae57a506b6589cf4e29d3df7",
+        "report.json": "20dc6fc961596a76e8a69d8cdd92a43046974a85f7d4d8e0a6a5749b5ce689d6",
+        "state.json": "ebdb38a29245ca5dded04e4841d60b959d687c5e59da2d7acb591d0a65d89862"
+      },
+      "post_mem": {
+        "PhysAvailGiB": 24.98,
+        "CommitGiB": 8.998,
+        "CommitLimGiB": 127.647
+      },
+      "post_wddm": {
+        "DedicatedGiB": 0.421,
+        "SharedGiB": 0.065
+      },
+      "post_sys_id": 70284,
+      "post_app_id": 45143,
+      "log_stem": "C:\\llama-build\\_logs\\codex\\hip3d-full-20261129-N-FP3-BUF"
+    },
+    {
+      "case_id": "S-FP3-PIN-REJECT",
+      "kind": "non_numerical",
+      "status": "PASS",
+      "reason": "OK",
+      "pid": 5236,
+      "process_start_utc": "2026-11-29T07:57:32.0378734Z",
+      "elapsed_seconds": 0.296,
+      "exit_code": 0,
+      "timed_out": false,
+      "unconfirmed": false,
+      "during_samples_count": 0,
+      "during_peak_note": "unmeasured (duration < 2s)",
+      "expected_ref_sha256": null,
+      "route_diag": {
+        "kind": "scheduler",
+        "backend": "CPU",
+        "dst": "ROCm_Host",
+        "hip_buft": 0,
+        "hip_op": 0,
+        "cpu_buft": 1,
+        "cpu_op": 1,
+        "alloc": 1,
+        "compute": 0,
+        "ops": 0,
+        "kernels": 0
+      },
+      "remote_log_hashes": {
+        "stdout.log": "60f1e359b42390fda80a89b834d6567daa0d974f4cfce1c2b0d30a83feaaae34",
+        "stderr.log": "db5a183bc2d22f7af0bf24bb8232c6f4e2f482ecf1b58a330896c7b3bebd36d8",
+        "report.json": "e85a356ede560e7fc4d3889b9264ae280a4d2ae29621095fa0e8fceb4f7da343",
+        "state.json": "50bb67be6d6277765c6c11e9c3d21c4f8604c0e406826b82eac42f08a8dab089"
+      },
+      "post_mem": {
+        "PhysAvailGiB": 24.976,
+        "CommitGiB": 9,
+        "CommitLimGiB": 127.647
+      },
+      "post_wddm": {
+        "DedicatedGiB": 0.421,
+        "SharedGiB": 0.065
+      },
+      "post_sys_id": 70284,
+      "post_app_id": 45143,
+      "log_stem": "C:\\llama-build\\_logs\\codex\\hip3d-full-20261129-S-FP3-PIN-REJECT"
+    }
+  ],
+  "numerical_passed": 6,
+  "numerical_total": 6,
+  "non_numerical_passed": 3,
+  "non_numerical_total": 3,
+  "gpu_cases_passed": true,
+  "overall_status": "PASS",
+  "stop_reason": null,
+  "collected_logs": {
+    "collected_count": 36,
+    "remote_hash_verified": true,
+    "re_evaluation_passed": true,
+    "re_evaluated_count": 9,
+    "sha256sums_path": "review/hip3d/results/hip3d-full-20261129-logs/SHA256SUMS"
+  },
+  "ended_utc": "2026-11-29T07:57:37.123719+00:00"
+}

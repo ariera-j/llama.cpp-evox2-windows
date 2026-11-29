@@ -1,0 +1,14 @@
+{
+    "CaseId":  "4-V",
+    "Status":  "Completed",
+    "Pid":  15052,
+    "ProcessStartUtc":  "2026-11-29T07:56:39.9166564Z",
+    "StartedUtc":  "2026-11-29T07:56:39.9123027Z",
+    "EndedUtc":  "2026-11-29T07:56:40.2143166Z",
+    "ElapsedSeconds":  0.289,
+    "TimedOut":  false,
+    "Unconfirmed":  false,
+    "ExitCode":  0,
+    "MonitorError":  null,
+    "LogStem":  "C:\\llama-build\\_logs\\codex\\hip3d-full-20261129-4-V"
+}

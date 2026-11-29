@@ -190,6 +190,9 @@ runtime/build facts rather than trusting lookup-key labels.
 - [HIP-3A FP3 GET_ROWS implementation](B12651-ROCMFP4-HIP3A-IMPLEMENTATION-20261129.md)
 - [HIP-3B independent reviews](B12651-ROCMFP4-HIP3B-INDEPENDENT-REVIEW-20261129.md)
 - [HIP-3B-1 fixes and HIP-3C / HIP-3D handoff](B12651-ROCMFP4-HIP3B1-REVIEW-FIXES-20261129.md)
+- [HIP-3C-1 preflight stop and HIP-3C-1A dependency audit exception](B12651-ROCMFP4-HIP3C1-PREFLIGHT-AUDIT-20261129.md)
+- [HIP-3C FP3 GET_ROWS Windows HIP Release build](B12651-ROCMFP4-HIP3C-BUILD-20261129.md)
+- [HIP-3D/E FP3 GET_ROWS limited serial GPU validation](B12651-ROCMFP4-HIP3DE-VALIDATION-20261129.md) ([supervisor tools and 36 raw logs](../../tools/evox2/experiments/hip3d/README.md))
 
 ## Historical investigation documents imported from r4 (2026-10-10)
 

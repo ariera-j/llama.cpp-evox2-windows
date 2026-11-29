@@ -1,0 +1,14 @@
+{
+    "CaseId":  "S-FP3-PIN-REJECT",
+    "Status":  "Completed",
+    "Pid":  5236,
+    "ProcessStartUtc":  "2026-11-29T07:57:32.0378734Z",
+    "StartedUtc":  "2026-11-29T07:57:32.0314824Z",
+    "EndedUtc":  "2026-11-29T07:57:32.3479293Z",
+    "ElapsedSeconds":  0.296,
+    "TimedOut":  false,
+    "Unconfirmed":  false,
+    "ExitCode":  0,
+    "MonitorError":  null,
+    "LogStem":  "C:\\llama-build\\_logs\\codex\\hip3d-full-20261129-S-FP3-PIN-REJECT"
+}

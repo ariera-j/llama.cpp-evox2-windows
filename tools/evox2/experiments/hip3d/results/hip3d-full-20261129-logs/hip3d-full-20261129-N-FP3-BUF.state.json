@@ -1,0 +1,14 @@
+{
+    "CaseId":  "N-FP3-BUF",
+    "Status":  "Completed",
+    "Pid":  4644,
+    "ProcessStartUtc":  "2026-11-29T07:57:21.6327126Z",
+    "StartedUtc":  "2026-11-29T07:57:21.6146452Z",
+    "EndedUtc":  "2026-11-29T07:57:21.9170209Z",
+    "ElapsedSeconds":  0.277,
+    "TimedOut":  false,
+    "Unconfirmed":  false,
+    "ExitCode":  0,
+    "MonitorError":  null,
+    "LogStem":  "C:\\llama-build\\_logs\\codex\\hip3d-full-20261129-N-FP3-BUF"
+}

@@ -1,0 +1,74 @@
+{
+    "CaseId":  "3-X",
+    "Pid":  13184,
+    "ProcessStartUtc":  "2026-11-29T07:56:18.9867662Z",
+    "StartUtc":  "2026-11-29T07:56:18.9770020Z",
+    "EndUtc":  "2026-11-29T07:56:19.2784515Z",
+    "ElapsedSeconds":  0.286,
+    "TimedOut":  false,
+    "Unconfirmed":  false,
+    "ExitCode":  0,
+    "MonitorError":  null,
+    "Command":  "C:\\Python314\\python.exe -I -B tools\\evox2\\hip3a\\fixtures.py gpu --case 3-X --dll \"C:\\llama-build\\automation\\w68\\build-h3t\\bin\\Release\\ggml-hip.dll\"",
+    "GpuEnv":  {
+                   "GGML_CUDA_ENABLE_UNIFIED_MEMORY":  null,
+                   "GGML_CUDA_NO_PINNED":  null,
+                   "GGML_CUDA_NO_VMM":  null,
+                   "HIP_VISIBLE_DEVICES":  null,
+                   "ROCR_VISIBLE_DEVICES":  null,
+                   "CUDA_VISIBLE_DEVICES":  null,
+                   "GPU_DEVICE_ORDINAL":  null,
+                   "HSA_OVERRIDE_GFX_VERSION":  null
+               },
+    "PythonExe":  "C:\\Python314\\python.exe",
+    "PythonSha256":  "e67f33a86fc64a07798a136af126f38a8e0d3c0a25787c635fb1678c2b66b12a",
+    "Pre":  {
+                "Mem":  {
+                            "PhysAvailGiB":  25.035,
+                            "CommitGiB":  8.96,
+                            "CommitLimGiB":  127.647
+                        },
+                "Wddm":  {
+                             "DedicatedGiB":  0.421,
+                             "SharedGiB":  0.065
+                         },
+                "PMode":  "Performance",
+                "BootUtc":  "2026-11-28T02:39:40.0575102Z",
+                "SysId":  70284,
+                "AppId":  45143
+            },
+    "DuringSamples":  [
+
+                      ],
+    "DuringSampleErrors":  [
+
+                           ],
+    "DuringPeakNote":  "unmeasured (duration \u003c 2s)",
+    "Post":  {
+                 "Mem":  {
+                             "PhysAvailGiB":  24.976,
+                             "CommitGiB":  9.006,
+                             "CommitLimGiB":  127.647
+                         },
+                 "Wddm":  {
+                              "DedicatedGiB":  0.421,
+                              "SharedGiB":  0.065
+                          },
+                 "PMode":  "Performance",
+                 "BootUtc":  "2026-11-28T02:39:40.0575102Z",
+                 "SysId":  70284,
+                 "AppId":  45143,
+                 "CommitDeltaGiB":  0.046,
+                 "DedicatedDeltaGiB":  0,
+                 "ResidualCount":  0,
+                 "SysErrors":  [
+
+                               ],
+                 "AppErrors":  [
+
+                               ]
+             },
+    "Stdout":  "3-X DIRECT 32 128 14 0 128 0\r\nPASS 3-X reference SHA256 07fcc077e308a91928559cd1d834a26ec0d4de4053d0cb4db85cb2c1a8d86f26\r\n",
+    "Stderr":  "ggml_cuda_init: found 1 ROCm devices (Total VRAM: 110456 MiB):\n  Device 0: AMD Radeon(TM) 8060S Graphics, gfx1151 (0x1151), VMM: no, Wave Size: 32, VRAM: 110456 MiB\nFP3_ROUTE 3-X backend=ROCm0 weight=ROCm0 index=ROCm0-\u003eROCm0 dst=ROCm0 split_copy=0 weight_offset=0 index_offset=0 index_span=512 compute=1 ops=1 kernels=1\n",
+    "LogStem":  "C:\\llama-build\\_logs\\codex\\hip3d-full-20261129-3-X"
+}

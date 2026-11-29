@@ -1,0 +1,99 @@
+{
+  "main_sha": "bed600b820ab6b14ba074a3e876985b8993fc3ae",
+  "source_commit": "ce6ce3646d7da98b028447b8f42697c78f26f897",
+  "hip3b1_impl_sha": "dfc49b218c97d978256507f23acf8c9f8032a5b2",
+  "product_sha": "a650d641ee99198543697e1e3913c593059721f7",
+  "branch": "codex/b12651-rocmfp4-hip3a-20261129",
+  "worktree": "C:\\llama-build\\automation\\w68",
+  "normal_build": {
+    "build_dir": "C:\\llama-build\\automation\\w68\\build-h3n",
+    "bin_dir": "C:\\llama-build\\automation\\w68\\build-h3n\\bin\\Release",
+    "manifest_sha256": "259EC11F5B4BE34218B6737A2B14F7A71DD2F83F5D04D66F79E42CDA88478824",
+    "ggml_hip_dll_sha256": "0011AA3B85DD62CD117A65789E00A1156B70388C312F88BBF5495CAEEFBB0D37",
+    "ggml_base_dll_sha256": "D653C5552EAAEB4682F157CC8FE3E8F1450BDF0121BD8977339BD1DDBE65DF5C",
+    "llama_cli_exe_sha256": "AEB4A42E8F35C8139A3845D6DEAE5E97FA2E5297819F5A073DB632ADC902D36D",
+    "hip_evox2_exports": []
+  },
+  "test_build": {
+    "build_dir": "C:\\llama-build\\automation\\w68\\build-h3t",
+    "bin_dir": "C:\\llama-build\\automation\\w68\\build-h3t\\bin\\Release",
+    "manifest_sha256": "76B71BEE23C3A806AE51BD61A86460AECC5A2D1D009B4163BEBAA30D7C3EAC59",
+    "artifacts_sha256": {
+      "evox2-build.json": "76B71BEE23C3A806AE51BD61A86460AECC5A2D1D009B4163BEBAA30D7C3EAC59",
+      "llama-cli.exe": "81D753DE4B666C66C6B7BFAB6771660EA8D9C818E9CC04165FD40921FF84F9DE",
+      "llama-cli-impl.dll": "805D6247B732C9E8A3D315FC80F21AFE72B61D594D4679F6103213ED328F70B5",
+      "llama-bench.exe": "1F63AD93992FEDE981EBED44A4C77083BCB24044A7113531C8DC96949A1D55BA",
+      "llama-bench-impl.dll": "B62EF06C12D18D320396C44CD90310389A320A392A528DF9E606A8AC669CB43D",
+      "llama-server.exe": "85297B555375C75D91DF60DC0B8DF28047A58C5D06FEB89C7A65D31D466D8890",
+      "llama-server-impl.dll": "FBF4D6E482CB1B2AD6C15F54E8274846CA3E8DB41B51FBEAA909AC43A99D5223",
+      "llama.dll": "7185466A997F622078E6D5EF3944347995A9B0FF362605A76341EDC1023A3124",
+      "llama-common.dll": "F74F15B169C0399CD5586BE3ABB38D6A5C78ADDF1BD542B53DB289C64106D19D",
+      "mtmd.dll": "6F988A7CFE0422DDB91BDD054DD17E43FA93ACC1591678B77D5729E13A15B996",
+      "ggml.dll": "FA6DA67ECB35998CCAB61E3335360698490094344B7A1D1D6E3ACDEBB1579D7A",
+      "ggml-base.dll": "0FC593689DAF948D4AFC5B82062201532A836C4D996A55282F201288465F1AB6",
+      "ggml-cpu.dll": "C6E547A4ACDB78A81189F14E9BBBCC18657CD2D25D622361A0E1A817E66ED598",
+      "ggml-hip.dll": "43161AE14A5534BAA9227454E265824CEA37E276624B2E7C612D79FD34E5EBD9",
+      "ggml-rpc.dll": "6170D16A7318C4631CE3920A8CB921980B7A9EF0D4719B40C2E08A18CE2245EA",
+      "amd_comgr.dll": "213DB0BEDAA07027CE136BA1797299A2B0CFA2C6BB33584CE3861BE8BE067937",
+      "amdhip64_7.dll": "546FB3D6E2D2194A9526FB94EC2FD3AA5B92A48A7595F04EFECE80162047EF69",
+      "hipblas.dll": "343BD57671DC96D035FF0E7591ECCE926A102DF1D52B50025F4A41A45CDF9581",
+      "libhipblaslt.dll": "746FA2F7E037B3D03A0B904659BFC21BFBF0FE1A86F127564AC2DEE38B85442E",
+      "origami.dll": "F10A142EFC441E90F4BA116F2F901A9433899D0F74860C20B58BF4F1381E2B56",
+      "rocblas.dll": "8ECBE340D8052E5292A47B96F3C93C20767CED0032DB47851B792DA7039D1E0B",
+      "rocm_kpack.dll": "97B59CA4E7B5EDFCDA72D66C5B6643F557168B3C60091CF5C6FE9BB226597BF1",
+      "rocsolver.dll": "9EEDF3904E548F6B9B049ABB41728CE6DC25A3B26266A5E1E94AF55BE1E779BD",
+      "test-backend-ops.exe": "0989310B7635DAEC9F8B56D74D0DAD897CB907CC8DD42AE17C12B4E4CD056A48"
+    },
+    "hip_evox2_exports": [
+      "evox2_hip2a_case",
+      "evox2_hip2e_sched_case",
+      "evox2_hip3a_case"
+    ],
+    "base_fp3_exports": [
+      "rocmfpx_dequantize_row_fp3",
+      "rocmfpx_validate_row_data_fp3"
+    ]
+  },
+  "fixtures": {
+    "fixtures_py_path": "C:\\llama-build\\automation\\w68\\tools\\evox2\\hip3a\\fixtures.py",
+    "fixtures_py_sha256": "D4BFBC7290FCE4D3AA4559DDA0BA797841C4C9B49EB6A1DC52271DA30BF487D2",
+    "cases_inc_path": "C:\\llama-build\\automation\\w68\\tools\\evox2\\hip3a\\cases.inc",
+    "cases_inc_sha256": "CF1BD52455DCAA2681B2DA17CE7F327167D0FF36DE8F5C7AAC67149AA57EE74E",
+    "catalog_order": [
+      "3",
+      "3-X",
+      "4",
+      "4-V",
+      "S-FP3-ID-CPU",
+      "S-FP3-ID-PIN",
+      "N-FP3-META",
+      "N-FP3-BUF",
+      "S-FP3-PIN-REJECT"
+    ],
+    "cpu_reference_sha256": {
+      "3": "0693cf78b3b6fa966ecad22937900dbd21e390c00acba198f35d80cb9ebdc24a",
+      "3-X": "07fcc077e308a91928559cd1d834a26ec0d4de4053d0cb4db85cb2c1a8d86f26",
+      "4": "6e5a0a0fae91e6bcfe5744e327ecd6149b30aacb64a59132541e29a1b1f307df",
+      "4-V": "6e5a0a0fae91e6bcfe5744e327ecd6149b30aacb64a59132541e29a1b1f307df",
+      "S-FP3-ID-CPU": "6e5a0a0fae91e6bcfe5744e327ecd6149b30aacb64a59132541e29a1b1f307df",
+      "S-FP3-ID-PIN": "6e5a0a0fae91e6bcfe5744e327ecd6149b30aacb64a59132541e29a1b1f307df"
+    }
+  },
+  "toolchain": {
+    "vs": "VS2022 17.0 x64/x64",
+    "msvc": "14.44.35229.0",
+    "cmake": "3.31.6-msvc6",
+    "ninja": "1.12.1",
+    "rocm_sdk": "TheRock 10.0.0",
+    "clang": "AMD clang 23.0.0git",
+    "amdgpu_targets": "gfx1151"
+  },
+  "logs": {
+    "normal_preflight": "C:\\llama-build\\_logs\\codex\\build-ROCm-Preflight-85d1cfff35034cabaa35525493042e0d",
+    "normal_build": "C:\\llama-build\\_logs\\codex\\build-ROCm-Build-b9d05563ef7f474ebba97f7e1aeed293",
+    "test_preflight": "C:\\llama-build\\_logs\\codex\\build-ROCm-Preflight-6b98f30653a6450f8e88d3ef11781e89",
+    "test_configure": "C:\\llama-build\\_logs\\codex\\hip3c-configure-3ef6fbe4c4bb43a1b5b5f25351b0d622",
+    "test_build": "C:\\llama-build\\_logs\\codex\\hip3c-build-da8876a0678e4f7a8d169e24e5c16e0d",
+    "verify_result": "C:\\llama-build\\_logs\\codex\\hip3c-verify-result.txt"
+  }
+}

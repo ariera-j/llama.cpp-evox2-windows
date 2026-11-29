@@ -1,0 +1,14 @@
+{
+    "CaseId":  "S-FP3-ID-PIN",
+    "Status":  "Completed",
+    "Pid":  11468,
+    "ProcessStartUtc":  "2026-11-29T07:57:00.8207283Z",
+    "StartedUtc":  "2026-11-29T07:57:00.8015620Z",
+    "EndedUtc":  "2026-11-29T07:57:01.1334147Z",
+    "ElapsedSeconds":  0.303,
+    "TimedOut":  false,
+    "Unconfirmed":  false,
+    "ExitCode":  0,
+    "MonitorError":  null,
+    "LogStem":  "C:\\llama-build\\_logs\\codex\\hip3d-full-20261129-S-FP3-ID-PIN"
+}

@@ -1,0 +1,14 @@
+{
+    "CaseId":  "N-FP3-META",
+    "Status":  "Completed",
+    "Pid":  11192,
+    "ProcessStartUtc":  "2026-11-29T07:57:11.2850936Z",
+    "StartedUtc":  "2026-11-29T07:57:11.2796742Z",
+    "EndedUtc":  "2026-11-29T07:57:11.4254642Z",
+    "ElapsedSeconds":  0.127,
+    "TimedOut":  false,
+    "Unconfirmed":  false,
+    "ExitCode":  0,
+    "MonitorError":  null,
+    "LogStem":  "C:\\llama-build\\_logs\\codex\\hip3d-full-20261129-N-FP3-META"
+}
