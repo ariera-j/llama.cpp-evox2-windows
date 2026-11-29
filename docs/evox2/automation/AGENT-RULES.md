@@ -1,6 +1,6 @@
 # EVO-X2 エージェント運用ルール
 
-Codex、OpenCode などが ThinkPad から EVO-X2 の専用 clone を操作するときに適用する。作業前にリポジトリの [AGENTS.md](../../../AGENTS.md) と今回の依頼範囲を確認する。
+Codex、Antigravity、OpenCode などが ThinkPad から EVO-X2 の専用 clone を操作するときに適用する。作業前にリポジトリの [AGENTS.md](../../../AGENTS.md) と今回の依頼範囲を確認する。
 
 ## SSH と Windows ACL
 
@@ -17,6 +17,12 @@ Codex、OpenCode などが ThinkPad から EVO-X2 の専用 clone を操作す�
 - Codex 専用ラッパーの通常ビルドと configure-only は、レビュー済み b12651 の公式 BoringSSL / LLVM OpenMP が専用キャッシュにない場合に限り自動取得できる。preflight は検査のみで、`-Offline` は依存取得を禁止する。破損、取得元・ハッシュ・SHA 不一致、取得不能、未レビューの upstream 入力は configure 前に停止する。SDK や開発ツールの自動導入・更新は行わない。
 - Codex 専用 clone のパスを維持し、ビルド先には短い未使用のディレクトリ名を選ぶ。長時間コンパイル時は Ninja の進捗、コンパイラのコマンドと PID、CPU 時間、メモリ、ログを保存する。変更を判断する前に同じ条件での再実行を避ける。
 - 承認済みの完全 SHA を指定する場合は、`C:\llama-build\automation` 直下の短い登録 worktree でも外側ラッパーを使える。`-Worktree -SourceCommit <完全SHA>` を付け、先に `-PreflightOnly -Offline` で絶対パス長、Git、ACL、依存キャッシュを検査する。中断後は実機の状態ログと PID・開始時刻を照合し、再開は運用者が判断する。 [標準の実ビルド検証](BUILD-VALIDATION-20261126.md)
+
+## GitHub 書込み認証と転送（2026-11-29 運用者方針）
+
+- ThinkPad上の各エージェントからのGitHubへの書込み（push）はEVO-X2側の既存の認証済み環境を経由する。ThinkPadからの公開リポジトリの認証不要な読み取りは可。ThinkPadに新しいGitHub用SSH鍵、PAT、credential helper等を追加・設定せず、既存のSSH鍵、パスフレーズ、ACL、sandbox、ホスト鍵検証を維持する。認証失敗時は停止し、運用者の判断を待つ。認証情報のコピー・内容表示・公開は禁止。
+- controller側だけで作成した文書やツールを保存する場合、既存コミットを再生成せず、必要に応じてgit bundleでEVO-X2へ転送する。転送前後のSHA-256、bundleの前提・対象コミット、変更範囲、GitHub側refを照合し、既存worktreeを変更せずfast-forward pushする。具体的な手順は[ランブック](RUNBOOK.md#controller-で作成したコミットの-evo-x2-経由-push)を参照する。
+- 実機SSH/SCP禁止の作業とGitHub保存の依頼が両立しない場合、ローカルコミットを保全して停止し、文書転送・pushだけの許可範囲を確認する。実機ビルド・推論等の許可に拡大しない。通常のSSHやpush失敗に対して認証設定を自己判断で変更せず、自動再試行・自動再接続を行わない。
 
 ## 文書の正本と同期
 
