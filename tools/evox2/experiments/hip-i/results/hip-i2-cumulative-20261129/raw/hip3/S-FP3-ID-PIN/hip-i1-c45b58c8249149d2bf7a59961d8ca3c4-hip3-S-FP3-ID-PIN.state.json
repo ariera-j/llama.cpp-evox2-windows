@@ -1,0 +1,15 @@
+{
+    "CaseId":  "S-FP3-ID-PIN",
+    "Pid":  8756,
+    "ProcessStartUtc":  "2026-11-29T10:34:21.3211437Z",
+    "StartedUtc":  "2026-11-29T10:34:21.3113692Z",
+    "EndedUtc":  "2026-11-29T10:34:21.6168839Z",
+    "Status":  "Completed",
+    "ElapsedSeconds":  0.29786989999999997,
+    "TimedOut":  false,
+    "Unconfirmed":  false,
+    "ExitCode":  0,
+    "MonitorError":  null,
+    "Command":  "C:\\Python314\\python.exe -I -B -X utf8 \"C:\\llama-build\\automation\\w68\\tools\\evox2\\hip3a\\fixtures.py\" gpu --case S-FP3-ID-PIN --dll \"C:\\llama-build\\automation\\w68\\build-h3t\\bin\\Release\\ggml-hip.dll\"",
+    "LogStem":  "C:\\llama-build\\_logs\\codex\\hip-i1-c45b58c8249149d2bf7a59961d8ca3c4-hip3-S-FP3-ID-PIN"
+}

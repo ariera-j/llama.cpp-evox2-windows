@@ -708,3 +708,34 @@ Context表示は累積APIトークン消費量とは区別する。CodexとAntig
 Codex計9pt（整数表示差）、Antigravity Gemini計16.46pt（61.99→45.53%）。5時間枠は途中でリセットされており単純な全工程の開始終了差を消費量としない。第28節の実手動承認約42回はHIP-3Eまでの値で、HIP-3F/F-1の未取得分を推測して加えない。サービス間のptは共通のトークン尺度ではない。
 
 運用者方針：ThinkPadのエージェントにGitHub書込み認証を追加せず、既存EVO-X2認証を使用してpushする。controller側で作成したコミットは必要に応じてgit bundleで転送する。[運用ルール](automation/AGENT-RULES.md)・[転送手順](automation/RUNBOOK.md#controller-で作成したコミットの-evo-x2-経由-push)参照。実機操作集約と承認疲れ対策は継続する。
+
+## 30. HIP-I1 / HIP-I2 累積回帰検証のエージェント評価（2026-11-29）
+
+HIP-2（14 ケース）と HIP-3（9 ケース）の同一 SHA（`ce6ce3646d7da98b028447b8f42697c78f26f897`）・同一テストビルド（`build-h3t`）による累積 23 ケース直列 GPU 回帰検証について、監督ツール準備（HIP-I1-A/B・C-1）、実機 `pre-audit-only`（HIP-I1-D）、実機 23 ケース検証（HIP-I2）の消費枠・実績を記録する。 [HIP-I1/I2 検証記録](B12651-ROCMFP4-HIP-I1-I2-CUMULATIVE-VALIDATION-20261129.md) · [監督ツール・成果物](../../tools/evox2/experiments/hip-i/README.md)
+
+### Codex Sol Medium（HIP-I1-A/B・C-1）
+
+| 工程 | 週間枠開始→終了 | 消費pt（表示差） | 作業時間 | Context | SSH / SCP | 手動承認 |
+|---|---|---:|---:|---:|---:|---:|
+| HIP-I1-A/B | 50%→47% | 3 | 17分53秒 | 186K / 475K | 5 / 0 | 0 |
+| HIP-I1-C-1 | 47%→45% | 2 | 約7分 | 244K / 475K | 0 / 0 | 0 |
+
+- HIP-I1-A/B：初回指定 `main` 未取得による停止後、GitHub と照合し `origin/main` のみ fetch。オフライン mock `16/16 PASS`。
+- HIP-I1-C-1：独立レビュー指摘 5 件に対応し、監督ツール `+99/-22` 行、mock `+186/-7` 行、対応記録 `+54` 行を追加。オフライン mock `24/24 PASS`（`pwsh 7.4.11` 環境）。
+- **Codex 累計**：週間枠 `5 pt`、手動承認 `0 回`。
+
+### Antigravity Hydrogen Medium（HIP-I1-D・HIP-I2）
+
+| 工程 | 週間枠開始→終了 | 消費pt | 5時間枠開始→終了 | 消費pt | Context | SSH / SCP | 手動承認 |
+|---|---|---:|---|---:|---:|---:|---:|
+| HIP-I1-D 初回 | 45.53%→45.44% | 0.09 | 75.76%→75.38% | 0.38 | 49.5K | 0 / 0 | 0 |
+| HIP-I1-D 再開 | 45.44%→45.19% | 0.25 | 75.38%→74.39% | 0.99 | 77.7K | 1 / 0 | 1 |
+| HIP-I2 | 45.19%→44.92% | 0.27 | 74.39%→73.33% | 1.06 | 109.6K | 24 / 23 | 1 |
+
+- HIP-I1-D 初回：Codex 側 ZIP へのアクセス不可（権限・sandbox 変更なし）で正常な安全停止。運用者が手動コピーおよび BIOS UMA 96 GB を確認。
+- HIP-I1-D 再開：作業時間約 2 分 20 秒（`pre-audit` 実測約 21.03 秒）、実機処理失敗 `0` 回、mock `22 PASS / 2 SKIP`（`pwsh` 未導入のため）、`PRE_AUDIT_PASS`。
+- HIP-I2：controller 実行 `267.716` 秒、子プロセス実行合計 `7.379` 秒、失敗 `0` 回、`23/23 PASS`。
+- **Hydrogen 累計**：週間枠 `45.53%→44.92%`（`0.61 pt`）、5 時間枠 `75.76%→73.33%`（`2.43 pt`）、手動承認 `2 回`。
+
+> [!NOTE]
+> Codex と Antigravity の利用枠 `pt` は共通のトークン消費尺度として扱わない。また、Context 表示は累積 API トークン消費量とは区別する。

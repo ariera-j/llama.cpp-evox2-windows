@@ -1,0 +1,15 @@
+{
+    "CaseId":  "4-V",
+    "Pid":  10176,
+    "ProcessStartUtc":  "2026-11-29T10:34:01.7039982Z",
+    "StartedUtc":  "2026-11-29T10:34:01.6940468Z",
+    "EndedUtc":  "2026-11-29T10:34:01.9785818Z",
+    "Status":  "Completed",
+    "ElapsedSeconds":  0.2843281,
+    "TimedOut":  false,
+    "Unconfirmed":  false,
+    "ExitCode":  0,
+    "MonitorError":  null,
+    "Command":  "C:\\Python314\\python.exe -I -B -X utf8 \"C:\\llama-build\\automation\\w68\\tools\\evox2\\hip3a\\fixtures.py\" gpu --case 4-V --dll \"C:\\llama-build\\automation\\w68\\build-h3t\\bin\\Release\\ggml-hip.dll\"",
+    "LogStem":  "C:\\llama-build\\_logs\\codex\\hip-i1-c45b58c8249149d2bf7a59961d8ca3c4-hip3-4-V"
+}

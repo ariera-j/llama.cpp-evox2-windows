@@ -1,0 +1,21 @@
+{
+  "run_id": "hip-i1-d47b941bc34a4059b343557b8e9ab698",
+  "started_utc": "2026-11-29T10:18:48.987061+00:00",
+  "pre_audit_only": true,
+  "source_commit": "ce6ce3646d7da98b028447b8f42697c78f26f897",
+  "test_bin_dir": "C:\\llama-build\\automation\\w68\\build-h3t\\bin\\Release",
+  "overall_status": "PRE_AUDIT_PASS",
+  "cases": [],
+  "stop_reason": null,
+  "counts": {
+    "hip2": 0,
+    "hip3": 0,
+    "numerical": 0,
+    "non_numerical": 0
+  },
+  "raw_logs_verified": 0,
+  "reports_revalidated": 0,
+  "ssh_calls": 1,
+  "scp_calls": 0,
+  "ended_utc": "2026-11-29T10:19:10.013757+00:00"
+}

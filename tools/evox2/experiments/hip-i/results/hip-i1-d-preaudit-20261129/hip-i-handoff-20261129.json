@@ -1,0 +1,248 @@
+{
+  "main_sha": "bfa34ee6d1a46a1ac193a09b68ea445d96132ccb",
+  "hip2_final_sha": "04962bb45a0a933245404ae76311e7e4ee11e67d",
+  "source_commit": "ce6ce3646d7da98b028447b8f42697c78f26f897",
+  "product_sha": "a650d641ee99198543697e1e3913c593059721f7",
+  "product_branch": "codex/vulkan-manifest-cpu-variants-20261124",
+  "branch": "codex/b12651-rocmfp4-hip3a-20261129",
+  "worktree": "C:\\llama-build\\automation\\w68",
+  "normal_build": {
+    "build_dir": "C:\\llama-build\\automation\\w68\\build-h3n",
+    "bin_dir": "C:\\llama-build\\automation\\w68\\build-h3n\\bin\\Release",
+    "manifest_sha256": "259EC11F5B4BE34218B6737A2B14F7A71DD2F83F5D04D66F79E42CDA88478824",
+    "ggml_hip_dll_sha256": "0011AA3B85DD62CD117A65789E00A1156B70388C312F88BBF5495CAEEFBB0D37",
+    "ggml_base_dll_sha256": "D653C5552EAAEB4682F157CC8FE3E8F1450BDF0121BD8977339BD1DDBE65DF5C",
+    "llama_cli_exe_sha256": "AEB4A42E8F35C8139A3845D6DEAE5E97FA2E5297819F5A073DB632ADC902D36D",
+    "hip_evox2_exports": [],
+    "ggml_cpu_dll_sha256": "39EEABF505C5F0BC7563AB4CA917A7E0AF4BCD543225A32284C501043E5D7F6B"
+  },
+  "test_build": {
+    "build_dir": "C:\\llama-build\\automation\\w68\\build-h3t",
+    "bin_dir": "C:\\llama-build\\automation\\w68\\build-h3t\\bin\\Release",
+    "manifest_sha256": "76B71BEE23C3A806AE51BD61A86460AECC5A2D1D009B4163BEBAA30D7C3EAC59",
+    "artifacts_sha256": {
+      "evox2-build.json": "76B71BEE23C3A806AE51BD61A86460AECC5A2D1D009B4163BEBAA30D7C3EAC59",
+      "llama-cli.exe": "81D753DE4B666C66C6B7BFAB6771660EA8D9C818E9CC04165FD40921FF84F9DE",
+      "llama-cli-impl.dll": "805D6247B732C9E8A3D315FC80F21AFE72B61D594D4679F6103213ED328F70B5",
+      "llama-bench.exe": "1F63AD93992FEDE981EBED44A4C77083BCB24044A7113531C8DC96949A1D55BA",
+      "llama-bench-impl.dll": "B62EF06C12D18D320396C44CD90310389A320A392A528DF9E606A8AC669CB43D",
+      "llama-server.exe": "85297B555375C75D91DF60DC0B8DF28047A58C5D06FEB89C7A65D31D466D8890",
+      "llama-server-impl.dll": "FBF4D6E482CB1B2AD6C15F54E8274846CA3E8DB41B51FBEAA909AC43A99D5223",
+      "llama.dll": "7185466A997F622078E6D5EF3944347995A9B0FF362605A76341EDC1023A3124",
+      "llama-common.dll": "F74F15B169C0399CD5586BE3ABB38D6A5C78ADDF1BD542B53DB289C64106D19D",
+      "mtmd.dll": "6F988A7CFE0422DDB91BDD054DD17E43FA93ACC1591678B77D5729E13A15B996",
+      "ggml.dll": "FA6DA67ECB35998CCAB61E3335360698490094344B7A1D1D6E3ACDEBB1579D7A",
+      "ggml-base.dll": "0FC593689DAF948D4AFC5B82062201532A836C4D996A55282F201288465F1AB6",
+      "ggml-cpu.dll": "C6E547A4ACDB78A81189F14E9BBBCC18657CD2D25D622361A0E1A817E66ED598",
+      "ggml-hip.dll": "43161AE14A5534BAA9227454E265824CEA37E276624B2E7C612D79FD34E5EBD9",
+      "ggml-rpc.dll": "6170D16A7318C4631CE3920A8CB921980B7A9EF0D4719B40C2E08A18CE2245EA",
+      "amd_comgr.dll": "213DB0BEDAA07027CE136BA1797299A2B0CFA2C6BB33584CE3861BE8BE067937",
+      "amdhip64_7.dll": "546FB3D6E2D2194A9526FB94EC2FD3AA5B92A48A7595F04EFECE80162047EF69",
+      "hipblas.dll": "343BD57671DC96D035FF0E7591ECCE926A102DF1D52B50025F4A41A45CDF9581",
+      "libhipblaslt.dll": "746FA2F7E037B3D03A0B904659BFC21BFBF0FE1A86F127564AC2DEE38B85442E",
+      "origami.dll": "F10A142EFC441E90F4BA116F2F901A9433899D0F74860C20B58BF4F1381E2B56",
+      "rocblas.dll": "8ECBE340D8052E5292A47B96F3C93C20767CED0032DB47851B792DA7039D1E0B",
+      "rocm_kpack.dll": "97B59CA4E7B5EDFCDA72D66C5B6643F557168B3C60091CF5C6FE9BB226597BF1",
+      "rocsolver.dll": "9EEDF3904E548F6B9B049ABB41728CE6DC25A3B26266A5E1E94AF55BE1E779BD",
+      "test-backend-ops.exe": "0989310B7635DAEC9F8B56D74D0DAD897CB907CC8DD42AE17C12B4E4CD056A48"
+    },
+    "hip_evox2_exports": [
+      "evox2_hip2a_case",
+      "evox2_hip2e_sched_case",
+      "evox2_hip3a_case"
+    ],
+    "base_fp3_exports": [
+      "rocmfpx_dequantize_row_fp3",
+      "rocmfpx_validate_row_data_fp3"
+    ]
+  },
+  "sources_sha256": {
+    "tools/evox2/hip2a/fixtures.py": [
+      "2d9ff8e25e132f903504fcc5240af5415393bac3963e0a531d4fd82c3751ac45",
+      "6f86ff53abc8c2c69d9b5a2d60e90540bb05c5854d92133898fb5fbb94f6f87e"
+    ],
+    "tools/evox2/hip2a/cases.inc": [
+      "4229a945bb3389acb26ed30c2526ed719dda06498afc1a25c8960c3da3533a8d",
+      "aa81e042cdc53cd3cb03cfe127ccaa2fd785c12c586ec7eeeef3a51a5260e497"
+    ],
+    "tools/evox2/hip2a/harness.cpp": [
+      "47d6afe9f7e0178c7d2b069a1eadcf7ed43d5220d121a597886348e45290507c",
+      "ce6d67ebe56d30b22241949b5b7d9f40f9a3ae726e604479887d845e1c6aea01"
+    ],
+    "tools/evox2/hip3a/fixtures.py": [
+      "d4bfbc7290fce4d3aa4559dda0ba797841c4c9b49eb6a1dc52271da30bf487d2"
+    ],
+    "tools/evox2/hip3a/cases.inc": [
+      "cf1bd52455dcaa2681b2da17ce7f327167d0ff36de8f5c7aac67149aa57ee74e"
+    ],
+    "tools/evox2/hip3a/harness.cpp": [
+      "0ec37e93e2c0ebf94bfb95d25a672858567425fa46e28d8d10134a2d3efecfd0",
+      "06cef7ae6bc1c09b1b25ce11515daa38159b8fc14e27c8815341ef9f022adeae"
+    ],
+    "ggml/src/ggml-hip/CMakeLists.txt": [
+      "457ec08fabad829ade518449c6b9a6e69b52958ff7a9268d766322a5cf338d4b",
+      "c63badf710d88e716f88db039e43e476b6a0c928c64a566830af3257fa409bcd"
+    ],
+    "tools/evox2/lib/Evox2.Common.psm1": [
+      "9bd42a69415cb17e59cc4b5f8005268f7586e98646074f040e697464c0871812",
+      "c312c7d51b124c6d00c998a4151a2c401305e00279eb543866d6e9754d93fe9f"
+    ],
+    "tools/evox2/lib/Evox2.RuntimeDependencies.psm1": [
+      "1af296d0ade1d0164cab77714734ec0c37b4416662e3d34900504ad51c335e2e",
+      "12ab69b1fc365427c3294c35fbe44e1b7d322ad6b2389069c7d5f325d67e24a0"
+    ],
+    "ggml/rocmfp4/rocmfp4.c": [
+      "60ba847093b4f96592ab36a27fc2f71e704db2b65cbc6fcccc1fcb939a4695b0",
+      "d07cf59c05a79871903a83f9b7ba8dbc05a7da462ec180a760f8a6980913cef8"
+    ]
+  },
+  "suites": {
+    "hip2": {
+      "order": [
+        "1",
+        "1-NC",
+        "2",
+        "2-C",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "9-Z",
+        "S-HC-CPU",
+        "S-HC-PIN-COPY",
+        "S-ID-PIN-COPY",
+        "S-HC-PIN-REJECT"
+      ],
+      "reference_sha256": {
+        "1": "d29a1e441ed6e8730a2bfeff0d79bdd63b3d438b1ec43a07b794fc4c4baae70a",
+        "1-NC": "d29a1e441ed6e8730a2bfeff0d79bdd63b3d438b1ec43a07b794fc4c4baae70a",
+        "2": "637b914bafc3774a6aa5d5c01b5b0d33c1ac7f796b021d9f66d88ad8be0e509f",
+        "2-C": "637b914bafc3774a6aa5d5c01b5b0d33c1ac7f796b021d9f66d88ad8be0e509f",
+        "5": "0978449fc6f46e694dcffa7841034c6a4d85da13766c20b55e37446f32597cbd",
+        "6": "f4077833acd24673fb09faba35108abd645aea44cada551ce354484abc18e8c1",
+        "7": "d3ab1c4678f9604738fc286adbe9ee181a9e0bd56f6a55e4fa8616f28d933c1e",
+        "8": "3a2a7133f050237f341b99e09a71fc42011d60c7d9baacdac9a325c759a86ecb",
+        "9": "9203115b655f0305deaad40823cf2920d8e33e3c2d6ef9ad9d45001ff9146414",
+        "9-Z": "738c079dff6c9b77a0891ac42db1cabcab933a672b14aed8ecfcf94c0e77bb40",
+        "S-HC-CPU": "f4077833acd24673fb09faba35108abd645aea44cada551ce354484abc18e8c1",
+        "S-HC-PIN-COPY": "f4077833acd24673fb09faba35108abd645aea44cada551ce354484abc18e8c1",
+        "S-ID-PIN-COPY": "3a2a7133f050237f341b99e09a71fc42011d60c7d9baacdac9a325c759a86ecb"
+      }
+    },
+    "hip3": {
+      "order": [
+        "3",
+        "3-X",
+        "4",
+        "4-V",
+        "S-FP3-ID-CPU",
+        "S-FP3-ID-PIN",
+        "N-FP3-META",
+        "N-FP3-BUF",
+        "S-FP3-PIN-REJECT"
+      ],
+      "reference_sha256": {
+        "3": "0693cf78b3b6fa966ecad22937900dbd21e390c00acba198f35d80cb9ebdc24a",
+        "3-X": "07fcc077e308a91928559cd1d834a26ec0d4de4053d0cb4db85cb2c1a8d86f26",
+        "4": "6e5a0a0fae91e6bcfe5744e327ecd6149b30aacb64a59132541e29a1b1f307df",
+        "4-V": "6e5a0a0fae91e6bcfe5744e327ecd6149b30aacb64a59132541e29a1b1f307df",
+        "S-FP3-ID-CPU": "6e5a0a0fae91e6bcfe5744e327ecd6149b30aacb64a59132541e29a1b1f307df",
+        "S-FP3-ID-PIN": "6e5a0a0fae91e6bcfe5744e327ecd6149b30aacb64a59132541e29a1b1f307df"
+      }
+    }
+  },
+  "hip2_catalog_rows_sha256": "5d5a2e08ae7eed50a6d6cb52013a4ce0e92c6c51cfa94088690039cb990258a6",
+  "toolchain": {
+    "vs": "VS2022 17.0 x64/x64",
+    "msvc": "14.44.35229.0",
+    "cmake": "3.31.6-msvc6",
+    "ninja": "1.12.1",
+    "rocm_sdk": "TheRock 10.0.0",
+    "clang": "AMD clang 23.0.0git",
+    "amdgpu_targets": "gfx1151"
+  },
+  "runtime_details": {
+    "RuntimePolicy": {
+      "Mode": "TheRockUnified",
+      "EffectiveFrom": "2026-10-21",
+      "ExpectedSdkVersion": "10.0.0",
+      "ObservedSdkVersion": "10.0.0",
+      "SourceBin": "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel\\bin",
+      "AmdGpuTarget": "gfx1151",
+      "StagingPerformed": true,
+      "Verification": "DllAndRuntimeDataHashesVerified",
+      "HistoricalNote": "ROCm builds produced before 2026-10-21 by this script staged only HIP core DLLs; Windows PATH could therefore supply the BLAS stack from another ROCm/HIP installation (observed from C:\\Program Files\\AMD\\ROCm\\7.2\\bin on the b11521 investigation build).",
+      "CurrentNote": "With runtime staging enabled, copy the complete TheRock HIP/BLAS DLL closure plus rocBLAS and hipBLASLt architecture data beside the executables."
+    },
+    "RuntimeDataTrees": [
+      {
+        "Name": "rocblas",
+        "Target": "gfx1151",
+        "Source": {
+          "Path": "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel\\bin\\rocblas",
+          "FileCount": 150,
+          "TotalBytes": 16956915,
+          "DigestSha256": "3a6de928ed5ec7c2c7eac5cd98d1fa5e872c20643a81488bdfc755f9a94e11b3"
+        },
+        "Destination": {
+          "Path": "C:\\llama-build\\automation\\w68\\build-h3t\\bin\\Release\\rocblas",
+          "FileCount": 150,
+          "TotalBytes": 16956915,
+          "DigestSha256": "3a6de928ed5ec7c2c7eac5cd98d1fa5e872c20643a81488bdfc755f9a94e11b3"
+        },
+        "TargetDataPath": "C:\\llama-build\\automation\\w68\\build-h3t\\bin\\Release\\rocblas\\library\\gfx1151"
+      },
+      {
+        "Name": "hipblaslt",
+        "Target": "gfx1151",
+        "Source": {
+          "Path": "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel\\bin\\hipblaslt",
+          "FileCount": 100,
+          "TotalBytes": 13057062,
+          "DigestSha256": "0a9dd8a70063551cbc7e358599165fd8c007af8e458e4554ea858ae8ff5a759d"
+        },
+        "Destination": {
+          "Path": "C:\\llama-build\\automation\\w68\\build-h3t\\bin\\Release\\hipblaslt",
+          "FileCount": 100,
+          "TotalBytes": 13057062,
+          "DigestSha256": "0a9dd8a70063551cbc7e358599165fd8c007af8e458e4554ea858ae8ff5a759d"
+        },
+        "TargetDataPath": "C:\\llama-build\\automation\\w68\\build-h3t\\bin\\Release\\hipblaslt\\library\\gfx1151"
+      }
+    ],
+    "RuntimeDependenciesDataTrees": [
+      {
+        "Name": "rocblas",
+        "Sha256": "3a6de928ed5ec7c2c7eac5cd98d1fa5e872c20643a81488bdfc755f9a94e11b3",
+        "Target": "gfx1151"
+      },
+      {
+        "Name": "hipblaslt",
+        "Sha256": "0a9dd8a70063551cbc7e358599165fd8c007af8e458e4554ea858ae8ff5a759d",
+        "Target": "gfx1151"
+      }
+    ]
+  },
+  "libomp_sha256": "4a20c1e5c115c29771a12324513eb109badac72180f79481527ad79d996ffb33",
+  "python_exe": "C:\\Python314\\python.exe",
+  "python_version": "Python 3.14.9",
+  "python_sha256": "e67f33a86fc64a07798a136af126f38a8e0d3c0a25787c635fb1678c2b66b12a",
+  "remote_log_root": "C:\\llama-build\\_logs\\codex",
+  "retired_hip_dll_sha256": "8143A5EBDC9F9E3AD00E5B46B87316F37D45755462BCD891E1244F4685A86082",
+  "uma_gb_operator_confirmation": 96,
+  "live_pre_audit": [
+    "w68 HEAD/branch/status and GitHub refs",
+    "build binaries and Windows checkout hashes",
+    "PE exports, runtime closure, CMake and device enumeration",
+    "interpreter identity and catalog/reference outputs",
+    "boot, event cursors, P-MODE, memory, WDDM and residual processes"
+  ],
+  "historical_pins_sha256": {
+    "tools/evox2/experiments/hip2e4/run_hip2e4_suite.py": "174e37ee58b2a1d30c3246a45cc21349956bf317798fe40baa7db559f6a68a12",
+    "tools/evox2/experiments/hip3d/run_hip3d_suite.py": "7c30403e85d921c41e833f2236c5bd937de4cb3e129e441ffffe776350b44cc6",
+    "tools/evox2/experiments/hip2e4/test_run_hip2e4_suite.py": "4c9bdf3c7c2ee30524ed1f1fb03f4c474f5c0c1e456fbe646fd22971aecc4a2c",
+    "tools/evox2/experiments/hip3d/test_run_hip3d_suite.py": "6e9d10b8186049ee6ea9484fd515573906a07102f31aff9d63ca52ece32c1bca",
+    "tools/evox2/experiments/hip3d/hip3d-handoff-20261129.json": "001434e66865ff1064bdc11b43bdcd3e083361b115ce1f9e875e689285dbf253"
+  }
+}

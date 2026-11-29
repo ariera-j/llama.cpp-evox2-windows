@@ -1,0 +1,81 @@
+{
+    "CaseId":  "N-FP3-BUF",
+    "Pid":  11132,
+    "ProcessStartUtc":  "2026-11-29T10:34:41.9242362Z",
+    "StartUtc":  "2026-11-29T10:34:41.9142571Z",
+    "EndUtc":  "2026-11-29T10:34:42.1966892Z",
+    "ElapsedSeconds":  0.2707136,
+    "TimedOut":  false,
+    "Unconfirmed":  false,
+    "ExitCode":  0,
+    "MonitorError":  null,
+    "Command":  "C:\\Python314\\python.exe -I -B -X utf8 \"C:\\llama-build\\automation\\w68\\tools\\evox2\\hip3a\\fixtures.py\" gpu --case N-FP3-BUF --dll \"C:\\llama-build\\automation\\w68\\build-h3t\\bin\\Release\\ggml-hip.dll\"",
+    "PythonExe":  "C:\\Python314\\python.exe",
+    "PythonSha256":  "e67f33a86fc64a07798a136af126f38a8e0d3c0a25787c635fb1678c2b66b12a",
+    "GpuEnv":  {
+                   "GGML_CUDA_ENABLE_UNIFIED_MEMORY":  null,
+                   "GGML_CUDA_NO_PINNED":  null,
+                   "GGML_CUDA_NO_VMM":  null,
+                   "HIP_VISIBLE_DEVICES":  null,
+                   "ROCR_VISIBLE_DEVICES":  null,
+                   "CUDA_VISIBLE_DEVICES":  null,
+                   "GPU_DEVICE_ORDINAL":  null,
+                   "HSA_OVERRIDE_GFX_VERSION":  null,
+                   "HIP_LAUNCH_BLOCKING":  null,
+                   "AMD_SERIALIZE_COPY":  null,
+                   "GGML_CUDA_CUBLAS_COMPUTE_TYPE":  null,
+                   "GGML_CUDA_DEVICES":  null,
+                   "GGML_BACKEND_PATH":  null,
+                   "GGML_CUDA_REGISTER_HOST":  null,
+                   "GGML_CUDA_DISABLE_FUSION":  null
+               },
+    "Pre":  {
+                "Mem":  {
+                            "PhysAvailGiB":  24.880107879638672,
+                            "CommitGiB":  9.05645751953125,
+                            "CommitLimGiB":  127.64728164672852
+                        },
+                "Wddm":  {
+                             "DedicatedGiB":  0.42134475708007813,
+                             "SharedGiB":  0.065036773681640625
+                         },
+                "PMode":  "Performance",
+                "BootUtc":  "2026-11-28T02:39:40.0575102Z",
+                "SysId":  70284,
+                "AppId":  45182
+            },
+    "DuringSamples":  [
+
+                      ],
+    "DuringSampleErrors":  [
+
+                           ],
+    "DuringPeakNote":  "unmeasured (no in-process sample)",
+    "Post":  {
+                 "Mem":  {
+                             "PhysAvailGiB":  24.962429046630859,
+                             "CommitGiB":  8.9959640502929688,
+                             "CommitLimGiB":  127.64728164672852
+                         },
+                 "Wddm":  {
+                              "DedicatedGiB":  0.42134475708007813,
+                              "SharedGiB":  0.065036773681640625
+                          },
+                 "PMode":  "Performance",
+                 "BootUtc":  "2026-11-28T02:39:40.0575102Z",
+                 "SysId":  70284,
+                 "AppId":  45182,
+                 "SysErrors":  [
+
+                               ],
+                 "AppErrors":  [
+
+                               ],
+                 "CommitDeltaGiB":  -0.06049346923828125,
+                 "DedicatedDeltaGiB":  0,
+                 "ResidualCount":  0
+             },
+    "Stdout":  "N-FP3-BUF BUFFERS 160 3 73 1 3 3\r\nPASS N-FP3-BUF allocation-only\r\n",
+    "Stderr":  "ggml_cuda_init: found 1 ROCm devices (Total VRAM: 110456 MiB):\n  Device 0: AMD Radeon(TM) 8060S Graphics, gfx1151 (0x1151), VMM: no, Wave Size: 32, VRAM: 110456 MiB\nFP3_REJECT N-FP3-BUF kind=buffers probe=ROCm0 hip_op=0 compute=0 ops=0 kernels=0\n",
+    "LogStem":  "C:\\llama-build\\_logs\\codex\\hip-i1-c45b58c8249149d2bf7a59961d8ca3c4-hip3-N-FP3-BUF"
+}

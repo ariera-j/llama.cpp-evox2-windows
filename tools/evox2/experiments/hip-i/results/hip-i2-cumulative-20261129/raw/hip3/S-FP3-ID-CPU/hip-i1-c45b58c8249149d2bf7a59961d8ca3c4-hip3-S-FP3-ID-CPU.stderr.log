@@ -1,0 +1,4 @@
+load_backend: loaded CPU backend from C:\llama-build\automation\w68\build-h3t\bin\Release\ggml-cpu.dll
+ggml_cuda_init: found 1 ROCm devices (Total VRAM: 110456 MiB):
+  Device 0: AMD Radeon(TM) 8060S Graphics, gfx1151 (0x1151), VMM: no, Wave Size: 32, VRAM: 110456 MiB
+FP3_ROUTE S-FP3-ID-CPU backend=ROCm0 weight=ROCm0 index=CPU->ROCm0 dst=ROCm0 split_copy=1 weight_offset=73 index_offset=12 index_span=12 compute=1 ops=1 kernels=1

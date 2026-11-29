@@ -1,0 +1,15 @@
+{
+    "CaseId":  "S-HC-PIN-COPY",
+    "Pid":  5836,
+    "ProcessStartUtc":  "2026-11-29T10:32:54.2685958Z",
+    "StartedUtc":  "2026-11-29T10:32:54.2585166Z",
+    "EndedUtc":  "2026-11-29T10:32:54.6999021Z",
+    "Status":  "Completed",
+    "ElapsedSeconds":  0.42559569999999997,
+    "TimedOut":  false,
+    "Unconfirmed":  false,
+    "ExitCode":  0,
+    "MonitorError":  null,
+    "Command":  "C:\\Python314\\python.exe -I -B -X utf8 \"C:\\llama-build\\automation\\w68\\tools\\evox2\\hip2a\\fixtures.py\" gpu --case S-HC-PIN-COPY --dll \"C:\\llama-build\\automation\\w68\\build-h3t\\bin\\Release\\ggml-hip.dll\"",
+    "LogStem":  "C:\\llama-build\\_logs\\codex\\hip-i1-c45b58c8249149d2bf7a59961d8ca3c4-hip2-S-HC-PIN-COPY"
+}

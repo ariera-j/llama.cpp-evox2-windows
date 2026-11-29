@@ -1,0 +1,15 @@
+{
+    "CaseId":  "N-FP3-META",
+    "Pid":  7616,
+    "ProcessStartUtc":  "2026-11-29T10:34:31.7005762Z",
+    "StartedUtc":  "2026-11-29T10:34:31.6908993Z",
+    "EndedUtc":  "2026-11-29T10:34:31.8386728Z",
+    "Status":  "Completed",
+    "ElapsedSeconds":  0.1327576,
+    "TimedOut":  false,
+    "Unconfirmed":  false,
+    "ExitCode":  0,
+    "MonitorError":  null,
+    "Command":  "C:\\Python314\\python.exe -I -B -X utf8 \"C:\\llama-build\\automation\\w68\\tools\\evox2\\hip3a\\fixtures.py\" gpu --case N-FP3-META --dll \"C:\\llama-build\\automation\\w68\\build-h3t\\bin\\Release\\ggml-hip.dll\"",
+    "LogStem":  "C:\\llama-build\\_logs\\codex\\hip-i1-c45b58c8249149d2bf7a59961d8ca3c4-hip3-N-FP3-META"
+}

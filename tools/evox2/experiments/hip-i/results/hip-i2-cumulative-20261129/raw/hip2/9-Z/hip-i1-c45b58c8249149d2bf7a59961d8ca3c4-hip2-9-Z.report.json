@@ -1,0 +1,81 @@
+{
+    "CaseId":  "9-Z",
+    "Pid":  14908,
+    "ProcessStartUtc":  "2026-11-29T10:32:31.7278530Z",
+    "StartUtc":  "2026-11-29T10:32:31.7163795Z",
+    "EndUtc":  "2026-11-29T10:32:32.0058007Z",
+    "ElapsedSeconds":  0.2767947,
+    "TimedOut":  false,
+    "Unconfirmed":  false,
+    "ExitCode":  0,
+    "MonitorError":  null,
+    "Command":  "C:\\Python314\\python.exe -I -B -X utf8 \"C:\\llama-build\\automation\\w68\\tools\\evox2\\hip2a\\fixtures.py\" gpu --case 9-Z --dll \"C:\\llama-build\\automation\\w68\\build-h3t\\bin\\Release\\ggml-hip.dll\"",
+    "PythonExe":  "C:\\Python314\\python.exe",
+    "PythonSha256":  "e67f33a86fc64a07798a136af126f38a8e0d3c0a25787c635fb1678c2b66b12a",
+    "GpuEnv":  {
+                   "GGML_CUDA_ENABLE_UNIFIED_MEMORY":  null,
+                   "GGML_CUDA_NO_PINNED":  null,
+                   "GGML_CUDA_NO_VMM":  null,
+                   "HIP_VISIBLE_DEVICES":  null,
+                   "ROCR_VISIBLE_DEVICES":  null,
+                   "CUDA_VISIBLE_DEVICES":  null,
+                   "GPU_DEVICE_ORDINAL":  null,
+                   "HSA_OVERRIDE_GFX_VERSION":  null,
+                   "HIP_LAUNCH_BLOCKING":  null,
+                   "AMD_SERIALIZE_COPY":  null,
+                   "GGML_CUDA_CUBLAS_COMPUTE_TYPE":  null,
+                   "GGML_CUDA_DEVICES":  null,
+                   "GGML_BACKEND_PATH":  null,
+                   "GGML_CUDA_REGISTER_HOST":  null,
+                   "GGML_CUDA_DISABLE_FUSION":  null
+               },
+    "Pre":  {
+                "Mem":  {
+                            "PhysAvailGiB":  24.881332397460938,
+                            "CommitGiB":  9.0557289123535156,
+                            "CommitLimGiB":  127.64728164672852
+                        },
+                "Wddm":  {
+                             "DedicatedGiB":  0.42134475708007813,
+                             "SharedGiB":  0.065036773681640625
+                         },
+                "PMode":  "Performance",
+                "BootUtc":  "2026-11-28T02:39:40.0575102Z",
+                "SysId":  70284,
+                "AppId":  45182
+            },
+    "DuringSamples":  [
+
+                      ],
+    "DuringSampleErrors":  [
+
+                           ],
+    "DuringPeakNote":  "unmeasured (no in-process sample)",
+    "Post":  {
+                 "Mem":  {
+                             "PhysAvailGiB":  24.975021362304688,
+                             "CommitGiB":  8.9811363220214844,
+                             "CommitLimGiB":  127.64728164672852
+                         },
+                 "Wddm":  {
+                              "DedicatedGiB":  0.42134475708007813,
+                              "SharedGiB":  0.065036773681640625
+                          },
+                 "PMode":  "Performance",
+                 "BootUtc":  "2026-11-28T02:39:40.0575102Z",
+                 "SysId":  70284,
+                 "AppId":  45182,
+                 "SysErrors":  [
+
+                               ],
+                 "AppErrors":  [
+
+                               ],
+                 "CommitDeltaGiB":  -0.07459259033203125,
+                 "DedicatedDeltaGiB":  0,
+                 "ResidualCount":  0
+             },
+    "Stdout":  "9-Z MM_ID 640 7 3 5 2 1 1 3 2 4 0\r\nPASS 9-Z reference SHA256 738c079dff6c9b77a0891ac42db1cabcab933a672b14aed8ecfcf94c0e77bb40\r\n",
+    "Stderr":  "ggml_cuda_init: found 1 ROCm devices (Total VRAM: 110456 MiB):\n  Device 0: AMD Radeon(TM) 8060S Graphics, gfx1151 (0x1151), VMM: no, Wave Size: 32, VRAM: 110456 MiB\n",
+    "LogStem":  "C:\\llama-build\\_logs\\codex\\hip-i1-c45b58c8249149d2bf7a59961d8ca3c4-hip2-9-Z"
+}
