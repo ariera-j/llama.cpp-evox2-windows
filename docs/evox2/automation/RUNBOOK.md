@@ -105,3 +105,34 @@ GPU メモリ値は CLI 終了時の内訳で、ピーク値は未計測。ADLX 
 5. SSH 切断、異常終了、新規重大イベント、持続的な回復不良、P-MODE の変化があれば後続セルを送らず、ログを保存して報告する。自動再試行・再接続・再起動を行わない。1接続で送るのは1セルなので切断時に実機側が次のセルを起動することはない。
 
 標準 Matrix は実行順、絞り込み、結果・残留 PID 記録、`-StopOnError`、任意の `SafetyGate` による開始／終了の確認を提供する。SSH の監督、複数の単独呼び出しに共通の回復基準、イベントカーソルによる監査、後続セルの開始条件は作業3-4の ThinkPad 側の手順。標準 Matrix 単体で SSH 切断や Windows の重大イベントを監査する機能はない。 [作業3-4の実行記録](BENCHMARK-MATRIX-ROUNDS-B12651.md#event-log-readers-追加後の再開)
+
+## Controller で作成したコミットの EVO-X2 経由 push
+
+2026-11-29のHIP-3F-1で成功した方式。ThinkPadのGitHub書込み認証は新設しない。[運用ルール](AGENT-RULES.md)に従い、今回の転送・pushが許可範囲であることを確認する。次は手順の例であり、SHA、ref、パスは作業ごとに固定して確認する。固定済み検証用ツールの過去SHAは書き換えない。
+
+1. controllerの専用cloneでHEAD・親・clean状態・変更パス・Git blob・必要な原ログの生バイトSHA-256を照合する。GitHubの対象refが想定した更新前SHAでなければ停止する。公開対象に認証情報や公開不適切な情報を含めない。
+2. controllerで増分bundleを作成する。HIP-3F-1では以下のコマンドで作成した（実績の固定SHAを例示）。一時出力名は未使用であることを確認する。
+
+   ```bash
+   git bundle create hip3f-20261129.bundle refs/heads/main ^bed600b820ab6b14ba074a3e876985b8993fc3ae
+   git bundle list-heads hip3f-20261129.bundle
+   git bundle verify hip3f-20261129.bundle
+   sha256sum hip3f-20261129.bundle
+   ```
+
+   前提コミットが転送先に存在することを確認する。shallow cloneの制約等で作れない場合は停止し、別方式への切替は運用者判断とする。
+3. 既存SSH/SCP設定で、許可された一意の一時領域（例：`C:\\llama-build\\_logs\\codex`）へ転送する。EVO-X2でGet-FileHash -Algorithm SHA256により生バイトを照合する。既存認証済みcloneのorigin、対象リポジトリ、前提コミット、対象ref、作業ツリーを確認する。認証情報そのものを取得・表示しない。
+4. EVO-X2の認証済みcloneで `git bundle verify <bundle>` を実行し、未使用の一時refに取り込む（例：`git fetch <bundle> refs/heads/main:refs/hip3f/staging-main`）。一時ref、取り込みコミット、親、差分、変更範囲とGitHub側refを確認する。既存worktreeのcheckout・merge・resetは不要。Windows PowerShellからは引用符と終了コードの扱いを明示し、各Gitコマンドの終了コードを直後に検査する。外側SSHの終了コード0だけでは成功判定しない。複雑なワンライナーを避け、事前レビュー済みの限定スクリプトを利用できる。
+5. 照合が成功した場合のみ、EVO-X2の既存認証で通常のfast-forward pushを行う。今回の実績は次のコマンド。force push禁止。対象refの競合や認証失敗時は停止する。
+
+   ```text
+   git push origin 049e3a6247701c4b4f5e87c483c0a1b9d9e96b2a:refs/heads/main
+   ```
+
+6. push後にGitHubの対象ref、親、対象全ファイルのblob、必要な生バイトSHA-256、保護対象ref・worktreeの未変更を確認する。Git blob照合と実ファイルのSHA-256照合は区別する。原ログをテキスト変換で再保存しない。成功確認後、許可範囲内で今回作成した一時refと転送用bundleのみ片付ける。失敗時の証拠とcontroller原本は保全する。
+
+### HIP-3F-1 実績
+
+- 親 `bed600b820ab6b14ba074a3e876985b8993fc3ae` → [049e3a6247701c4b4f5e87c483c0a1b9d9e96b2a](https://github.com/ariera-j/llama.cpp-evox2-windows/commit/049e3a6247701c4b4f5e87c483c0a1b9d9e96b2a)、50ファイル。
+- bundle約61.81 KiB、SHA-256 `e14bc01586d7f98271283b38a81abd23d31599494b33510070a16af598d9bc6b`、転送前後一致、bundle verify成功。push後に一時ref・実機側bundleを削除したとの報告。
+- GitHubから取得し直した50/50 blob、固定7ファイルのSHA-256、36/36原ログの生バイトを照合。製品・実験ブランチ、既存worktreeを変更せず完了したとの報告。[エージェント評価](../AI-AGENT-EVALUATION-20261127.md)参照。
