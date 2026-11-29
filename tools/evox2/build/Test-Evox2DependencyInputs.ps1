@@ -3,6 +3,7 @@ Prerequisites for HIP-2C-1A audit exception tests:
 - Local repository object store must contain commits:
   - f5e6915c28f10330885fcb9243a93ae98d3115ab (pinned b12651 audit baseline)
   - f19d5c75f68ae25bbd5a95b223e67d816c97e2fc (reviewed HIP-2 implementation)
+  - dfc49b218c97d978256507f23acf8c9f8032a5b2 (reviewed HIP-3B-1 implementation)
 - No network access or external downloads are performed; objects are borrowed read-only via alternates.
 #>
 [CmdletBinding()]
@@ -13,6 +14,7 @@ $module = Import-Module (Join-Path $PSScriptRoot 'Evox2.DependencyCache.psm1') -
 $sourceRepo = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..\..\..')).Path
 $repo = Join-Path ([IO.Path]::GetTempPath()) ('evox2-audit-' + [Guid]::NewGuid().ToString('N'))
 $hipRepo = Join-Path ([IO.Path]::GetTempPath()) ('evox2-audit-hip-' + [Guid]::NewGuid().ToString('N'))
+$hip3Repo = Join-Path ([IO.Path]::GetTempPath()) ('evox2-audit-hip3-' + [Guid]::NewGuid().ToString('N'))
 
 function Invoke-FixtureGit {
     param(
@@ -58,6 +60,7 @@ function Assert-Audit {
 
 [IO.Directory]::CreateDirectory($repo) | Out-Null
 [IO.Directory]::CreateDirectory($hipRepo) | Out-Null
+[IO.Directory]::CreateDirectory($hip3Repo) | Out-Null
 try {
     $null = Invoke-FixtureGit $repo @('init', '--quiet')
     Set-FixtureFile $repo '.gitignore' '/cmake/FindExample.cmake'
@@ -152,11 +155,69 @@ try {
     Remove-Item -LiteralPath $hipCmakePath
     Assert-Audit @('ggml/src/ggml-hip/CMakeLists.txt: CMake configuration') -TargetRepo $hipRepo -Base $auditBaseline
 
+    # HIP-3C-1A exception tests using local Git objects in an isolated temporary repository
+    $reviewedHip3Commit = 'dfc49b218c97d978256507f23acf8c9f8032a5b2'
+    $null = Invoke-FixtureGit $sourceRepo @('rev-parse', '--verify', "$reviewedHip3Commit^{commit}")
+
+    $null = Invoke-FixtureGit $hip3Repo @('init', '--quiet')
+    $alternates3Path = Join-Path $hip3Repo '.git\objects\info\alternates'
+    [IO.Directory]::CreateDirectory((Split-Path -Parent $alternates3Path)) | Out-Null
+    [IO.File]::WriteAllText($alternates3Path, $objectsDir + "`n", [Text.UTF8Encoding]::new($false))
+
+    $null = Invoke-FixtureGit $hip3Repo @('sparse-checkout', 'init', '--no-cone')
+    $null = Invoke-FixtureGit $hip3Repo @('sparse-checkout', 'set', '/CMakeLists.txt', '/ggml/src/ggml-hip/CMakeLists.txt')
+    $null = Invoke-FixtureGit $hip3Repo @('checkout', '--quiet', '--force', $auditBaseline)
+    $null = Invoke-FixtureGit $hip3Repo @('checkout', '--quiet', $reviewedHip3Commit, '--', 'ggml/src/ggml-hip/CMakeLists.txt')
+    $null = Invoke-FixtureGit $hip3Repo @('reset', '--quiet', $auditBaseline, '--', 'ggml/src/ggml-hip/CMakeLists.txt')
+
+    $actualHip3Blob = (Invoke-FixtureGit $hip3Repo @('hash-object', '--path=ggml/src/ggml-hip/CMakeLists.txt', '--', 'ggml/src/ggml-hip/CMakeLists.txt')).Trim()
+    if ($actualHip3Blob -cne 'aa9d2956cee703af4e7821532a1055f396b3d0ff') {
+        throw "Unexpected reviewed HIP-3 CMake blob: $actualHip3Blob"
+    }
+
+    # Production 2-argument call allows the exact reviewed HIP-3 blob under the pinned audit baseline
+    Assert-Audit -TargetRepo $hip3Repo -Base $auditBaseline
+
+    # Coexisting unreviewed CMake change must be rejected
+    $rootCmake3 = Join-Path $hip3Repo 'CMakeLists.txt'
+    $origRootCmake3 = [IO.File]::ReadAllText($rootCmake3)
+    [IO.File]::WriteAllText($rootCmake3, $origRootCmake3 + "`n# unreviewed change`n")
+    Assert-Audit @('CMakeLists.txt: CMake configuration') -TargetRepo $hip3Repo -Base $auditBaseline
+    [IO.File]::WriteAllText($rootCmake3, $origRootCmake3)
+    Assert-Audit -TargetRepo $hip3Repo -Base $auditBaseline
+
+    # Different audit baseline SHA must NOT apply the exception
+    $null = Invoke-FixtureGit $hip3Repo @('checkout', '--quiet', '-b', 'other-baseline')
+    $null = Invoke-FixtureGit $hip3Repo @('-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', '-c', 'commit.gpgsign=false', 'commit', '--quiet', '--allow-empty', '-m', 'other-baseline')
+    $otherBaseline3 = (Invoke-FixtureGit $hip3Repo @('rev-parse', 'HEAD')).Trim()
+    Assert-Audit @('ggml/src/ggml-hip/CMakeLists.txt: CMake configuration') -TargetRepo $hip3Repo -Base $otherBaseline3
+
+    # Adding 1 line or modifying content in ggml/src/ggml-hip/CMakeLists.txt must be rejected
+    $hip3CmakePath = Join-Path $hip3Repo 'ggml/src/ggml-hip/CMakeLists.txt'
+    $origHip3Cmake = [IO.File]::ReadAllText($hip3CmakePath)
+    [IO.File]::AppendAllText($hip3CmakePath, "# extra line`n")
+    Assert-Audit @('ggml/src/ggml-hip/CMakeLists.txt: CMake configuration') -TargetRepo $hip3Repo -Base $auditBaseline
+    [IO.File]::WriteAllText($hip3CmakePath, $origHip3Cmake.Replace('hip3a/harness.cpp', 'hip3a/harness_mod.cpp'))
+    Assert-Audit @('ggml/src/ggml-hip/CMakeLists.txt: CMake configuration') -TargetRepo $hip3Repo -Base $auditBaseline
+
+    # Untracked ggml/src/ggml-hip/CMakeLists.txt with the exact reviewed blob must be rejected
+    $null = Invoke-FixtureGit $hip3Repo @('checkout', '--quiet', $reviewedHip3Commit, '--', 'ggml/src/ggml-hip/CMakeLists.txt')
+    $null = Invoke-FixtureGit $hip3Repo @('rm', '--cached', '--quiet', 'ggml/src/ggml-hip/CMakeLists.txt')
+    Assert-Audit @('ggml/src/ggml-hip/CMakeLists.txt: CMake configuration') -TargetRepo $hip3Repo -Base $auditBaseline
+    $null = Invoke-FixtureGit $hip3Repo @('-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', '-c', 'commit.gpgsign=false', 'commit', '--quiet', '-m', 'untracked-hip3')
+    $untrackedHip3Base = (Invoke-FixtureGit $hip3Repo @('rev-parse', 'HEAD')).Trim()
+    Assert-Audit @('ggml/src/ggml-hip/CMakeLists.txt: CMake configuration') -TargetRepo $hip3Repo -Base $untrackedHip3Base
+
+    # Deleting ggml/src/ggml-hip/CMakeLists.txt must be rejected
+    Remove-Item -LiteralPath $hip3CmakePath
+    Assert-Audit @('ggml/src/ggml-hip/CMakeLists.txt: CMake configuration') -TargetRepo $hip3Repo -Base $auditBaseline
+
     Write-Host 'Dependency audit tests passed.'
 } finally {
     Remove-Item -LiteralPath $repo -Recurse -Force -ErrorAction SilentlyContinue
     Remove-Item -LiteralPath $hipRepo -Recurse -Force -ErrorAction SilentlyContinue
+    Remove-Item -LiteralPath $hip3Repo -Recurse -Force -ErrorAction SilentlyContinue
 }
-if ((Test-Path -LiteralPath $repo) -or (Test-Path -LiteralPath $hipRepo)) {
+if ((Test-Path -LiteralPath $repo) -or (Test-Path -LiteralPath $hipRepo) -or (Test-Path -LiteralPath $hip3Repo)) {
     throw 'Temporary test repository was not cleaned up.'
 }
