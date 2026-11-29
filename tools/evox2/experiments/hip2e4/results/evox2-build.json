@@ -1,0 +1,1312 @@
+{
+    "SchemaVersion":  1,
+    "GeneratedAt":  "2026-11-29T11:11:12.7186942+09:00",
+    "GeneratedBy":  "tools/evox2/build/Build-ROCm.ps1",
+    "Backend":  "ROCm",
+    "Configuration":  "Release",
+    "BuildDirectory":  "C:\\llama-build\\automation\\w65\\build-h2e4",
+    "BinaryDirectory":  "C:\\llama-build\\automation\\w65\\build-h2e4\\bin\\Release",
+    "Source":  {
+                   "RepoRoot":  "C:\\llama-build\\automation\\w65",
+                   "Commit":  "04962bb45a0a933245404ae76311e7e4ee11e67d",
+                   "ShortCommit":  "04962bb45a",
+                   "Branch":  "(detached)",
+                   "Dirty":  false,
+                   "DirtyFingerprint":  null,
+                   "RemoteOrigin":  "git@github-evox2-windows:ariera-j/llama.cpp-evox2-windows.git",
+                   "StatusPorcelain":  {
+
+                                       }
+               },
+    "BuildSource":  {
+                        "RepoRoot":  "C:\\llama-build\\automation\\w65",
+                        "Commit":  "04962bb45a0a933245404ae76311e7e4ee11e67d",
+                        "ShortCommit":  "04962bb45a",
+                        "Branch":  "(detached)",
+                        "Dirty":  false,
+                        "DirtyFingerprint":  null,
+                        "RemoteOrigin":  "git@github-evox2-windows:ariera-j/llama.cpp-evox2-windows.git",
+                        "StatusPorcelain":  {
+
+                                            }
+                    },
+    "BuildIdentity":  {
+                          "Status":  "Verified",
+                          "Reason":  "Source stable during build; embedded commit matches."
+                      },
+    "ExecutableIdentity":  {
+                               "Path":  "C:\\llama-build\\automation\\w65\\build-h2e4\\bin\\Release\\llama-cli.exe",
+                               "Name":  "llama-cli.exe",
+                               "Directory":  "C:\\llama-build\\automation\\w65\\build-h2e4\\bin\\Release",
+                               "Sha256":  "f351bea9abfe81652cc037b3fda7d1c9afd214c9a4648d638fb19b97d0fbc62c",
+                               "LengthBytes":  10240,
+                               "Version":  "1.0.0-dev",
+                               "BuildNumber":  12702,
+                               "Commit":  "04962bb45",
+                               "Compiler":  "Clang 23.0.0",
+                               "VersionExitCode":  0,
+                               "VersionText":  "version: 1.0.0-dev (build 12702, commit 04962bb45)\r\nbuilt with Clang 23.0.0 for Windows AMD64"
+                           },
+    "DeviceIdentity":  {
+                           "BackendDetected":  "ROCm",
+                           "Devices":  [
+                                           {
+                                               "Id":  "ROCm0",
+                                               "Backend":  "ROCm",
+                                               "Name":  "AMD Radeon(TM) 8060S Graphics",
+                                               "TotalMiB":  110456,
+                                               "FreeMiB":  110301,
+                                               "RawLine":  "ROCm0: AMD Radeon(TM) 8060S Graphics (110456 MiB, 110301 MiB free)"
+                                           }
+                                       ],
+                           "ExitCode":  0,
+                           "RawText":  "Available devices:\r\n  ROCm0: AMD Radeon(TM) 8060S Graphics (110456 MiB, 110301 MiB free)"
+                       },
+    "Configure":  {
+                      "Executed":  false,
+                      "Generator":  "Ninja Multi-Config",
+                      "Arguments":  [
+                                        "-S",
+                                        "C:\\llama-build\\automation\\w65",
+                                        "-B",
+                                        "C:\\llama-build\\automation\\w65\\build-h2e4",
+                                        "-G",
+                                        "Ninja Multi-Config",
+                                        "-DCMAKE_PREFIX_PATH=C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel",
+                                        "-DGGML_BACKEND_DL=ON",
+                                        "-DGGML_NATIVE=OFF",
+                                        "-DGGML_HIP=ON",
+                                        "-DCMAKE_C_COMPILER=C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel\\lib\\llvm\\bin\\clang.exe",
+                                        "-DCMAKE_CXX_COMPILER=C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel\\lib\\llvm\\bin\\clang++.exe",
+                                        "-DCMAKE_C_FLAGS=-Wno-error=incompatible-pointer-types",
+                                        "-DCMAKE_HIP_COMPILER=C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel\\lib\\llvm\\bin\\clang.exe",
+                                        "-DHIP_PATH=C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel",
+                                        "-DAMDGPU_TARGETS=gfx1151",
+                                        "-DLLAMA_BUILD_BORINGSSL=ON",
+                                        "-DLLAMA_BUILD_EXAMPLES=OFF",
+                                        "-DLLAMA_BUILD_TESTS=ON",
+                                        "-DLLAMA_BUILD_TOOLS=ON",
+                                        "-DLLAMA_BUILD_SERVER=ON",
+                                        "-DLLAMA_BUILD_UI=OFF",
+                                        "-DGGML_RPC=ON",
+                                        "-DFETCHCONTENT_SOURCE_DIR_BORINGSSL=C:/llama-build/automation/_deps/fetchcontent/boringssl-0.20261105.0-src"
+                                    ],
+                      "ExtraArgs":  [
+
+                                    ],
+                      "MetadataRefresh":  {
+                                              "Executed":  true,
+                                              "Arguments":  [
+                                                                "-S",
+                                                                "C:\\llama-build\\automation\\w65",
+                                                                "-B",
+                                                                "C:\\llama-build\\automation\\w65\\build-h2e4"
+                                                            ],
+                                              "CachePreserved":  true
+                                          }
+                  },
+    "Build":  {
+                  "Executed":  true,
+                  "Parallel":  4,
+                  "BackendTarget":  "ggml-hip",
+                  "UserTargets":  [
+                                      "llama-cli",
+                                      "llama-server",
+                                      "llama-bench",
+                                      "test-backend-ops"
+                                  ],
+                  "Steps":  [
+                                {
+                                    "Name":  "ggml-hip",
+                                    "Arguments":  [
+                                                      "--build",
+                                                      "C:\\llama-build\\automation\\w65\\build-h2e4",
+                                                      "--config",
+                                                      "Release",
+                                                      "--parallel",
+                                                      "4",
+                                                      "--target",
+                                                      "ggml-hip"
+                                                  ]
+                                },
+                                {
+                                    "Name":  "tools",
+                                    "Arguments":  [
+                                                      "--build",
+                                                      "C:\\llama-build\\automation\\w65\\build-h2e4",
+                                                      "--config",
+                                                      "Release",
+                                                      "--parallel",
+                                                      "4",
+                                                      "--target",
+                                                      "llama-cli",
+                                                      "llama-server",
+                                                      "llama-bench",
+                                                      "test-backend-ops"
+                                                  ]
+                                }
+                            ]
+              },
+    "Toolchain":  {
+                      "CMake":  {
+                                    "Name":  "cmake",
+                                    "Path":  "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\CMake\\bin\\cmake.exe",
+                                    "ExitCode":  0,
+                                    "Text":  "cmake version 3.31.6-msvc6\r\n\r\nCMake suite maintained and supported by Kitware (kitware.com/cmake)."
+                                },
+                      "Ninja":  {
+                                    "Name":  "ninja",
+                                    "Path":  "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\Ninja\\ninja.exe",
+                                    "ExitCode":  0,
+                                    "Text":  "1.12.1"
+                                },
+                      "Clang":  {
+                                    "Name":  "clang",
+                                    "Path":  "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel\\lib\\llvm\\bin\\clang.exe",
+                                    "ExitCode":  0,
+                                    "Text":  "AMD clang version 23.0.0git (https://github.com/ROCm/llvm-project.git 8f497e0992fb7513f7f78a6f6b6f1056c375e961)\r\nTarget: x86_64-pc-windows-msvc\r\nThread model: posix\r\nInstalledDir: C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel\\lib\\llvm\\bin"
+                                },
+                      "ClangXX":  {
+                                      "Name":  "clang++",
+                                      "Path":  "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel\\lib\\llvm\\bin\\clang++.exe",
+                                      "ExitCode":  0,
+                                      "Text":  "AMD clang version 23.0.0git (https://github.com/ROCm/llvm-project.git 8f497e0992fb7513f7f78a6f6b6f1056c375e961)\r\nTarget: x86_64-pc-windows-msvc\r\nThread model: posix\r\nInstalledDir: C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel\\lib\\llvm\\bin"
+                                  },
+                      "CL":  {
+                                 "Name":  "cl",
+                                 "Path":  "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\HostX64\\x64\\cl.exe",
+                                 "ExitCode":  2,
+                                 "Text":  "Microsoft(R) C/C++ Optimizing Compiler Version 19.44.35229 for x64\r\nCopyright (C) Microsoft Corporation.  All rights reserved.\r\nSystem.Management.Automation.RemoteException\r\nコンパイラ パス:\r\n C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\HostX64\\x64\\cl.exe:        Version 19.44.35229.0\r\n C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\HostX64\\x64\\c1.dll:        Version 19.44.35229.0\r\n C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\HostX64\\x64\\c1xx.dll:      Version 19.44.35229.0\r\n C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\HostX64\\x64\\c2.dll:        Version 19.44.35229.0\r\n C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\HostX64\\x64\\c1xx.dll:      Version 19.44.35229.0\r\n C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\HostX64\\x64\\link.exe:      Version 14.44.35229.0\r\n C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\HostX64\\x64\\mspdb140.dll:  Version 14.44.35229.0\r\n C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\HostX64\\x64\\1041\\clui.dll: Version 19.44.35229.0\r\nSystem.Management.Automation.RemoteException\r\ncl : コマンド ライン error D8003 : ソース ファイル名がありません"
+                             },
+                      "RocmSdk":  {
+                                      "Name":  "rocm-sdk",
+                                      "Path":  "C:\\TheRock\\build\\.venv\\Scripts\\rocm-sdk.exe",
+                                      "ExitCode":  0,
+                                      "Text":  "10.0.0"
+                                  },
+                      "RocmPath":  "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel",
+                      "RocmBin":  "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel\\bin",
+                      "RocmCmakePath":  "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel\\lib\\cmake",
+                      "RocmLlvmBin":  "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel\\lib\\llvm\\bin",
+                      "VCToolsInstallDir":  "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\"
+                  },
+    "BackendSettings":  {
+                            "Hip":  true,
+                            "Native":  false,
+                            "BackendDl":  true,
+                            "AmdGpuTarget":  "gfx1151"
+                        },
+    "Runtime":  {
+                    "DependencyCache":  {
+                                            "Root":  "C:\\llama-build\\automation\\_deps",
+                                            "BoringSSL":  {
+                                                              "ExpectedVersion":  "0.20261105.0",
+                                                              "Source":  "C:\\llama-build\\automation\\_deps\\fetchcontent\\boringssl-0.20261105.0-src",
+                                                              "Reused":  true,
+                                                              "UserOverride":  false,
+                                                              "Reason":  null
+                                                          },
+                                            "OpenMP":  null,
+                                            "Captured":  null
+                                        },
+                    "RuntimePolicy":  {
+                                          "Mode":  "TheRockUnified",
+                                          "EffectiveFrom":  "2026-10-21",
+                                          "ExpectedSdkVersion":  "10.0.0",
+                                          "ObservedSdkVersion":  "10.0.0",
+                                          "SourceBin":  "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel\\bin",
+                                          "AmdGpuTarget":  "gfx1151",
+                                          "StagingPerformed":  true,
+                                          "Verification":  "DllAndRuntimeDataHashesVerified",
+                                          "HistoricalNote":  "ROCm builds produced before 2026-10-21 by this script staged only HIP core DLLs; Windows PATH could therefore supply the BLAS stack from another ROCm/HIP installation (observed from C:\\Program Files\\AMD\\ROCm\\7.2\\bin on the b11521 investigation build).",
+                                          "CurrentNote":  "With runtime staging enabled, copy the complete TheRock HIP/BLAS DLL closure plus rocBLAS and hipBLASLt architecture data beside the executables."
+                                      },
+                    "RuntimeDllCopySkipped":  false,
+                    "RuntimeDlls":  [
+                                        {
+                                            "Name":  "amdhip64_7.dll",
+                                            "Source":  {
+                                                           "Path":  "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel\\bin\\amdhip64_7.dll",
+                                                           "Name":  "amdhip64_7.dll",
+                                                           "LengthBytes":  16555520,
+                                                           "LastWriteTimeUtc":  "2026-09-29T11:18:32.5103624Z",
+                                                           "Sha256":  "546fb3d6e2d2194a9526fb94ec2fd3aa5b92a48a7595f04efece80162047ef69"
+                                                       },
+                                            "Destination":  {
+                                                                "Path":  "C:\\llama-build\\automation\\w65\\build-h2e4\\bin\\Release\\amdhip64_7.dll",
+                                                                "Name":  "amdhip64_7.dll",
+                                                                "LengthBytes":  16555520,
+                                                                "LastWriteTimeUtc":  "2026-09-29T11:18:32.5103624Z",
+                                                                "Sha256":  "546fb3d6e2d2194a9526fb94ec2fd3aa5b92a48a7595f04efece80162047ef69"
+                                                            }
+                                        },
+                                        {
+                                            "Name":  "rocm_kpack.dll",
+                                            "Source":  {
+                                                           "Path":  "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel\\bin\\rocm_kpack.dll",
+                                                           "Name":  "rocm_kpack.dll",
+                                                           "LengthBytes":  181248,
+                                                           "LastWriteTimeUtc":  "2026-09-29T11:18:32.6512867Z",
+                                                           "Sha256":  "97b59ca4e7b5edfcda72d66c5b6643f557168b3c60091cf5c6fe9bb226597bf1"
+                                                       },
+                                            "Destination":  {
+                                                                "Path":  "C:\\llama-build\\automation\\w65\\build-h2e4\\bin\\Release\\rocm_kpack.dll",
+                                                                "Name":  "rocm_kpack.dll",
+                                                                "LengthBytes":  181248,
+                                                                "LastWriteTimeUtc":  "2026-09-29T11:18:32.6512867Z",
+                                                                "Sha256":  "97b59ca4e7b5edfcda72d66c5b6643f557168b3c60091cf5c6fe9bb226597bf1"
+                                                            }
+                                        },
+                                        {
+                                            "Name":  "amd_comgr.dll",
+                                            "Source":  {
+                                                           "Path":  "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel\\bin\\amd_comgr.dll",
+                                                           "Name":  "amd_comgr.dll",
+                                                           "LengthBytes":  121750016,
+                                                           "LastWriteTimeUtc":  "2026-09-29T11:18:32.4789155Z",
+                                                           "Sha256":  "213db0bedaa07027ce136ba1797299a2b0cfa2c6bb33584ce3861be8be067937"
+                                                       },
+                                            "Destination":  {
+                                                                "Path":  "C:\\llama-build\\automation\\w65\\build-h2e4\\bin\\Release\\amd_comgr.dll",
+                                                                "Name":  "amd_comgr.dll",
+                                                                "LengthBytes":  121750016,
+                                                                "LastWriteTimeUtc":  "2026-09-29T11:18:32.4789155Z",
+                                                                "Sha256":  "213db0bedaa07027ce136ba1797299a2b0cfa2c6bb33584ce3861be8be067937"
+                                                            }
+                                        },
+                                        {
+                                            "Name":  "hipblas.dll",
+                                            "Source":  {
+                                                           "Path":  "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel\\bin\\hipblas.dll",
+                                                           "Name":  "hipblas.dll",
+                                                           "LengthBytes":  801280,
+                                                           "LastWriteTimeUtc":  "2026-09-29T11:18:30.3151123Z",
+                                                           "Sha256":  "343bd57671dc96d035ff0e7591ecce926a102df1d52b50025f4a41a45cdf9581"
+                                                       },
+                                            "Destination":  {
+                                                                "Path":  "C:\\llama-build\\automation\\w65\\build-h2e4\\bin\\Release\\hipblas.dll",
+                                                                "Name":  "hipblas.dll",
+                                                                "LengthBytes":  801280,
+                                                                "LastWriteTimeUtc":  "2026-09-29T11:18:30.3151123Z",
+                                                                "Sha256":  "343bd57671dc96d035ff0e7591ecce926a102df1d52b50025f4a41a45cdf9581"
+                                                            }
+                                        },
+                                        {
+                                            "Name":  "rocblas.dll",
+                                            "Source":  {
+                                                           "Path":  "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel\\bin\\rocblas.dll",
+                                                           "Name":  "rocblas.dll",
+                                                           "LengthBytes":  21020160,
+                                                           "LastWriteTimeUtc":  "2026-09-29T11:18:30.3805366Z",
+                                                           "Sha256":  "8ecbe340d8052e5292a47b96f3c93c20767ced0032db47851b792da7039d1e0b"
+                                                       },
+                                            "Destination":  {
+                                                                "Path":  "C:\\llama-build\\automation\\w65\\build-h2e4\\bin\\Release\\rocblas.dll",
+                                                                "Name":  "rocblas.dll",
+                                                                "LengthBytes":  21020160,
+                                                                "LastWriteTimeUtc":  "2026-09-29T11:18:30.3805366Z",
+                                                                "Sha256":  "8ecbe340d8052e5292a47b96f3c93c20767ced0032db47851b792da7039d1e0b"
+                                                            }
+                                        },
+                                        {
+                                            "Name":  "rocsolver.dll",
+                                            "Source":  {
+                                                           "Path":  "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel\\bin\\rocsolver.dll",
+                                                           "Name":  "rocsolver.dll",
+                                                           "LengthBytes":  24983040,
+                                                           "LastWriteTimeUtc":  "2026-09-29T11:18:30.5049952Z",
+                                                           "Sha256":  "9eedf3904e548f6b9b049abb41728ce6dc25a3b26266a5e1e94af55be1e779bd"
+                                                       },
+                                            "Destination":  {
+                                                                "Path":  "C:\\llama-build\\automation\\w65\\build-h2e4\\bin\\Release\\rocsolver.dll",
+                                                                "Name":  "rocsolver.dll",
+                                                                "LengthBytes":  24983040,
+                                                                "LastWriteTimeUtc":  "2026-09-29T11:18:30.5049952Z",
+                                                                "Sha256":  "9eedf3904e548f6b9b049abb41728ce6dc25a3b26266a5e1e94af55be1e779bd"
+                                                            }
+                                        },
+                                        {
+                                            "Name":  "libhipblaslt.dll",
+                                            "Source":  {
+                                                           "Path":  "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel\\bin\\libhipblaslt.dll",
+                                                           "Name":  "libhipblaslt.dll",
+                                                           "LengthBytes":  6301696,
+                                                           "LastWriteTimeUtc":  "2026-09-29T11:18:30.3470385Z",
+                                                           "Sha256":  "746fa2f7e037b3d03a0b904659bfc21bfbf0fe1a86f127564ac2dee38b85442e"
+                                                       },
+                                            "Destination":  {
+                                                                "Path":  "C:\\llama-build\\automation\\w65\\build-h2e4\\bin\\Release\\libhipblaslt.dll",
+                                                                "Name":  "libhipblaslt.dll",
+                                                                "LengthBytes":  6301696,
+                                                                "LastWriteTimeUtc":  "2026-09-29T11:18:30.3470385Z",
+                                                                "Sha256":  "746fa2f7e037b3d03a0b904659bfc21bfbf0fe1a86f127564ac2dee38b85442e"
+                                                            }
+                                        },
+                                        {
+                                            "Name":  "origami.dll",
+                                            "Source":  {
+                                                           "Path":  "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel\\bin\\origami.dll",
+                                                           "Name":  "origami.dll",
+                                                           "LengthBytes":  368128,
+                                                           "LastWriteTimeUtc":  "2026-09-29T11:18:30.3470385Z",
+                                                           "Sha256":  "f10a142efc441e90f4ba116f2f901a9433899d0f74860c20b58bf4f1381e2b56"
+                                                       },
+                                            "Destination":  {
+                                                                "Path":  "C:\\llama-build\\automation\\w65\\build-h2e4\\bin\\Release\\origami.dll",
+                                                                "Name":  "origami.dll",
+                                                                "LengthBytes":  368128,
+                                                                "LastWriteTimeUtc":  "2026-09-29T11:18:30.3470385Z",
+                                                                "Sha256":  "f10a142efc441e90f4ba116f2f901a9433899d0f74860c20b58bf4f1381e2b56"
+                                                            }
+                                        }
+                                    ],
+                    "RuntimeDataTrees":  [
+                                             {
+                                                 "Name":  "rocblas",
+                                                 "Target":  "gfx1151",
+                                                 "Source":  {
+                                                                "Path":  "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel\\bin\\rocblas",
+                                                                "FileCount":  150,
+                                                                "TotalBytes":  16956915,
+                                                                "DigestSha256":  "3a6de928ed5ec7c2c7eac5cd98d1fa5e872c20643a81488bdfc755f9a94e11b3"
+                                                            },
+                                                 "Destination":  {
+                                                                     "Path":  "C:\\llama-build\\automation\\w65\\build-h2e4\\bin\\Release\\rocblas",
+                                                                     "FileCount":  150,
+                                                                     "TotalBytes":  16956915,
+                                                                     "DigestSha256":  "3a6de928ed5ec7c2c7eac5cd98d1fa5e872c20643a81488bdfc755f9a94e11b3"
+                                                                 },
+                                                 "TargetDataPath":  "C:\\llama-build\\automation\\w65\\build-h2e4\\bin\\Release\\rocblas\\library\\gfx1151"
+                                             },
+                                             {
+                                                 "Name":  "hipblaslt",
+                                                 "Target":  "gfx1151",
+                                                 "Source":  {
+                                                                "Path":  "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel\\bin\\hipblaslt",
+                                                                "FileCount":  100,
+                                                                "TotalBytes":  13057062,
+                                                                "DigestSha256":  "0a9dd8a70063551cbc7e358599165fd8c007af8e458e4554ea858ae8ff5a759d"
+                                                            },
+                                                 "Destination":  {
+                                                                     "Path":  "C:\\llama-build\\automation\\w65\\build-h2e4\\bin\\Release\\hipblaslt",
+                                                                     "FileCount":  100,
+                                                                     "TotalBytes":  13057062,
+                                                                     "DigestSha256":  "0a9dd8a70063551cbc7e358599165fd8c007af8e458e4554ea858ae8ff5a759d"
+                                                                 },
+                                                 "TargetDataPath":  "C:\\llama-build\\automation\\w65\\build-h2e4\\bin\\Release\\hipblaslt\\library\\gfx1151"
+                                             }
+                                         ],
+                    "LegacyRuntimeFilesRemoved":  [
+
+                                                  ],
+                    "Environment":  {
+                                        "HIP_PATH":  "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel",
+                                        "ROCM_PATH":  "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel",
+                                        "CMAKE_PREFIX_PATH":  "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel\\lib\\cmake",
+                                        "HIP_DEVICE_LIB_PATH":  "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel\\lib\\llvm\\amdgcn\\bitcode",
+                                        "HIP_PLATFORM":  "amd",
+                                        "LLVM_PATH":  "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel\\lib\\llvm"
+                                    }
+                },
+    "Validation":  {
+                       "SmokeSkipped":  false,
+                       "Version":  {
+                                       "FilePath":  "C:\\llama-build\\automation\\w65\\build-h2e4\\bin\\Release\\llama-cli.exe",
+                                       "Arguments":  [
+                                                         "--version"
+                                                     ],
+                                       "ExitCode":  0,
+                                       "Tail":  [
+                                                    "version: 1.0.0-dev (build 12702, commit 04962bb45)",
+                                                    "built with Clang 23.0.0 for Windows AMD64"
+                                                ]
+                                   },
+                       "ListDevices":  {
+                                           "FilePath":  "C:\\llama-build\\automation\\w65\\build-h2e4\\bin\\Release\\llama-cli.exe",
+                                           "Arguments":  [
+                                                             "--list-devices"
+                                                         ],
+                                           "ExitCode":  0,
+                                           "Tail":  [
+                                                        "Available devices:",
+                                                        "  ROCm0: AMD Radeon(TM) 8060S Graphics (110456 MiB, 110301 MiB free)"
+                                                    ]
+                                       },
+                       "BackendTestRequested":  false,
+                       "BackendTestLogPath":  null,
+                       "BackendTest":  null
+                   },
+    "Artifacts":  [
+                      {
+                          "Path":  "C:\\llama-build\\automation\\w65\\build-h2e4\\bin\\Release\\ggml.dll",
+                          "Name":  "ggml.dll",
+                          "LengthBytes":  86528,
+                          "LastWriteTimeUtc":  "2026-11-29T02:09:34.8650949Z",
+                          "Sha256":  "9277f23959db9bbf0881b2e9c8923b0f690d0633d79f33a8d0e7148d9a3fcc6e"
+                      },
+                      {
+                          "Path":  "C:\\llama-build\\automation\\w65\\build-h2e4\\bin\\Release\\ggml-base.dll",
+                          "Name":  "ggml-base.dll",
+                          "LengthBytes":  921600,
+                          "LastWriteTimeUtc":  "2026-11-29T02:04:07.2376361Z",
+                          "Sha256":  "1caa34baa6c4504a2c0663b9bd4900f3e2ea9fca7866923872d0103022249e85"
+                      },
+                      {
+                          "Path":  "C:\\llama-build\\automation\\w65\\build-h2e4\\bin\\Release\\ggml-cpu.dll",
+                          "Name":  "ggml-cpu.dll",
+                          "LengthBytes":  1495552,
+                          "LastWriteTimeUtc":  "2026-11-29T02:09:26.1528081Z",
+                          "Sha256":  "a21e69331428316a5b5ee5a539a8066fd45b14b36b3f701bbc44d425d25a2769"
+                      },
+                      {
+                          "Path":  "C:\\llama-build\\automation\\w65\\build-h2e4\\bin\\Release\\ggml-hip.dll",
+                          "Name":  "ggml-hip.dll",
+                          "LengthBytes":  80114176,
+                          "LastWriteTimeUtc":  "2026-11-29T02:08:42.7649557Z",
+                          "Sha256":  "8143a5ebdc9f9e3ad00e5b46b87316f37d45755462bcd891e1244f4685a86082"
+                      },
+                      {
+                          "Path":  "C:\\llama-build\\automation\\w65\\build-h2e4\\bin\\Release\\llama.dll",
+                          "Name":  "llama.dll",
+                          "LengthBytes":  4207104,
+                          "LastWriteTimeUtc":  "2026-11-29T02:09:54.6450231Z",
+                          "Sha256":  "839aa88fa5489bba66816418ca2a91ecf61842af28af36f759ad573df5c6c800"
+                      },
+                      {
+                          "Path":  "C:\\llama-build\\automation\\w65\\build-h2e4\\bin\\Release\\llama-bench.exe",
+                          "Name":  "llama-bench.exe",
+                          "LengthBytes":  10240,
+                          "LastWriteTimeUtc":  "2026-11-29T02:10:57.4540645Z",
+                          "Sha256":  "82f9edf864e8bb5144c6f8eae4014d9804574eec06a27591c5cc100ad34794e8"
+                      },
+                      {
+                          "Path":  "C:\\llama-build\\automation\\w65\\build-h2e4\\bin\\Release\\llama-cli.exe",
+                          "Name":  "llama-cli.exe",
+                          "LengthBytes":  10240,
+                          "LastWriteTimeUtc":  "2026-11-29T02:10:58.9069271Z",
+                          "Sha256":  "f351bea9abfe81652cc037b3fda7d1c9afd214c9a4648d638fb19b97d0fbc62c"
+                      },
+                      {
+                          "Path":  "C:\\llama-build\\automation\\w65\\build-h2e4\\bin\\Release\\llama-common.dll",
+                          "Name":  "llama-common.dll",
+                          "LengthBytes":  9203712,
+                          "LastWriteTimeUtc":  "2026-11-29T02:10:38.4089833Z",
+                          "Sha256":  "d749f2f5742299fc089be5f483d0492defb62d745b0504a90af619e5b9aad42c"
+                      },
+                      {
+                          "Path":  "C:\\llama-build\\automation\\w65\\build-h2e4\\bin\\Release\\llama-server.exe",
+                          "Name":  "llama-server.exe",
+                          "LengthBytes":  10240,
+                          "LastWriteTimeUtc":  "2026-11-29T02:10:57.8913951Z",
+                          "Sha256":  "42760830e71eacac5ec3bc839a343b9941b6633a318d8ad5e07b7a05a1ba10cc"
+                      },
+                      {
+                          "Path":  "C:\\llama-build\\automation\\w65\\build-h2e4\\bin\\Release\\test-backend-ops.exe",
+                          "Name":  "test-backend-ops.exe",
+                          "LengthBytes":  2500096,
+                          "LastWriteTimeUtc":  "2026-11-29T02:11:08.5879066Z",
+                          "Sha256":  "80fe3a0367af7c9790d4c87c562f45d98a050b3435b2b4afc1832ca8e3e61b59"
+                      }
+                  ],
+    "RuntimeDependencies":  {
+                                "Version":  1,
+                                "Provenance":  "BuildCompleted",
+                                "Inspection":  "PEImportsAndConfiguredBackends",
+                                "Backend":  "ROCm",
+                                "Files":  [
+                                              {
+                                                  "Name":  "amd_comgr.dll",
+                                                  "Kind":  "BundledRuntime",
+                                                  "Sha256":  "213db0bedaa07027ce136ba1797299a2b0cfa2c6bb33584ce3861be8be067937",
+                                                  "BundledImports":  [
+
+                                                                     ],
+                                                  "ExternalImports":  [
+                                                                          "advapi32.dll",
+                                                                          "api-ms-win-crt-convert-l1-1-0.dll",
+                                                                          "api-ms-win-crt-environment-l1-1-0.dll",
+                                                                          "api-ms-win-crt-filesystem-l1-1-0.dll",
+                                                                          "api-ms-win-crt-heap-l1-1-0.dll",
+                                                                          "api-ms-win-crt-math-l1-1-0.dll",
+                                                                          "api-ms-win-crt-runtime-l1-1-0.dll",
+                                                                          "api-ms-win-crt-stdio-l1-1-0.dll",
+                                                                          "api-ms-win-crt-string-l1-1-0.dll",
+                                                                          "api-ms-win-crt-time-l1-1-0.dll",
+                                                                          "api-ms-win-crt-utility-l1-1-0.dll",
+                                                                          "kernel32.dll",
+                                                                          "msvcp140.dll",
+                                                                          "ntdll.dll",
+                                                                          "ole32.dll",
+                                                                          "oleaut32.dll",
+                                                                          "shell32.dll",
+                                                                          "vcruntime140.dll",
+                                                                          "vcruntime140_1.dll",
+                                                                          "version.dll"
+                                                                      ]
+                                              },
+                                              {
+                                                  "Name":  "amdhip64_7.dll",
+                                                  "Kind":  "BundledRuntime",
+                                                  "Sha256":  "546fb3d6e2d2194a9526fb94ec2fd3aa5b92a48a7595f04efece80162047ef69",
+                                                  "BundledImports":  [
+                                                                         "amd_comgr.dll",
+                                                                         "rocm_kpack.dll"
+                                                                     ],
+                                                  "ExternalImports":  [
+                                                                          "advapi32.dll",
+                                                                          "gdi32.dll",
+                                                                          "kernel32.dll",
+                                                                          "setupapi.dll",
+                                                                          "user32.dll"
+                                                                      ]
+                                              },
+                                              {
+                                                  "Name":  "ggml.dll",
+                                                  "Kind":  "Product",
+                                                  "Sha256":  "9277f23959db9bbf0881b2e9c8923b0f690d0633d79f33a8d0e7148d9a3fcc6e",
+                                                  "BundledImports":  [
+                                                                         "ggml-base.dll"
+                                                                     ],
+                                                  "ExternalImports":  [
+                                                                          "api-ms-win-crt-environment-l1-1-0.dll",
+                                                                          "api-ms-win-crt-heap-l1-1-0.dll",
+                                                                          "api-ms-win-crt-locale-l1-1-0.dll",
+                                                                          "api-ms-win-crt-runtime-l1-1-0.dll",
+                                                                          "api-ms-win-crt-string-l1-1-0.dll",
+                                                                          "kernel32.dll",
+                                                                          "msvcp140.dll",
+                                                                          "vcruntime140.dll"
+                                                                      ]
+                                              },
+                                              {
+                                                  "Name":  "ggml-base.dll",
+                                                  "Kind":  "Product",
+                                                  "Sha256":  "1caa34baa6c4504a2c0663b9bd4900f3e2ea9fca7866923872d0103022249e85",
+                                                  "BundledImports":  [
+
+                                                                     ],
+                                                  "ExternalImports":  [
+                                                                          "api-ms-win-crt-convert-l1-1-0.dll",
+                                                                          "api-ms-win-crt-environment-l1-1-0.dll",
+                                                                          "api-ms-win-crt-heap-l1-1-0.dll",
+                                                                          "api-ms-win-crt-math-l1-1-0.dll",
+                                                                          "api-ms-win-crt-runtime-l1-1-0.dll",
+                                                                          "api-ms-win-crt-stdio-l1-1-0.dll",
+                                                                          "api-ms-win-crt-string-l1-1-0.dll",
+                                                                          "api-ms-win-crt-time-l1-1-0.dll",
+                                                                          "api-ms-win-crt-utility-l1-1-0.dll",
+                                                                          "kernel32.dll",
+                                                                          "libomp140.x86_64.dll",
+                                                                          "msvcp140.dll",
+                                                                          "vcruntime140.dll"
+                                                                      ]
+                                              },
+                                              {
+                                                  "Name":  "ggml-cpu.dll",
+                                                  "Kind":  "Product",
+                                                  "Sha256":  "a21e69331428316a5b5ee5a539a8066fd45b14b36b3f701bbc44d425d25a2769",
+                                                  "BundledImports":  [
+                                                                         "ggml-base.dll"
+                                                                     ],
+                                                  "ExternalImports":  [
+                                                                          "advapi32.dll",
+                                                                          "api-ms-win-crt-convert-l1-1-0.dll",
+                                                                          "api-ms-win-crt-environment-l1-1-0.dll",
+                                                                          "api-ms-win-crt-heap-l1-1-0.dll",
+                                                                          "api-ms-win-crt-math-l1-1-0.dll",
+                                                                          "api-ms-win-crt-runtime-l1-1-0.dll",
+                                                                          "api-ms-win-crt-stdio-l1-1-0.dll",
+                                                                          "api-ms-win-crt-string-l1-1-0.dll",
+                                                                          "kernel32.dll",
+                                                                          "libomp140.x86_64.dll",
+                                                                          "msvcp140.dll",
+                                                                          "vcruntime140.dll"
+                                                                      ]
+                                              },
+                                              {
+                                                  "Name":  "ggml-hip.dll",
+                                                  "Kind":  "Product",
+                                                  "Sha256":  "8143a5ebdc9f9e3ad00e5b46b87316f37d45755462bcd891e1244f4685a86082",
+                                                  "BundledImports":  [
+                                                                         "amdhip64_7.dll",
+                                                                         "ggml-base.dll",
+                                                                         "hipblas.dll"
+                                                                     ],
+                                                  "ExternalImports":  [
+                                                                          "api-ms-win-crt-convert-l1-1-0.dll",
+                                                                          "api-ms-win-crt-environment-l1-1-0.dll",
+                                                                          "api-ms-win-crt-heap-l1-1-0.dll",
+                                                                          "api-ms-win-crt-math-l1-1-0.dll",
+                                                                          "api-ms-win-crt-runtime-l1-1-0.dll",
+                                                                          "api-ms-win-crt-stdio-l1-1-0.dll",
+                                                                          "api-ms-win-crt-string-l1-1-0.dll",
+                                                                          "kernel32.dll",
+                                                                          "msvcp140.dll",
+                                                                          "vcruntime140.dll",
+                                                                          "vcruntime140_1.dll"
+                                                                      ]
+                                              },
+                                              {
+                                                  "Name":  "ggml-rpc.dll",
+                                                  "Kind":  "Product",
+                                                  "Sha256":  "0c2ed85907bbf12568d8370af0d87edaa1880de3bb3aebfae6c2dc743fe0ed97",
+                                                  "BundledImports":  [
+                                                                         "ggml-base.dll"
+                                                                     ],
+                                                  "ExternalImports":  [
+                                                                          "api-ms-win-crt-convert-l1-1-0.dll",
+                                                                          "api-ms-win-crt-environment-l1-1-0.dll",
+                                                                          "api-ms-win-crt-filesystem-l1-1-0.dll",
+                                                                          "api-ms-win-crt-heap-l1-1-0.dll",
+                                                                          "api-ms-win-crt-locale-l1-1-0.dll",
+                                                                          "api-ms-win-crt-math-l1-1-0.dll",
+                                                                          "api-ms-win-crt-runtime-l1-1-0.dll",
+                                                                          "api-ms-win-crt-stdio-l1-1-0.dll",
+                                                                          "api-ms-win-crt-string-l1-1-0.dll",
+                                                                          "kernel32.dll",
+                                                                          "msvcp140.dll",
+                                                                          "vcruntime140.dll",
+                                                                          "ws2_32.dll"
+                                                                      ]
+                                              },
+                                              {
+                                                  "Name":  "hipblas.dll",
+                                                  "Kind":  "BundledRuntime",
+                                                  "Sha256":  "343bd57671dc96d035ff0e7591ecce926a102df1d52b50025f4a41a45cdf9581",
+                                                  "BundledImports":  [
+                                                                         "rocblas.dll",
+                                                                         "rocsolver.dll"
+                                                                     ],
+                                                  "ExternalImports":  [
+                                                                          "api-ms-win-crt-heap-l1-1-0.dll",
+                                                                          "api-ms-win-crt-runtime-l1-1-0.dll",
+                                                                          "kernel32.dll",
+                                                                          "msvcp140.dll",
+                                                                          "vcruntime140.dll"
+                                                                      ]
+                                              },
+                                              {
+                                                  "Name":  "libhipblaslt.dll",
+                                                  "Kind":  "BundledRuntime",
+                                                  "Sha256":  "746fa2f7e037b3d03a0b904659bfc21bfbf0fe1a86f127564ac2dee38b85442e",
+                                                  "BundledImports":  [
+                                                                         "amdhip64_7.dll",
+                                                                         "origami.dll"
+                                                                     ],
+                                                  "ExternalImports":  [
+                                                                          "api-ms-win-crt-convert-l1-1-0.dll",
+                                                                          "api-ms-win-crt-environment-l1-1-0.dll",
+                                                                          "api-ms-win-crt-filesystem-l1-1-0.dll",
+                                                                          "api-ms-win-crt-heap-l1-1-0.dll",
+                                                                          "api-ms-win-crt-locale-l1-1-0.dll",
+                                                                          "api-ms-win-crt-math-l1-1-0.dll",
+                                                                          "api-ms-win-crt-runtime-l1-1-0.dll",
+                                                                          "api-ms-win-crt-stdio-l1-1-0.dll",
+                                                                          "api-ms-win-crt-string-l1-1-0.dll",
+                                                                          "api-ms-win-crt-time-l1-1-0.dll",
+                                                                          "api-ms-win-crt-utility-l1-1-0.dll",
+                                                                          "kernel32.dll",
+                                                                          "msvcp140.dll",
+                                                                          "shlwapi.dll",
+                                                                          "vcruntime140.dll"
+                                                                      ]
+                                              },
+                                              {
+                                                  "Name":  "llama.dll",
+                                                  "Kind":  "Product",
+                                                  "Sha256":  "839aa88fa5489bba66816418ca2a91ecf61842af28af36f759ad573df5c6c800",
+                                                  "BundledImports":  [
+                                                                         "ggml.dll",
+                                                                         "ggml-base.dll"
+                                                                     ],
+                                                  "ExternalImports":  [
+                                                                          "api-ms-win-crt-convert-l1-1-0.dll",
+                                                                          "api-ms-win-crt-environment-l1-1-0.dll",
+                                                                          "api-ms-win-crt-filesystem-l1-1-0.dll",
+                                                                          "api-ms-win-crt-heap-l1-1-0.dll",
+                                                                          "api-ms-win-crt-math-l1-1-0.dll",
+                                                                          "api-ms-win-crt-runtime-l1-1-0.dll",
+                                                                          "api-ms-win-crt-stdio-l1-1-0.dll",
+                                                                          "api-ms-win-crt-string-l1-1-0.dll",
+                                                                          "kernel32.dll",
+                                                                          "msvcp140.dll",
+                                                                          "vcruntime140.dll",
+                                                                          "vcruntime140_1.dll"
+                                                                      ]
+                                              },
+                                              {
+                                                  "Name":  "llama-bench.exe",
+                                                  "Kind":  "Product",
+                                                  "Sha256":  "82f9edf864e8bb5144c6f8eae4014d9804574eec06a27591c5cc100ad34794e8",
+                                                  "BundledImports":  [
+                                                                         "llama-bench-impl.dll"
+                                                                     ],
+                                                  "ExternalImports":  [
+                                                                          "api-ms-win-crt-heap-l1-1-0.dll",
+                                                                          "api-ms-win-crt-locale-l1-1-0.dll",
+                                                                          "api-ms-win-crt-math-l1-1-0.dll",
+                                                                          "api-ms-win-crt-runtime-l1-1-0.dll",
+                                                                          "api-ms-win-crt-stdio-l1-1-0.dll",
+                                                                          "kernel32.dll",
+                                                                          "vcruntime140.dll"
+                                                                      ]
+                                              },
+                                              {
+                                                  "Name":  "llama-bench-impl.dll",
+                                                  "Kind":  "Product",
+                                                  "Sha256":  "2b7491df341c42e9251407af6201080a9c0e1fd971db4f086f075103ebba6c2a",
+                                                  "BundledImports":  [
+                                                                         "ggml.dll",
+                                                                         "ggml-base.dll",
+                                                                         "llama.dll",
+                                                                         "llama-common.dll"
+                                                                     ],
+                                                  "ExternalImports":  [
+                                                                          "api-ms-win-crt-convert-l1-1-0.dll",
+                                                                          "api-ms-win-crt-environment-l1-1-0.dll",
+                                                                          "api-ms-win-crt-heap-l1-1-0.dll",
+                                                                          "api-ms-win-crt-locale-l1-1-0.dll",
+                                                                          "api-ms-win-crt-math-l1-1-0.dll",
+                                                                          "api-ms-win-crt-runtime-l1-1-0.dll",
+                                                                          "api-ms-win-crt-stdio-l1-1-0.dll",
+                                                                          "api-ms-win-crt-string-l1-1-0.dll",
+                                                                          "api-ms-win-crt-time-l1-1-0.dll",
+                                                                          "api-ms-win-crt-utility-l1-1-0.dll",
+                                                                          "kernel32.dll",
+                                                                          "msvcp140.dll",
+                                                                          "vcruntime140.dll"
+                                                                      ]
+                                              },
+                                              {
+                                                  "Name":  "llama-cli.exe",
+                                                  "Kind":  "Product",
+                                                  "Sha256":  "f351bea9abfe81652cc037b3fda7d1c9afd214c9a4648d638fb19b97d0fbc62c",
+                                                  "BundledImports":  [
+                                                                         "llama-cli-impl.dll"
+                                                                     ],
+                                                  "ExternalImports":  [
+                                                                          "api-ms-win-crt-heap-l1-1-0.dll",
+                                                                          "api-ms-win-crt-locale-l1-1-0.dll",
+                                                                          "api-ms-win-crt-math-l1-1-0.dll",
+                                                                          "api-ms-win-crt-runtime-l1-1-0.dll",
+                                                                          "api-ms-win-crt-stdio-l1-1-0.dll",
+                                                                          "kernel32.dll",
+                                                                          "vcruntime140.dll"
+                                                                      ]
+                                              },
+                                              {
+                                                  "Name":  "llama-cli-impl.dll",
+                                                  "Kind":  "Product",
+                                                  "Sha256":  "c2923184d73fd223774efa6e63154c5dcf6d5b3bb75c016240185c6cc4731e7b",
+                                                  "BundledImports":  [
+                                                                         "llama.dll",
+                                                                         "llama-common.dll",
+                                                                         "llama-server-impl.dll"
+                                                                     ],
+                                                  "ExternalImports":  [
+                                                                          "api-ms-win-crt-convert-l1-1-0.dll",
+                                                                          "api-ms-win-crt-environment-l1-1-0.dll",
+                                                                          "api-ms-win-crt-filesystem-l1-1-0.dll",
+                                                                          "api-ms-win-crt-heap-l1-1-0.dll",
+                                                                          "api-ms-win-crt-locale-l1-1-0.dll",
+                                                                          "api-ms-win-crt-math-l1-1-0.dll",
+                                                                          "api-ms-win-crt-runtime-l1-1-0.dll",
+                                                                          "api-ms-win-crt-stdio-l1-1-0.dll",
+                                                                          "api-ms-win-crt-string-l1-1-0.dll",
+                                                                          "api-ms-win-crt-time-l1-1-0.dll",
+                                                                          "api-ms-win-crt-utility-l1-1-0.dll",
+                                                                          "crypt32.dll",
+                                                                          "kernel32.dll",
+                                                                          "msvcp140.dll",
+                                                                          "vcruntime140.dll",
+                                                                          "ws2_32.dll"
+                                                                      ]
+                                              },
+                                              {
+                                                  "Name":  "llama-common.dll",
+                                                  "Kind":  "Product",
+                                                  "Sha256":  "d749f2f5742299fc089be5f483d0492defb62d745b0504a90af619e5b9aad42c",
+                                                  "BundledImports":  [
+                                                                         "ggml.dll",
+                                                                         "ggml-base.dll",
+                                                                         "llama.dll"
+                                                                     ],
+                                                  "ExternalImports":  [
+                                                                          "api-ms-win-crt-convert-l1-1-0.dll",
+                                                                          "api-ms-win-crt-environment-l1-1-0.dll",
+                                                                          "api-ms-win-crt-filesystem-l1-1-0.dll",
+                                                                          "api-ms-win-crt-heap-l1-1-0.dll",
+                                                                          "api-ms-win-crt-locale-l1-1-0.dll",
+                                                                          "api-ms-win-crt-math-l1-1-0.dll",
+                                                                          "api-ms-win-crt-runtime-l1-1-0.dll",
+                                                                          "api-ms-win-crt-stdio-l1-1-0.dll",
+                                                                          "api-ms-win-crt-string-l1-1-0.dll",
+                                                                          "api-ms-win-crt-time-l1-1-0.dll",
+                                                                          "api-ms-win-crt-utility-l1-1-0.dll",
+                                                                          "crypt32.dll",
+                                                                          "kernel32.dll",
+                                                                          "msvcp140.dll",
+                                                                          "vcruntime140.dll",
+                                                                          "vcruntime140_1.dll",
+                                                                          "ws2_32.dll"
+                                                                      ]
+                                              },
+                                              {
+                                                  "Name":  "llama-server.exe",
+                                                  "Kind":  "Product",
+                                                  "Sha256":  "42760830e71eacac5ec3bc839a343b9941b6633a318d8ad5e07b7a05a1ba10cc",
+                                                  "BundledImports":  [
+                                                                         "llama-server-impl.dll"
+                                                                     ],
+                                                  "ExternalImports":  [
+                                                                          "api-ms-win-crt-heap-l1-1-0.dll",
+                                                                          "api-ms-win-crt-locale-l1-1-0.dll",
+                                                                          "api-ms-win-crt-math-l1-1-0.dll",
+                                                                          "api-ms-win-crt-runtime-l1-1-0.dll",
+                                                                          "api-ms-win-crt-stdio-l1-1-0.dll",
+                                                                          "kernel32.dll",
+                                                                          "vcruntime140.dll"
+                                                                      ]
+                                              },
+                                              {
+                                                  "Name":  "llama-server-impl.dll",
+                                                  "Kind":  "Product",
+                                                  "Sha256":  "1f300b381dedd43670ce1224c0811a53f564bfa6bc3c368b711d09da1496dc35",
+                                                  "BundledImports":  [
+                                                                         "ggml.dll",
+                                                                         "ggml-base.dll",
+                                                                         "llama.dll",
+                                                                         "llama-common.dll",
+                                                                         "mtmd.dll"
+                                                                     ],
+                                                  "ExternalImports":  [
+                                                                          "api-ms-win-crt-convert-l1-1-0.dll",
+                                                                          "api-ms-win-crt-environment-l1-1-0.dll",
+                                                                          "api-ms-win-crt-filesystem-l1-1-0.dll",
+                                                                          "api-ms-win-crt-heap-l1-1-0.dll",
+                                                                          "api-ms-win-crt-locale-l1-1-0.dll",
+                                                                          "api-ms-win-crt-math-l1-1-0.dll",
+                                                                          "api-ms-win-crt-runtime-l1-1-0.dll",
+                                                                          "api-ms-win-crt-stdio-l1-1-0.dll",
+                                                                          "api-ms-win-crt-string-l1-1-0.dll",
+                                                                          "api-ms-win-crt-time-l1-1-0.dll",
+                                                                          "api-ms-win-crt-utility-l1-1-0.dll",
+                                                                          "crypt32.dll",
+                                                                          "kernel32.dll",
+                                                                          "msvcp140.dll",
+                                                                          "vcruntime140.dll",
+                                                                          "vcruntime140_1.dll",
+                                                                          "ws2_32.dll"
+                                                                      ]
+                                              },
+                                              {
+                                                  "Name":  "mtmd.dll",
+                                                  "Kind":  "Product",
+                                                  "Sha256":  "0b8151d6581fb0721e9171eddaad3a54a6529dd09671333b3a234bf15a0950fd",
+                                                  "BundledImports":  [
+                                                                         "ggml.dll",
+                                                                         "ggml-base.dll",
+                                                                         "llama.dll"
+                                                                     ],
+                                                  "ExternalImports":  [
+                                                                          "api-ms-win-crt-convert-l1-1-0.dll",
+                                                                          "api-ms-win-crt-environment-l1-1-0.dll",
+                                                                          "api-ms-win-crt-filesystem-l1-1-0.dll",
+                                                                          "api-ms-win-crt-heap-l1-1-0.dll",
+                                                                          "api-ms-win-crt-math-l1-1-0.dll",
+                                                                          "api-ms-win-crt-runtime-l1-1-0.dll",
+                                                                          "api-ms-win-crt-stdio-l1-1-0.dll",
+                                                                          "api-ms-win-crt-string-l1-1-0.dll",
+                                                                          "kernel32.dll",
+                                                                          "msvcp140.dll",
+                                                                          "vcruntime140.dll"
+                                                                      ]
+                                              },
+                                              {
+                                                  "Name":  "origami.dll",
+                                                  "Kind":  "BundledRuntime",
+                                                  "Sha256":  "f10a142efc441e90f4ba116f2f901a9433899d0f74860c20b58bf4f1381e2b56",
+                                                  "BundledImports":  [
+                                                                         "amdhip64_7.dll"
+                                                                     ],
+                                                  "ExternalImports":  [
+                                                                          "api-ms-win-crt-convert-l1-1-0.dll",
+                                                                          "api-ms-win-crt-environment-l1-1-0.dll",
+                                                                          "api-ms-win-crt-filesystem-l1-1-0.dll",
+                                                                          "api-ms-win-crt-heap-l1-1-0.dll",
+                                                                          "api-ms-win-crt-math-l1-1-0.dll",
+                                                                          "api-ms-win-crt-runtime-l1-1-0.dll",
+                                                                          "api-ms-win-crt-stdio-l1-1-0.dll",
+                                                                          "api-ms-win-crt-string-l1-1-0.dll",
+                                                                          "kernel32.dll",
+                                                                          "msvcp140.dll",
+                                                                          "vcruntime140.dll",
+                                                                          "vcruntime140_1.dll"
+                                                                      ]
+                                              },
+                                              {
+                                                  "Name":  "rocblas.dll",
+                                                  "Kind":  "BundledRuntime",
+                                                  "Sha256":  "8ecbe340d8052e5292a47b96f3c93c20767ced0032db47851b792da7039d1e0b",
+                                                  "BundledImports":  [
+                                                                         "amdhip64_7.dll",
+                                                                         "libhipblaslt.dll"
+                                                                     ],
+                                                  "ExternalImports":  [
+                                                                          "api-ms-win-crt-convert-l1-1-0.dll",
+                                                                          "api-ms-win-crt-environment-l1-1-0.dll",
+                                                                          "api-ms-win-crt-filesystem-l1-1-0.dll",
+                                                                          "api-ms-win-crt-heap-l1-1-0.dll",
+                                                                          "api-ms-win-crt-locale-l1-1-0.dll",
+                                                                          "api-ms-win-crt-math-l1-1-0.dll",
+                                                                          "api-ms-win-crt-runtime-l1-1-0.dll",
+                                                                          "api-ms-win-crt-stdio-l1-1-0.dll",
+                                                                          "api-ms-win-crt-string-l1-1-0.dll",
+                                                                          "api-ms-win-crt-utility-l1-1-0.dll",
+                                                                          "kernel32.dll",
+                                                                          "msvcp140.dll",
+                                                                          "shlwapi.dll",
+                                                                          "vcruntime140.dll"
+                                                                      ]
+                                              },
+                                              {
+                                                  "Name":  "rocm_kpack.dll",
+                                                  "Kind":  "BundledRuntime",
+                                                  "Sha256":  "97b59ca4e7b5edfcda72d66c5b6643f557168b3c60091cf5c6fe9bb226597bf1",
+                                                  "BundledImports":  [
+
+                                                                     ],
+                                                  "ExternalImports":  [
+                                                                          "api-ms-win-crt-environment-l1-1-0.dll",
+                                                                          "api-ms-win-crt-heap-l1-1-0.dll",
+                                                                          "api-ms-win-crt-locale-l1-1-0.dll",
+                                                                          "api-ms-win-crt-math-l1-1-0.dll",
+                                                                          "api-ms-win-crt-runtime-l1-1-0.dll",
+                                                                          "api-ms-win-crt-stdio-l1-1-0.dll",
+                                                                          "api-ms-win-crt-string-l1-1-0.dll",
+                                                                          "kernel32.dll",
+                                                                          "msvcp140.dll",
+                                                                          "vcruntime140.dll",
+                                                                          "vcruntime140_1.dll"
+                                                                      ]
+                                              },
+                                              {
+                                                  "Name":  "rocsolver.dll",
+                                                  "Kind":  "BundledRuntime",
+                                                  "Sha256":  "9eedf3904e548f6b9b049abb41728ce6dc25a3b26266a5e1e94af55be1e779bd",
+                                                  "BundledImports":  [
+                                                                         "amdhip64_7.dll",
+                                                                         "rocblas.dll"
+                                                                     ],
+                                                  "ExternalImports":  [
+                                                                          "api-ms-win-crt-convert-l1-1-0.dll",
+                                                                          "api-ms-win-crt-environment-l1-1-0.dll",
+                                                                          "api-ms-win-crt-filesystem-l1-1-0.dll",
+                                                                          "api-ms-win-crt-heap-l1-1-0.dll",
+                                                                          "api-ms-win-crt-locale-l1-1-0.dll",
+                                                                          "api-ms-win-crt-math-l1-1-0.dll",
+                                                                          "api-ms-win-crt-runtime-l1-1-0.dll",
+                                                                          "api-ms-win-crt-stdio-l1-1-0.dll",
+                                                                          "api-ms-win-crt-string-l1-1-0.dll",
+                                                                          "kernel32.dll",
+                                                                          "msvcp140.dll",
+                                                                          "vcruntime140.dll",
+                                                                          "vcruntime140_1.dll"
+                                                                      ]
+                                              }
+                                          ],
+                                "ConfigurationRequired":  [
+                                                              "amd_comgr.dll",
+                                                              "amdhip64_7.dll",
+                                                              "ggml-cpu.dll",
+                                                              "ggml-hip.dll",
+                                                              "hipblas.dll",
+                                                              "libhipblaslt.dll",
+                                                              "origami.dll",
+                                                              "rocblas.dll",
+                                                              "rocm_kpack.dll",
+                                                              "rocsolver.dll"
+                                                          ],
+                                "CpuVariants":  [
+
+                                                ],
+                                "Executables":  [
+                                                    {
+                                                        "Name":  "llama-bench.exe",
+                                                        "Required":  [
+                                                                         "amd_comgr.dll",
+                                                                         "amdhip64_7.dll",
+                                                                         "ggml.dll",
+                                                                         "ggml-base.dll",
+                                                                         "ggml-cpu.dll",
+                                                                         "ggml-hip.dll",
+                                                                         "hipblas.dll",
+                                                                         "libhipblaslt.dll",
+                                                                         "llama.dll",
+                                                                         "llama-bench.exe",
+                                                                         "llama-bench-impl.dll",
+                                                                         "llama-common.dll",
+                                                                         "origami.dll",
+                                                                         "rocblas.dll",
+                                                                         "rocm_kpack.dll",
+                                                                         "rocsolver.dll"
+                                                                     ]
+                                                    },
+                                                    {
+                                                        "Name":  "llama-cli.exe",
+                                                        "Required":  [
+                                                                         "amd_comgr.dll",
+                                                                         "amdhip64_7.dll",
+                                                                         "ggml.dll",
+                                                                         "ggml-base.dll",
+                                                                         "ggml-cpu.dll",
+                                                                         "ggml-hip.dll",
+                                                                         "hipblas.dll",
+                                                                         "libhipblaslt.dll",
+                                                                         "llama.dll",
+                                                                         "llama-cli.exe",
+                                                                         "llama-cli-impl.dll",
+                                                                         "llama-common.dll",
+                                                                         "llama-server-impl.dll",
+                                                                         "mtmd.dll",
+                                                                         "origami.dll",
+                                                                         "rocblas.dll",
+                                                                         "rocm_kpack.dll",
+                                                                         "rocsolver.dll"
+                                                                     ]
+                                                    },
+                                                    {
+                                                        "Name":  "llama-server.exe",
+                                                        "Required":  [
+                                                                         "amd_comgr.dll",
+                                                                         "amdhip64_7.dll",
+                                                                         "ggml.dll",
+                                                                         "ggml-base.dll",
+                                                                         "ggml-cpu.dll",
+                                                                         "ggml-hip.dll",
+                                                                         "hipblas.dll",
+                                                                         "libhipblaslt.dll",
+                                                                         "llama.dll",
+                                                                         "llama-common.dll",
+                                                                         "llama-server.exe",
+                                                                         "llama-server-impl.dll",
+                                                                         "mtmd.dll",
+                                                                         "origami.dll",
+                                                                         "rocblas.dll",
+                                                                         "rocm_kpack.dll",
+                                                                         "rocsolver.dll"
+                                                                     ]
+                                                    }
+                                                ],
+                                "External":  [
+                                                 {
+                                                     "Name":  "advapi32.dll",
+                                                     "ObservedPath":  "C:\\windows\\system32\\advapi32.dll",
+                                                     "FileVersion":  "10.0.26100.3624 (WinBuild.160101.0800)",
+                                                     "Sha256":  "0b8c3a5f8af0ff25eb8b21a08222e7987d3c3fff1da05dba85297972a82991f6",
+                                                     "Evidence":  "SystemDirectoryCandidate"
+                                                 },
+                                                 {
+                                                     "Name":  "api-ms-win-crt-convert-l1-1-0.dll",
+                                                     "ObservedPath":  null,
+                                                     "FileVersion":  null,
+                                                     "Sha256":  null,
+                                                     "Evidence":  "ImportNameOnly"
+                                                 },
+                                                 {
+                                                     "Name":  "api-ms-win-crt-environment-l1-1-0.dll",
+                                                     "ObservedPath":  null,
+                                                     "FileVersion":  null,
+                                                     "Sha256":  null,
+                                                     "Evidence":  "ImportNameOnly"
+                                                 },
+                                                 {
+                                                     "Name":  "api-ms-win-crt-filesystem-l1-1-0.dll",
+                                                     "ObservedPath":  null,
+                                                     "FileVersion":  null,
+                                                     "Sha256":  null,
+                                                     "Evidence":  "ImportNameOnly"
+                                                 },
+                                                 {
+                                                     "Name":  "api-ms-win-crt-heap-l1-1-0.dll",
+                                                     "ObservedPath":  null,
+                                                     "FileVersion":  null,
+                                                     "Sha256":  null,
+                                                     "Evidence":  "ImportNameOnly"
+                                                 },
+                                                 {
+                                                     "Name":  "api-ms-win-crt-locale-l1-1-0.dll",
+                                                     "ObservedPath":  null,
+                                                     "FileVersion":  null,
+                                                     "Sha256":  null,
+                                                     "Evidence":  "ImportNameOnly"
+                                                 },
+                                                 {
+                                                     "Name":  "api-ms-win-crt-math-l1-1-0.dll",
+                                                     "ObservedPath":  null,
+                                                     "FileVersion":  null,
+                                                     "Sha256":  null,
+                                                     "Evidence":  "ImportNameOnly"
+                                                 },
+                                                 {
+                                                     "Name":  "api-ms-win-crt-runtime-l1-1-0.dll",
+                                                     "ObservedPath":  null,
+                                                     "FileVersion":  null,
+                                                     "Sha256":  null,
+                                                     "Evidence":  "ImportNameOnly"
+                                                 },
+                                                 {
+                                                     "Name":  "api-ms-win-crt-stdio-l1-1-0.dll",
+                                                     "ObservedPath":  null,
+                                                     "FileVersion":  null,
+                                                     "Sha256":  null,
+                                                     "Evidence":  "ImportNameOnly"
+                                                 },
+                                                 {
+                                                     "Name":  "api-ms-win-crt-string-l1-1-0.dll",
+                                                     "ObservedPath":  null,
+                                                     "FileVersion":  null,
+                                                     "Sha256":  null,
+                                                     "Evidence":  "ImportNameOnly"
+                                                 },
+                                                 {
+                                                     "Name":  "api-ms-win-crt-time-l1-1-0.dll",
+                                                     "ObservedPath":  null,
+                                                     "FileVersion":  null,
+                                                     "Sha256":  null,
+                                                     "Evidence":  "ImportNameOnly"
+                                                 },
+                                                 {
+                                                     "Name":  "api-ms-win-crt-utility-l1-1-0.dll",
+                                                     "ObservedPath":  null,
+                                                     "FileVersion":  null,
+                                                     "Sha256":  null,
+                                                     "Evidence":  "ImportNameOnly"
+                                                 },
+                                                 {
+                                                     "Name":  "crypt32.dll",
+                                                     "ObservedPath":  "C:\\windows\\system32\\crypt32.dll",
+                                                     "FileVersion":  "10.0.26100.9818 (WinBuild.160101.0800)",
+                                                     "Sha256":  "869e6dfca8c6579164a956cfc8b7d4bc92985a597ac624b62171460a8884498e",
+                                                     "Evidence":  "SystemDirectoryCandidate"
+                                                 },
+                                                 {
+                                                     "Name":  "gdi32.dll",
+                                                     "ObservedPath":  "C:\\windows\\system32\\gdi32.dll",
+                                                     "FileVersion":  "10.0.26100.8328 (WinBuild.160101.0800)",
+                                                     "Sha256":  "772c73e294a4c5f5e0d4146288af95287a85c074d3aee3fa9f320dc010d7dbfe",
+                                                     "Evidence":  "SystemDirectoryCandidate"
+                                                 },
+                                                 {
+                                                     "Name":  "kernel32.dll",
+                                                     "ObservedPath":  "C:\\windows\\system32\\kernel32.dll",
+                                                     "FileVersion":  "10.0.26100.10068 (WinBuild.160101.0800)",
+                                                     "Sha256":  "6fa302f4cb70a130778615afbb52578c94bd196a70f0410256190a1e737d07ea",
+                                                     "Evidence":  "SystemDirectoryCandidate"
+                                                 },
+                                                 {
+                                                     "Name":  "libomp140.x86_64.dll",
+                                                     "ObservedPath":  "C:\\windows\\system32\\libomp140.x86_64.dll",
+                                                     "FileVersion":  "20140926",
+                                                     "Sha256":  "4a20c1e5c115c29771a12324513eb109badac72180f79481527ad79d996ffb33",
+                                                     "Evidence":  "SystemDirectoryCandidate"
+                                                 },
+                                                 {
+                                                     "Name":  "msvcp140.dll",
+                                                     "ObservedPath":  "C:\\windows\\system32\\msvcp140.dll",
+                                                     "FileVersion":  "14.51.36247.0",
+                                                     "Sha256":  "7c26614e1d733892c2deac7e245ce115504b1d80592dd0a01b08e3e5a55f89ca",
+                                                     "Evidence":  "SystemDirectoryCandidate"
+                                                 },
+                                                 {
+                                                     "Name":  "ntdll.dll",
+                                                     "ObservedPath":  "C:\\windows\\system32\\ntdll.dll",
+                                                     "FileVersion":  "10.0.26100.10068 (WinBuild.160101.0800)",
+                                                     "Sha256":  "4c5d5bed58aaf46cbc9c4217a1857aa980e533a15c1b939ef0f207066de4ff32",
+                                                     "Evidence":  "SystemDirectoryCandidate"
+                                                 },
+                                                 {
+                                                     "Name":  "ole32.dll",
+                                                     "ObservedPath":  "C:\\windows\\system32\\ole32.dll",
+                                                     "FileVersion":  "10.0.26100.6725 (WinBuild.160101.0800)",
+                                                     "Sha256":  "b7cb3e57ddf2d25032889f648ea5eb0121f7f4267ef3ac6da8560dcff64921ba",
+                                                     "Evidence":  "SystemDirectoryCandidate"
+                                                 },
+                                                 {
+                                                     "Name":  "oleaut32.dll",
+                                                     "ObservedPath":  "C:\\windows\\system32\\oleaut32.dll",
+                                                     "FileVersion":  "10.0.26100.9974 (WinBuild.160101.0800)",
+                                                     "Sha256":  "3b1e3a9338a0d56dff16ad80423654eb6d63d16f0672666d5f7de6a90b7b1e86",
+                                                     "Evidence":  "SystemDirectoryCandidate"
+                                                 },
+                                                 {
+                                                     "Name":  "setupapi.dll",
+                                                     "ObservedPath":  "C:\\windows\\system32\\setupapi.dll",
+                                                     "FileVersion":  "10.0.26100.1 (WinBuild.160101.0800)",
+                                                     "Sha256":  "3e6c25f5816099e77e0d739b0b433279d19e0bb5c507fe2a6102920dce71b597",
+                                                     "Evidence":  "SystemDirectoryCandidate"
+                                                 },
+                                                 {
+                                                     "Name":  "shell32.dll",
+                                                     "ObservedPath":  "C:\\windows\\system32\\shell32.dll",
+                                                     "FileVersion":  "10.0.26100.9549 (WinBuild.160101.0800)",
+                                                     "Sha256":  "603275365baba689e9773942f6933bb2e7df010f03c98bb7a678c8a8d9a62053",
+                                                     "Evidence":  "SystemDirectoryCandidate"
+                                                 },
+                                                 {
+                                                     "Name":  "shlwapi.dll",
+                                                     "ObservedPath":  "C:\\windows\\system32\\shlwapi.dll",
+                                                     "FileVersion":  "10.0.26100.8117 (WinBuild.160101.0800)",
+                                                     "Sha256":  "869bdd06110661c194b777d03db78b32fd164bc1a48d85bfab35a82166f978d6",
+                                                     "Evidence":  "SystemDirectoryCandidate"
+                                                 },
+                                                 {
+                                                     "Name":  "user32.dll",
+                                                     "ObservedPath":  "C:\\windows\\system32\\user32.dll",
+                                                     "FileVersion":  "10.0.26100.8117 (WinBuild.160101.0800)",
+                                                     "Sha256":  "6f756dbae7c699a8b909be2c27da94b427cc7927272b8187c90076e65b941f3b",
+                                                     "Evidence":  "SystemDirectoryCandidate"
+                                                 },
+                                                 {
+                                                     "Name":  "vcruntime140.dll",
+                                                     "ObservedPath":  "C:\\windows\\system32\\vcruntime140.dll",
+                                                     "FileVersion":  "14.51.36247.0",
+                                                     "Sha256":  "d1f4225df2cd877dbf130d5668a021dce3f94118455ff5ec952061c30afc9ce7",
+                                                     "Evidence":  "SystemDirectoryCandidate"
+                                                 },
+                                                 {
+                                                     "Name":  "vcruntime140_1.dll",
+                                                     "ObservedPath":  "C:\\windows\\system32\\vcruntime140_1.dll",
+                                                     "FileVersion":  "14.51.36247.0",
+                                                     "Sha256":  "a7146c08f89fe5b04541ab507cdb59ff7b44534d4ba3c668a426c6450a03434e",
+                                                     "Evidence":  "SystemDirectoryCandidate"
+                                                 },
+                                                 {
+                                                     "Name":  "version.dll",
+                                                     "ObservedPath":  "C:\\windows\\system32\\version.dll",
+                                                     "FileVersion":  "10.0.26100.1150 (WinBuild.160101.0800)",
+                                                     "Sha256":  "cea99f212af557a9613150c5509631403ed0f05f5d9a06ac42039bd59b40e39a",
+                                                     "Evidence":  "SystemDirectoryCandidate"
+                                                 },
+                                                 {
+                                                     "Name":  "ws2_32.dll",
+                                                     "ObservedPath":  "C:\\windows\\system32\\ws2_32.dll",
+                                                     "FileVersion":  "10.0.26100.1 (WinBuild.160101.0800)",
+                                                     "Sha256":  "f225bf8f106493143f3e13595d9c41405964efc38695bfa5e5397019930698af",
+                                                     "Evidence":  "SystemDirectoryCandidate"
+                                                 }
+                                             ],
+                                "DataTrees":  [
+                                                  {
+                                                      "Name":  "rocblas",
+                                                      "Sha256":  "3a6de928ed5ec7c2c7eac5cd98d1fa5e872c20643a81488bdfc755f9a94e11b3",
+                                                      "Target":  "gfx1151"
+                                                  },
+                                                  {
+                                                      "Name":  "hipblaslt",
+                                                      "Sha256":  "0a9dd8a70063551cbc7e358599165fd8c007af8e458e4554ea858ae8ff5a759d",
+                                                      "Target":  "gfx1151"
+                                                  }
+                                              ]
+                            }
+}

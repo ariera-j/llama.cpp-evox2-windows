@@ -1,0 +1,530 @@
+{
+  "run_id": "hip2e4-full-20261129",
+  "pre_audit_only": false,
+  "started_utc": "2026-11-29T02:40:15.637209+00:00",
+  "pinned": {
+    "main_sha": "d0bf0911c135594e19038488613f9211a1dd5a3e",
+    "branch": "codex/b12651-rocmfp4-hip2e4-20261129",
+    "source_commit": "04962bb45a0a933245404ae76311e7e4ee11e67d",
+    "worktree": "C:\\llama-build\\automation\\w65",
+    "binary_dir": "C:\\llama-build\\automation\\w65\\build-h2e4\\bin\\Release",
+    "manifest_sha256": "C5A578CFABE7D420E89A1D29F70862E91FC96E85E1657C5C48431693B41F2422",
+    "hip_dll_sha256": "8143A5EBDC9F9E3AD00E5B46B87316F37D45755462BCD891E1244F4685A86082",
+    "ggml_dll_sha256": "9277F23959DB9BBF0881B2E9C8923B0F690D0633D79F33A8D0E7148D9A3FCC6E",
+    "base_dll_sha256": "1CAA34BAA6C4504A2C0663B9BD4900F3E2EA9FCA7866923872D0103022249E85",
+    "cpu_dll_sha256": "A21E69331428316A5B5EE5A539A8066FD45B14B36B3F701BBC44D425D25A2769",
+    "cli_sha256": "F351BEA9ABFE81652CC037B3FDA7D1C9AFD214C9A4648D638FB19B97D0FBC62C",
+    "libomp_sha256": "4a20c1e5c115c29771a12324513eb109badac72180f79481527ad79d996ffb33",
+    "old_catalog_sha256": "0f5c1cf6b166d57f6c8ed16bc85c3ef6d8a88f10837c09d55655dfd577c6feea",
+    "new_catalog_sha256": "5d5a2e08ae7eed50a6d6cb52013a4ce0e92c6c51cfa94088690039cb990258a6",
+    "remote_log_root": "C:\\llama-build\\_logs\\codex"
+  },
+  "pre_audit": {
+    "Head": "04962bb45a0a933245404ae76311e7e4ee11e67d",
+    "RemoteMain": "d0bf0911c135594e19038488613f9211a1dd5a3e",
+    "RemoteBranch": "04962bb45a0a933245404ae76311e7e4ee11e67d",
+    "Clean": true,
+    "Hashes": {
+      "manifest": "C5A578CFABE7D420E89A1D29F70862E91FC96E85E1657C5C48431693B41F2422",
+      "hip_dll": "8143A5EBDC9F9E3AD00E5B46B87316F37D45755462BCD891E1244F4685A86082",
+      "ggml_dll": "9277F23959DB9BBF0881B2E9C8923B0F690D0633D79F33A8D0E7148D9A3FCC6E",
+      "base_dll": "1CAA34BAA6C4504A2C0663B9BD4900F3E2EA9FCA7866923872D0103022249E85",
+      "cpu_dll": "A21E69331428316A5B5EE5A539A8066FD45B14B36B3F701BBC44D425D25A2769",
+      "cli_exe": "F351BEA9ABFE81652CC037B3FDA7D1C9AFD214C9A4648D638FB19B97D0FBC62C"
+    },
+    "LibompSystem32": "4a20c1e5c115c29771a12324513eb109badac72180f79481527ad79d996ffb33",
+    "PMode": "Performance",
+    "BootUtc": "2026-11-28T02:39:40.0575102Z",
+    "SysId": 70267,
+    "AppId": 45065,
+    "PhysAvailGiB": 25.133,
+    "CommitGiB": 8.994,
+    "CommitLimitGiB": 127.647,
+    "DedicatedGiB": 0.42,
+    "SharedGiB": 0.065
+  },
+  "cases": [
+    {
+      "case_id": "1",
+      "status": "PASS",
+      "reason": "OK",
+      "pid": 9180,
+      "process_start_utc": "2026-11-29T02:40:42.7300940Z",
+      "elapsed_seconds": 0.276,
+      "exit_code": 0,
+      "timed_out": false,
+      "unconfirmed": false,
+      "during_samples_count": 0,
+      "during_peak_note": "unmeasured (duration < 2s)",
+      "expected_ref_sha256": "d29a1e441ed6e8730a2bfeff0d79bdd63b3d438b1ec43a07b794fc4c4baae70a",
+      "scheduler_diagnostics": null,
+      "scheduler_route": null,
+      "post_mem": {
+        "PhysAvailGiB": 25.164,
+        "CommitGiB": 8.957,
+        "CommitLimGiB": 127.647
+      },
+      "post_wddm": {
+        "DedicatedGiB": 0.42,
+        "SharedGiB": 0.065
+      },
+      "post_sys_id": 70267,
+      "post_app_id": 45065,
+      "log_stem": "C:\\llama-build\\_logs\\codex\\hip2e4-full-20261129-1"
+    },
+    {
+      "case_id": "1-NC",
+      "status": "PASS",
+      "reason": "OK",
+      "pid": 9196,
+      "process_start_utc": "2026-11-29T02:40:53.1935311Z",
+      "elapsed_seconds": 0.269,
+      "exit_code": 0,
+      "timed_out": false,
+      "unconfirmed": false,
+      "during_samples_count": 0,
+      "during_peak_note": "unmeasured (duration < 2s)",
+      "expected_ref_sha256": "d29a1e441ed6e8730a2bfeff0d79bdd63b3d438b1ec43a07b794fc4c4baae70a",
+      "scheduler_diagnostics": null,
+      "scheduler_route": null,
+      "post_mem": {
+        "PhysAvailGiB": 25.166,
+        "CommitGiB": 8.949,
+        "CommitLimGiB": 127.647
+      },
+      "post_wddm": {
+        "DedicatedGiB": 0.42,
+        "SharedGiB": 0.065
+      },
+      "post_sys_id": 70267,
+      "post_app_id": 45065,
+      "log_stem": "C:\\llama-build\\_logs\\codex\\hip2e4-full-20261129-1-NC"
+    },
+    {
+      "case_id": "2",
+      "status": "PASS",
+      "reason": "OK",
+      "pid": 5684,
+      "process_start_utc": "2026-11-29T02:41:03.6054392Z",
+      "elapsed_seconds": 0.285,
+      "exit_code": 0,
+      "timed_out": false,
+      "unconfirmed": false,
+      "during_samples_count": 0,
+      "during_peak_note": "unmeasured (duration < 2s)",
+      "expected_ref_sha256": "637b914bafc3774a6aa5d5c01b5b0d33c1ac7f796b021d9f66d88ad8be0e509f",
+      "scheduler_diagnostics": null,
+      "scheduler_route": null,
+      "post_mem": {
+        "PhysAvailGiB": 25.163,
+        "CommitGiB": 8.954,
+        "CommitLimGiB": 127.647
+      },
+      "post_wddm": {
+        "DedicatedGiB": 0.42,
+        "SharedGiB": 0.065
+      },
+      "post_sys_id": 70267,
+      "post_app_id": 45065,
+      "log_stem": "C:\\llama-build\\_logs\\codex\\hip2e4-full-20261129-2"
+    },
+    {
+      "case_id": "2-C",
+      "status": "PASS",
+      "reason": "OK",
+      "pid": 12672,
+      "process_start_utc": "2026-11-29T02:41:14.0864210Z",
+      "elapsed_seconds": 0.29,
+      "exit_code": 0,
+      "timed_out": false,
+      "unconfirmed": false,
+      "during_samples_count": 0,
+      "during_peak_note": "unmeasured (duration < 2s)",
+      "expected_ref_sha256": "637b914bafc3774a6aa5d5c01b5b0d33c1ac7f796b021d9f66d88ad8be0e509f",
+      "scheduler_diagnostics": null,
+      "scheduler_route": null,
+      "post_mem": {
+        "PhysAvailGiB": 25.155,
+        "CommitGiB": 8.96,
+        "CommitLimGiB": 127.647
+      },
+      "post_wddm": {
+        "DedicatedGiB": 0.42,
+        "SharedGiB": 0.065
+      },
+      "post_sys_id": 70267,
+      "post_app_id": 45065,
+      "log_stem": "C:\\llama-build\\_logs\\codex\\hip2e4-full-20261129-2-C"
+    },
+    {
+      "case_id": "5",
+      "status": "PASS",
+      "reason": "OK",
+      "pid": 4116,
+      "process_start_utc": "2026-11-29T02:41:24.4721307Z",
+      "elapsed_seconds": 0.394,
+      "exit_code": 0,
+      "timed_out": false,
+      "unconfirmed": false,
+      "during_samples_count": 0,
+      "during_peak_note": "unmeasured (duration < 2s)",
+      "expected_ref_sha256": "0978449fc6f46e694dcffa7841034c6a4d85da13766c20b55e37446f32597cbd",
+      "scheduler_diagnostics": null,
+      "scheduler_route": null,
+      "post_mem": {
+        "PhysAvailGiB": 25.152,
+        "CommitGiB": 8.954,
+        "CommitLimGiB": 127.647
+      },
+      "post_wddm": {
+        "DedicatedGiB": 0.42,
+        "SharedGiB": 0.065
+      },
+      "post_sys_id": 70267,
+      "post_app_id": 45065,
+      "log_stem": "C:\\llama-build\\_logs\\codex\\hip2e4-full-20261129-5"
+    },
+    {
+      "case_id": "6",
+      "status": "PASS",
+      "reason": "OK",
+      "pid": 3124,
+      "process_start_utc": "2026-11-29T02:41:35.0661166Z",
+      "elapsed_seconds": 0.394,
+      "exit_code": 0,
+      "timed_out": false,
+      "unconfirmed": false,
+      "during_samples_count": 0,
+      "during_peak_note": "unmeasured (duration < 2s)",
+      "expected_ref_sha256": "f4077833acd24673fb09faba35108abd645aea44cada551ce354484abc18e8c1",
+      "scheduler_diagnostics": null,
+      "scheduler_route": null,
+      "post_mem": {
+        "PhysAvailGiB": 25.153,
+        "CommitGiB": 8.953,
+        "CommitLimGiB": 127.647
+      },
+      "post_wddm": {
+        "DedicatedGiB": 0.42,
+        "SharedGiB": 0.065
+      },
+      "post_sys_id": 70267,
+      "post_app_id": 45065,
+      "log_stem": "C:\\llama-build\\_logs\\codex\\hip2e4-full-20261129-6"
+    },
+    {
+      "case_id": "7",
+      "status": "PASS",
+      "reason": "OK",
+      "pid": 6720,
+      "process_start_utc": "2026-11-29T02:41:45.5745588Z",
+      "elapsed_seconds": 0.406,
+      "exit_code": 0,
+      "timed_out": false,
+      "unconfirmed": false,
+      "during_samples_count": 0,
+      "during_peak_note": "unmeasured (duration < 2s)",
+      "expected_ref_sha256": "d3ab1c4678f9604738fc286adbe9ee181a9e0bd56f6a55e4fa8616f28d933c1e",
+      "scheduler_diagnostics": null,
+      "scheduler_route": null,
+      "post_mem": {
+        "PhysAvailGiB": 25.168,
+        "CommitGiB": 8.936,
+        "CommitLimGiB": 127.647
+      },
+      "post_wddm": {
+        "DedicatedGiB": 0.42,
+        "SharedGiB": 0.065
+      },
+      "post_sys_id": 70267,
+      "post_app_id": 45065,
+      "log_stem": "C:\\llama-build\\_logs\\codex\\hip2e4-full-20261129-7"
+    },
+    {
+      "case_id": "8",
+      "status": "PASS",
+      "reason": "OK",
+      "pid": 2832,
+      "process_start_utc": "2026-11-29T02:41:56.0902477Z",
+      "elapsed_seconds": 0.407,
+      "exit_code": 0,
+      "timed_out": false,
+      "unconfirmed": false,
+      "during_samples_count": 0,
+      "during_peak_note": "unmeasured (duration < 2s)",
+      "expected_ref_sha256": "3a2a7133f050237f341b99e09a71fc42011d60c7d9baacdac9a325c759a86ecb",
+      "scheduler_diagnostics": null,
+      "scheduler_route": null,
+      "post_mem": {
+        "PhysAvailGiB": 25.167,
+        "CommitGiB": 8.936,
+        "CommitLimGiB": 127.647
+      },
+      "post_wddm": {
+        "DedicatedGiB": 0.42,
+        "SharedGiB": 0.065
+      },
+      "post_sys_id": 70267,
+      "post_app_id": 45065,
+      "log_stem": "C:\\llama-build\\_logs\\codex\\hip2e4-full-20261129-8"
+    },
+    {
+      "case_id": "9",
+      "status": "PASS",
+      "reason": "OK",
+      "pid": 3168,
+      "process_start_utc": "2026-11-29T02:42:06.6172063Z",
+      "elapsed_seconds": 0.442,
+      "exit_code": 0,
+      "timed_out": false,
+      "unconfirmed": false,
+      "during_samples_count": 0,
+      "during_peak_note": "unmeasured (duration < 2s)",
+      "expected_ref_sha256": "9203115b655f0305deaad40823cf2920d8e33e3c2d6ef9ad9d45001ff9146414",
+      "scheduler_diagnostics": null,
+      "scheduler_route": null,
+      "post_mem": {
+        "PhysAvailGiB": 25.175,
+        "CommitGiB": 8.933,
+        "CommitLimGiB": 127.647
+      },
+      "post_wddm": {
+        "DedicatedGiB": 0.42,
+        "SharedGiB": 0.065
+      },
+      "post_sys_id": 70267,
+      "post_app_id": 45065,
+      "log_stem": "C:\\llama-build\\_logs\\codex\\hip2e4-full-20261129-9"
+    },
+    {
+      "case_id": "9-Z",
+      "status": "PASS",
+      "reason": "OK",
+      "pid": 3996,
+      "process_start_utc": "2026-11-29T02:42:17.1706354Z",
+      "elapsed_seconds": 0.284,
+      "exit_code": 0,
+      "timed_out": false,
+      "unconfirmed": false,
+      "during_samples_count": 0,
+      "during_peak_note": "unmeasured (duration < 2s)",
+      "expected_ref_sha256": "738c079dff6c9b77a0891ac42db1cabcab933a672b14aed8ecfcf94c0e77bb40",
+      "scheduler_diagnostics": null,
+      "scheduler_route": null,
+      "post_mem": {
+        "PhysAvailGiB": 25.266,
+        "CommitGiB": 8.891,
+        "CommitLimGiB": 127.647
+      },
+      "post_wddm": {
+        "DedicatedGiB": 0.42,
+        "SharedGiB": 0.065
+      },
+      "post_sys_id": 70267,
+      "post_app_id": 45065,
+      "log_stem": "C:\\llama-build\\_logs\\codex\\hip2e4-full-20261129-9-Z"
+    },
+    {
+      "case_id": "S-HC-CPU",
+      "status": "PASS",
+      "reason": "OK",
+      "pid": 5976,
+      "process_start_utc": "2026-11-29T02:42:27.5338326Z",
+      "elapsed_seconds": 0.41,
+      "exit_code": 0,
+      "timed_out": false,
+      "unconfirmed": false,
+      "during_samples_count": 0,
+      "during_peak_note": "unmeasured (duration < 2s)",
+      "expected_ref_sha256": "f4077833acd24673fb09faba35108abd645aea44cada551ce354484abc18e8c1",
+      "scheduler_diagnostics": {
+        "max_relative_error": 2.1152120219556505e-06,
+        "max_condition": 566.1413412986778
+      },
+      "scheduler_route": {
+        "backend": "ROCm0",
+        "weight": "ROCm0",
+        "activation": "CPU->ROCm0",
+        "dst": "ROCm0",
+        "ids": "-",
+        "split_copy": 1,
+        "id_copy": 0,
+        "observed_span": 0,
+        "observed_pitch": 0,
+        "stage_h2d": 0,
+        "stage_d2h": 0,
+        "host_reads": 0,
+        "span": 0,
+        "pitch": 0,
+        "ops": 1,
+        "sgemms": 1
+      },
+      "post_mem": {
+        "PhysAvailGiB": 25.269,
+        "CommitGiB": 8.888,
+        "CommitLimGiB": 127.647
+      },
+      "post_wddm": {
+        "DedicatedGiB": 0.42,
+        "SharedGiB": 0.065
+      },
+      "post_sys_id": 70267,
+      "post_app_id": 45065,
+      "log_stem": "C:\\llama-build\\_logs\\codex\\hip2e4-full-20261129-S-HC-CPU"
+    },
+    {
+      "case_id": "S-HC-PIN-COPY",
+      "status": "PASS",
+      "reason": "OK",
+      "pid": 7820,
+      "process_start_utc": "2026-11-29T02:42:38.0349787Z",
+      "elapsed_seconds": 0.428,
+      "exit_code": 0,
+      "timed_out": false,
+      "unconfirmed": false,
+      "during_samples_count": 0,
+      "during_peak_note": "unmeasured (duration < 2s)",
+      "expected_ref_sha256": "f4077833acd24673fb09faba35108abd645aea44cada551ce354484abc18e8c1",
+      "scheduler_diagnostics": {
+        "max_relative_error": 2.1152120219556505e-06,
+        "max_condition": 566.1413412986778
+      },
+      "scheduler_route": {
+        "backend": "ROCm0",
+        "weight": "ROCm0",
+        "activation": "ROCm_Host->ROCm0",
+        "dst": "ROCm0",
+        "ids": "-",
+        "split_copy": 1,
+        "id_copy": 0,
+        "observed_span": 0,
+        "observed_pitch": 0,
+        "stage_h2d": 0,
+        "stage_d2h": 0,
+        "host_reads": 0,
+        "span": 0,
+        "pitch": 0,
+        "ops": 1,
+        "sgemms": 1
+      },
+      "post_mem": {
+        "PhysAvailGiB": 25.263,
+        "CommitGiB": 8.889,
+        "CommitLimGiB": 127.647
+      },
+      "post_wddm": {
+        "DedicatedGiB": 0.42,
+        "SharedGiB": 0.065
+      },
+      "post_sys_id": 70267,
+      "post_app_id": 45065,
+      "log_stem": "C:\\llama-build\\_logs\\codex\\hip2e4-full-20261129-S-HC-PIN-COPY"
+    },
+    {
+      "case_id": "S-ID-PIN-COPY",
+      "status": "PASS",
+      "reason": "OK",
+      "pid": 15740,
+      "process_start_utc": "2026-11-29T02:42:48.4994144Z",
+      "elapsed_seconds": 0.436,
+      "exit_code": 0,
+      "timed_out": false,
+      "unconfirmed": false,
+      "during_samples_count": 0,
+      "during_peak_note": "unmeasured (duration < 2s)",
+      "expected_ref_sha256": "3a2a7133f050237f341b99e09a71fc42011d60c7d9baacdac9a325c759a86ecb",
+      "scheduler_diagnostics": {
+        "max_relative_error": 2.1152120219556505e-06,
+        "max_condition": 566.1413412986778
+      },
+      "scheduler_route": {
+        "backend": "ROCm0",
+        "weight": "ROCm0",
+        "activation": "ROCm0->ROCm0",
+        "dst": "ROCm0",
+        "ids": "ROCm0",
+        "split_copy": 0,
+        "id_copy": 1,
+        "observed_span": 4104,
+        "observed_pitch": 2048,
+        "stage_h2d": 0,
+        "stage_d2h": 0,
+        "host_reads": 0,
+        "span": 0,
+        "pitch": 0,
+        "ops": 1,
+        "sgemms": 2
+      },
+      "post_mem": {
+        "PhysAvailGiB": 25.258,
+        "CommitGiB": 8.893,
+        "CommitLimGiB": 127.647
+      },
+      "post_wddm": {
+        "DedicatedGiB": 0.42,
+        "SharedGiB": 0.065
+      },
+      "post_sys_id": 70267,
+      "post_app_id": 45065,
+      "log_stem": "C:\\llama-build\\_logs\\codex\\hip2e4-full-20261129-S-ID-PIN-COPY"
+    },
+    {
+      "case_id": "S-HC-PIN-REJECT",
+      "status": "PASS",
+      "reason": "OK",
+      "pid": 6056,
+      "process_start_utc": "2026-11-29T02:42:59.0035908Z",
+      "elapsed_seconds": 0.286,
+      "exit_code": 0,
+      "timed_out": false,
+      "unconfirmed": false,
+      "during_samples_count": 0,
+      "during_peak_note": "unmeasured (duration < 2s)",
+      "expected_ref_sha256": null,
+      "scheduler_diagnostics": null,
+      "scheduler_route": {
+        "backend": "CPU",
+        "weight": "ROCm0",
+        "activation": "ROCm_Host",
+        "dst": "ROCm_Host",
+        "hip_buft": 0,
+        "hip_op": 0,
+        "cpu_buft": 1,
+        "cpu_op": 1,
+        "alloc": 1,
+        "split_copy": 0,
+        "id_copy": 0,
+        "observed_span": 0,
+        "observed_pitch": 0,
+        "compute": 0,
+        "ops": 0,
+        "sgemms": 0,
+        "stage_h2d": 0,
+        "stage_d2h": 0,
+        "host_reads": 0,
+        "span": 0,
+        "pitch": 0
+      },
+      "post_mem": {
+        "PhysAvailGiB": 25.277,
+        "CommitGiB": 8.88,
+        "CommitLimGiB": 127.647
+      },
+      "post_wddm": {
+        "DedicatedGiB": 0.42,
+        "SharedGiB": 0.065
+      },
+      "post_sys_id": 70267,
+      "post_app_id": 45065,
+      "log_stem": "C:\\llama-build\\_logs\\codex\\hip2e4-full-20261129-S-HC-PIN-REJECT"
+    }
+  ],
+  "gpu_cases_passed": true,
+  "overall_status": "PASS",
+  "stop_reason": null,
+  "collected_logs": {
+    "collected_count": 56,
+    "sha256sums_path": "review/hip2e4d/suite-results/hip2e4-full-20261129-logs/SHA256SUMS"
+  },
+  "ended_utc": "2026-11-29T02:42:54.220231+00:00"
+}
