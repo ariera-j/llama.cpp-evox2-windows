@@ -3152,8 +3152,12 @@ static bool fp3_get_rows_storage(const ggml_tensor * t, int device, bool executi
     if (device_buffer && ggml_cuda_unified_memory_enabled()) {
         // The ordinary buffer type can also wrap hipMallocManaged when explicitly enabled.
         hipPointerAttribute_t attr{};
-        if (hipPointerGetAttributes(&attr, reinterpret_cast<const void *>(base)) != hipSuccess ||
-                attr.type != hipMemoryTypeDevice || attr.isManaged || attr.device != ggml_cuda_info().devices[device].physical_device) {
+        const hipError_t err = hipPointerGetAttributes(&attr, reinterpret_cast<const void *>(base));
+        if (err != hipSuccess) {
+            (void)hipGetLastError();
+            return false;
+        }
+        if (attr.type != hipMemoryTypeDevice || attr.isManaged || attr.device != ggml_cuda_info().devices[device].physical_device) {
             return false;
         }
     }

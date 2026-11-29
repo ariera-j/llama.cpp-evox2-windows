@@ -169,32 +169,128 @@ void check_buffers(ggml_backend_dev_t dev, const ggml_tensor * op, ggml_backend_
 
     guarded_tensor weights(&root, device), indices(&index_root, device), result(&dst, device);
     GGML_ASSERT(ggml_backend_view_init(&w) == GGML_STATUS_SUCCESS && ggml_backend_view_init(&ids) == GGML_STATUS_SUCCESS);
-    GGML_ASSERT(ggml_backend_dev_supports_op(dev, &dst) && ggml_hip_fp3_get_rows_supported(&dst, 0, true));
-    auto rejects = [&]() {
-        GGML_ASSERT(!ggml_backend_dev_supports_op(dev, &dst));
-        GGML_ASSERT(!ggml_hip_fp3_get_rows_supported(&dst, 0, true));
+    auto expect = [&](const ggml_tensor & candidate, bool supported) {
+        GGML_ASSERT(ggml_backend_dev_supports_op(dev, &candidate) == supported);
+        GGML_ASSERT(ggml_hip_fp3_get_rows_supported(&candidate, 0, true) == supported);
     };
-    auto * original = root.data;
-    root.data = static_cast<uint8_t *>(ggml_backend_buffer_get_base(root.buffer)) +
-        ggml_backend_buffer_get_size(root.buffer) - ggml_nbytes(&root) + 1;
-    rejects(); // Last byte extends one past the physical allocation.
-    root.data = original;
-    original = ids.data;
-    ids.data = static_cast<uint8_t *>(ids.data) + 1; rejects();
-    ids.data = original;
-    original = index_root.data;
-    index_root.data = reinterpret_cast<void *>(UINTPTR_MAX - 3); rejects();
-    index_root.data = original;
-    original = dst.data;
-    dst.data = static_cast<uint8_t *>(dst.data) + 1; rejects();
-    dst.data = static_cast<uint8_t *>(ggml_backend_buffer_get_base(dst.buffer)) +
-        ggml_backend_buffer_get_size(dst.buffer); rejects();
-    dst.data = original;
-    ggml_backend_buffer invalid_buffer = *root.buffer;
-    invalid_buffer.size = SIZE_MAX;
-    root.buffer = w.buffer = &invalid_buffer;
-    rejects(); // Even the allocation end would overflow uintptr_t.
-    root.buffer = w.buffer = weights.buffer.get();
+    expect(dst, true);
+
+    // These addresses are metadata only. Keep the view address tied to its parent.
+    auto address = [](ggml_backend_buffer_t buffer, size_t offset) -> void * {
+        const uintptr_t base = uintptr_t(ggml_backend_buffer_get_base(buffer));
+        GGML_ASSERT(offset <= ggml_backend_buffer_get_size(buffer) && offset <= UINTPTR_MAX - base);
+        return reinterpret_cast<void *>(base + offset);
+    };
+    auto check_end = [&](const ggml_tensor & parent, const ggml_tensor & view, bool is_weight) {
+        ggml_tensor end_root = parent, end_view = view, candidate = dst;
+        ggml_backend_buffer limit = *parent.buffer;
+        const size_t span = ggml_nbytes(&parent);
+        GGML_ASSERT(limit.size > span);
+        size_t offset = limit.size - span;
+        if (!is_weight) {
+            // Shrink only the descriptor so the I32 address stays aligned in both probes.
+            offset -= offset % sizeof(int32_t);
+            limit.size = offset + span;
+        }
+        GGML_ASSERT(view.view_offs < span);
+        end_root.data = address(parent.buffer, offset);
+        end_view.data = address(parent.buffer, offset + view.view_offs);
+        end_root.buffer = end_view.buffer = &limit;
+        end_view.view_src = &end_root;
+        candidate.src[is_weight ? 0 : 1] = &end_view;
+        expect(candidate, true);
+        --limit.size; // Same addresses and shape, final byte now exceeds the declared allocation.
+        expect(candidate, false);
+        ++limit.size;
+        expect(candidate, true);
+        expect(dst, true);
+    };
+    check_end(root, w, true);
+    check_end(index_root, ids, false);
+
+    {
+        ggml_tensor candidate = dst, view = ids, nested_root = index_root;
+        candidate.src[1] = &view;
+        view.data = address(ids.buffer, indices.guard + ids.view_offs + 1);
+        expect(candidate, false);
+        view = ids;
+        expect(candidate, true);
+        view.buffer = weights.buffer.get();
+        expect(candidate, false);
+        view = ids;
+        expect(candidate, true);
+        view.view_src = &nested_root;
+        nested_root.view_src = &index_root;
+        expect(candidate, false);
+        view = ids;
+        expect(candidate, true);
+
+        ggml_backend_buffer limit = *dst.buffer;
+        candidate.buffer = &limit;
+        limit.size = result.guard + ggml_nbytes(&dst);
+        expect(candidate, true);
+        --limit.size;
+        expect(candidate, false);
+        ++limit.size;
+        expect(candidate, true);
+        limit.size = SIZE_MAX;
+        expect(candidate, false);
+        expect(dst, true);
+    }
+
+    ggml_backend_buffer_ptr arena(ggml_backend_buft_alloc_buffer(device, 8192));
+    GGML_ASSERT(arena && ggml_backend_buffer_get_type(arena.get()) == device);
+    auto layout = [](ggml_tensor & t, ggml_type type, int width) {
+        t.type = type;
+        t.ne[0] = width;
+        t.nb[0] = ggml_type_size(type);
+        t.nb[1] = ggml_row_size(type, width);
+        t.nb[2] = t.nb[3] = t.nb[1]*t.ne[1];
+    };
+    for (int width : {160, 288, 64}) {
+        ggml_tensor weight = root, candidate = dst;
+        layout(weight, GGML_TYPE_Q3_0_ROCMFPX, width);
+        layout(candidate, GGML_TYPE_F32, width);
+        weight.buffer = candidate.buffer = arena.get();
+        weight.data = address(arena.get(), 0);
+        candidate.data = address(arena.get(), 4096);
+        candidate.src[0] = &weight;
+        GGML_ASSERT(ggml_nbytes(&weight) <= 4096 && ggml_nbytes(&candidate) <= 4096);
+        expect(candidate, width == 160);
+        if (width == 160) {
+            layout(candidate, GGML_TYPE_F16, width);
+            expect(candidate, false);
+            layout(candidate, GGML_TYPE_F32, width);
+            expect(candidate, true);
+        }
+        expect(dst, true);
+    }
+
+    // Relocate one input view at a time into the output arena. The other input stays separate.
+    for (bool is_weight : {true, false}) {
+        ggml_tensor parent = is_weight ? root : index_root;
+        ggml_tensor view = is_weight ? w : ids;
+        ggml_tensor candidate = dst;
+        const size_t start = 512;
+        GGML_ASSERT(view.view_offs <= start);
+        parent.buffer = view.buffer = candidate.buffer = arena.get();
+        parent.data = address(arena.get(), start - view.view_offs);
+        view.data = address(arena.get(), start);
+        view.view_src = &parent;
+        candidate.src[is_weight ? 0 : 1] = &view;
+        const size_t end = start + ggml_nbytes(&view);
+        GGML_ASSERT(end % sizeof(float) == 0 && 4096 + ggml_nbytes(&candidate) <= ggml_backend_buffer_get_size(arena.get()));
+        auto at = [&](size_t offset, bool supported) {
+            candidate.data = address(arena.get(), offset);
+            expect(candidate, supported);
+        };
+        at(4096, true);
+        at(start, false);     // Same start.
+        at(end, true);        // Adjacent half-open intervals.
+        at(end - 4, false);   // Partial overlap by one F32 slot.
+        at(4096, true);
+        expect(dst, true);
+    }
     check_no_dispatch();
 }
 
