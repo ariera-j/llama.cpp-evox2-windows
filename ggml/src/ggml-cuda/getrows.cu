@@ -396,6 +396,19 @@ static void ggml_cuda_get_rows_switch_src0_type(
             get_rows_cuda_kq<32, dst_t, dequantize_iq1_m<dst_t>>(src0_d, src1_d, dst_d,
                 ne00, nb01, nb02, nb03, ne10, ne11, ne12, nb10, nb11, nb12, nb1, nb2, nb3, stream);
             break;
+#if defined(GGML_USE_HIP) && defined(_WIN32)
+        case GGML_TYPE_Q3_0_ROCMFPX:
+            if constexpr (std::is_same_v<dst_t, float>) {
+                GGML_ASSERT(ggml_hip_fp3_get_rows_width(ne00));
+                get_rows_cuda_q<QK_ROCMFP3, QR_ROCMFP3, dequantize_rocmfpx_fp3>(src0_d, src1_d, dst_d,
+                    ne00, nb01, nb02, nb03, ne10, ne11, ne12, nb10, nb11, nb12, nb1, nb2, nb3, stream);
+#ifdef GGML_HIP_ROCMFP4_TEST
+                ++fp3_test_get_rows_launches;
+#endif
+                break;
+            }
+            GGML_ABORT("FP3 GET_ROWS requires F32 output");
+#endif
         case GGML_TYPE_IQ4_NL:
             if (ne00 % QK_K == 0) {
                 get_rows_cuda_kq<32, dst_t, dequantize_iq4_nl<dst_t>>(src0_d, src1_d, dst_d,
@@ -418,7 +431,14 @@ static void ggml_cuda_get_rows_switch_src0_type(
     }
 }
 
-void get_rows_cuda(
+#if defined(GGML_USE_HIP) && defined(_WIN32)
+#ifdef GGML_HIP_ROCMFP4_TEST
+thread_local int fp3_test_get_rows_calls = 0;
+thread_local int fp3_test_get_rows_launches = 0;
+#endif
+#endif
+
+static void get_rows_cuda_impl(
         const void * src0_d, ggml_type src0_type, const int32_t * src1_d, void * dst_d, ggml_type dst_type,
         int64_t ne00, size_t nb01, size_t nb02, size_t nb03,
         int64_t ne10, int64_t ne11, int64_t ne12, size_t nb10, size_t nb11, size_t nb12,
@@ -446,9 +466,31 @@ void get_rows_cuda(
     }
 }
 
+void get_rows_cuda(
+        const void * src0_d, ggml_type src0_type, const int32_t * src1_d, void * dst_d, ggml_type dst_type,
+        int64_t ne00, size_t nb01, size_t nb02, size_t nb03,
+        int64_t ne10, int64_t ne11, int64_t ne12, size_t nb10, size_t nb11, size_t nb12,
+        size_t nb1, size_t nb2, size_t nb3,
+        cudaStream_t stream) {
+#if defined(GGML_USE_HIP) && defined(_WIN32)
+    GGML_ASSERT(src0_type != GGML_TYPE_Q3_0_ROCMFPX && "FP3 GET_ROWS requires tensor storage metadata");
+#endif
+    get_rows_cuda_impl(src0_d, src0_type, src1_d, dst_d, dst_type,
+        ne00, nb01, nb02, nb03, ne10, ne11, ne12, nb10, nb11, nb12, nb1, nb2, nb3, stream);
+}
+
 void ggml_cuda_op_get_rows(ggml_backend_cuda_context & ctx, ggml_tensor * dst) {
     const ggml_tensor * src0 = dst->src[0];
     const ggml_tensor * src1 = dst->src[1];
+
+#if defined(GGML_USE_HIP) && defined(_WIN32)
+    if (src0->type == GGML_TYPE_Q3_0_ROCMFPX) {
+        GGML_ASSERT(ggml_hip_fp3_get_rows_supported(dst, ctx.device, true));
+#ifdef GGML_HIP_ROCMFP4_TEST
+        ++fp3_test_get_rows_calls;
+#endif
+    }
+#endif
 
     cudaStream_t stream = ctx.stream();
 
@@ -461,7 +503,7 @@ void ggml_cuda_op_get_rows(ggml_backend_cuda_context & ctx, ggml_tensor * dst) {
     GGML_ASSERT(src1->nb[0] == ggml_type_size(src1->type));
     GGML_ASSERT(dst->nb[0]  == ggml_type_size(dst->type));
 
-    get_rows_cuda(src0->data, src0->type, (const int32_t *) src1->data, dst->data, dst->type,
+    get_rows_cuda_impl(src0->data, src0->type, (const int32_t *) src1->data, dst->data, dst->type,
         ne00, nb01, nb02, nb03, ne10, ne11, ne12, nb10, nb11, nb12, nb1, nb2, nb3, stream);
 }
 

@@ -3076,6 +3076,120 @@ static void rocmfp4_fast_stage_host(ggml_backend_cuda_context & ctx, ggml_tensor
 }
 #endif
 
+#if defined(GGML_USE_HIP) && defined(_WIN32)
+static bool fp3_get_rows_span(const ggml_tensor * t, size_t & row_bytes, size_t & span) {
+    const bool weight = t->type == GGML_TYPE_Q3_0_ROCMFPX;
+    const size_t block = weight ? 32 : 1;
+    const size_t bytes = weight ? 14 : 4;
+    if (t->ne[0] <= 0 || t->ne[0] > INT32_MAX || t->ne[0] % block ||
+            t->ne[1] <= 0 || t->ne[1] > INT32_MAX || t->ne[2] != 1 || t->ne[3] != 1 ||
+            t->nb[0] != bytes || size_t(t->ne[0]) / block > SIZE_MAX / bytes) {
+        return false;
+    }
+    row_bytes = size_t(t->ne[0]) / block * bytes;
+    if (weight && t->nb[1] < row_bytes) {
+        return false;
+    }
+    span = row_bytes;
+    if (t->ne[1] > 1) {
+        if ((!weight && t->nb[1] != row_bytes) || size_t(t->ne[1] - 1) > (SIZE_MAX - row_bytes) / t->nb[1]) {
+            return false;
+        }
+        span += size_t(t->ne[1] - 1) * t->nb[1];
+    }
+    return true;
+}
+
+static bool fp3_get_rows_storage(const ggml_tensor * t, int device, bool executing, size_t & span) {
+    const ggml_tensor * root = t->view_src ? t->view_src : t;
+    const bool weight = t->type == GGML_TYPE_Q3_0_ROCMFPX;
+    size_t row_bytes, root_row_bytes, root_span;
+    if (root->view_src || root->type != t->type || root->view_offs ||
+            !fp3_get_rows_span(t, row_bytes, span) || !fp3_get_rows_span(root, root_row_bytes, root_span) ||
+            t->view_offs > root_span || span > root_span - t->view_offs) {
+        return false;
+    }
+    if (weight && t->view_src) {
+        const size_t col = t->view_offs % root->nb[1];
+        if (col % 14 || col >= root_row_bytes || row_bytes > root_row_bytes - col ||
+                (t->ne[1] > 1 && t->nb[1] != root->nb[1])) {
+            return false;
+        }
+    } else if (!weight && t->view_offs % 4) {
+        return false;
+    }
+
+    const auto buf = root->buffer;
+    if (t->buffer && t->buffer != buf) {
+        return false;
+    }
+    if (!buf) {
+        return !executing && !root->data && !t->data;
+    }
+    const bool device_buffer = buf->buft == ggml_backend_cuda_buffer_type(device);
+    if (!device_buffer && (executing || t->type != GGML_TYPE_I32 || !ggml_backend_buffer_is_host(buf))) {
+        return false;
+    }
+    if (!buf->size) {
+        // The loader associates a buffer type with its candidate using a zero-byte dummy.
+        return !executing && !root->data && !t->data;
+    }
+    if (!buf->iface.get_base || (device_buffer &&
+            (buf->iface.get_base != ggml_backend_cuda_buffer_get_base || !buf->context ||
+             static_cast<const ggml_backend_cuda_buffer_context *>(buf->context)->device != device))) {
+        return false;
+    }
+    const uintptr_t base = uintptr_t(ggml_backend_buffer_get_base(buf));
+    const uintptr_t addr = uintptr_t(root->data);
+    if (!base || buf->size > UINTPTR_MAX - base || addr < base || addr - base > buf->size ||
+            root_span > buf->size - (addr - base) || (!weight && addr % 4)) {
+        return false;
+    }
+    // The allocation size proves that both the view address and its end fit in uintptr_t.
+    if ((t->data || executing) && uintptr_t(t->data) != addr + t->view_offs) {
+        return false;
+    }
+    if (device_buffer && ggml_cuda_unified_memory_enabled()) {
+        // The ordinary buffer type can also wrap hipMallocManaged when explicitly enabled.
+        hipPointerAttribute_t attr{};
+        if (hipPointerGetAttributes(&attr, reinterpret_cast<const void *>(base)) != hipSuccess ||
+                attr.type != hipMemoryTypeDevice || attr.isManaged || attr.device != ggml_cuda_info().devices[device].physical_device) {
+            return false;
+        }
+    }
+    return !executing || t->buffer == buf;
+}
+
+bool ggml_hip_fp3_get_rows_supported(const ggml_tensor * dst, int device, bool executing) {
+    const ggml_tensor * w = dst->src[0];
+    const ggml_tensor * ids = dst->src[1];
+    const auto & info = ggml_cuda_info();
+    if (!ggml_hip_rocmfp4_fast_device(device) || info.physical_device_count != 1 ||
+            dst->op != GGML_OP_GET_ROWS || !w || !ids || w->type != GGML_TYPE_Q3_0_ROCMFPX ||
+            ids->type != GGML_TYPE_I32 || dst->type != GGML_TYPE_F32 ||
+            !ggml_hip_fp3_get_rows_width(w->ne[0]) || ids->ne[1] != 1 ||
+            dst->ne[0] != w->ne[0] || dst->ne[1] != ids->ne[0] ||
+            ids->ne[0] > UINT32_MAX / CUDA_GET_ROWS_BLOCK_SIZE) {
+        return false;
+    }
+    size_t w_span, ids_span, dst_span;
+    if (!fp3_get_rows_storage(w, device, executing, w_span) ||
+            !fp3_get_rows_storage(ids, device, executing, ids_span) ||
+            !fp3_get_rows_storage(dst, device, executing, dst_span)) {
+        return false;
+    }
+    // k_get_rows uses restrict-qualified inputs and output.
+    const auto overlaps_dst = [dst, dst_span](const ggml_tensor * in, size_t in_span) {
+        if (!dst->data || !in->data) {
+            return false;
+        }
+        const uintptr_t d = uintptr_t(dst->data), s = uintptr_t(in->data);
+        return d <= s ? s - d < dst_span : d - s < in_span;
+    };
+    return !overlaps_dst(w, w_span) && !overlaps_dst(ids, ids_span);
+}
+#endif
+
 static bool ggml_cuda_compute_forward(ggml_backend_cuda_context & ctx, struct ggml_tensor * dst) {
 #if defined(GGML_USE_HIP) && defined(_WIN32)
     if (rocmfp4_fast_op(dst) && (ggml_backend_buffer_is_host(dst->buffer) ||
@@ -3597,7 +3711,8 @@ static bool ggml_cuda_graph_check_compability(ggml_cgraph * cgraph) {
         }
 
 #if defined(GGML_USE_HIP) && defined(_WIN32)
-        if (rocmfp4_fast_op(node)) {
+        if (rocmfp4_fast_op(node) ||
+                (node->op == GGML_OP_GET_ROWS && node->src[0]->type == GGML_TYPE_Q3_0_ROCMFPX)) {
             return false;
         }
 #endif
@@ -6762,6 +6877,10 @@ static bool ggml_backend_cuda_device_supports_op(ggml_backend_dev_t dev, const g
         case GGML_OP_GET_ROWS:
             {
                 switch (op->src[0]->type) {
+#if defined(GGML_USE_HIP) && defined(_WIN32)
+                    case GGML_TYPE_Q3_0_ROCMFPX:
+                        return ggml_hip_fp3_get_rows_supported(op, dev_ctx->device, false);
+#endif
                     case GGML_TYPE_F16:
                     case GGML_TYPE_F32:
                     case GGML_TYPE_BF16:

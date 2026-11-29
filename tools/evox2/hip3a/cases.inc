@@ -1,0 +1,10 @@
+// ID, route, K, rows, row pitch, weight prefix rows, index count, index prefix/suffix elements
+CASE("3",                DIRECT,      32,   4, 14, 0,   3, 0)
+CASE("3-X",              DIRECT,      32, 128, 14, 0, 128, 0)
+CASE("4",                DIRECT,     160,   3, 73, 1,   3, 0)
+CASE("4-V",              DIRECT,     160,   3, 73, 1,   3, 3)
+CASE("S-FP3-ID-CPU",     INDEX_CPU,  160,   3, 73, 1,   3, 3)
+CASE("S-FP3-ID-PIN",     INDEX_PIN,  160,   3, 73, 1,   3, 3)
+CASE("N-FP3-META",       META,       160,   3, 73, 1,   3, 3)
+CASE("N-FP3-BUF",        BUFFERS,    160,   3, 73, 1,   3, 3)
+CASE("S-FP3-PIN-REJECT", OUTPUT_PIN, 160,   3, 73, 1,   3, 3)

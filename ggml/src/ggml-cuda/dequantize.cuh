@@ -3,10 +3,15 @@
 
 #if defined(GGML_USE_HIP) && defined(_WIN32)
 #include "../../rocmfp4/rocmfp4.h"
+#include "../../rocmfpx/rocmfpx.h"
 
 static_assert(GGML_TYPE_Q4_0_ROCMFP4_FAST == 101 && QK_ROCMFP4 == 32);
 static_assert(sizeof(block_rocmfp4_fast) == 17 && alignof(block_rocmfp4_fast) == 1);
 static_assert(offsetof(block_rocmfp4_fast, e) == 16);
+
+static_assert(GGML_TYPE_Q3_0_ROCMFPX == 104 && QK_ROCMFP3 == 32 && QR_ROCMFP3 == 1);
+static_assert(sizeof(block_rocmfp3) == 14 && alignof(block_rocmfp3) == 1);
+static_assert(offsetof(block_rocmfp3, e) == 12);
 
 static __device__ __forceinline__ float rocmfp4_fast_value(int code, float scale) {
     const int magnitude[8] = {0, 1, 2, 3, 4, 6, 8, 10};
@@ -22,6 +27,26 @@ static __device__ __forceinline__ void dequantize_rocmfp4_fast(const void * vx, 
     const int packed = block.qs[j];
     v.x = rocmfp4_fast_value(packed & 15, scale);
     v.y = rocmfp4_fast_value(packed >> 4, scale);
+}
+
+static __device__ __forceinline__ float rocmfpx_fp3_value(uint32_t code, float scale) {
+    const uint32_t mag = code & 3;
+    const float value = (mag == 3 ? 4 : mag) * scale;
+    // Both zero codes give +0. Negative nonzero codes retain their sign even at zero scale.
+    return __uint_as_float(__float_as_uint(value) | (code > 4 ? 0x80000000u : 0u));
+}
+
+static __device__ __forceinline__ void dequantize_rocmfpx_fp3(const void * vx, int64_t ib, int j, float2 & v) {
+    const block_rocmfp3 & block = static_cast<const block_rocmfp3 *>(vx)[ib];
+    // GET_ROWS supplies even j, so the pair stays in one group of eight and shares a scale.
+    const uint8_t * qs = block.qs + 3*(j / 8);
+    const uint32_t group = uint32_t(qs[0]) | (uint32_t(qs[1]) << 8) | (uint32_t(qs[2]) << 16);
+    const uint32_t pair = group >> (3*(j % 8));
+    const int b = block.e[j / 16];
+    const int m = b & 7;
+    const float scale = b > 126 ? 0.0f : b < 8 ? m * 0x1p-10f : ldexpf(float(8 + m), (b >> 3) - 11);
+    v.x = rocmfpx_fp3_value(pair & 7, scale);
+    v.y = rocmfpx_fp3_value((pair >> 3) & 7, scale);
 }
 #endif
 
