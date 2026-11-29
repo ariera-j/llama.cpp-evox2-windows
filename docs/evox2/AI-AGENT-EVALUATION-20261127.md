@@ -684,3 +684,27 @@ Context表示は累積APIトークン消費量とは区別する。CodexとAntig
 - 事前レビュー済みの限定監督ツールに実機操作を集約し、ローカル実装・mock、pre-audit、GPU 検証を分離する方式では、sandbox や権限設定を緩和せず承認回数を減らせた。
 - 今後、ビルドやベンチマークにも同様の監督方式を検討する。
 - この改善はモデルの能力だけでなく、実行ハーネスと承認方式による違いとして評価する。
+
+## 29. HIP-3F/F-1 保存完了・週間枠確定（2026-11-29）
+
+運用者確認：当日のAntigravity Geminiモデル枠を使用した作業はNeon Medium CloudのHIP-3BレビューとHydrogen Medium CLIの一連のHIP-3工程のみ。通常のGeminiチャットも利用したが、運用者の観測では別枠とみられる。正式なサービス仕様の確認ではない。第26・27節のWeb整数表示と暫定値は当時の観測として保持し、Neonの週間枠消費はCLI表示差 `61.99% → 58.99% = 3.00pt` として確定する（当該利用範囲に基づく帰属）。5時間枠のレビュー開始時の精密値は未取得。Neonの[レビュー全文](B12651-ROCMFP4-HIP3B-NEON-CLOUD-REVIEW-20261129.md)を追加保存した。
+
+| 工程 | 週間枠開始→終了 | 消費pt | 5時間枠開始→終了 | 消費pt | Context終了 |
+|---|---|---:|---|---:|---|
+| HIP-3F | 48.78→46.35% | 2.43 | 88.78→79.03% | 9.75 | 41.7K（4.0%、自動圧縮後） |
+| HIP-3F-1 | 46.35→45.53% | 0.82 | 79.03→75.76% | 3.27 | 80.3K（7.7%） |
+
+- HIP-3F：50ファイルのローカルコミットを作成。原ログ36件のSHA256SUMS・遠隔hash照合、復元mock16/16 PASS。ThinkPadの直接push認証が未設定で停止。HTTPSのユーザー名入力待ちとSSHのホスト鍵確認待ちはキャンセルし、認証設定は変更しなかった。実機SSH/SCPなし。正確な作業時間・手動承認回数は未取得。434.5Kから41.7Kへ自動圧縮されcheckpointが生成されたが、累積token消費や週間枠の回復を意味しない。
+- HIP-3F-1：17:24:24〜17:27:38 JST（3分14秒）。SCP1回、SSH3回（事前検証時の引用符/エスケープ不備による失敗2回、成功1回）。第2試行は外側終了コード0でも内部fetch失敗・push拒否だったため、内部コマンド結果の検査が重要。認証変更なし。BypassSandbox指定6回、実手動承認回数は未確認。bundle転送とfast-forward pushに成功、GitHub取得後の50/50 blob、固定7ファイル、原ログ36/36の生バイト照合成功との報告。保存commit [049e3a62](https://github.com/ariera-j/llama.cpp-evox2-windows/commit/049e3a6247701c4b4f5e87c483c0a1b9d9e96b2a)。製品・実験ブランチ、既存worktreeは未変更。
+
+| モデル / effort | 週間枠開始→終了 | 消費pt |
+|---|---|---:|
+| Codex Sol High / HIP-3A | 59→56% | 3 |
+| Codex Astra Medium / HIP-3B | 56→51% | 5 |
+| Codex Sol Medium / HIP-3B-1 | 51→50% | 1 |
+| Antigravity Neon Medium Cloud / HIP-3B | 61.99→58.99% | 3.00 |
+| Antigravity Hydrogen Medium CLI / HIP-3C-1〜3F-1 | 58.99→45.53% | 13.46 |
+
+Codex計9pt（整数表示差）、Antigravity Gemini計16.46pt（61.99→45.53%）。5時間枠は途中でリセットされており単純な全工程の開始終了差を消費量としない。第28節の実手動承認約42回はHIP-3Eまでの値で、HIP-3F/F-1の未取得分を推測して加えない。サービス間のptは共通のトークン尺度ではない。
+
+運用者方針：ThinkPadのエージェントにGitHub書込み認証を追加せず、既存EVO-X2認証を使用してpushする。controller側で作成したコミットは必要に応じてgit bundleで転送する。[運用ルール](automation/AGENT-RULES.md)・[転送手順](automation/RUNBOOK.md#controller-で作成したコミットの-evo-x2-経由-push)参照。実機操作集約と承認疲れ対策は継続する。
