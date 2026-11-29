@@ -1,0 +1,494 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "HIP-I3 B2 approval v1",
+  "description": "Structural contract. The strict runtime validator enforces duplicate-key rejection, approved SHA, cross-field and scope constraints. Model scope is offline replay only in B2.",
+  "$defs": {
+    "run_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "expires_utc": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 18446744073709551615
+    },
+    "pins": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[A-Za-z]:[/\\\\][A-Za-z0-9_ ./\\\\-]+$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      }
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "expected_effective_mode",
+        "hip_runtime_version",
+        "start_ram_bytes",
+        "end_ram_bytes",
+        "ram_floor_bytes",
+        "commit_floor_bytes",
+        "budget_floor_bytes",
+        "gpu_physical_bound_bytes",
+        "gpu_nonlocal_bound_bytes",
+        "pinned_nonlocal_bound_bytes",
+        "wall_ms",
+        "heartbeat_ms",
+        "max_sample_ms"
+      ],
+      "properties": {
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1
+        },
+        "expected_effective_mode": {
+          "enum": [
+            "none",
+            "mmap"
+          ]
+        },
+        "hip_runtime_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "start_ram_bytes": {
+          "type": "integer",
+          "minimum": 17179869184,
+          "maximum": 18446744073709551615
+        },
+        "end_ram_bytes": {
+          "type": "integer",
+          "minimum": 17179869184,
+          "maximum": 18446744073709551615
+        },
+        "ram_floor_bytes": {
+          "type": "integer",
+          "minimum": 4294967296,
+          "maximum": 18446744073709551615
+        },
+        "commit_floor_bytes": {
+          "type": "integer",
+          "minimum": 4294967296,
+          "maximum": 18446744073709551615
+        },
+        "budget_floor_bytes": {
+          "type": "integer",
+          "minimum": 4294967296,
+          "maximum": 18446744073709551615
+        },
+        "gpu_physical_bound_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        },
+        "gpu_nonlocal_bound_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        },
+        "pinned_nonlocal_bound_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        },
+        "wall_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 900000
+        },
+        "heartbeat_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 899999
+        },
+        "max_sample_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 899998
+        }
+      }
+    },
+    "deadlines": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "lease_ms",
+        "renew_ms",
+        "heartbeat_interval_ms",
+        "ready_ms",
+        "grace_ms",
+        "exit_confirm_ms",
+        "ram_gap_ms",
+        "monitor_gap_ms",
+        "adlx_gap_ms"
+      ],
+      "properties": {
+        "lease_ms": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 30000
+        },
+        "renew_ms": {
+          "type": "integer",
+          "minimum": 20,
+          "maximum": 10000
+        },
+        "heartbeat_interval_ms": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 5000
+        },
+        "ready_ms": {
+          "type": "integer",
+          "minimum": 50,
+          "maximum": 30000
+        },
+        "grace_ms": {
+          "type": "integer",
+          "minimum": 50,
+          "maximum": 30000
+        },
+        "exit_confirm_ms": {
+          "type": "integer",
+          "minimum": 50,
+          "maximum": 30000
+        },
+        "ram_gap_ms": {
+          "type": "integer",
+          "minimum": 20,
+          "maximum": 2000
+        },
+        "monitor_gap_ms": {
+          "type": "integer",
+          "minimum": 2000,
+          "maximum": 10000
+        },
+        "adlx_gap_ms": {
+          "type": "integer",
+          "minimum": 2000,
+          "maximum": 10000
+        }
+      }
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "size",
+        "mtime_filetime_100ns",
+        "change_control"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "pattern": "^[A-Za-z]:[/\\\\][A-Za-z0-9_ ./\\\\-]+$"
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 93484237760,
+          "maximum": 93484237760
+        },
+        "mtime_filetime_100ns": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 18446744073709551615
+        },
+        "change_control": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "main",
+        "base",
+        "product",
+        "sdk",
+        "arch",
+        "device",
+        "build",
+        "patch",
+        "driver",
+        "reference",
+        "audit"
+      ],
+      "properties": {
+        "main": {
+          "const": "0a5fa586d352a690e45edbc9a5f6f5ce4de298a3"
+        },
+        "base": {
+          "const": "ce6ce3646d7da98b028447b8f42697c78f26f897"
+        },
+        "product": {
+          "const": "a650d641ee99198543697e1e3913c593059721f7"
+        },
+        "sdk": {
+          "const": "10.0.0"
+        },
+        "arch": {
+          "const": "gfx1151"
+        },
+        "device": {
+          "const": "ROCm0"
+        },
+        "build": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "patch": {
+          "const": "f497c04b3dd85e853eddf40242296bfeca607c2ad5b50629e12ea68d34c826dd"
+        },
+        "driver": {
+          "const": "c80373b6777fa9bcc84b1c4199c6f9042bf772b0c70e19ca6cc0c5b51c6f1814"
+        },
+        "reference": {
+          "const": "a53e8ae607958076058aba882917d0d544f97250577a13678bc37329c2e3ec9b"
+        },
+        "audit": {
+          "const": "869c6ae04fae51a52a87da2d03d5e1ffc393430716ad4f182599446ef7f04734"
+        }
+      }
+    },
+    "bound_evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "gpu_physical_bound_bytes",
+        "gpu_nonlocal_bound_bytes",
+        "pinned_nonlocal_bound_bytes",
+        "stop_latency"
+      ],
+      "properties": {
+        "gpu_physical_bound_bytes": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "gpu_nonlocal_bound_bytes": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "pinned_nonlocal_bound_bytes": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "stop_latency": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "offlinePins": {
+      "type": "object",
+      "maxProperties": 0
+    }
+  },
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "run_id",
+        "runs",
+        "expires_utc",
+        "pins",
+        "scope"
+      ],
+      "properties": {
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1
+        },
+        "run_id": {
+          "$ref": "#/$defs/run_id"
+        },
+        "runs": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1
+        },
+        "expires_utc": {
+          "$ref": "#/$defs/expires_utc"
+        },
+        "pins": {
+          "$ref": "#/$defs/pins"
+        },
+        "scope": {
+          "const": "pre-audit"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "run_id",
+        "runs",
+        "expires_utc",
+        "pins",
+        "scope",
+        "limits",
+        "deadlines"
+      ],
+      "properties": {
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1
+        },
+        "run_id": {
+          "$ref": "#/$defs/run_id"
+        },
+        "runs": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1
+        },
+        "expires_utc": {
+          "$ref": "#/$defs/expires_utc"
+        },
+        "pins": {
+          "$ref": "#/$defs/pins"
+        },
+        "scope": {
+          "const": "non-model"
+        },
+        "limits": {
+          "$ref": "#/$defs/limits"
+        },
+        "deadlines": {
+          "$ref": "#/$defs/deadlines"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "run_id",
+        "runs",
+        "expires_utc",
+        "pins",
+        "scope",
+        "limits",
+        "deadlines",
+        "model",
+        "load_mode",
+        "expected_pmode",
+        "source",
+        "bound_evidence"
+      ],
+      "properties": {
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1
+        },
+        "run_id": {
+          "$ref": "#/$defs/run_id"
+        },
+        "runs": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1
+        },
+        "expires_utc": {
+          "$ref": "#/$defs/expires_utc"
+        },
+        "pins": {
+          "$ref": "#/$defs/pins"
+        },
+        "scope": {
+          "const": "model"
+        },
+        "limits": {
+          "$ref": "#/$defs/limits"
+        },
+        "deadlines": {
+          "$ref": "#/$defs/deadlines"
+        },
+        "model": {
+          "$ref": "#/$defs/model"
+        },
+        "load_mode": {
+          "const": "none"
+        },
+        "expected_pmode": {
+          "const": "Performance"
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "bound_evidence": {
+          "$ref": "#/$defs/bound_evidence"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "run_id",
+        "runs",
+        "expires_utc",
+        "pins",
+        "scope",
+        "limits",
+        "deadlines"
+      ],
+      "properties": {
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1
+        },
+        "run_id": {
+          "$ref": "#/$defs/run_id"
+        },
+        "runs": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1
+        },
+        "expires_utc": {
+          "$ref": "#/$defs/expires_utc"
+        },
+        "pins": {
+          "$ref": "#/$defs/offlinePins"
+        },
+        "scope": {
+          "const": "offline-mock"
+        },
+        "limits": {
+          "$ref": "#/$defs/limits"
+        },
+        "deadlines": {
+          "$ref": "#/$defs/deadlines"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+13	0	CMakeLists.txt
+19	0	ggml/include/ggml-evox2-diag.h
+85	4	ggml/src/ggml-backend.cpp
+55	0	include/llama-evox2-diag.h
+6	0	src/CMakeLists.txt
+143	0	src/llama-evox2-diag.cpp
+9	0	src/llama-evox2-diag.h
+95	0	src/llama-model-loader.cpp
+47	1	src/llama-model.cpp
+24	0	src/llama.cpp
+11	0	tools/evox2/hip-i3b1/CMakeLists.txt
+657	0	tools/evox2/hip-i3b1/model-load-diag.cpp

@@ -136,3 +136,11 @@ GPU メモリ値は CLI 終了時の内訳で、ピーク値は未計測。ADLX 
 - 親 `bed600b820ab6b14ba074a3e876985b8993fc3ae` → [049e3a6247701c4b4f5e87c483c0a1b9d9e96b2a](https://github.com/ariera-j/llama.cpp-evox2-windows/commit/049e3a6247701c4b4f5e87c483c0a1b9d9e96b2a)、50ファイル。
 - bundle約61.81 KiB、SHA-256 `e14bc01586d7f98271283b38a81abd23d31599494b33510070a16af598d9bc6b`、転送前後一致、bundle verify成功。push後に一時ref・実機側bundleを削除したとの報告。
 - GitHubから取得し直した50/50 blob、固定7ファイルのSHA-256、36/36原ログの生バイトを照合。製品・実験ブランチ、既存worktreeを変更せず完了したとの報告。[エージェント評価](../AI-AGENT-EVALUATION-20261127.md)参照。
+
+## PowerShell コマンド承認とスクリプト分離手順
+
+- 実機操作の承認画面では平文コマンドを優先し、未レビューの長い `-EncodedCommand` を直接承認させない。
+- 複雑な Windows 側処理（Git bundle 取り込み・push、複数段階の監査など）はレビュー可能な `.ps1` ファイルに分離する。ファイルは UTF-8 BOM 付きで保存し、予約変数 `$input` を使用しない。
+- スクリプトを EVO-X2 へ転送する場合は転送前後の SHA-256 を照合し、平文の `powershell.exe -NoProfile -NonInteractive -ExecutionPolicy RemoteSigned -File <path>` で起動する。
+- エンコードが不可避の場合は、エンコード前の全文・目的・対象・実行範囲を事前に提示し、実際のエンコード済みバイト列との一致を確認する（独立レビュー・ハッシュ固定済みの監督ツール内部処理を除く）。
+- 承認回数削減のために認証・ACL・sandbox・恒久許可リストを変更せず、操作集約時も個別コマンドの終了コード、停止条件、ログ回収を省略しない。

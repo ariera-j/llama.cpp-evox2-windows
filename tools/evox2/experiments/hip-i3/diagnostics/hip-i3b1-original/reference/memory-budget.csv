@@ -1,0 +1,10 @@
+stage,context,unit,model_device_scenario,KV_attention,KV_index,RS_single_seq,compute_device_reference,compute_host_reference,known_increment,peak_or_limit,status
+load,,MiB,88645.764,0,0,0,0,0,497.31 host input weight plus metadata,upload and driver and residency unknown,HOLD
+context,4096,MiB,88645.764,96,24,112.57,,,232.57 plus graph and output,measure reserve,HOLD
+context,32768,MiB,88645.764,768,192,112.57,,,1072.57 plus graph and output,measure reserve,HOLD
+context,65536,MiB,88645.764,1536,384,112.57,453.62,73.19,2032.57 plus graph and output,IQ3 compute reference only,HOLD
+context,131072,MiB,88645.764,3072,768,112.57,660.41,106.13,3952.57 plus graph and output,IQ3 compute reference only,HOLD
+context,262144,MiB,88645.764,6144,1536,112.57,1127.41,172.01,7792.57 plus graph and output,IQ3 compute reference only,HOLD
+HC,,,0,,,,,,12.5 MiB per live F32 matrix,plus BLAS and pool,HOLD
+routed_PP,1024,MiB,,,,,,,131.328125 per live op device scratch,plus pool workspace and optional staging,HOLD
+routed_TG,1,MiB,,,,,,,6.37215 per live op device scratch,plus pool workspace and optional staging,HOLD

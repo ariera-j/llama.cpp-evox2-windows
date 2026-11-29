@@ -1,0 +1,81 @@
+test_approval_wrong_scope (test_run_hip_i3_load.Contract.test_approval_wrong_scope) ... ok
+test_bool_is_not_uint (test_run_hip_i3_load.Contract.test_bool_is_not_uint) ... ok
+test_collection_bad_name (test_run_hip_i3_load.Contract.test_collection_bad_name) ... ok
+test_deadline_order (test_run_hip_i3_load.Contract.test_deadline_order) ... ok
+test_duplicate_and_nonfinite (test_run_hip_i3_load.Contract.test_duplicate_and_nonfinite) ... ok
+test_fault_capsule_separates_scope_case_and_hash (test_run_hip_i3_load.Contract.test_fault_capsule_separates_scope_case_and_hash) ... ok
+test_fault_transport_disconnect_targets_local_handle_after_start (test_run_hip_i3_load.Contract.test_fault_transport_disconnect_targets_local_handle_after_start) ... ok
+test_full_charge_hold (test_run_hip_i3_load.Contract.test_full_charge_hold) ... ok
+test_hash_mismatch (test_run_hip_i3_load.Contract.test_hash_mismatch) ... ok
+test_invalid_numbers (test_run_hip_i3_load.Contract.test_invalid_numbers) ... ok
+test_limits_cannot_be_relaxed (test_run_hip_i3_load.Contract.test_limits_cannot_be_relaxed) ... ok
+test_remote_command_rejects_injection (test_run_hip_i3_load.Contract.test_remote_command_rejects_injection) ... ok
+test_remote_pre_audit_is_isolated (test_run_hip_i3_load.Contract.test_remote_pre_audit_is_isolated) ... HOLD: executable model mode is disabled in B2 review
+ok
+test_setting_valid (test_run_hip_i3_load.Contract.test_setting_valid) ... ok
+test_child_pid_mismatch (test_run_hip_i3_load.Lifecycle.test_child_pid_mismatch) ... ok
+test_child_starttime_and_reuse (test_run_hip_i3_load.Lifecycle.test_child_starttime_and_reuse) ... ok
+test_cooperative_stop (test_run_hip_i3_load.Lifecycle.test_cooperative_stop) ... ok
+test_delayed_lease_cannot_revive (test_run_hip_i3_load.Lifecycle.test_delayed_lease_cannot_revive) ... ok
+test_downstream_expiry (test_run_hip_i3_load.Lifecycle.test_downstream_expiry) ... ok
+test_expired_in_ready (test_run_hip_i3_load.Lifecycle.test_expired_in_ready) ... ok
+test_fresh_sample_cannot_revive_expired_monitor (test_run_hip_i3_load.Lifecycle.test_fresh_sample_cannot_revive_expired_monitor) ... ok
+test_grace_and_confirmation (test_run_hip_i3_load.Lifecycle.test_grace_and_confirmation) ... ok
+test_living_monitor_without_sample (test_run_hip_i3_load.Lifecycle.test_living_monitor_without_sample) ... ok
+test_memory_floor (test_run_hip_i3_load.Lifecycle.test_memory_floor) ... ok
+test_monitor_process_exit (test_run_hip_i3_load.Lifecycle.test_monitor_process_exit) ... ok
+test_monitor_stale_or_future (test_run_hip_i3_load.Lifecycle.test_monitor_stale_or_future) ... ok
+test_normal (test_run_hip_i3_load.Lifecycle.test_normal) ... ok
+test_start_without_lease (test_run_hip_i3_load.Lifecycle.test_start_without_lease) ... ok
+test_waiting_lease_expiration (test_run_hip_i3_load.Lifecycle.test_waiting_lease_expiration) ... ok
+test_wall_before_signal (test_run_hip_i3_load.Lifecycle.test_wall_before_signal) ... ok
+test_b1_argv_and_config_contract (test_run_hip_i3_load.ModelReplay.test_b1_argv_and_config_contract) ... ok
+test_b1_command_rejects_full_charge (test_run_hip_i3_load.ModelReplay.test_b1_command_rejects_full_charge) ... ok
+test_b1_placement_pass_b2_wall_fail (test_run_hip_i3_load.ModelReplay.test_b1_placement_pass_b2_wall_fail) ... ok
+test_even_full_synthetic_evidence_stays_hold (test_run_hip_i3_load.ModelReplay.test_even_full_synthetic_evidence_stays_hold) ... ok
+test_external_wall_is_independent (test_run_hip_i3_load.ModelReplay.test_external_wall_is_independent) ... ok
+test_gpu_os_event (test_run_hip_i3_load.ModelReplay.test_gpu_os_event) ... ok
+test_independent_replay_rejects_future_capture_tick (test_run_hip_i3_load.ModelReplay.test_independent_replay_rejects_future_capture_tick) ... ok
+test_independent_replay_rejects_invalid_adlx (test_run_hip_i3_load.ModelReplay.test_independent_replay_rejects_invalid_adlx) ... ok
+test_independent_replay_rejects_late_lease (test_run_hip_i3_load.ModelReplay.test_independent_replay_rejects_late_lease) ... ok
+test_independent_replay_rejects_missing_monitor_values (test_run_hip_i3_load.ModelReplay.test_independent_replay_rejects_missing_monitor_values) ... ok
+test_independent_replay_rejects_monitor_revival (test_run_hip_i3_load.ModelReplay.test_independent_replay_rejects_monitor_revival) ... ok
+test_model_replay_rejects_monitor_row_disagreement (test_run_hip_i3_load.ModelReplay.test_model_replay_rejects_monitor_row_disagreement) ... ok
+test_resource_recovery_rejected (test_run_hip_i3_load.ModelReplay.test_resource_recovery_rejected) ... ok
+test_unsubstantiated_bound (test_run_hip_i3_load.ModelReplay.test_unsubstantiated_bound) ... ok
+test_controller_pipe_disconnect (test_run_hip_i3_load.SubprocessMock.test_controller_pipe_disconnect) ... ok
+test_controller_process_death (test_run_hip_i3_load.SubprocessMock.test_controller_process_death) ... ok
+test_cooperative_on_lease_expiration (test_run_hip_i3_load.SubprocessMock.test_cooperative_on_lease_expiration) ... ok
+test_event_collision (test_run_hip_i3_load.SubprocessMock.test_event_collision) ... ok
+test_exit_code_disagreement (test_run_hip_i3_load.SubprocessMock.test_exit_code_disagreement) ... ok
+test_hash_rejection_before_launch (test_run_hip_i3_load.SubprocessMock.test_hash_rejection_before_launch) ... ok
+test_hung_child_grace_escalation (test_run_hip_i3_load.SubprocessMock.test_hung_child_grace_escalation) ... ok
+test_no_first_lease (test_run_hip_i3_load.SubprocessMock.test_no_first_lease) ... ok
+test_no_second_run_same_id (test_run_hip_i3_load.SubprocessMock.test_no_second_run_same_id) ... ok
+test_raw_missing_and_corrupt (test_run_hip_i3_load.SubprocessMock.test_raw_missing_and_corrupt) ... ok
+test_real_dummy_and_raw (test_run_hip_i3_load.SubprocessMock.test_real_dummy_and_raw) ... ok
+test_slow_child_start (test_run_hip_i3_load.SubprocessMock.test_slow_child_start) ... ok
+test_synthetic_source_required (test_run_hip_i3_load.SubprocessMock.test_synthetic_source_required) ... ok
+test_native_manual_auto_and_collision (test_run_hip_i3_load.WindowsNative.test_native_manual_auto_and_collision) ... skipped 'requires separately approved Windows native non-model test'
+
+----------------------------------------------------------------------
+Ran 58 tests in 13.424s
+
+OK (skipped=1)
+
+Linux PowerShell 7.4.11 syntax and model gate
+PASS Get-HipI3PreAudit.ps1 AST, UTF-8 BOM, no reserved input variable
+PASS Invoke-HipI3DummyFaultHarness.ps1 AST, UTF-8 BOM, no reserved input variable
+PASS Invoke-HipI3LoadSupervisor.ps1 AST, UTF-8 BOM, no reserved input variable
+HOLD: model mode is disabled
+PASS PowerShell model entry refused with exit 3
+
+Python AST, normal/fault JSON Schemas, controller and supervisor model denial: PASS
+
+B1-1 pinned archive regression
+test_preallocation_is_before_original_allocator (test_hip_i3b1.StaticTests.test_preallocation_is_before_original_allocator) ... skipped 'provide patched source via HIP_I3B1_SOURCE'
+
+----------------------------------------------------------------------
+Ran 35 tests in 5.103s
+
+OK (skipped=3)

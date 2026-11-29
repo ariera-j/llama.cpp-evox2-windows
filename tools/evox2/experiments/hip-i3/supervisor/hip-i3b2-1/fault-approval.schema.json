@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "HIP-I3 B2 Windows dummy fault capsule",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "scope", "scenario", "approval"],
+  "properties": {
+    "schema": {"const": 1},
+    "scope": {"const": "windows-dummy-fault"},
+    "scenario": {"enum": ["eof-cooperative", "lease-cooperative", "lease-hang", "disconnect-cooperative"]},
+    "approval": {"allOf": [
+      {"$ref": "approval.schema.json"},
+      {"properties": {"scope": {"const": "non-model"}}}
+    ]}
+  }
+}

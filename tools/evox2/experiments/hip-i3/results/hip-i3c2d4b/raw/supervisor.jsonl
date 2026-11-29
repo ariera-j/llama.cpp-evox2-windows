@@ -1,0 +1,22 @@
+{"seq": 1, "ticks_ms": 132628921, "kind": "supervisor", "run_id": "1e10aae80eec46278a9e30f5a979251c", "scope": "non-model", "supervisor": [3796, 134404397964295019], "approval_sha256": "2ae7b80b1098ab32e27acceef629e4879a644368ff2a4c19fd69585afb95d307", "first_lease_deadline_ms": 132633921, "prefix": "Local\\Evox2I3Load-1e10aae80eec46278a9e30f5a979251c", "monitor_source": "synthetic"}
+{"seq": 2, "ticks_ms": 132628921, "kind": "config", "sha256": "1a47076d049e267492b969c92647173a90754b3d15e88e61f434a53d9dce87ca"}
+{"seq": 3, "ticks_ms": 132628921, "kind": "challenge", "nonce": "6af225f3c581497272b08d5948356f07", "deadline_ms": 132633921}
+{"seq": 4, "ticks_ms": 132628921, "kind": "sample", "source": "ram", "capture_ms": 132628921, "values": {"available": 34359738368, "commit": 10737418240, "limit": 137438953472}}
+{"seq": 5, "ticks_ms": 132628921, "kind": "sample", "source": "monitor", "capture_ms": 132628921, "values": {"dedicated": 0, "shared": 0, "pid_dedicated": 0, "pid_shared": 0, "page_reads": 0, "disk_read": 0, "disk_write": 0, "pages_input": 0, "page_faults": 0}}
+{"seq": 6, "ticks_ms": 132628921, "kind": "sample", "source": "adlx", "capture_ms": 132628921, "values": {"vram": 0, "utilization": 0, "temperature": 40, "power": 10, "clock_mhz": 300}}
+{"seq": 7, "ticks_ms": 132628937, "kind": "lease", "deadline_ms": 132633921}
+{"seq": 8, "ticks_ms": 132628937, "kind": "spawn", "child": [2712, 134404397966848476], "wall_deadline_ms": 132688937, "ready_deadline_ms": 132633937}
+{"seq": 9, "ticks_ms": 132629000, "kind": "ready", "child": [2712, 134404397966848476]}
+{"seq": 10, "ticks_ms": 132629000, "kind": "heartbeat"}
+{"seq": 11, "ticks_ms": 132629000, "kind": "start"}
+{"seq": 12, "ticks_ms": 132629171, "kind": "sample", "source": "ram", "capture_ms": 132629171, "values": {"available": 34359738368, "commit": 10737418240, "limit": 137438953472}}
+{"seq": 13, "ticks_ms": 132629250, "kind": "heartbeat"}
+{"seq": 14, "ticks_ms": 132629421, "kind": "sample", "source": "ram", "capture_ms": 132629421, "values": {"available": 34359738368, "commit": 10737418240, "limit": 137438953472}}
+{"seq": 15, "ticks_ms": 132629500, "kind": "heartbeat"}
+{"seq": 16, "ticks_ms": 132629671, "kind": "sample", "source": "ram", "capture_ms": 132629671, "values": {"available": 34359738368, "commit": 10737418240, "limit": 137438953472}}
+{"seq": 17, "ticks_ms": 132629750, "kind": "heartbeat"}
+{"seq": 18, "ticks_ms": 132629921, "kind": "sample", "source": "ram", "capture_ms": 132629921, "values": {"available": 34359738368, "commit": 10737418240, "limit": 137438953472}}
+{"seq": 19, "ticks_ms": 132629937, "kind": "challenge", "nonce": "d0bf72395d4714d17c0835d9e677aa8a", "deadline_ms": 132634937}
+{"seq": 20, "ticks_ms": 132629937, "kind": "stop", "reason": "upstream disconnected", "grace_deadline_ms": 132634937, "exit_deadline_ms": 132639937}
+{"seq": 21, "ticks_ms": 132629937, "kind": "stop_set"}
+{"seq": 22, "ticks_ms": 132629953, "kind": "exit", "child": [2712, 134404397966848476], "code": 2, "from_phase": "stopping"}

@@ -1,0 +1,13 @@
+{"seq": 1, "ticks_ms": 131075015, "kind": "supervisor", "run_id": "e255b38bedab46d4b1af0805dc2a716b", "scope": "non-model", "supervisor": [13128, 134404382426816157], "approval_sha256": "90c4839ea60d4ea72e7ad48057583ff45884c3099eb66535da60b45b654ac843", "first_lease_deadline_ms": 131080015, "prefix": "Local\\Evox2I3Load-e255b38bedab46d4b1af0805dc2a716b", "monitor_source": "synthetic"}
+{"seq": 2, "ticks_ms": 131075015, "kind": "config", "sha256": "8966f05ab10bc08d814f3b2e6d0aacc9daa5056940e2268188cfa92adc1894a5"}
+{"seq": 3, "ticks_ms": 131075015, "kind": "challenge", "nonce": "a403b6d1853790fbb22f76762a17c0bc", "deadline_ms": 131080015}
+{"seq": 4, "ticks_ms": 131075015, "kind": "sample", "source": "ram", "capture_ms": 131075015, "values": {"available": 34359738368, "commit": 10737418240, "limit": 137438953472}}
+{"seq": 5, "ticks_ms": 131075015, "kind": "sample", "source": "monitor", "capture_ms": 131075015, "values": {"dedicated": 0, "shared": 0, "pid_dedicated": 0, "pid_shared": 0, "page_reads": 0, "disk_read": 0, "disk_write": 0, "pages_input": 0, "page_faults": 0}}
+{"seq": 6, "ticks_ms": 131075015, "kind": "sample", "source": "adlx", "capture_ms": 131075015, "values": {"vram": 0, "utilization": 0, "temperature": 40, "power": 10, "clock_mhz": 300}}
+{"seq": 7, "ticks_ms": 131075031, "kind": "lease", "deadline_ms": 131080015}
+{"seq": 8, "ticks_ms": 131075031, "kind": "spawn", "child": [6244, 134404382427897771], "wall_deadline_ms": 131135031, "ready_deadline_ms": 131080031}
+{"seq": 9, "ticks_ms": 131075109, "kind": "ready", "child": [6244, 134404382427897771]}
+{"seq": 10, "ticks_ms": 131075109, "kind": "heartbeat"}
+{"seq": 11, "ticks_ms": 131075109, "kind": "start"}
+{"seq": 12, "ticks_ms": 131075265, "kind": "sample", "source": "ram", "capture_ms": 131075265, "values": {"available": 34359738368, "commit": 10737418240, "limit": 137438953472}}
+{"seq": 13, "ticks_ms": 131075281, "kind": "exit", "child": [6244, 134404382427897771], "code": 0, "from_phase": "running"}

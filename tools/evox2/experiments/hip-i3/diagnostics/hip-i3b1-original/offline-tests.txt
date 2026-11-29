@@ -1,0 +1,28 @@
+test_allow_with_four_distinct_capacity_inputs (test_hip_i3b1.BudgetTests.test_allow_with_four_distinct_capacity_inputs) ... ok
+test_budget_limited_arena_is_rejected_before_mock_call (test_hip_i3b1.BudgetTests.test_budget_limited_arena_is_rejected_before_mock_call) ... ok
+test_insufficient_independent_budgets (test_hip_i3b1.BudgetTests.test_insufficient_independent_budgets) ... ok
+test_missing_apis_do_not_read_as_zero (test_hip_i3b1.BudgetTests.test_missing_apis_do_not_read_as_zero) ... ok
+test_overflow_wrong_types_and_negative (test_hip_i3b1.BudgetTests.test_overflow_wrong_types_and_negative) ... ok
+test_prefetch_full_file_charge_and_breakpoint_end_floor (test_hip_i3b1.BudgetTests.test_prefetch_full_file_charge_and_breakpoint_end_floor) ... ok
+test_sync_io_charges_both_host_spans (test_hip_i3b1.BudgetTests.test_sync_io_charges_both_host_spans) ... ok
+test_timeout_delayed_sample_and_lost_lease (test_hip_i3b1.BudgetTests.test_timeout_delayed_sample_and_lost_lease) ... ok
+test_cpu_pinned_managed_split_other_device (test_hip_i3b1.PlacementTests.test_cpu_pinned_managed_split_other_device) ... ok
+test_fixed_reference_and_counts (test_hip_i3b1.PlacementTests.test_fixed_reference_and_counts) ... ok
+test_mapped_host_only_in_mmap (test_hip_i3b1.PlacementTests.test_mapped_host_only_in_mmap) ... ok
+test_range_view_alias_and_overlap (test_hip_i3b1.PlacementTests.test_range_view_alias_and_overlap) ... ok
+test_shared_capacity_is_not_added_per_tensor (test_hip_i3b1.PlacementTests.test_shared_capacity_is_not_added_per_tensor) ... ok
+test_target_missing_and_duplicate (test_hip_i3b1.PlacementTests.test_target_missing_and_duplicate) ... ok
+test_type_shape_stride_and_payload (test_hip_i3b1.PlacementTests.test_type_shape_stride_and_payload) ... ok
+test_unexplained_extra_or_missing_non_target (test_hip_i3b1.PlacementTests.test_unexplained_extra_or_missing_non_target) ... ok
+test_duplicate_json_keys (test_hip_i3b1.ReplayTests.test_duplicate_json_keys) ... ok
+test_full_synthetic_event_replay (test_hip_i3b1.ReplayTests.test_full_synthetic_event_replay) ... ok
+test_replay_rejects_a_dropped_request (test_hip_i3b1.ReplayTests.test_replay_rejects_a_dropped_request) ... ok
+test_replay_rejects_incomplete_process_and_forged_gate (test_hip_i3b1.ReplayTests.test_replay_rejects_incomplete_process_and_forged_gate) ... ok
+test_disabled_and_partial_cleanup_static (test_hip_i3b1.StaticTests.test_disabled_and_partial_cleanup_static) ... ok
+test_driver_load_only_and_metadata_only (test_hip_i3b1.StaticTests.test_driver_load_only_and_metadata_only) ... ok
+test_preallocation_is_before_original_allocator (test_hip_i3b1.StaticTests.test_preallocation_is_before_original_allocator) ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 0.601s
+
+OK
