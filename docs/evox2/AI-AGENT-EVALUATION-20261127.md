@@ -642,3 +642,17 @@ Hydrogen Medium により HIP-2C（テスト版ビルド）および HIP-2D（�
 - **Sol Medium / HIP-3B-1**。実装pushと事後照合までの実機SSH10回（うちSDKヘッダー読取りのパス解釈エラー1回、別コマンドで再実行し成功）。controllerのツール状態復元前の呼出し失敗1回。CPU検査の意図的な故障注入5件がテストで拒否された。Windows HIPビルド・実機GPU実行は0。[修正記録](B12651-ROCMFP4-HIP3B1-REVIEW-FIXES-20261129.md)
 
 Context表示は累積APIトークン消費量とは区別する。CodexとAntigravityの利用枠%は共通のトークン尺度に換算しない。Astraの実機SDK確認とNeonの公開資料確認は環境差を含む。指摘件数だけではレビュー能力を比較できない。Neonのcapture除外の性能影響なしとの見解は未証明。両レビューでGPU数値は未検証。今回の各モデル評価は単一タスクに基づく暫定記録。
+
+## 27. HIP-3B-1/3C-1 実績と HIP-3C-1A 依存監査例外追加（2026-11-29）
+
+| モデル / effort | 工程 | 利用枠変化・確認値 | 作業時間・Context | SSH / 承認 / 失敗 |
+|---|---|---|---|---|
+| Codex Sol Medium | HIP-3B-1 | Codex週間枠 51% → 50%（表示上 1 pt） | 6分31秒、継続セッション全体 234K / 475K | SSH 15回、追加承認 0回 |
+| Antigravity Cloud Neon Medium | HIP-3B | CLI確認値：Gemini週間 58.99%（前回 61.99% との差 3.00 pt）、5時間 69.75% | — | — |
+| Antigravity CLI Hydrogen Medium | HIP-3C-1 | Gemini週間 58.99% → 57.50%（1.49 pt）、5時間 69.75% → 63.80%（5.95 pt） | Context 127.2K (12.1%)、Tool calls 83.0K、Agent responses 23.3K、User messages 4.2K | SSH 11回、実承認 10回（運用者確認済み）、コマンド実行 18回、報告上の失敗 4回 |
+| Antigravity CLI Hydrogen Medium | HIP-3C-1A | 開始時 Gemini週間 57.50%、5時間 63.80%（終了時残量は運用者確認または後日追記） | 継続セッション | 依存入力監査例外追加・回帰テスト・push・文書保存 |
+
+- **Neon Medium Cloud / HIP-3B 注記**：CLI の `3.00 pt` は他の Gemini 利用がないことを前提とした消費値。Web 版の `61% → 59%`、`78% → 70%` は整数表示の観測値として保全する。
+- **Hydrogen Medium / HIP-3C-1 注記**：依存入力監査（`Evox2.DependencyCache.psm1`）の未許可 blob 検出により正常に安全停止し、ビルドは未実施。
+- **HIP-3C-1A 実績**：`Evox2.DependencyCache.psm1` と `Test-Evox2DependencyInputs.ps1` に HIP-3 blob 例外を追加し、両 worktree で回帰テスト通過、`main` (`d5819dbee`) と実験ブランチ (`ce6ce3646`) へ push・blob 一致を確認。ビルド・GPU 実行は未実施。[監査記録](B12651-ROCMFP4-HIP3C1-PREFLIGHT-AUDIT-20261129.md)
+- コンテキスト使用量（`127.2K` 等）を累積 API トークン消費と混同しない。
