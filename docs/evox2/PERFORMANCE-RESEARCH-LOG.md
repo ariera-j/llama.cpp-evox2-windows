@@ -35,6 +35,8 @@ It is intentionally separate from `ROADMAP.md` and the implementation/measuremen
 
 **ユーザー方針（2026-11-30 確定）:** HIP 移植完了後は Gemma4 の新旧 MTP ON/OFF 比較をまず計測のみ実施し、新規高速化実装は自動的に開始しない。Gemma4 は日本語要約・検索が主用途で、TG 約10 tok/s は実用上許容できるため PP/TTFT 改善を優先する。Qwen3.8 Flash Next はコーディング・エージェント用途もあるため、PP と TG の両方、複数ターンを含むタスク完了時間を重視する。Gemma4 の TG・MTP 受理率も回帰確認のため記録するが、TG 単独の改善を優先採用条件にしない。計測は既存 BENCHMARK-RULES に従い、現行 HIP 工程・製品設定・ソースは変更しない。
 
+**条件付き常用版更新案（2026-11-30 ユーザー提案、未決定）:** HIP 移植完了後の Gemma4 新旧比較で、常用 MTP ON 条件の b12651 系 PP が現行 r6 の 1.5 倍以上（PP 時間約 1/3 短縮）と再現確認できれば、新規高速化研究より b12651 ベースの常用版更新を優先することを検討する。初回は同一 backend・モデル/Assistant・実入力・ctx/batch/ubatch/KV・UMA/driver で 32k 比較、基準を満たせば反復と長文/常用条件で確認。31B と 26B A4B、Vulkan と ROCm は別判定とし、すべての条件で 1.5 倍が必須とは現時点で決めない。MTP OFF 対照も取得する。条件成立後、r6 の採用済み高速化パッチを全件棚卸しし、b12651/上流に同等機能があるものは重複移植せず、未移植分を意味単位で段階的に移植・回帰検証する（COMMON-001、ROCmFP4 Vulkan/HIP、ROCM-002 の既存成果を維持し、VULKAN-002、MTP-DENSE/NOOP、Stage-B/flatten、COMMON-005 等の現行状態・適用条件を再監査）。r6 の opt-in/default OFF と検証範囲は維持し、未認証経路を一律有効化しない。Qwen3.8 の PP/TG/採用率/検索品質、Gemma4 の PP/TTFT/要約・検索、双方の llama-server/router/複数ターン・メモリ・安定性を実運用切替前に確認。旧 r6 binary/config を即時ロールバック用に保全。正式な移植開始・常用切替は計測結果を見たユーザー判断後とする。新規 MTP 末尾限定、Sparse FA 等は条件成立時に更新後へ延期する。今回は研究ログへの条件付き方針記録のみで、HIP 工程・ソース・常用版は変更しない。
+
 ## 2026-11-26 — upstream・fork・ROCmFP4 HIP 調査（research-only）
 
 - 公式 master `a866b4ade63921826c530307a368fbca3a334a0b`、正式 v1.1.0、番号タグ b12777 を確認。製品と共通の b12651 以降は138コミット。Vulkan #31323／#32415 は既にベースに含まれ、後続の有力候補は Qwen GDN replay #31669／#32721 と HIP FA #32901／#33045。
