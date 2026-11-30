@@ -13,6 +13,17 @@ It is intentionally separate from `ROADMAP.md` and the implementation/measuremen
 
 ---
 
+## 2026-11-30 — MTP prefill 履歴制限・KV共有（次期高速化候補 / research-only）
+
+**位置付け:** ユーザー指定の次期高速化候補。進行中の ROCmFP4 FAST PLE16 HIP 移植・累積検証を優先し、完了後に PP/TG 候補として調査する。順位・採用・実装は未決定。b12651 の製品・実験ブランチ、ソース、既存設定は変更しない。
+
+- 仮説: Target は全入力を処理する一方、MTP の private KV 構築を末尾 N トークンに限定する（terminal-only / bounded-history prefill）。先頭の Draft catch-up、不要な hidden-row 保持・転送・同期を省ける可能性。生成開始時の shifted token と hidden state の対応、絶対位置/RoPE、KV slot/mask、最初の proposal、受理/棄却・rollback、連続チャット/prompt cache を監査する。単純な MTP OFF→ON だけでは不足し得る。0 は診断専用の候補とし、正しく初期化できない場合は通常生成へ fallback。
+- **既存成果との区別:** [R5 Stage-B](R5-MTP-PP-KV-CROP-STAGE1-IMPLEMENTATION-2026-10-14.md) は Qwen4Exp の一層・compress ratio 0 の dense Draft を対象とし、K/V 計算・書き込みを残して FA/FFN 等を省略する。今回の候補はさらに履歴そのものを制限する別の仮説。Target 側の QSA/圧縮キャッシュと Draft 側の dense attention を混同しない。固定製品 SHA `a650d641ee99198543697e1e3913c593059721f7` および HIP 統合後の採用 SHA で現在の graph と Stage-B 適用状況を再確認する（今回未監査）。
+- 外部参考: [Astronomical #40](https://github.com/aosama/astronomical/issues/40) は Qwen3.5 系で末尾チャンクだけ private MTP history を作る設計、Target 全状態と出力の同等性を検証する計画。移植可能性・性能は未確認。[llama.cpp #27428](https://github.com/ggml-org/llama.cpp/issues/27428) では別環境（Qwen3.8-27B、CUDA/Vulkan 分割、22k prompt、q8_0 KV）で catch-up 全省略時の採用率 41.3%→0.8% と報告され、単純省略に警戒が必要。EVO-X2 実測ではない。
+- **比較案（未実装）:** MTP OFF、通常 full-history MTP（既存 Stage-B の設定を固定）、末尾 8192/2048/512 tokens、可能なら 0（最小 bootstrap の意味を明示）。オプション名は仮に `--mtp-prefill full|8192|2048|512|0` とし既存 CLI ではない。最初に source trace と短文 greedy/token parity、target 状態・位置/受理棄却/fallback の検証。次に同一バイナリ・モデル・入力・KV 型・batch/ubatch・MTP draft 設定で 64k/128k/256k、短い出力（256 tokens）と長めの出力を独立比較する。Vulkan/ROCm、旧 IQ3 PLE16 または対応済み ROCmFP4 FAST PLE16（互換性確認後）を対象候補。通常ルール [BENCHMARK-RULES](automation/BENCHMARK-RULES.md) 準拠で PP、TG、TTFT（末尾初期化込み）、総時間、提案/受理数・率、平均受理長、GPU/host RAM と論理 KV payload、出力 token IDs/stop reason を記録。論理履歴短縮だけでは事前確保した物理 KV 容量は減らない点に注意。
+- **KV共有は別アーキテクチャ:** [Gemma 4 MTP 公式解説](https://gemma.ai/tutorials/visual-guides/mtp/) / [Transformers Gemma 4 Assistant](https://huggingface.co/docs/transformers/main/en/model_doc/gemma4_assistant) は target の最後の local/global KV を cross-attention で参照する設計で、Assistant の prompt prefill 自体を省略可能。31B/26B A4B 対応 Assistant は別の調査候補。Target と Draft の KV 表現（投影元、重み、正規化、RoPE、head dimension/GQA、attention mask/window 等）が一致するか、Draft の Q が Target KV を参照できるよう学習された専用構造が必要。単なる shape 一致・embedding/LM head 共有では成立しない。既存 Qwen3.8 MTP の private KV を直接置き換える案は近似実験または学習・設計変更として扱い、同等性や採用率は保証しない。Gemma 4 の現行 b12651/Windows backend 対応状況は未調査。
+- 採用判断: Target 全文処理・検証経路を変えず、greedy parity を確認し（確率サンプリングの分布同等性と同一 seed の完全一致は別）、採用率低下による TG 損失込みで総時間の改善を確認する。段階的な opt-in 実験を前提とし、既定変更なし。既存 Stage-B の残存コストが小さければ優先度を下げる。
+
 ## 2026-11-26 — upstream・fork・ROCmFP4 HIP 調査（research-only）
 
 - 公式 master `a866b4ade63921826c530307a368fbca3a334a0b`、正式 v1.1.0、番号タグ b12777 を確認。製品と共通の b12651 以降は138コミット。Vulkan #31323／#32415 は既にベースに含まれ、後続の有力候補は Qwen GDN replay #31669／#32721 と HIP FA #32901／#33045。
