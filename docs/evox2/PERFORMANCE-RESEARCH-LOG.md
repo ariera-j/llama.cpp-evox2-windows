@@ -13,6 +13,17 @@ It is intentionally separate from `ROADMAP.md` and the implementation/measuremen
 
 ---
 
+## 2026-12-03 — upstream Vulkan MoE・Strata 0.2.24・ROCm fork（research-only）
+
+**確認日時:** 2026-12-03 18:30 JST 定報。公開情報の調査のみ。EVO-X2 での新規ビルド・実測なし。
+
+- **llama.cpp upstream（12/2 マージ済み）:** [PR #32957](https://github.com/ggml-org/llama.cpp/pull/32957) は Vulkan の `topk_moe` 融合を bias 付きの重み正規化にも対応させ、DeepSeek V4.1／Inkling 2 系の経路を対象とする。コミット `7d58ebd`、[b12930 pre-release](https://github.com/ggml-org/llama.cpp/releases/tag/b12930) 収録。PR 内の Inkling 2 Mini 計測では、7900 XTX（RADV、追加パッチあり）の TG が 51.2→52.9 tok/s（約 +3.4%）、PP はほぼ同じ。780M（RADV）の報告は全体速度では測定のばらつきの範囲。8060S／Windows Vulkan や Gemma 4 の PP、Qwen3.8 への効果は確認していない。
+- **Strata 0.2.24（12/2 公開）:** [公式リリース](https://github.com/Niko1221/Strata/releases/tag/v0.2.24) の Strix Halo（Windows、Inkling 2 Mini SQ-15）では、4k 文書の TG は 30.4→30.4 tok/s（0.2.23 比）。HIP 版 Qwen はパッケージ確認のみで実モデル未検証。追加された Hy4-Flash の GGUF 経路は NVIDIA 向けで AMD ビルドには含まれない。EVO-X2 での再試験は前倒ししない。
+- **ROCm 高速化 fork（12/1 公開、upstream 未統合）:** [作者の Discussion #33416](https://github.com/ggml-org/llama.cpp/discussions/33416) と [実験ブランチ](https://github.com/AaronWangTT/llama.cpp/tree/QWen3.6-35B-A3B-Fast)。Radeon 780M（gfx1103）、Qwen3.6-35B-A3B、F16 KV、MTP OFF、ubatch 512 では、pp16384 が純正 v1.1.0 HIP の 482.1 から 734.0 tok/s に向上したと報告。長文 PP の比較材料とし、gfx1151・Windows・Qwen3.8 へ性能値は外挿しない。
+- **AMD ドライバー:** [Ryzen AI Max+ 395 の公式配布ページ](https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen/ryzen-ai-max-series/amd-ryzen-ai-max-plus-395.html) の推奨版は確認時点で Adrenalin 26.11.2 WHQL。今回の調査を根拠に固定検証環境を変更しない。
+
+**優先順位: 維持。** ROCmFP4 FAST PLE16 の HIP 統合検証を優先。まず現行環境で残留監査の修正を再確認し、モデルロード前の確認を進める。外部フォークの移植、新 upstream への再ベース、Gemma 4 の PP 比較は前倒ししない。
+
 ## 2026-11-30 — MTP prefill 履歴制限・KV共有（次期高速化候補 / research-only）
 
 **位置付け:** ユーザー指定の次期高速化候補。進行中の ROCmFP4 FAST PLE16 HIP 移植・累積検証を優先し、完了後に PP/TG 候補として調査する。順位・採用・実装は未決定。b12651 の製品・実験ブランチ、ソース、既存設定は変更しない。
