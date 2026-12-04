@@ -13,6 +13,16 @@ It is intentionally separate from `ROADMAP.md` and the implementation/measuremen
 
 ---
 
+## 2026-12-04 — llama.cpp v1.1.1（Qwen4）・Strata MTP・Vulkan K量子化（research-only）
+
+**確認日時:** 2026-12-04 18:30 JST 定報。公開情報の調査のみ。EVO-X2 での新規ビルド・実測なし。
+
+- **llama.cpp v1.1.1（12/4 公開）:** [リリース](https://github.com/ggml-org/llama.cpp/releases/tag/v1.1.1) に Qwen4-35B-A3B 対応（[マージ済み PR #33626](https://github.com/ggml-org/llama.cpp/pull/33626)、`74e7f44`）を収録。Qwen4-Exp の推論グラフを利用する。同リリースには [PLE 畳み込みグラフの簡素化 #33380](https://github.com/ggml-org/llama.cpp/pull/33380) も含まれる。Qwen3.8 と Qwen4 の共通高速化を検討する際は、既存 PLE パッチと上流の差分を確認する。Windows／gfx1151 での効果や既存パッチとの互換性は未検証。
+- **Strata 0.2.25:** [リリースノート](https://github.com/Niko1221/Strata/releases/tag/v0.2.25#known-limits) によると、Strix Halo などの AMD UMA 機で起動によって誤答が出るため、MTP が既定で無効になった。開発元記載の TG は MTP 有効時の約 35〜40 tok/s に対し、無効時は約 28 tok/s。EVO-X2 での実測値ではない。修正版までは手動で有効にせず、過去の計測と比べる際は Strata のバージョンと MTP 設定を記録する。llama.cpp の Gemma 4 常用設定とは別件。
+- **Vulkan K量子化（12/3 マージ済み）:** [PR #31022](https://github.com/ggml-org/llama.cpp/pull/31022) は `mul_mat_vecq` の逆量子化結果を複数のトークン列で再利用する。PR の RX 9070 XT 計測では 8 並列の合計が 437→460 tok/s、単一ストリームは変化なし。EVO-X2 の通常の 1 並列運用への効果は未確認のため後回し。
+
+**優先順位: 維持。** EVO-X2 は現行基準のまま再監査を進め、ROCmFP4 FAST PLE16 の初回 HIP モデルロードを優先する。Qwen4 は先に Colab で既知のツール呼び出し課題を 1 本試し、成功可否と完了時間を記録する。その結果を、HIP 対応完了後に Qwen4 対応 upstream へ切り替えるかの判断材料にする。
+
 ## 2026-12-03 — upstream Vulkan MoE・Strata 0.2.24・ROCm fork（research-only）
 
 **確認日時:** 2026-12-03 18:30 JST 定報。公開情報の調査のみ。EVO-X2 での新規ビルド・実測なし。
