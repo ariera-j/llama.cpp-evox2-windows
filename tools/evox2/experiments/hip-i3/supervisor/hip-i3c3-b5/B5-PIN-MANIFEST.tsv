@@ -1,0 +1,42 @@
+入力	Windows固定パス	SHA-256	bytes	適用
+hip-i3c3/Get-HipI3PreAudit.ps1	C:\llama-build\automation\hip-i3c3-b3\Get-HipI3PreAudit.ps1	f26b005ca6d72aa955434f28788a9375466dcb568ffcc71a39ca0c25c40d49bb	4017	Windows synthetic/live
+hip-i3c3/Invoke-HipI3C3.ps1	C:\llama-build\automation\hip-i3c3-b3\Invoke-HipI3C3.ps1	4df5ebdd20ee180d91a8203f3c848733950d539eea7650de03359e4b22256d3e	2474	Windows synthetic/live
+hip-i3c3/Test-HipI3C0A2PowerShell51.ps1	対象外	8a78825270f9d01cfea447624051f4720192a67ce1617eb8b1bc24c57d59d771	2022	ローカル/レビュー
+hip-i3c3/Watch-HipI3C3Events.ps1	C:\llama-build\automation\hip-i3c3-b3\Watch-HipI3C3Events.ps1	2d374073d954f555401f53d1851bd52104f8f694072ce72e6f29a380dcc26f8d	3006	Windows synthetic/live
+hip-i3c3/approval.schema.json	対象外	28e1541ee0d8e1d6eeafc5a4adeadc0a20df1b7ba283993fad87137fe342652a	4581	ローカル/レビュー
+hip-i3c3/audit_hip_i3_c3.py	C:\llama-build\automation\hip-i3c3-b3\audit_hip_i3_c3.py	773f37ec4959e35f450b3b58357c12cb92ae5c83a04ef3a5a65e23304380e335	32575	Windows synthetic/live
+hip-i3c3/audit_hip_i3_load.py	C:\llama-build\automation\hip-i3c3-b3\audit_hip_i3_load.py	d7887b6106d36cf8ffec4b932cd76d0a2db7b9cb00f5cc8b7c3b0a7588c4527b	21634	Windows synthetic/live
+hip-i3c3/hip_i3_b1_interface.py	C:\llama-build\automation\hip-i3c3-b3\hip_i3_b1_interface.py	ad810e7737b15deab31c951166cd4bef51506455ebc8c6ff6e93dced167a0549	3409	Windows synthetic/live
+hip-i3c3/hip_i3_c3_contract.py	C:\llama-build\automation\hip-i3c3-b3\hip_i3_c3_contract.py	0e828dd1dc97e7d19aab506f6d2a41a17f7c449a87fb4c61c787e54c7f021aad	7721	Windows synthetic/live
+hip-i3c3/hip_i3_c3_fixture.py	C:\llama-build\automation\hip-i3c3-b3\hip_i3_c3_fixture.py	a95fa73b2de29082bd25f4b80fd98fd2784d1b3e0e04f6d81d55ae8e7e1f251a	4555	Windows synthetic/live
+hip-i3c3/hip_i3_c3_windows.py	C:\llama-build\automation\hip-i3c3-b3\hip_i3_c3_windows.py	3d518a19ec41f240378da6b52cf5abceec93ae18c92467fb000ceddebc837f5c	12482	Windows synthetic/live
+hip-i3c3/hip_i3_contract.py	C:\llama-build\automation\hip-i3c3-b3\hip_i3_contract.py	7537e506402025959c769ba5c1977bb1d0a610990f33a71b242374cf5246a55f	10932	Windows synthetic/live
+hip-i3c3/hip_i3_events.py	C:\llama-build\automation\hip-i3c3-b3\hip_i3_events.py	30286781dc7f4a53d56f1a09900ea2384c479c3339abb7aac3eea062965d67a7	5154	Windows synthetic/live
+hip-i3c3/hip_i3_live_adapter.py	C:\llama-build\automation\hip-i3c3-b3\hip_i3_live_adapter.py	c9b3b996017e618182f57f421a069336fd4d15613a3a324a5fbdb825c49963a2	14574	Windows synthetic/live
+hip-i3c3/hip_i3_monitor.py	C:\llama-build\automation\hip-i3c3-b3\hip_i3_monitor.py	2a67432c789f598d3e55077373c65732d0bff54e915206ce8dea4b3cae3da495	8856	Windows synthetic/live
+hip-i3c3/hip_i3_process_audit.py	C:\llama-build\automation\hip-i3c3-b3\hip_i3_process_audit.py	740682b3e4e08d75d5325f6f6f740f050727d28071edf6887012820032a9333e	23614	Windows synthetic/live
+hip-i3c3/hip_i3_state.py	C:\llama-build\automation\hip-i3c3-b3\hip_i3_state.py	0abdbbcdaea8b201ff50e1c56bbd7d250a1d34a03710981fcd7eb70af76bc745	6100	Windows synthetic/live
+hip-i3c3/hip_i3_supervisor.py	C:\llama-build\automation\hip-i3c3-b3\hip_i3_supervisor.py	f23e4ca609521522122ac8835ff316e1845ae8c70a17a7c0def4a90134005ff6	45170	Windows synthetic/live
+hip-i3c3/run_hip_i3_load.py	対象外	9df05b7b733f51a0a05f968090a10c2f9c47c87b20563e6a5afc49ec18437706	8071	ローカル/レビュー
+hip-i3c3/standard/Evox2.Benchmark.psm1	C:\llama-build\automation\hip-i3c3-b3\standard\Evox2.Benchmark.psm1	d3b903b4ea2d997b5bdc4e9fea4ad4080ffbd05a7e4453289a705110d488d956	45803	Windows live
+hip-i3c3/standard/Evox2.Common.psm1	C:\llama-build\automation\hip-i3c3-b3\standard\Evox2.Common.psm1	9bd42a69415cb17e59cc4b5f8005268f7586e98646074f040e697464c0871812	39364	Windows synthetic/live
+hip-i3c3/standard/Evox2.Memory.psm1	C:\llama-build\automation\hip-i3c3-b3\standard\Evox2.Memory.psm1	3ff38634c7d7b5572cc300a019d89dc3eb9183e7ff10f25a1043ade73ffa80fe	2459	Windows synthetic/live
+hip-i3c3/standard/Evox2.OsStartup.psm1	C:\llama-build\automation\hip-i3c3-b3\standard\Evox2.OsStartup.psm1	180addae0c541d11cf903eefb7eb4cfc8f31a9d6b161361e77f1e01f2acff658	5567	Windows synthetic/live
+hip-i3c3/standard/Evox2.RuntimeDependencies.psm1	C:\llama-build\automation\hip-i3c3-b3\standard\Evox2.RuntimeDependencies.psm1	1af296d0ade1d0164cab77714734ec0c37b4416662e3d34900504ad51c335e2e	16785	Windows synthetic/live
+hip-i3c3/standard/Monitor-Evox2RamDetail.ps1	C:\llama-build\automation\hip-i3c3-b3\standard\Monitor-Evox2RamDetail.ps1	7b11f226f12963583759bf186391ceb99fddc82c5394ccf91b2099bff5dc5e52	7218	Windows live
+hip-i3c3/standard/Monitor-LlamaProcess.ps1	C:\llama-build\automation\hip-i3c3-b3\standard\Monitor-LlamaProcess.ps1	1a1fc4e4782677529d6f8c7ad68b20b1945de5d5e57db7a6a4fb454968490692	19197	Windows live
+hip-i3c3/test_hip_i3_c3.py	対象外	e2810f8e8ccacc87de86e3eb1805581d05f995fafa57c65ccecb8338021d4af3	44034	ローカル/レビュー
+hip-i3c3/test_hip_i3_c3_b1.py	対象外	676f287fa4f6f64bf83b852b1fad6c925c9b8b05d41534f7d3dac9643c89b7cf	16108	ローカル/レビュー
+hip-i3c3/test_hip_i3_c3_b2.py	対象外	260a9260960e3e900c3a9b1990879fcaf270b8d32fa51279cfff9de914a79545	18459	ローカル/レビュー
+python.exe	C:\Python314\python.exe	未取得	未取得	Windows synthetic/live
+python314.dll	C:\Python314\python314.dll	未取得	未取得	Windows synthetic/live
+evox2-adlx-gpu-monitor.exe	C:\llama-build\automation\hip-i3c3\standard\evox2-adlx-gpu-monitor.exe	8c5da580c05d8f7c2477865a48aa1b2cd24cbabd926dc599a6f6a1580dbcc487	82432	B-2/通常ベンチマークの保全参照
+adapter-binding.json	C:\llama-build\automation\hip-i3c3-b3\standard\adapter-binding.json	未取得	未取得	Windows B-3 live 2 profile。承認後に確定
+hip-i3c3/Invoke-HipI3C3C0A2.ps1	capsule対象外	f87bb202469655e6f9ca8677203e96ab5e9f55fb4f23c372c5ec5b3c818fd7b1	10081	B-2 C0-A-2 参照のみ
+hip-i3c3/test_hip_i3_c3_b3.py	capsule対象外	a8526dd6a62cf45ab0bd7b15d5b0fc5ecfc12c51fa0a10391b4e2796bb8af0dd	9710	オフラインテスト
+hip-i3c3/probe_hip_i3_adlx.py	capsule対象外	4b45fa0051ce689a52441e8dfe236fcec1e1291aa98fe92dd612501dabc7bb1e	4050	C2A-2 別承認の入力
+monitor/CMakeLists.txt	capsule対象外	28774a18d43f8e6b9d3798233910658745ead4edbc9e56858d003e02bcf35ffd	1598	C2A-2 別承認の入力
+monitor/Build-AdlxGpuMonitor.ps1	capsule対象外	6a35be9a6204ee92f03ec9712b0d8e84d27db4e92d0b283b7b5a8839911e5b64	5764	C2A-2 別承認の入力
+monitor/src/adlx_gpu_monitor.cpp	capsule対象外	3d407c4e6ef7ba9a37492ead92b383a91658af0e0e4b9af042ededa3badbc51a	20395	C2A-2 別承認の入力
+identity/wddm-adapter-address.cpp	capsule対象外	82dbafa9a645f6e1015f8b783d582505b54203487e40b966f5417c6bd64da0c5	2380	C2A-2 別承認の入力
+evox2-adlx-gpu-monitor.exe	C:\llama-build\automation\hip-i3c3-b3\standard\evox2-adlx-gpu-monitor.exe	未ビルド	未取得	Windows B-3 live 2 profile。承認後に確定

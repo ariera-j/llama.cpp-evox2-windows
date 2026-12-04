@@ -772,3 +772,19 @@ HIP-I3-A（設計）、B1/B1-1（診断ソース・独立判定器）、B2/B2-1�
 - D123 の手動承認回数は運用者集計 `8 回`、Hydrogen の `BypassSandbox` 集計 `9 回` であり、双方を区別して記録する。
 - C2-A の引用符等のコマンドエラー 4 件、D123 のローカル集計 `StopIteration`、D4-B の `OpenEventW` エラー 123（`ERROR_INVALID_NAME`）は、いずれも実機試験本体の失敗（0 件）と区別する。
 - Context 使用量は累積 API トークン消費量と混同しない。
+
+## 32. HIP-I3-C3 再開監査・B-5 時計修正・実監視検証のエージェント評価（2026-12-04）
+
+R4-R4（時刻補正対応再開監査）、R4A-5（実機再開監査・GPU 13 証跡採取）、B-5（ADLX tick 時計 68 ms 限定修正）、R4B-1（D3DKMT 実ロード DLL 取得・配置準備）、R4B-2（SDK 正本 D3DKMT 確定・3 ファイル配置・PS 5.1 単独疎通・`live-host-only` 正常系 PASS）、C3-D（`ram-update-stall` 安全停止 PASS）の実績を記録する。 [HIP-I3-C3 累積検証記録](B12651-ROCMFP4-HIP-I3-C3-VALIDATION-20261204.md)
+
+| 工程 | エージェント / モデル | 週間枠開始→終了 | 5時間枠開始→終了 | 手動承認（運用者） | BypassSandbox 記録 | 備考 |
+|---|---|---|---|---:|---:|---|
+| R4-R4 | Codex (Sol Medium/High) | 86% → 84% | — | 1 | — | ThinkPad 判定器時刻補正対応・118 テスト独立検証 |
+| R4A-5 | Antigravity Hydrogen Medium | 58.93% → 56.50% | 100% → 94.11% | 21 | 21 | 再開監査 CLEAR・GPU 13 証跡採取（補助依存不足等で試行回数増） |
+| B-5 | Antigravity Neon Medium | 56.50% → 54.76% | 94.11% → 87.14% | 1 | 1 | オフライン最小修正（+2/-1 行）・境界値/回帰/replay 検証 |
+| R4B-1 | Antigravity Neon Medium | 54.76% → 52.61% | 87.14% → 78.53% | 4 | 4 | 実機再試行 0 回（D3DKMT 定数不一致により `ok=false`・14 role 課題は R4B-2 で解消） |
+| R4B-2 | Antigravity Neon Medium | 52.61% → 51.30% | 78.53% → 71.29% | 10 | 10 | SDK 正本 D3DKMT `ok=true`・3 ファイル配置・単独疎通・`LIVE_HOST_ONLY_PASS`（実機再試行 0 回） |
+| C3-D | Antigravity Neon Medium | 51.30% → 49.69% | 71.29% → 64.86% | 4〜5（記憶） | 5 | `ram-update-stall` 1 回実行で `LIVE_HOST_STOP_PASS`（実機再試行 0 回） |
+
+- 各工程は実装・オフライン検証・実機探索・定型実行など難易度が異なるため、上記数値からモデル間の一般的な優劣を断定しない。
+- Codex と Antigravity の利用枠 `%` は共通のトークン消費尺度として扱わない。

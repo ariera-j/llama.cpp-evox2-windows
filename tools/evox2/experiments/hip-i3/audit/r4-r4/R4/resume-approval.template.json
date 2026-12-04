@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "profile": "R4_POSTSTAGE",
+  "run_id": "<new 32 lowercase hex>",
+  "sid": "S-1-5-21-2646714695-1461090815-2049974805-1003",
+  "session": 0,
+  "not_before_filetime": "<18 decimal digits>",
+  "expires_filetime": "<18 decimal digits>",
+  "release_pins_sha256": "<approved WINDOWS-FILE-PINS.tsv SHA-256>",
+  "git_path": "C:\\Program Files\\Git\\cmd\\git.exe",
+  "file_pins": {
+    "C:\\Python314\\python.exe": "<approved SHA-256>",
+    "C:\\Python314\\python314.dll": "<approved SHA-256>",
+    "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe": "<approved SHA-256>",
+    "C:\\Program Files\\Git\\cmd\\git.exe": "<approved SHA-256>",
+    "C:\\llama-build\\automation\\hip-i3c3-b3\\standard\\Monitor-LlamaProcess.ps1": "5f43c1c1c29bd8bba5b1fff5888d2192d371eed56dcbe80ab085560df35a79c1",
+    "C:\\llama-build\\automation\\hip-i3c3-b3\\standard\\adapter-binding.json": "9b3d741db72bdaf27b0cb7c0ac6959674d8b65210d4d678b02526e8bd08f6a24"
+  },
+  "acl_sha": {
+    "C:\\llama-build\\automation\\evox2-r4-audit": "<approved ACL SHA-256>",
+    "C:\\llama-build\\automation\\hip-i3c3-b3": "<approved ACL SHA-256>",
+    "C:\\llama-build\\automation\\hip-i3c3": "<approved ACL SHA-256>",
+    "C:\\llama-build\\automation\\llama.cpp-evox2-windows": "<approved ACL SHA-256>",
+    "C:\\llama-build\\automation\\llama.cpp-evox2-windows\\.git": "<approved ACL SHA-256>",
+    "C:\\llama-build\\_logs\\codex": "<approved ACL SHA-256>",
+    "C:\\llama-build\\_logs\\codex\\hip-i3c3": "<approved ACL SHA-256>"
+  },
+  "worktrees": {
+    "C:\\llama-build\\automation\\llama.cpp-evox2-windows": "<approved full HEAD SHA>"
+  }
+}

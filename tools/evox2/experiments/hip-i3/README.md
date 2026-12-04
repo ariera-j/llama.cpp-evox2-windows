@@ -43,3 +43,9 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover \
 2. 診断ビルド（`evox2-model-load-diag.exe`、累積 SHA `ce6ce3646d7da98b028447b8f42697c78f26f897` + `hip-i3b1.patch`）のビルド実行と実行ファイル・DLL ハッシュの確定。
 3. 正常な周期的 `lease` 更新を複数回継続する非モデル試験の追加検証。
 4. `HIP-I3-B2-1` の `hip_i3_contract.py` が参照する固定 SHA-256 契約との整合確認。
+
+## HIP-I3-C3 採用成果物（2026-12-04 追記）
+
+- [HIP-I3-C3 累積検証記録](../../../docs/evox2/B12651-ROCMFP4-HIP-I3-C3-VALIDATION-20261204.md)
+- `supervisor/hip-i3c3-b5/`: B-5 採用監督・ADLX tick 68 ms 限定修正（`hip_i3_live_adapter.py` `c9b3b996...`）・B-4-R1 `Monitor-LlamaProcess.ps1`（`1a1fc4e4...`）・WDDM probe ソース・pin manifest（実機固有 `adapter-binding.json` 非収録）
+- `audit/r4-r4/`: R4-R4 時刻補正対応再開監査・GPU 再適格化手順・異常電源断復旧と性能健全性方針
