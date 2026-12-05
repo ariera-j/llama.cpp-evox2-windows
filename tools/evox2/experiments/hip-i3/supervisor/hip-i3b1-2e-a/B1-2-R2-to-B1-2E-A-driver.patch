@@ -1,0 +1,149 @@
+--- a/tools/evox2/hip-i3b1/model-load-diag.cpp
++++ b/tools/evox2/hip-i3b1/model-load-diag.cpp
+@@ -18,6 +18,7 @@
+ #include <string_view>
+ #include <unordered_map>
+ #include <unordered_set>
++#include <utility>
+ 
+ using nlohmann::json;
+ using Microsoft::WRL::ComPtr;
+@@ -152,6 +153,10 @@
+     uint64_t ram_floor = 0;
+     uint64_t commit_floor = 0;
+     uint64_t budget_floor = 0;
++    static constexpr uint64_t experiment_arena = 92951820544ULL;
++    bool experiment = false;
++    bool experiment_arena_admitted = false;
++    unsigned experiment_pinned_slots = 0;
+     uint64_t gpu_physical_bound = 0;
+     uint64_t gpu_nonlocal_bound = 0;
+     uint64_t pinned_nonlocal_bound = 0;
+@@ -197,6 +202,18 @@
+         max_wall_ms = u64(config, "wall_ms");
+         max_beat_ms = u64(config, "heartbeat_ms");
+         max_sample_ms = u64(config, "max_sample_ms");
++        if (config.contains("memory_contract")) {
++            constexpr uint64_t gib = 1ULL << 30;
++            require(config.at("memory_contract") == "evox2-uma96-load-only-v1" && mode == "none" &&
++                    config.at("expected_effective_mode") == "none" &&
++                    gpu_physical_bound == UINT64_MAX && gpu_nonlocal_bound == UINT64_MAX &&
++                    pinned_nonlocal_bound == UINT64_MAX &&
++                    start_ram == 16 * gib && end_ram == 16 * gib && ram_floor == 4 * gib &&
++                    commit_floor == 4 * gib && budget_floor == 4 * gib &&
++                    max_wall_ms == 180000 && max_beat_ms == 7500 && max_sample_ms == 1000 &&
++                    u64(config, "hip_runtime_version") == 71526333, "invalid experimental memory contract");
++            experiment = true;
++        }
+         require(start_ram >= ram_floor && end_ram >= ram_floor &&
+                 max_sample_ms < max_beat_ms && max_beat_ms < max_wall_ms, "inconsistent limits");
+     }
+@@ -294,20 +311,28 @@
+         require(SUCCEEDED(adapter->GetDesc2(&desc)) && desc.AdapterLuid.HighPart == luid.HighPart &&
+                 desc.AdapterLuid.LowPart == luid.LowPart && desc.VendorId == vendor_v &&
+                 !(desc.Flags & DXGI_ADAPTER_FLAG_SOFTWARE), "unexpected DXGI adapter");
++        if (experiment) {
++            require(prop.integrated == 1 && desc.DeviceId == 0x1586 && node == 0 && mask == 1 &&
++                    desc.DedicatedVideoMemory == 102895403008ULL, "experiment requires fixed UMA96 device");
++        }
+         DXGI_QUERY_VIDEO_MEMORY_INFO probe_local{}, probe_nonlocal{};
+         require(SUCCEEDED(adapter->QueryVideoMemoryInfo(node, DXGI_MEMORY_SEGMENT_GROUP_LOCAL, &probe_local)) &&
+                 SUCCEEDED(adapter->QueryVideoMemoryInfo(node, DXGI_MEMORY_SEGMENT_GROUP_NON_LOCAL, &probe_nonlocal)),
+                 "DXGI node memory query failed");
+         ggml_backend_dev_props info{};
+         ggml_backend_dev_get_props(rocm, &info);
+-        emit({{"kind", "runtime"}, {"backend_path", fs::path(module_path(check_module(plugin))).u8string()},
++        json runtime = {{"kind", "runtime"}, {"backend_path", fs::path(module_path(check_module(plugin))).u8string()},
+               {"hip_path", fs::path(module_path(module)).u8string()}, {"runtime_version", version}, {"device", info.name},
+               {"arch", arch}, {"hip_integrated", prop.integrated}, {"mmap_capability", info.caps.mmap_support},
+               {"hip_ordinal", active}, {"hip_pci_bus_id", observed_bdf},
+               {"identity_source", "hip_pci_bus_id+approved_binding"}, {"vendor_id", desc.VendorId},
+               {"boot_filetime", boot_ft}, {"binding_sha256", binding_sha},
+               {"adapter_luid_high", luid.HighPart}, {"adapter_luid_low", luid.LowPart},
+-              {"node_index", node}, {"node_mask", mask}});
++              {"node_index", node}, {"node_mask", mask}};
++        if (experiment) {
++            runtime["dedicated_video_memory"] = desc.DedicatedVideoMemory;
++        }
++        emit(std::move(runtime));
+     }
+ 
+     static bool remaining(uint64_t capacity, uint64_t used, uint64_t request, uint64_t floor) {
+@@ -355,11 +380,18 @@
+         const bool pinned = staging && kind == "ROCm_Host";
+         const bool two_host_spans = transfer && (kind == "sync" || kind == "host_read");
+         const bool charge_fits = !two_host_spans || bytes <= UINT64_MAX / 2;
+-        const bool valid_request = (!arena || kind == "CPU" || kind == "ROCm0") &&
++        bool valid_request = (!arena || kind == "CPU" || kind == "ROCm0") &&
+             (!staging || kind == "CPU" || kind == "ROCm_Host") &&
+             (stage != "pre_mapping_buffer" || kind == "CPU") &&
+             (!transfer || kind == "sync" || kind == "async" || kind == "host_read" || kind == "mapped") &&
+             (!(arena || staging || mapping || transfer || start) || bytes != 0) && charge_fits;
++        if (experiment) {
++            valid_request = valid_request && !mapping && stage != "pre_mapping_buffer" && kind != "mapped" &&
++                (!gpu || (bytes == experiment_arena && (!arena || !experiment_arena_admitted))) &&
++                (!pinned || (experiment_arena_admitted && bytes == (1ULL << 20) && experiment_pinned_slots < 4));
++        }
++        const bool observe_physical = experiment && gpu;
++        const bool uma_nonlocal = experiment && (gpu || pinned);
+         const uint64_t phys_request = arena && gpu ? (std::min)(bytes, gpu_physical_bound) :
+             two_host_spans ? (charge_fits ? bytes * 2 : UINT64_MAX) :
+             arena || staging || mapping || transfer ? bytes : 0;
+@@ -370,15 +402,17 @@
+         const uint64_t ram_minimum = start ? start_ram : end ? end_ram : ram_floor;
+         const uint64_t used_commit = commit_ok ? uint64_t(commit.CommitTotal) * commit.PageSize : 0;
+         const uint64_t limit_commit = commit_ok ? uint64_t(commit.CommitLimit) * commit.PageSize : 0;
+-        const bool ram_pass = ram_ok && remaining(ram.ullAvailPhys, 0, phys_request, ram_minimum) &&
+-            (start || end || ram.ullAvailPhys - phys_request > ram_minimum);
++        const bool ram_pass = ram_ok && (observe_physical ? ram.ullAvailPhys >= start_ram :
++            remaining(ram.ullAvailPhys, 0, phys_request, ram_minimum) &&
++            (start || end || ram.ullAvailPhys - phys_request > ram_minimum));
+         const bool commit_pass = commit_ok && remaining(limit_commit, used_commit, commit_request, commit_floor) &&
+             limit_commit - used_commit - commit_request > commit_floor;
+         const bool hip_pass = hip_ok && remaining(hip_free, 0, local_request, budget_floor);
+         const bool local_pass = local_hr == S_OK && remaining(local.Budget, local.CurrentUsage, local_request, budget_floor);
+         const bool nonlocal_pass = nonlocal_hr == S_OK &&
+-            ((!nonlocal.Budget && !nonlocal.CurrentUsage && !nonlocal_request) ||
+-             remaining(nonlocal.Budget, nonlocal.CurrentUsage, nonlocal_request, budget_floor));
++            (experiment ? (!nonlocal.Budget && !nonlocal.CurrentUsage) :
++             ((!nonlocal.Budget && !nonlocal.CurrentUsage && !nonlocal_request) ||
++              remaining(nonlocal.Budget, nonlocal.CurrentUsage, nonlocal_request, budget_floor)));
+         const bool ok = live_before && live_after && timely && valid_request && ram_pass && commit_pass &&
+             hip_pass && local_pass && nonlocal_pass;
+ 
+@@ -393,14 +427,18 @@
+               {"nonlocal_usage", nonlocal_hr == S_OK ? json(nonlocal.CurrentUsage) : json(nullptr)},
+               {"hip_status", hip_status}, {"hip_device_status", dev_status}, {"hip_device", active},
+               {"hip_free", hip_ok ? json(hip_free) : json(nullptr)}, {"hip_total", hip_ok ? json(hip_total) : json(nullptr)},
+-              {"charge_phys", phys_request}, {"charge_commit", commit_request},
+-              {"charge_local", local_request}, {"charge_nonlocal", nonlocal_request},
++              {"charge_phys", observe_physical ? json(nullptr) : json(phys_request)}, {"charge_commit", commit_request},
++              {"charge_local", local_request}, {"charge_nonlocal", uma_nonlocal ? json(nullptr) : json(nonlocal_request)},
+               {"checks", {{"lease", live_before && live_after}, {"timely", timely}, {"request", valid_request},
+                           {"physical", ram_pass}, {"commit", commit_pass}, {"hip", hip_pass},
+                           {"local", local_pass}, {"nonlocal", nonlocal_pass}}}, {"allow", ok}});
+         if (ok && (GetTickCount64() - started > max_sample_ms || !lease())) {
+             emit({{"kind", "stopped"}, {"phase", phase}, {"reason", "gate approval expired before return"}});
+             return false;
++        }
++        if (ok && experiment) {
++            experiment_arena_admitted |= arena && gpu;
++            experiment_pinned_slots += pinned ? 1 : 0;
+         }
+         return ok;
+     }
+@@ -640,6 +678,14 @@
+             SetLastError(ERROR_SUCCESS);
+             require(GetEnvironmentVariableA(key, nullptr, 0) == 0 && GetLastError() == ERROR_ENVVAR_NOT_FOUND, key);
+         }
++        if (state.experiment) {
++            for (const char * key : {"HSA_OVERRIDE_GFX_VERSION", "ROCBLAS_TENSILE_LIBPATH", "TENSILE_LIBRARY_PATH",
++                                    "HIP_FORCE_DEV_KERNARG", "HIP_HOST_COHERENT"}) {
++                SetLastError(ERROR_SUCCESS);
++                require(GetEnvironmentVariableA(key, nullptr, 0) == 0 &&
++                        GetLastError() == ERROR_ENVVAR_NOT_FOUND, key);
++            }
++        }
+         require(SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_APPLICATION_DIR | LOAD_LIBRARY_SEARCH_SYSTEM32),
+                 "restricted process DLL search");
+         const auto directory = fs::path(module_path(nullptr)).parent_path();

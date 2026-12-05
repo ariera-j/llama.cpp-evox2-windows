@@ -1,0 +1,157 @@
+--- a/hip_i3_contract.py
++++ b/hip_i3_contract.py
+@@ -14,13 +14,24 @@
+     "hip-i3b1.patch": "f497c04b3dd85e853eddf40242296bfeca607c2ad5b50629e12ea68d34c826dd",
+     "driver/model-load-diag.cpp": "c80373b6777fa9bcc84b1c4199c6f9042bf772b0c70e19ca6cc0c5b51c6f1814",
+ }
++B1_2 = {
++    "audit.py": "453cd1f26fabf7619fa667516125c686fd3a44c2b26030ed9ea08ccd5d1e5130",
++    "reference/fast-reference.json": "a53e8ae607958076058aba882917d0d544f97250577a13678bc37329c2e3ec9b",
++    "hip-i3b1-2.patch": "884d4ae70a6194be0ef2aa0d8e9abe3c6e774b9f566d54fec0573de053d9ffe0",
++    "driver/model-load-diag.cpp": "7ce2e502e6e3c506b758a6413f2faa0c6518f88c2e7a6f6b1153e781f7e3da2f",
++}
++GPU_BINDING_KEYS = {
++    "hip_bdf", "adapter_luid_high", "adapter_luid_low", "node_index",
++    "node_mask", "vendor_id", "boot_filetime", "binding_sha256",
++}
++BDF_RE = re.compile(r"[0-9a-f]{4}:[0-9a-f]{2}:[0-9a-f]{2}\.[0-7]\Z")
+ GIB = 1 << 30
+ FULL = (1 << 64) - 1
+ ARENA = 92_951_820_544
+ MODULES = {"llama.dll", "ggml.dll", "ggml-base.dll", "ggml-cpu.dll", "ggml-hip.dll",
+            "amdhip64_7.dll", "rocblas.dll", "hipblas.dll", "libhipblaslt.dll"}
+ LIMITS = {
+-    "schema": (1, 1), "expected_effective_mode": None,
++    "schema": (1, 2), "expected_effective_mode": None,
+     "hip_runtime_version": (1, (1 << 31) - 1),
+     "start_ram_bytes": (16 * GIB, FULL), "end_ram_bytes": (16 * GIB, FULL),
+     "ram_floor_bytes": (4 * GIB, FULL), "commit_floor_bytes": (4 * GIB, FULL),
+@@ -112,11 +123,106 @@
+     return path
+ 
+ 
++def validate_gpu_binding(gb):
++    keys(gb, GPU_BINDING_KEYS, "gpu_binding")
++    require(type(gb["hip_bdf"]) is str and BDF_RE.fullmatch(gb["hip_bdf"]), "invalid gpu_binding.hip_bdf")
++    high = integer(gb["adapter_luid_high"], -(1 << 31), (1 << 31) - 1, "gpu_binding.adapter_luid_high")
++    low = integer(gb["adapter_luid_low"], 0, 0xffffffff, "gpu_binding.adapter_luid_low")
++    require(high or low, "gpu_binding LUID must be non-zero")
++    node = integer(gb["node_index"], 0, 31, "gpu_binding.node_index")
++    mask = integer(gb["node_mask"], 1, (1 << 32) - 1, "gpu_binding.node_mask")
++    require(mask == (1 << node), "gpu_binding node_mask mismatch")
++    integer(gb["vendor_id"], 0x1002, 0x1002, "gpu_binding.vendor_id")
++    integer(gb["boot_filetime"], 1, FULL, "gpu_binding.boot_filetime")
++    require(type(gb["binding_sha256"]) is str and HEX.fullmatch(gb["binding_sha256"]),
++            "invalid gpu_binding.binding_sha256")
++    return gb
++
++
++LIVE_ADAPTER_LUID_RE = re.compile(r"luid_0x([0-9a-f]{8})_0x([0-9a-f]{8})\Z")
++PCI_VEN_RE = re.compile(r"PCI\\VEN_([0-9A-Fa-f]{4})&DEV_([0-9A-Fa-f]{4})&")
++LIVE_BINDING_REQUIRED_KEYS = {
++    "adapter_luid", "gpu_index", "gpu_name", "method", "boot_filetime",
++    "pci_instance", "adlx_sha256", "hip_bdf", "setupapi_bdf", "wddm_bdf",
++}
++
++
++def parse_live_adapter_binding(binding_bytes):
++    """Parse raw bytes of real EVO-X2 adapter-binding.json and compute mandatory raw SHA-256."""
++    require(isinstance(binding_bytes, (bytes, bytearray)) and len(binding_bytes) > 0,
++            "raw adapter-binding.json bytes required")
++    raw = bytes(binding_bytes)
++    raw_sha = hashlib.sha256(raw).hexdigest()
++    obj = parse(raw)
++    require(type(obj) is dict and LIVE_BINDING_REQUIRED_KEYS.issubset(obj.keys()),
++            "missing required keys in live adapter-binding.json")
++    require(type(obj["adapter_luid"]) is str, "invalid adapter_luid type")
++    m = LIVE_ADAPTER_LUID_RE.fullmatch(obj["adapter_luid"])
++    require(m is not None, "invalid adapter_luid format")
++    high_u = int(m.group(1), 16)
++    high = high_u - (1 << 32) if high_u >= (1 << 31) else high_u
++    low = int(m.group(2), 16)
++    require(high or low, "live adapter_luid must be non-zero")
++    require(type(obj["pci_instance"]) is str, "invalid pci_instance")
++    vm = PCI_VEN_RE.search(obj["pci_instance"])
++    require(vm is not None, "cannot extract PCI vendor/device from pci_instance")
++    vendor_id = int(vm.group(1), 16)
++    device_id = int(vm.group(2), 16)
++    for bdf_key in ("hip_bdf", "setupapi_bdf", "wddm_bdf"):
++        require(type(obj[bdf_key]) is str and BDF_RE.fullmatch(obj[bdf_key]), f"invalid {bdf_key}")
++    require(obj["hip_bdf"] == obj["setupapi_bdf"] == obj["wddm_bdf"],
++            "live adapter-binding BDF mismatch across hip/setupapi/wddm")
++    boot_ft = integer(obj["boot_filetime"], 1, FULL, "live binding boot_filetime")
++    integer(obj["gpu_index"], 0, 31, "live binding gpu_index")
++    require(type(obj["adlx_sha256"]) is str and HEX.fullmatch(obj["adlx_sha256"]),
++            "invalid adlx_sha256 in live binding")
++    return {
++        "hip_bdf": obj["hip_bdf"],
++        "adapter_luid_high": high,
++        "adapter_luid_low": low,
++        "vendor_id": vendor_id,
++        "device_id": device_id,
++        "boot_filetime": boot_ft,
++        "binding_sha256": raw_sha,
++        "pci_instance": obj["pci_instance"],
++        "gpu_index": obj["gpu_index"],
++    }
++
++
++def validate_observed_gpu_binding(approved_gb, binding_bytes, *, observed_boot_start_filetime,
++                                  observed_node_count):
++    """Independently cross-check approved gpu_binding against raw live adapter-binding.json, boot StartTime, and D3D12 node count."""
++    validate_gpu_binding(approved_gb)
++    parsed = parse_live_adapter_binding(binding_bytes)
++    integer(observed_boot_start_filetime, 1, FULL, "observed Kernel-General/12 StartTime")
++    require(approved_gb["boot_filetime"] == observed_boot_start_filetime,
++            "approved gpu_binding boot_filetime does not match Kernel-General/12 StartTime")
++    require(parsed["boot_filetime"] == observed_boot_start_filetime,
++            "live adapter-binding boot_filetime does not match Kernel-General/12 StartTime")
++    # Mandatory raw-bytes SHA-256 verification (cannot be bypassed by omission)
++    require(parsed["binding_sha256"] == approved_gb["binding_sha256"],
++            "raw adapter-binding.json SHA-256 differs from approved gpu_binding.binding_sha256")
++    require(parsed["hip_bdf"] == approved_gb["hip_bdf"]
++            and parsed["adapter_luid_high"] == approved_gb["adapter_luid_high"]
++            and parsed["adapter_luid_low"] == approved_gb["adapter_luid_low"]
++            and parsed["vendor_id"] == approved_gb["vendor_id"],
++            "observed GPU binding differs from approved gpu_binding")
++    require(type(observed_node_count) is int and observed_node_count >= 1
++            and approved_gb["node_index"] < observed_node_count,
++            "missing or inconsistent independent GPU node count evidence")
++    return parsed
++
++
+ def validate_limits(limits):
+-    keys(limits, LIMITS, "limits")
++    require(type(limits) is dict and "schema" in limits, "invalid limits")
++    schema = integer(limits["schema"], 1, 2, "limits.schema")
++    expected_keys = set(LIMITS) | ({"gpu_binding"} if schema == 2 else set())
++    keys(limits, expected_keys, "limits")
+     for key, bounds in LIMITS.items():
+         if bounds:
+             integer(limits[key], *bounds, key)
++    if schema == 2:
++        validate_gpu_binding(limits["gpu_binding"])
+     require(limits["expected_effective_mode"] in ("none", "mmap"), "invalid effective mode")
+     require(limits["max_sample_ms"] < limits["heartbeat_ms"] < limits["wall_ms"], "invalid B1 deadline order")
+     require(min(limits["start_ram_bytes"], limits["end_ram_bytes"]) >= limits["ram_floor_bytes"],
+@@ -162,10 +268,16 @@
+         source = record["source"]
+         keys(source, {"main", "base", "product", "build", "sdk", "arch", "device", "patch", "driver",
+                       "reference", "audit"}, "source")
+-        expected = {"main": MAIN, "base": BASE, "product": PRODUCT, "sdk": "10.0.0",
+-                    "arch": "gfx1151", "device": "ROCm0", "patch": B1["hip-i3b1.patch"],
+-                    "driver": B1["driver/model-load-diag.cpp"], "reference": B1["reference/fast-reference.json"],
+-                    "audit": B1["audit.py"]}
++        if limits["schema"] == 2:
++            expected = {"main": MAIN, "base": BASE, "product": PRODUCT, "sdk": "10.0.0",
++                        "arch": "gfx1151", "device": "ROCm0", "patch": B1_2["hip-i3b1-2.patch"],
++                        "driver": B1_2["driver/model-load-diag.cpp"], "reference": B1_2["reference/fast-reference.json"],
++                        "audit": B1_2["audit.py"]}
++        else:
++            expected = {"main": MAIN, "base": BASE, "product": PRODUCT, "sdk": "10.0.0",
++                        "arch": "gfx1151", "device": "ROCm0", "patch": B1["hip-i3b1.patch"],
++                        "driver": B1["driver/model-load-diag.cpp"], "reference": B1["reference/fast-reference.json"],
++                        "audit": B1["audit.py"]}
+         require(all(source[k] == v for k, v in expected.items()) and type(source["build"]) is str
+                 and re.fullmatch(r"[a-f0-9]{40}", source["build"]), "source or SDK identity mismatch")
+         evidence = record["bound_evidence"]

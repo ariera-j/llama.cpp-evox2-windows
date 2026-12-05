@@ -1,0 +1,26 @@
+{
+  "evox2-model-load-diag.exe": {
+    "size": 403968,
+    "sha256": "4366857b1bdcae30526a8cf4927652affb1d9523fb178cca03f8a6b0d182fc00"
+  },
+  "ggml-hip.dll": {
+    "size": 80094208,
+    "sha256": "7c2a409af483a1959147cc138a528d313869f66bc31830bce1dea6a208da80d5"
+  },
+  "ggml-cpu.dll": {
+    "size": 1495552,
+    "sha256": "b8466ce3b5920238f6849b487ef7e7ccafcec6cf671810c5f2d6f8e453e2dd7a"
+  },
+  "ggml-base.dll": {
+    "size": 923648,
+    "sha256": "4c0f55779541d31b00e6ea12025fd16ab5e09837e3d2a0637960bfb0e8268f41"
+  },
+  "ggml.dll": {
+    "size": 86528,
+    "sha256": "f36827e69339bb49129ec3778935cf1ca109e047d5d66b7e8673954e2baa0d1d"
+  },
+  "llama.dll": {
+    "size": 4218368,
+    "sha256": "7c7d784aa35dd51b1d4d46589eb8b79560d781bd6443e3ae9ca0f7caa60d07de"
+  }
+}

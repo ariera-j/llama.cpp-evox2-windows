@@ -1,0 +1,68 @@
+--- a/audit.py
++++ b/audit.py
+@@ -324,8 +324,26 @@
+         last_tick, last_utc = tick, utc
+ 
+ 
++GPU_BINDING_KEYS = {
++    "hip_bdf", "adapter_luid_high", "adapter_luid_low", "node_index",
++    "node_mask", "vendor_id", "boot_filetime", "binding_sha256",
++}
++
++
++def is_bdf(value):
++    if not isinstance(value, str) or len(value) != 12:
++        return False
++    hex_chars = "0123456789abcdef"
++    return (all(value[i] in hex_chars for i in (0, 1, 2, 3, 5, 6, 8, 9))
++            and value[4] == ":" and value[7] == ":" and value[10] == "." and value[11] in "01234567")
++
++
++def is_sha256(value):
++    return isinstance(value, str) and len(value) == 64 and all(c in "0123456789abcdef" for c in value)
++
++
+ def validate_config(config):
+-    require(positive(config["schema"]) and config["schema"] == 1
++    require(positive(config["schema"]) and config["schema"] in (1, 2)
+             and config["expected_effective_mode"] in ("none", "mmap"), "invalid approved config")
+     for key in ("start_ram_bytes", "end_ram_bytes", "ram_floor_bytes", "commit_floor_bytes",
+                 "budget_floor_bytes", "wall_ms", "heartbeat_ms", "max_sample_ms", "supervisor_start_100ns"):
+@@ -336,6 +354,20 @@
+             and config["max_sample_ms"] < config["heartbeat_ms"] < config["wall_ms"]
+             and min(config["start_ram_bytes"], config["end_ram_bytes"]) >= config["ram_floor_bytes"],
+             "inconsistent approved limits")
++    if config["schema"] == 1:
++        require("gpu_binding" not in config, "legacy schema 1 config must not contain gpu_binding")
++    else:
++        gb = config.get("gpu_binding")
++        require(isinstance(gb, dict) and set(gb.keys()) == GPU_BINDING_KEYS, "invalid gpu_binding keys")
++        high, low = gb["adapter_luid_high"], gb["adapter_luid_low"]
++        node, mask = gb["node_index"], gb["node_mask"]
++        require(is_bdf(gb["hip_bdf"])
++                and type(high) is int and -(1 << 31) <= high < (1 << 31)
++                and unsigned(low) and low <= 0xffffffff and (high or low)
++                and unsigned(node) and node < 32 and positive(mask) and mask == 1 << node
++                and type(gb["vendor_id"]) is int and gb["vendor_id"] == 0x1002
++                and positive(gb["boot_filetime"]) and is_sha256(gb["binding_sha256"]),
++                "invalid gpu_binding values")
+ 
+ 
+ def validate_startup(log, config, model, requested_mode):
+@@ -359,6 +391,16 @@
+             and unsigned(low) and low <= 0xffffffff and (high or low)
+             and unsigned(node) and node < 32 and positive(mask) and mask == 1 << node,
+             "invalid runtime identity, LUID, or node")
++    if config["schema"] == 2:
++        gb = config["gpu_binding"]
++        require(runtime.get("identity_source") == "hip_pci_bus_id+approved_binding"
++                and runtime.get("hip_pci_bus_id") == gb["hip_bdf"]
++                and high == gb["adapter_luid_high"] and low == gb["adapter_luid_low"]
++                and node == gb["node_index"] and mask == gb["node_mask"]
++                and runtime.get("vendor_id") == gb["vendor_id"]
++                and runtime.get("boot_filetime") == gb["boot_filetime"]
++                and runtime.get("binding_sha256") == gb["binding_sha256"],
++                "runtime GPU identity differs from approved gpu_binding")
+     loaded = {}
+     for name in MODULES:
+         path = PureWindowsPath(log.take("module")["path"])

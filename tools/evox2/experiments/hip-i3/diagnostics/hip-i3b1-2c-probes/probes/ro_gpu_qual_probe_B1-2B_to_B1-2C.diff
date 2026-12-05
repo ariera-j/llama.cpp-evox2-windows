@@ -1,0 +1,170 @@
+--- work/b1-2b-transfer/ro_gpu_qual_probe.cpp
++++ work/b1-2c-transfer/ro_gpu_qual_probe_r2.cpp
+@@ -1,5 +1,6 @@
+-// Read-only GPU identity, D3D12 node count, and HIP/DXGI budget qualification probe.
++// HIP-I3-B1-2C read-only GPU identity, D3D12 node count, and HIP/DXGI budget qualification probe (r2).
+ // Performs NO explicit GPU buffer allocations and NO GPU compute kernels.
++// Always emits full raw JSON to stdout, and exits non-zero if any mandatory qualification criterion fails.
+ #include <windows.h>
+ #include <dxgi1_4.h>
+ #include <d3d12.h>
+@@ -75,12 +76,17 @@
+ int main(int argc, char ** argv) {
+     LONG target_luid_high = 0;
+     DWORD target_luid_low = 0x0000D868;
++    std::string expected_bdf = "0000:c5:00.0";
+     if (argc >= 3) {
+         target_luid_high = static_cast<LONG>(std::strtoll(argv[1], nullptr, 0));
+         target_luid_low = static_cast<DWORD>(std::strtoull(argv[2], nullptr, 0));
+     }
+-
+-    SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_APPLICATION_DIR | LOAD_LIBRARY_SEARCH_SYSTEM32);
++    if (argc >= 4) {
++        expected_bdf = argv[3];
++    }
++
++    const DWORD search_flags = LOAD_LIBRARY_SEARCH_APPLICATION_DIR | LOAD_LIBRARY_SEARCH_SYSTEM32;
++    const BOOL set_dirs_ok = SetDefaultDllDirectories(search_flags);
+ 
+     DWORD pid = GetCurrentProcessId();
+     FILETIME ft_create{}, ft_exit{}, ft_kernel{}, ft_user{};
+@@ -120,8 +126,10 @@
+         }
+     }
+ 
+-    // 2. HIP read-only identity and memory info via dynamic LoadLibraryExW (no direct import)
+-    HMODULE h_hip = LoadLibraryExW(L"amdhip64_7.dll", nullptr, LOAD_LIBRARY_SEARCH_APPLICATION_DIR);
++    MemSnap mem_after_d3d12 = snap_mem();
++
++    // 2. HIP read-only identity and memory info via explicit APPLICATION_DIR | SYSTEM32
++    HMODULE h_hip = LoadLibraryExW(L"amdhip64_7.dll", nullptr, search_flags);
+     DWORD hip_load_err = h_hip ? 0 : GetLastError();
+     std::string hip_path = h_hip ? mod_path_utf8(h_hip) : "";
+ 
+@@ -135,13 +143,16 @@
+     int hip_rc_mem = -1;
+     size_t hip_free = 0, hip_total = 0;
+ 
++#define EVOX2_STR_IMPL(x) #x
++#define EVOX2_STR(x) EVOX2_STR_IMPL(x)
++
+     if (h_hip) {
+-        auto fn_rt = reinterpret_cast<decltype(&hipRuntimeGetVersion)>(GetProcAddress(h_hip, "hipRuntimeGetVersion"));
+-        auto fn_cnt = reinterpret_cast<decltype(&hipGetDeviceCount)>(GetProcAddress(h_hip, "hipGetDeviceCount"));
+-        auto fn_dev = reinterpret_cast<decltype(&hipGetDevice)>(GetProcAddress(h_hip, "hipGetDevice"));
+-        auto fn_prop = reinterpret_cast<decltype(&hipGetDeviceProperties)>(GetProcAddress(h_hip, "hipGetDeviceProperties"));
+-        auto fn_bdf = reinterpret_cast<decltype(&hipDeviceGetPCIBusId)>(GetProcAddress(h_hip, "hipDeviceGetPCIBusId"));
+-        auto fn_mem = reinterpret_cast<decltype(&hipMemGetInfo)>(GetProcAddress(h_hip, "hipMemGetInfo"));
++        auto fn_rt = reinterpret_cast<decltype(&hipRuntimeGetVersion)>(GetProcAddress(h_hip, EVOX2_STR(hipRuntimeGetVersion)));
++        auto fn_cnt = reinterpret_cast<decltype(&hipGetDeviceCount)>(GetProcAddress(h_hip, EVOX2_STR(hipGetDeviceCount)));
++        auto fn_dev = reinterpret_cast<decltype(&hipGetDevice)>(GetProcAddress(h_hip, EVOX2_STR(hipGetDevice)));
++        auto fn_prop = reinterpret_cast<decltype(&hipGetDeviceProperties)>(GetProcAddress(h_hip, EVOX2_STR(hipGetDeviceProperties)));
++        auto fn_bdf = reinterpret_cast<decltype(&hipDeviceGetPCIBusId)>(GetProcAddress(h_hip, EVOX2_STR(hipDeviceGetPCIBusId)));
++        auto fn_mem = reinterpret_cast<decltype(&hipMemGetInfo)>(GetProcAddress(h_hip, EVOX2_STR(hipMemGetInfo)));
+         if (fn_rt) hip_rc_rt = static_cast<int>(fn_rt(&hip_rt_ver));
+         if (fn_cnt) hip_rc_cnt = static_cast<int>(fn_cnt(&hip_dev_cnt));
+         if (fn_dev) hip_rc_dev = static_cast<int>(fn_dev(&hip_cur_dev));
+@@ -156,13 +167,15 @@
+ 
+     MemSnap mem_after = snap_mem();
+ 
+-    // Normalize BDF to lowercase
+     std::string bdf_norm(bdf_buf);
+     for (char & c : bdf_norm) {
+         if ('A' <= c && c <= 'Z') c = static_cast<char>(c + ('a' - 'A'));
+     }
+ 
+-    // Collect loaded modules matching hip/dxgi/d3d12/amd
++    std::string arch_str(prop.gcnArchName);
++    std::string arch_prefix = arch_str.substr(0, arch_str.find(':'));
++
++    // Collect loaded modules matching hip/dxgi/d3d12/amd/rocm
+     std::vector<std::string> loaded_mods;
+     HMODULE mods[512];
+     DWORD cb_needed = 0;
+@@ -175,19 +188,45 @@
+             for (char & c : pl) if ('A' <= c && c <= 'Z') c = static_cast<char>(c + ('a' - 'A'));
+             if (pl.find("hip") != std::string::npos || pl.find("dxgi") != std::string::npos ||
+                 pl.find("d3d12") != std::string::npos || pl.find("amd") != std::string::npos ||
+-                pl.find("ro_gpu_qual_probe") != std::string::npos) {
++                pl.find("rocm") != std::string::npos || pl.find("ro_gpu_qual_probe") != std::string::npos) {
+                 loaded_mods.push_back(p);
+             }
+         }
+     }
+ 
++    const bool all_ok =
++        (set_dirs_ok != 0) &&
++        (pid > 0) && (pt_ok != 0) && (ft_u64(ft_create) > 0) &&
++        (mem_before.ok != 0) && (mem_after.ok != 0) &&
++        SUCCEEDED(hr_factory) && SUCCEEDED(hr_enum) && SUCCEEDED(hr_desc) &&
++        SUCCEEDED(hr_local_before) && SUCCEEDED(hr_nonlocal_before) &&
++        SUCCEEDED(hr_local_after) && SUCCEEDED(hr_nonlocal_after) &&
++        (desc.AdapterLuid.HighPart == target_luid_high) &&
++        (desc.AdapterLuid.LowPart == target_luid_low) &&
++        (desc.VendorId == 0x1002) && (desc.DeviceId == 0x1586) &&
++        ((desc.Flags & DXGI_ADAPTER_FLAG_SOFTWARE) == 0) &&
++        SUCCEEDED(hr_d3d12_create) && (d3d12_node_count == 1) &&
++        (h_hip != nullptr) && (hip_load_err == 0) &&
++        (hip_rc_rt == 0) && (hip_rt_ver > 0) &&
++        (hip_rc_cnt == 0) && (hip_dev_cnt == 1) &&
++        (hip_rc_dev == 0) && (hip_cur_dev == 0) &&
++        (hip_rc_prop == 0) && (arch_prefix == "gfx1151") &&
++        (hip_rc_bdf == 0) && (bdf_norm == expected_bdf) &&
++        (hip_rc_mem == 0) && (hip_total > 0) && (hip_free <= hip_total);
++
+     std::printf("{\n");
+     std::printf("  \"pid\": %lu,\n", static_cast<unsigned long>(pid));
+     std::printf("  \"creation_filetime\": %llu,\n", static_cast<unsigned long long>(pt_ok ? ft_u64(ft_create) : 0ULL));
++    std::printf("  \"set_default_dll_dirs_ok\": %s,\n", set_dirs_ok ? "true" : "false");
++    std::printf("  \"qualification_ok\": %s,\n", all_ok ? "true" : "false");
+     std::printf("  \"host_memory_before\": {\"ok\": %s, \"avail_phys\": %llu, \"total_phys\": %llu, \"avail_commit\": %llu, \"total_commit\": %llu},\n",
+         mem_before.ok ? "true" : "false",
+         static_cast<unsigned long long>(mem_before.avail_phys), static_cast<unsigned long long>(mem_before.total_phys),
+         static_cast<unsigned long long>(mem_before.avail_commit), static_cast<unsigned long long>(mem_before.total_commit));
++    std::printf("  \"host_memory_after_d3d12\": {\"ok\": %s, \"avail_phys\": %llu, \"total_phys\": %llu, \"avail_commit\": %llu, \"total_commit\": %llu},\n",
++        mem_after_d3d12.ok ? "true" : "false",
++        static_cast<unsigned long long>(mem_after_d3d12.avail_phys), static_cast<unsigned long long>(mem_after_d3d12.total_phys),
++        static_cast<unsigned long long>(mem_after_d3d12.avail_commit), static_cast<unsigned long long>(mem_after_d3d12.total_commit));
+     std::printf("  \"host_memory_after\": {\"ok\": %s, \"avail_phys\": %llu, \"total_phys\": %llu, \"avail_commit\": %llu, \"total_commit\": %llu},\n",
+         mem_after.ok ? "true" : "false",
+         static_cast<unsigned long long>(mem_after.avail_phys), static_cast<unsigned long long>(mem_after.total_phys),
+@@ -219,22 +258,29 @@
+     std::printf("  \"hip\": {\n");
+     std::printf("    \"dll_loaded\": %s, \"load_error\": %lu, \"dll_path\": \"%s\",\n",
+         h_hip ? "true" : "false", static_cast<unsigned long>(hip_load_err), json_escape(hip_path).c_str());
+-    std::printf("    \"rc_runtime_version\": %d, \"runtime_version\": %d,\n", hip_rc_rt, hip_rt_ver);
+-    std::printf("    \"rc_device_count\": %d, \"device_count\": %d,\n", hip_rc_cnt, hip_dev_cnt);
+-    std::printf("    \"rc_get_device\": %d, \"active_device\": %d,\n", hip_rc_dev, hip_cur_dev);
+-    std::printf("    \"rc_properties\": %d, \"name\": \"%s\", \"gcn_arch_name\": \"%s\", \"integrated\": %d,\n",
+-        hip_rc_prop, json_escape(prop.name).c_str(), json_escape(prop.gcnArchName).c_str(), prop.integrated);
++    std::printf("    \"rc_runtime_version\": %d, \"runtime_version\": %s,\n",
++        hip_rc_rt, (hip_rc_rt == 0) ? std::to_string(hip_rt_ver).c_str() : "null");
++    std::printf("    \"rc_device_count\": %d, \"device_count\": %s,\n",
++        hip_rc_cnt, (hip_rc_cnt == 0) ? std::to_string(hip_dev_cnt).c_str() : "null");
++    std::printf("    \"rc_get_device\": %d, \"active_device\": %s,\n",
++        hip_rc_dev, (hip_rc_dev == 0) ? std::to_string(hip_cur_dev).c_str() : "null");
++    std::printf("    \"rc_properties\": %d, \"name\": \"%s\", \"gcn_arch_name\": \"%s\", \"integrated\": %s,\n",
++        hip_rc_prop, json_escape(prop.name).c_str(), json_escape(prop.gcnArchName).c_str(),
++        (hip_rc_prop == 0) ? std::to_string(prop.integrated).c_str() : "null");
+     std::printf("    \"pci_domain\": %d, \"pci_bus\": %d, \"pci_device\": %d, \"total_global_mem\": %llu,\n",
+         prop.pciDomainID, prop.pciBusID, prop.pciDeviceID, static_cast<unsigned long long>(prop.totalGlobalMem));
+     std::printf("    \"rc_pci_bus_id\": %d, \"pci_bus_id_raw\": \"%s\", \"pci_bus_id_norm\": \"%s\",\n",
+         hip_rc_bdf, json_escape(bdf_buf).c_str(), json_escape(bdf_norm).c_str());
+-    std::printf("    \"rc_mem_info\": %d, \"mem_free\": %llu, \"mem_total\": %llu\n",
+-        hip_rc_mem, static_cast<unsigned long long>(hip_free), static_cast<unsigned long long>(hip_total));
++    std::printf("    \"rc_mem_info\": %d, \"mem_free\": %s, \"mem_total\": %s\n",
++        hip_rc_mem,
++        (hip_rc_mem == 0) ? std::to_string(static_cast<unsigned long long>(hip_free)).c_str() : "null",
++        (hip_rc_mem == 0) ? std::to_string(static_cast<unsigned long long>(hip_total)).c_str() : "null");
+     std::printf("  },\n");
+     std::printf("  \"loaded_modules\": [");
+     for (size_t i = 0; i < loaded_mods.size(); ++i) {
+         std::printf("%s\"%s\"", i ? ", " : "", json_escape(loaded_mods[i]).c_str());
+     }
+     std::printf("]\n}\n");
+-    return 0;
+-}
++    std::fflush(stdout);
++    return all_ok ? 0 : 1;
++}

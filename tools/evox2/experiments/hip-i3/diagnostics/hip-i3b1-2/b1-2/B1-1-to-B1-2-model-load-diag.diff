@@ -1,0 +1,107 @@
+--- a/driver/model-load-diag.cpp
++++ b/driver/model-load-diag.cpp
+@@ -115,7 +115,7 @@
+     decltype(&hipGetDevice) get_device = nullptr;
+     decltype(&hipGetDeviceProperties) get_properties = nullptr;
+     decltype(&hipRuntimeGetVersion) get_runtime = nullptr;
+-    decltype(&hipDeviceGetLuid) get_luid = nullptr;
++    decltype(&hipDeviceGetPCIBusId) get_pci_bus_id = nullptr;
+     decltype(&hipMemGetInfo) mem_info = nullptr;
+     decltype(&hipPointerGetAttributes) pointer_info = nullptr;
+ 
+@@ -124,7 +124,7 @@
+         EVOX2_HIP_GET(get_device, hipGetDevice);
+         EVOX2_HIP_GET(get_properties, hipGetDeviceProperties);
+         EVOX2_HIP_GET(get_runtime, hipRuntimeGetVersion);
+-        EVOX2_HIP_GET(get_luid, hipDeviceGetLuid);
++        EVOX2_HIP_GET(get_pci_bus_id, hipDeviceGetPCIBusId);
+         EVOX2_HIP_GET(mem_info, hipMemGetInfo);
+         EVOX2_HIP_GET(pointer_info, hipPointerGetAttributes);
+     }
+@@ -247,28 +247,67 @@
+         const std::string arch(prop.gcnArchName);
+         require(arch.substr(0, arch.find(':')) == "gfx1151", "unexpected HIP architecture");
+ 
++        char bdf_buf[64]{};
++        require(hip.get_pci_bus_id(bdf_buf, static_cast<int>(sizeof(bdf_buf)), 0) == hipSuccess, "HIP PCI bus ID");
++        std::string observed_bdf = normalized_type(bdf_buf);
++        auto is_hex = [](char c) { return ('0' <= c && c <= '9') || ('a' <= c && c <= 'f'); };
++        require(observed_bdf.size() == 12 &&
++                is_hex(observed_bdf[0]) && is_hex(observed_bdf[1]) && is_hex(observed_bdf[2]) && is_hex(observed_bdf[3]) &&
++                observed_bdf[4] == ':' && is_hex(observed_bdf[5]) && is_hex(observed_bdf[6]) &&
++                observed_bdf[7] == ':' && is_hex(observed_bdf[8]) && is_hex(observed_bdf[9]) &&
++                observed_bdf[10] == '.' && ('0' <= observed_bdf[11] && observed_bdf[11] <= '7'),
++                "invalid HIP PCI bus ID format");
++
++        const auto & gb = config.at("gpu_binding");
++        require(gb.is_object(), "gpu_binding object required");
++        const std::string approved_bdf = gb.at("hip_bdf").get<std::string>();
++        require(observed_bdf == approved_bdf, "HIP PCI bus ID differs from approved binding");
++
++        const auto & high_j = gb.at("adapter_luid_high");
++        require(high_j.is_number_integer() && !high_j.is_boolean(), "invalid adapter_luid_high");
++        const int64_t high_v = high_j.get<int64_t>();
++        require(high_v >= -(int64_t(1) << 31) && high_v < (int64_t(1) << 31), "adapter_luid_high range");
++        const uint64_t low_v = u64(gb, "adapter_luid_low", true);
++        require(low_v <= 0xffffffffULL, "adapter_luid_low range");
++        const uint64_t node_v = u64(gb, "node_index", true);
++        const uint64_t mask_v = u64(gb, "node_mask");
++        const uint64_t vendor_v = u64(gb, "vendor_id");
++        const uint64_t boot_ft = u64(gb, "boot_filetime");
++        const std::string binding_sha = gb.at("binding_sha256").get<std::string>();
++        require(node_v < 32 && mask_v == (uint64_t(1) << node_v) && vendor_v == 0x1002 && boot_ft > 0 &&
++                binding_sha.size() == 64 &&
++                std::all_of(binding_sha.begin(), binding_sha.end(), is_hex),
++                "invalid approved gpu_binding fields");
++
+         LUID luid{};
+-        unsigned mask = 0;
+-        static_assert(sizeof(luid) == 8, "HIP LUID ABI");
+-        require(hip.get_luid(reinterpret_cast<char *>(&luid), &mask, 0) == hipSuccess && mask &&
+-                !(mask & (mask - 1)) && (luid.LowPart || luid.HighPart), "HIP device LUID or node mask");
+-        while ((mask >> node) != 1) {
+-            ++node;
+-        }
++        luid.HighPart = static_cast<LONG>(high_v);
++        luid.LowPart = static_cast<DWORD>(low_v);
++        const unsigned mask = static_cast<unsigned>(mask_v);
++        node = static_cast<UINT>(node_v);
++        static_assert(sizeof(luid) == 8, "DXGI LUID ABI");
++        require((luid.LowPart || luid.HighPart) && mask && !(mask & (mask - 1)), "approved LUID or node mask");
++
+         ComPtr<IDXGIFactory4> factory;
+         require(SUCCEEDED(CreateDXGIFactory1(IID_PPV_ARGS(factory.GetAddressOf()))), "DXGI factory");
+         require(SUCCEEDED(factory->EnumAdapterByLuid(luid, IID_PPV_ARGS(adapter.GetAddressOf()))), "DXGI LUID match");
+         DXGI_ADAPTER_DESC2 desc{};
+         require(SUCCEEDED(adapter->GetDesc2(&desc)) && desc.AdapterLuid.HighPart == luid.HighPart &&
+-                desc.AdapterLuid.LowPart == luid.LowPart && desc.VendorId == 0x1002 &&
++                desc.AdapterLuid.LowPart == luid.LowPart && desc.VendorId == vendor_v &&
+                 !(desc.Flags & DXGI_ADAPTER_FLAG_SOFTWARE), "unexpected DXGI adapter");
++        DXGI_QUERY_VIDEO_MEMORY_INFO probe_local{}, probe_nonlocal{};
++        require(SUCCEEDED(adapter->QueryVideoMemoryInfo(node, DXGI_MEMORY_SEGMENT_GROUP_LOCAL, &probe_local)) &&
++                SUCCEEDED(adapter->QueryVideoMemoryInfo(node, DXGI_MEMORY_SEGMENT_GROUP_NON_LOCAL, &probe_nonlocal)),
++                "DXGI node memory query failed");
+         ggml_backend_dev_props info{};
+         ggml_backend_dev_get_props(rocm, &info);
+         emit({{"kind", "runtime"}, {"backend_path", fs::path(module_path(check_module(plugin))).u8string()},
+               {"hip_path", fs::path(module_path(module)).u8string()}, {"runtime_version", version}, {"device", info.name},
+               {"arch", arch}, {"hip_integrated", prop.integrated}, {"mmap_capability", info.caps.mmap_support},
+-              {"hip_ordinal", active}, {"adapter_luid_high", luid.HighPart},
+-              {"adapter_luid_low", luid.LowPart}, {"node_index", node}, {"node_mask", mask}});
++              {"hip_ordinal", active}, {"hip_pci_bus_id", observed_bdf},
++              {"identity_source", "hip_pci_bus_id+approved_binding"}, {"vendor_id", desc.VendorId},
++              {"boot_filetime", boot_ft}, {"binding_sha256", binding_sha},
++              {"adapter_luid_high", luid.HighPart}, {"adapter_luid_low", luid.LowPart},
++              {"node_index", node}, {"node_mask", mask}});
+     }
+ 
+     static bool remaining(uint64_t capacity, uint64_t used, uint64_t request, uint64_t floor) {
+@@ -581,7 +620,7 @@
+         require(state.log.value != INVALID_HANDLE_VALUE, "cannot create exclusive diagnostic log");
+         state.config = read_json(argv[3]);
+         state.reference = read_json(argv[4]);
+-        require(state.config.at("schema") == 1 && state.reference.at("schema") == 1 &&
++        require(state.config.at("schema") == 2 && state.reference.at("schema") == 1 &&
+                 state.reference.at("tensors").size() == 1239 &&
+                 u64(state.reference, "device_static_bytes") == 92951820544ULL, "diagnostic input schema or reference");
+         const auto expected = state.config.at("expected_effective_mode").get<std::string>();

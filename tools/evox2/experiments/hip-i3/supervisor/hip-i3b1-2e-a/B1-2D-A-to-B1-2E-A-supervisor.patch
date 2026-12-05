@@ -1,0 +1,1162 @@
+--- a/Get-HipI3PreAudit.ps1
++++ b/Get-HipI3PreAudit.ps1
+@@ -4,7 +4,8 @@
+     [Parameter(Mandatory)][int]$SupervisorId,
+     [Parameter(Mandatory)][ValidatePattern('^[0-9a-f]{32}$')][string]$RunId,
+     [Parameter(Mandatory)][ValidateSet('pre', 'post', 'c0')][string]$AuditRole,
+-    [switch]$SkipPerfMon
++    [switch]$SkipPerfMon,
++    [switch]$NoCim
+ )
+ $ErrorActionPreference = 'Stop'
+ $ProgressPreference = 'SilentlyContinue'
+@@ -16,8 +17,11 @@
+ Import-Module -Name (Join-Path $standard 'Evox2.OsStartup.psm1') -Force -ErrorAction Stop
+ Import-Module -Name (Join-Path $standard 'Evox2.Common.psm1') -Force -ErrorAction Stop
+ $memory = Get-Evox2SystemMemory
+-$startup = Get-Evox2OsStartup
++$startup = Get-Evox2OsStartup -NoCim:$NoCim
+ $pmode = Get-Evox2PModeMetadata
++if ($NoCim -and $startup.LastBootUpTimeSource -ne 'Kernel-General/12.StartTime') {
++    throw 'No native event boot identity.'
++}
+ if (!$startup.LastBootUpTimeUtc -or $null -eq $startup.UptimeSeconds -or !$pmode.ProbeSucceeded) {
+     throw 'Required boot or P-MODE channel is unavailable.'
+ }
+@@ -53,11 +57,15 @@
+     $_.ProcessName -match '^(llama-.*|evox2-(model-load-diag|limited-gpu-probe|adlx-gpu-monitor)|ninja|cmake|clang|clang\+\+|cl|test-backend-ops)$'
+ } | Select-Object ProcessName, Id)
+ $drive = [IO.DriveInfo]::new('C:\')
+-$pagefiles = try {
+-    @{ Status = 'OK'; Values = @(Get-CimInstance Win32_PageFileUsage -OperationTimeoutSec 3 |
+-        Select-Object Name, AllocatedBaseSize, CurrentUsage, PeakUsage) }
+-} catch {
+-    @{ Status = 'Unavailable'; ErrorId = $_.FullyQualifiedErrorId }
++$pagefiles = if ($NoCim) {
++    @{ Status = "NotRequested" }
++} else {
++    try {
++        @{ Status = 'OK'; Values = @(Get-CimInstance Win32_PageFileUsage -OperationTimeoutSec 3 |
++            Select-Object Name, AllocatedBaseSize, CurrentUsage, PeakUsage) }
++    } catch {
++        @{ Status = 'Unavailable'; ErrorId = $_.FullyQualifiedErrorId }
++    }
+ }
+ $collector = Join-Path $PSScriptRoot 'hip_i3_process_audit.py'
+ $censusJson = & 'C:\Python314\python.exe' -I -B $collector --run-id $RunId --role $AuditRole --audit-pid $PID
+--- a/Invoke-HipI3C3.ps1
++++ b/Invoke-HipI3C3.ps1
+@@ -1,7 +1,7 @@
+ ﻿#requires -Version 5.1
+ [CmdletBinding()]
+ param(
+-    [Parameter(Mandatory)][ValidateSet('synthetic-periodic', 'live-host-only', 'live-strict', 'limited-gpu-64mib', 'model')][string]$Mode,
++    [Parameter(Mandatory)][ValidateSet('synthetic-periodic', 'live-host-only', 'live-strict', 'limited-gpu-64mib', 'model-experiment', 'model')][string]$Mode,
+     [ValidatePattern('\A[0-9a-f]{32}\z')][string]$RunId,
+     [ValidatePattern('\A[0-9a-f]{64}\z')][string]$ApprovalSha,
+     [ValidatePattern('\A(?:[0-9a-f]{64})+\z')][string]$ToolHashes,
+@@ -10,7 +10,7 @@
+ )
+ $ErrorActionPreference = 'Stop'
+ if ($Mode -eq 'model') { [Console]::Error.WriteLine('HOLD: model execution is disabled'); exit 3 }
+-$root = 'C:\llama-build\automation\hip-i3c3-b12da'
++$root = 'C:\llama-build\automation\hip-i3c3-b12ea'
+ $python = 'C:\Python314\python.exe'
+ $runtime = 'C:\Python314\python314.dll'
+ if ($PSScriptRoot -ne $root) { throw 'Unexpected staging root.' }
+@@ -32,6 +32,7 @@
+     'hip_i3_state.py', 'hip_i3_b1_interface.py', 'hip_i3_monitor.py', 'hip_i3_live_adapter.py',
+     'hip_i3_c3_windows.py', 'hip_i3_c3_fixture.py', 'audit_hip_i3_load.py', 'audit_hip_i3_c3.py',
+     'hip_i3_process_audit.py')
++if ($Mode -eq 'model-experiment') { $files += 'model_load_audit.py' }
+ if (!$RunId -or !$ApprovalSha -or !$PythonSha -or !$PythonDllSha -or $ToolHashes.Length -ne 64 * $files.Count) {
+     throw 'Required capsule and trial pins missing.'
+ }
+--- a/Watch-HipI3C3Events.ps1
++++ b/Watch-HipI3C3Events.ps1
+@@ -9,7 +9,7 @@
+     [switch]$Once
+ )
+ $ErrorActionPreference = 'Stop'
+-if ($RunDirectory -ine (Join-Path 'C:\llama-build\_logs\codex\hip-i3c3-b12da' $RunId)) {
++if ($RunDirectory -ine (Join-Path 'C:\llama-build\_logs\codex\hip-i3c3-b12ea' $RunId)) {
+     throw 'Event worker run directory mismatch.'
+ }
+ if (![Diagnostics.Stopwatch]::IsHighResolution) { throw 'C3 requires QPC.' }
+--- a/audit_hip_i3_c3.py
++++ b/audit_hip_i3_c3.py
+@@ -11,17 +11,18 @@
+ 
+ from audit_hip_i3_load import audit_success, load_config
+ from hip_i3_b1_interface import audit_limited_gpu_probe, event_prefix, prepare_limited_gpu_probe
+-from hip_i3_c3_contract import (COMMON_RAW, FAULT, LIMITED, LIMITED_EXE, LIMITED_SETTINGS, LIVE_FILES, LIVE_PROFILES, OBS_EXEC, PID_PROFILES,
+-                               PERIOD_MS, POST_MS, PRE_MS, WINDOWS_AUDIT_FILES, capsule, verify_c3_raw, verify_local_source_pins)
++from hip_i3_c3_contract import (COMMON_RAW, FAULT, LIMITED, LIMITED_EXE, LIMITED_SETTINGS, LIVE_FILES, LIVE_PROFILES, MODEL, MODEL_BIN, MODEL_QUAL, MODEL_REF, MODEL_REF_SHA, OBS_EXEC, PID_PROFILES, ROOT,
++                               PERIOD_MS, POST_MS, PRE_MS, HERE, WINDOWS_AUDIT_FILES, capsule, verify_c3_raw, verify_local_source_pins)
+ from hip_i3_c3_windows import (audit_synthetic_events, compare_snapshots, normalize_events,
+                                validate_snapshot)
+-from hip_i3_contract import FULL, GIB, RUN, identity, integer, jsonl, keys, parse, pinned, require, write_json
++from hip_i3_contract import FULL, GIB, RUN, identity, integer, jsonl, keys, parse, pinned, require, windows_path, write_json
+ from hip_i3_live_adapter import CSV_NAMES, GAPS, Clock, check_adlx_identity, normalize
+ from hip_i3_events import SUFFIX
+ from hip_i3_monitor import filetime_roundtrip, read_source
+ from hip_i3_process_audit import CENSUS_VERSION, CensusHold, validate_census
+ from hip_i3_state import MONITOR_KEYS, validate_sample
+-from hip_i3_supervisor import check_binding, checked_handshake, limited_alloc, limited_ready
++from hip_i3_supervisor import (check_binding, check_model_pin, checked_handshake, limited_alloc, limited_ready,
++                               model_arena_record, model_argv, model_capacity, model_qualification)
+ 
+ COMPLETION_FILES = {"supervisor.jsonl", "lifecycle.json", "provenance.json"}
+ 
+@@ -31,13 +32,17 @@
+     live = approval["profile"] in LIVE_PROFILES
+     strict = approval["profile"] in PID_PROFILES
+     limited = approval["profile"] == LIMITED
++    model = approval["profile"] == MODEL
++    deferred_pid = limited or model
++    arena = None
++    ram = None
+     windows = session is not None
+     audit_roles = {"pre", "post", "events"} if windows else set()
+     event_cursors = None
+     d, limits = approval["deadlines"], approval["limits"]
+     pre = {"ram", "host", "adlx", "events"} if live else set(MONITOR_KEYS)
+     start_set = pre | ({"pid_ram", "pid"} if strict else {"pid_ram"} if live else set())
+-    initial = start_set - {"pid"} if limited else start_set
++    initial = start_set - {"pid"} if deferred_pid else start_set
+     gaps = dict(GAPS) | {"monitor": d["monitor_gap_ms"]}
+     requests, held, exits, samples, refs, first = {}, {}, {}, {}, {}, {}
+     renewals, beats, errors, event_checks, named_events = [], [], [], [], []
+@@ -56,6 +61,7 @@
+                                         and (started is not None or tick < spawn["ready_deadline_ms"])))
+                 and (not beats or tick - beats[-1] < limits["heartbeat_ms"])
+                 and (not limited or started is None or "pid" in samples or tick - started < gaps["pid"])
++                and (not model or arena is None or "pid" in samples or tick - arena["capture_ms"] < gaps["pid"])
+                 and fresh(samples, tick))
+ 
+     for seq, row in enumerate(rows, 1):
+@@ -100,6 +106,8 @@
+                 validate_sample("monitor" if name == "pid" else name, t, lo, row["values"], {},
+                                 gaps, limits, started is not None)
+             samples[name] = lo
++            if name == "ram":
++                ram = row["values"]
+             first.setdefault(name, hi)
+             if live:
+                 key = name, integer(row["index"], 1, FULL, "CSV index")
+@@ -112,12 +120,22 @@
+                     samples["pid_ram"] = lo
+                 if name == "pid":
+                     require("child" in held and lo >= spawn["ticks_ms"], "PID sample before child")
++                    if model:
++                        require(arena and lo >= arena["capture_ms"], "PID sample before model arena")
+         elif kind == "spawn_requested":
+             require(config and allowed(t) and lease and spawn is None and fresh(pre, t)
+                     and (not live or all(samples[k] - first[k] >= PRE_MS for k in ("ram", "adlx")))
+                     and row["wall_deadline_ms"] == t + limits["wall_ms"]
+                     and row["ready_deadline_ms"] == t + d["ready_ms"], "spawn before pre-observation or wrong deadline")
++            if model:
++                model_capacity(ram)
+             spawn = row
++        elif kind == "model_arena":
++            require(model and arena is None and started is not None and allowed(t), "unexpected model arena edge")
++            captured = integer(row["capture_ms"], started, t, "model arena capture")
++            integer(row["received_ms"], captured, t, "model arena receive")
++            require(t - captured < gaps["pid"], "late model arena edge")
++            arena = row
+         elif kind == "process_requested":
+             name = row["role"]
+             require(name in {"child", *OBS_EXEC} and name not in requests
+@@ -131,8 +149,8 @@
+             if name == "child":
+                 require(spawn and allowed(t) and (not windows or "pre" in exits), "child request without approved audit")
+             if name == "pid":
+-                require(strict and "child" in held and (started is not None if limited else started is None)
+-                        and allowed(t), "unapproved PID monitor")
++                require(strict and "child" in held and (started is not None if deferred_pid else started is None)
++                        and (not model or arena is not None) and allowed(t), "unapproved PID monitor")
+             requests[name] = row
+         elif kind == "process_held":
+             name = row["role"]
+@@ -154,6 +172,8 @@
+                 beats.append(t)
+             else:
+                 require(started is None and beats and rows[seq - 2]["kind"] == "heartbeat", "start ordering")
++                if model:
++                    model_capacity(ram)
+                 started = t
+         elif kind == "fault_injected":
+             require(approval["fault"] == FAULT and started is not None and allowed(t) and fault is None
+@@ -177,8 +197,8 @@
+             require(child_exit is None and "child" in exits and row["child"] == held["child"]
+                     and row["code"] == exits["child"]["code"]
+                     and row["from_phase"] == ("stopping" if stop else "running"), "wrong child exit observation")
+-            if limited:
+-                require(stop is None and allowed(t) and fresh(start_set, t), "limited PID GPU evidence missing at exit")
++            if deferred_pid:
++                require(stop is None and allowed(t) and fresh(start_set, t), "qualified PID GPU evidence missing at exit")
+             child_exit = row
+         elif kind == "stop_set":
+             require(stop and "child" in held and "child" not in exits and not event_checks,
+@@ -217,7 +237,8 @@
+             "terminate": None, "faults": errors,
+             "sample_deadline_ms": min(samples[n] + gaps[n] for n in start_set),
+             "renewals": renewals, "beats": beats, "refs": refs, "held": held, "exits": exits, "fault": fault,
+-            "stop_sets": event_checks, "process_requests": requests, "synthetic_event_cursors": event_cursors}
++            "stop_sets": event_checks, "process_requests": requests, "synthetic_event_cursors": event_cursors,
++            "model_arena": arena}
+ 
+ 
+ def audit_driver(directory, approval, evidence, config):
+@@ -298,11 +319,52 @@
+     return consumed
+ 
+ 
++def audit_model_driver(directory, approval, run, config):
++    from model_load_audit import audit
++
++    file = directory / "driver.jsonl"
++    with file.open("rb") as stream:
++        first = stream.readline(32769), stream.readline(32769)
++    checked_handshake(first, config, run["child"], run["spawn_ms"], run["ready_ms"], native=True)
++    check_model_pin(parse((directory / "model-pin.json").read_bytes()))
++    pre, _ = audit_windows(directory, approval, run, live=True)
++    model_qualification(approval, (directory / "adapter-binding.json").read_bytes(), pre["boot_filetime"],
++                        (directory / MODEL_QUAL.name).read_bytes())
++
++    raw_lines = file.read_bytes().splitlines(keepends=True)
++    rows = jsonl(file)
++    arena = run["model_arena"]
++    index = integer(arena["driver_seq"], 1, len(rows), "model arena driver sequence")
++    require(model_arena_record(rows[index - 1]) and rows[index - 1]["ticks_ms"] == arena["capture_ms"]
++            and hashlib.sha256(raw_lines[index - 1]).hexdigest() == arena["row_sha256"], "model arena ledger/raw mismatch")
++    require(all(run["start_ms"] <= r["ticks_ms"] <= run["exit_ms"] for r in rows[2:])
++            and run["actual_exit"] == 0 and run["exit_ms"] < min(run["lease_deadline_ms"], run["wall_deadline_ms"]),
++            "model records or exit outside supervised interval")
++    args = model_argv(approval, ROOT / approval["run_id"])
++    require(run["process_requests"]["child"]["argv"] == args and
++            all(windows_path(r["path"]).parent == MODEL_BIN for r in rows if r["kind"] == "module"),
++            "unapproved model argv or loaded module path")
++    reference = (HERE / MODEL_REF.name).read_bytes()
++    require(hashlib.sha256(reference).hexdigest() == MODEL_REF_SHA, "reference digest changed")
++    placement = audit(rows, parse(reference), config, args[1], "none")
++    require(placement["status"] == "PLACEMENT_PASS", f'model placement: {placement["errors"]}')
++    last_tensor = max(r["ticks_ms"] for r in rows if r["kind"] == "tensor")
++    pid_request = run["process_requests"]["pid"]["ticks_ms"]
++    require(arena["ticks_ms"] <= pid_request and any(
++        pid_request <= row["capture_ms"] <= row["capture_hi_ms"] < last_tensor
++        for (name, _), row in run["refs"].items() if name == "pid"), "no qualified PID sample during model residency")
++    return placement
++
++
+ def audit_windows(directory, approved, run, *, live):
+-    pre = validate_snapshot(parse((directory / "pre.stdout.log").read_bytes()),
+-                            approved["run_id"], "pre", run["own"], run["held"]["pre"], wrapper=run["wrapper"])
+-    post = validate_snapshot(parse((directory / "post.stdout.log").read_bytes()),
+-                             approved["run_id"], "post", run["own"], run["held"]["post"],
++    before = parse((directory / "pre.stdout.log").read_bytes())
++    after = parse((directory / "post.stdout.log").read_bytes())
++    if approved["profile"] == MODEL:
++        require(all(row["Startup"]["CimStatus"] == row["Pagefiles"]["Status"] == "NotRequested"
++                    and row["Startup"]["LastBootUpTimeSource"] == "Kernel-General/12.StartTime"
++                    for row in (before, after)), "model boot audit used an unapproved source")
++    pre = validate_snapshot(before, approved["run_id"], "pre", run["own"], run["held"]["pre"], wrapper=run["wrapper"])
++    post = validate_snapshot(after, approved["run_id"], "post", run["own"], run["held"]["post"],
+                              run["held"]["events"] if live else None, wrapper=run["wrapper"])
+     compare_snapshots(pre, post)
+     if not live:
+@@ -513,6 +575,8 @@
+             required |= LIVE_FILES | {"adapter-binding.json"} | {f"{role}.{stream}.log" for role in roles for stream in ("stdout", "stderr")}
+         if approval["profile"] == LIMITED:
+             required.remove("driver.jsonl")
++        if approval["profile"] == MODEL:
++            required |= {MODEL_QUAL.name, "model-pin.json"}
+         require(set(manifest) == required, "unexpected or missing profile artifacts")
+         if live:
+             require(not offline, "live fixture replay is not an approved live performance result")
+@@ -529,7 +593,10 @@
+             require(type(wrapper) is list and len(wrapper) == 2, "missing native wrapper identity")
+             run["wrapper"] = identity(*wrapper)
+         config = load_config(directory, approval, run)
+-        if approval["profile"] == LIMITED:
++        if approval["profile"] == MODEL:
++            result["placement"] = audit_model_driver(directory, approval, run, config)
++            consumptions = None  # B1 emits guard checks and lease state, without a consumption count.
++        elif approval["profile"] == LIMITED:
+             consumptions = audit_limited_driver(directory, approval, run)
+         else:
+             consumptions = audit_driver(directory, approval, run, config)
+@@ -539,8 +606,10 @@
+             require(all(all(item.values()) for item in recovery.values()), "live recovery criteria not met")
+             status = "LIVE_HOST_STOP_PASS" if approval["fault"] == FAULT else (
+                 "LIVE_HOST_ONLY_PASS" if approval["profile"] == "live-host-only" else
+-                "LIVE_LIMITED_GPU_PASS" if approval["profile"] == LIMITED else "LIVE_STRICT_PASS")
+-            return result | {"status": status, "monitor_source": "live", "pid_gpu": (
++                "LIVE_LIMITED_GPU_PASS" if approval["profile"] == LIMITED else
++                "LIVE_MODEL_LOAD_EXPERIMENT_PASS" if approval["profile"] == MODEL else "LIVE_STRICT_PASS")
++            return result | {"status": status, "model": "LOAD_ONLY_COMPLETE" if approval["profile"] == MODEL else "HOLD",
++                             "monitor_source": "live", "pid_gpu": (
+                 "verified" if approval["profile"] in PID_PROFILES else "not_applicable"),
+                 "samples": counts, "heartbeat_consumed": consumptions}
+         if not offline:
+--- a/hip_i3_c3_contract.py
++++ b/hip_i3_c3_contract.py
+@@ -2,8 +2,8 @@
+ from pathlib import Path, PureWindowsPath
+ import re
+ 
+-from hip_i3_contract import (BASE_RAW, FILENAME, FULL, GIB, HEX, RUN, integer, keys, pinned, raw_manifest,
+-                             require, validate_limits, windows_path)
++from hip_i3_contract import (BASE_RAW, FILENAME, FULL, GIB, HEX, RUN, integer, keys, parse, pinned, raw_manifest,
++                             require, validate_gpu_binding, validate_limits, windows_path)
+ 
+ MAIN = "93bab31cbd31f6338a5c9cbf1b90cad11776b557"
+ HIP2 = "04962bb45a0a933245404ae76311e7e4ee11e67d"
+@@ -11,8 +11,8 @@
+ PRODUCT = "a650d641ee99198543697e1e3913c593059721f7"
+ SOURCE = {"main": MAIN, "hip2": HIP2, "base": BASE, "product": PRODUCT}
+ HERE = Path(__file__).resolve().parent
+-STAGING = PureWindowsPath("C:/llama-build/automation/hip-i3c3-b12da")
+-ROOT = PureWindowsPath("C:/llama-build/_logs/codex/hip-i3c3-b12da")
++STAGING = PureWindowsPath("C:/llama-build/automation/hip-i3c3-b12ea")
++ROOT = PureWindowsPath("C:/llama-build/_logs/codex/hip-i3c3-b12ea")
+ PYTHON = PureWindowsPath("C:/Python314/python.exe")
+ PYTHON_DLL = PYTHON.with_name("python314.dll")
+ LIVE_BASE = PureWindowsPath("C:/llama-build/automation/hip-i3c3-b3")
+@@ -20,7 +20,8 @@
+ LEGACY_ADLX_SHA = "8c5da580c05d8f7c2477865a48aa1b2cd24cbabd926dc599a6f6a1580dbcc487"
+ BINDING = LIVE_BASE / "standard/adapter-binding.json"
+ LIMITED = "limited-gpu-64mib"
+-PID_PROFILES = ("live-strict", LIMITED)
++MODEL = "model-experiment"
++PID_PROFILES = ("live-strict", LIMITED, MODEL)
+ PROFILES = ("synthetic-periodic", "live-host-only", *PID_PROFILES)
+ LIVE_PROFILES = PROFILES[1:]
+ CAPSULE_SCHEMA = 5
+@@ -32,6 +33,8 @@
+ PRE_WINDOW_MS = 20_000
+ POST_LIMIT_MS = 14_000
+ ADLX_SECONDS = 65
++MODEL_ADLX_SECONDS = 220
++MODEL_RAM_SECONDS = 230
+ EVENT_GAP_MS = 4500
+ LIMITS = {"schema": 1, "expected_effective_mode": "none", "hip_runtime_version": 10000000,
+           "start_ram_bytes": 16 * GIB, "end_ram_bytes": 16 * GIB, "ram_floor_bytes": 4 * GIB,
+@@ -71,6 +74,36 @@
+ LIMITED_LIMITS = LIMITS | {"wall_ms": 30000, "heartbeat_ms": 5000, "hip_runtime_version": 71526333}
+ LIMITED_DEADLINES = DEADLINES | {"ready_ms": 4500}
+ 
++MODEL_CONTRACT = "evox2-uma96-load-only-v1"
++MODEL_LIMITS = LIMITS | {"schema": 2, "wall_ms": 180000, "hip_runtime_version": 71526333}
++MODEL_FILE = PureWindowsPath("C:/llama/models/agentionai/Qwen3.8-Flash-Next-ROCmFP4-FAST-v2-ple16.gguf")
++MODEL_SIZE = 93484237760
++MODEL_SHA = "552a7a162f6a620c3aa0850d070086bc2b95094e0a4e8b860694c7f212cb59d8"
++MODEL_MTIME_FT = 134331204908906089
++RO_PROBE_SHA = "e7fe46edec68437704e3ef1bc58ed8dec17d88bb1e243045130703420574ca49"
++MODEL_BIN = STAGING / "model-bin"
++MODEL_EXE = MODEL_BIN / "evox2-model-load-diag.exe"
++MODEL_REF = STAGING / "fast-reference.json"
++MODEL_REF_SHA = "a53e8ae607958076058aba882917d0d544f97250577a13678bc37329c2e3ec9b"
++MODEL_AUDIT = "model_load_audit.py"
++MODEL_BINDING = STAGING / "standard/adapter-binding.json"
++MODEL_QUAL = STAGING / "boot-gpu-qualification.json"
++ADLX_SHA = "485582503bd3d351c662a2219b39960ad17b432d122efe9a4d2dc8cdeadf3d78"
++OLD_MODEL_EXE_SHA = "4366857b1bdcae30526a8cf4927652affb1d9523fb178cca03f8a6b0d182fc00"
++MODEL_DLLS = {'amd_comgr.dll': '213db0bedaa07027ce136ba1797299a2b0cfa2c6bb33584ce3861be8be067937',
++ 'amdhip64_7.dll': '546fb3d6e2d2194a9526fb94ec2fd3aa5b92a48a7595f04efece80162047ef69',
++ 'ggml-base.dll': '4c0f55779541d31b00e6ea12025fd16ab5e09837e3d2a0637960bfb0e8268f41',
++ 'ggml-cpu.dll': 'b8466ce3b5920238f6849b487ef7e7ccafcec6cf671810c5f2d6f8e453e2dd7a',
++ 'ggml-hip.dll': '7c2a409af483a1959147cc138a528d313869f66bc31830bce1dea6a208da80d5',
++ 'ggml.dll': 'f36827e69339bb49129ec3778935cf1ca109e047d5d66b7e8673954e2baa0d1d',
++ 'hipblas.dll': '343bd57671dc96d035ff0e7591ecce926a102df1d52b50025f4a41a45cdf9581',
++ 'libhipblaslt.dll': '746fa2f7e037b3d03a0b904659bfc21bfbf0fe1a86f127564ac2dee38b85442e',
++ 'llama.dll': '7c7d784aa35dd51b1d4d46589eb8b79560d781bd6443e3ae9ca0f7caa60d07de',
++ 'origami.dll': 'f10a142efc441e90f4ba116f2f901a9433899d0f74860c20b58bf4f1381e2b56',
++ 'rocblas.dll': '8ecbe340d8052e5292a47b96f3c93c20767ced0032db47851b792da7039d1e0b',
++ 'rocm_kpack.dll': '97b59ca4e7b5edfcda72d66c5b6643f557168b3c60091cf5c6fe9bb226597bf1',
++ 'rocsolver.dll': '9eedf3904e548f6b9b049abb41728ce6dc25a3b26266a5e1e94af55be1e779bd'}
++
+ TOOLS = ("Invoke-HipI3C3.ps1", "Get-HipI3PreAudit.ps1", "Watch-HipI3C3Events.ps1",
+          "hip_i3_supervisor.py", "hip_i3_c3_contract.py", "hip_i3_contract.py", "hip_i3_events.py",
+          "hip_i3_state.py", "hip_i3_b1_interface.py", "hip_i3_monitor.py", "hip_i3_live_adapter.py",
+@@ -86,7 +119,7 @@
+               "events.jsonl", "pre.stdout.log", "post.stdout.log", "clock.jsonl", "monitor-evidence.jsonl"}
+ COMMON_RAW = BASE_RAW | {"lifecycle.json", "provenance.json"}
+ OBS_EXEC = {"ram", "host", "adlx", "events", "pid", "pre", "post"}
+-RAW_NAMES = COMMON_RAW | LIVE_FILES | {"resources.csv", "adapter-binding.json"} | {
++RAW_NAMES = COMMON_RAW | LIVE_FILES | {"resources.csv", "adapter-binding.json", "boot-gpu-qualification.json", "model-pin.json"} | {
+     f"{role}.{stream}.log" for role in OBS_EXEC for stream in ("stdout", "stderr")
+ }
+ LUID = re.compile(r"luid_0x[0-9a-f]{8}_0x[0-9a-f]{8}\Z")
+@@ -95,40 +128,70 @@
+ BDF = re.compile(r"0000:[0-9a-f]{2}:[01][0-9a-f]\.[0-7]")
+ 
+ 
++def tools_for(profile):
++    return (*TOOLS, MODEL_AUDIT) if profile == MODEL else TOOLS
++
++
++def binding_path(profile):
++    return MODEL_BINDING if profile == MODEL else BINDING
++
++
+ def fixed_paths(profile):
+-    paths = {STAGING / name for name in TOOLS} | {PYTHON, PYTHON_DLL}
++    paths = {STAGING / name for name in tools_for(profile)} | {PYTHON, PYTHON_DLL}
+     paths |= {STAGING / "standard" / name for name in (
+         "Evox2.Memory.psm1", "Evox2.OsStartup.psm1", "Evox2.Common.psm1", "Evox2.RuntimeDependencies.psm1")}
+     if profile in LIVE_PROFILES:
+-        paths |= {STAGING / "standard" / name for name in STANDARD} | {ADLX, BINDING}
++        paths |= {STAGING / "standard" / name for name in STANDARD} | {ADLX, binding_path(profile)}
+     if profile == LIMITED:
+         paths |= {windows_path(p) for p in LIMITED_SETTINGS["pins"]}
++    if profile == MODEL:
++        paths |= {MODEL_FILE, MODEL_EXE, MODEL_REF, MODEL_QUAL} | {MODEL_BIN / dll for dll in MODEL_DLLS}
+     return paths
+ 
+ 
+ def verify_local_source_pins(approval):
+     pins = {windows_path(name): digest for name, digest in approval["pins"].items()}
+-    for relative in (*TOOLS, *(f"standard/{name}" for name in STANDARD)):
++    for relative in (*tools_for(approval["profile"]), *(f"standard/{name}" for name in STANDARD)):
+         key = STAGING / relative
+         if key in pins:
+             pinned(HERE / relative, pins[key])
++    if approval["profile"] == MODEL:
++        pinned(HERE / MODEL_REF.name, MODEL_REF_SHA)
+ 
+ 
+ def capsule(data, profile, run_id, *, offline=False):
+-    keys(data, {"schema", "scope", "profile", "run_id", "runs", "expires_utc", "source", "pins",
+-                "limits", "deadlines", "hardware", "fault"}, "C3 approval")
++    required = {"schema", "scope", "profile", "run_id", "runs", "expires_utc", "source", "pins",
++                "limits", "deadlines", "hardware", "fault"}
++    keys(data, required | ({"experiment"} if profile == MODEL else set()), "C3 approval")
+     require(type(data["schema"]) is int and data["schema"] == CAPSULE_SCHEMA
+-            and data["scope"] == ("limited-gpu-probe" if profile == LIMITED else
++            and data["scope"] == ("model-load-experiment" if profile == MODEL else
++                                  "limited-gpu-probe" if profile == LIMITED else
+                                   "c3-offline-mock" if offline else "c3-non-model")
+-            and (profile != LIMITED or not offline)
++            and (profile not in (LIMITED, MODEL) or not offline)
+             and profile in PROFILES and data["profile"] == profile
+             and type(run_id) is str and RUN.fullmatch(run_id) and data["run_id"] == run_id,
+             "C3 scope, schema, profile or run mismatch")
+     integer(data["runs"], 1, 1, "one-run approval")
+     integer(data["expires_utc"], 1, FULL, "approval expiry")
+-    validate_limits(data["limits"])
++    supplied_limits = dict(data["limits"])
++    sources = SOURCE
+     limits, deadlines = (LIMITED_LIMITS, LIMITED_DEADLINES) if profile == LIMITED else (LIMITS, DEADLINES)
+-    require(data["source"] == SOURCE and data["limits"] == limits and data["deadlines"] == deadlines
++    if profile == MODEL:
++        experimental = supplied_limits.pop("memory_contract", None)
++        require(experimental == MODEL_CONTRACT, "experiment memory policy required")
++        validate_gpu_binding(supplied_limits["gpu_binding"])
++        limits = MODEL_LIMITS | {"gpu_binding": supplied_limits["gpu_binding"]}
++        sources = SOURCE | {"c3e": "9789d94975fea9dc849b97366a1d8f1004d13a95"}
++        contract = data["experiment"]
++        keys(contract, {"approved", "operator_present", "review_ref", "operator_ref", "physical_upper_bound_bytes",
++                        "runtime_upper_bound_bytes", "shards"}, "experiment approval")
++        require(contract["approved"] is True and contract["operator_present"] is True
++                and all(type(contract[k]) is str and 0 < len(contract[k].strip()) <= 200
++                        for k in ("review_ref", "operator_ref"))
++                and contract["physical_upper_bound_bytes"] is None and contract["runtime_upper_bound_bytes"] is None
++                and contract["shards"] == [str(MODEL_FILE)], "experiment acknowledgement or fixed shard inventory")
++    validate_limits(supplied_limits)
++    require(data["source"] == sources and supplied_limits == limits and data["deadlines"] == deadlines
+             and all(type(v) is int for v in data["deadlines"].values()), "fixed inputs or C2-C bounds changed")
+     hardware = data["hardware"]
+     if profile in LIVE_PROFILES:
+@@ -148,10 +211,17 @@
+             "fault case is scoped to a separate host-only capsule")
+     require(type(data["pins"]) is dict, "invalid pins")
+     pins = {windows_path(name): value for name, value in data["pins"].items()}
+-    require(len(pins) == len(data["pins"]) and set(pins) == (set() if offline else fixed_paths(profile))
++    paths = set(pins)
++    expected_paths = set() if offline else fixed_paths(profile)
++    if profile == MODEL:
++        library = MODEL_BIN / "rocblas/library"
++        data_files = {path for path in paths if path.is_relative_to(library) and path != library}
++        require(len(data_files) == 150, "rocBLAS per-file pin inventory must have 150 entries")
++        expected_paths |= data_files
++    require(len(pins) == len(data["pins"]) and paths == expected_paths
+             and all(type(v) is str and HEX.fullmatch(v) for v in pins.values()), "C3 pin inventory mismatch")
+     if not offline and profile in LIVE_PROFILES:
+-        require(pins[BINDING] == hardware["binding_sha256"], "adapter binding pin mismatch")
++        require(pins[binding_path(profile)] == hardware["binding_sha256"], "adapter binding pin mismatch")
+         require(pins[ADLX] == hardware["adlx_sha256"], "ADLX pin mismatch")
+     if profile == LIMITED:
+         expected = LIMITED_SETTINGS["gpu_binding"]
+@@ -160,6 +230,16 @@
+                 and hardware["adlx_sha256"] == "485582503bd3d351c662a2219b39960ad17b432d122efe9a4d2dc8cdeadf3d78"
+                 and all(pins[windows_path(name)] == digest for name, digest in LIMITED_SETTINGS["pins"].items()),
+                 "limited GPU binary or binding pin mismatch")
++    if profile == MODEL:
++        gpu = supplied_limits["gpu_binding"]
++        require(gpu["node_index"] == 0 and gpu["node_mask"] == 1
++                and gpu["binding_sha256"] == hardware["binding_sha256"]
++                and hardware["adlx_sha256"] == ADLX_SHA
++                and hardware["adapter_luid"] == f'luid_0x{gpu["adapter_luid_high"] & 0xffffffff:08x}_0x{gpu["adapter_luid_low"]:08x}'
++                and pins[MODEL_FILE] == MODEL_SHA and pins[MODEL_REF] == MODEL_REF_SHA
++                and pins[MODEL_EXE] not in {OLD_MODEL_EXE_SHA, "0" * 64}
++                and all(pins[MODEL_BIN / dll] == digest for dll, digest in MODEL_DLLS.items()),
++                "model, runtime, or experiment binding pin mismatch")
+     return data
+ 
+ 
+--- a/hip_i3_c3_windows.py
++++ b/hip_i3_c3_windows.py
+@@ -6,7 +6,7 @@
+ import xml.etree.ElementTree as ET
+ 
+ from audit_hip_i3_load import major_event
+-from hip_i3_c3_contract import ADLX, ADLX_SECONDS, HERE
++from hip_i3_c3_contract import ADLX, ADLX_SECONDS, HERE, MODEL, MODEL_ADLX_SECONDS, MODEL_RAM_SECONDS
+ from hip_i3_contract import FULL, integer, keys, parse, require
+ from hip_i3_events import now_ms
+ from hip_i3_live_adapter import ANCHOR_MAX_SPAN, CLOCK_MARGIN, CSV_NAMES, GAPS, Clock, Tail, check_adlx_identity, make_clock_reader, normalize
+@@ -122,9 +122,9 @@
+             "-File", str(HERE / script), *map(str, args)]
+ 
+ 
+-def audit_command(owner, run_id, role, *, live):
++def audit_command(owner, run_id, role, *, live, no_cim=False):
+     return ps_command("Get-HipI3PreAudit.ps1", "-SupervisorId", owner[0],
+-                      "-RunId", run_id, "-AuditRole", role, *(() if live else ("-SkipPerfMon",)))
++                      "-RunId", run_id, "-AuditRole", role, *(() if live else ("-SkipPerfMon",)), *(("-NoCim",) if no_cim else ()))
+ 
+ 
+ def event_command(directory, owner, cursors, run_id, *, once=False):
+@@ -143,14 +143,17 @@
+ 
+ def monitor_commands(directory, approval, owner, cursors):
+     run_id = approval["run_id"]
++    experimental = approval["profile"] == MODEL
+     return {
+         "ram": ps_command("standard/Monitor-Evox2RamDetail.ps1", "-RunDirectory", directory, "-RunId", run_id,
+-                          "-ParentId", owner[0], "-IntervalMs", 250, "-PostSeconds", 6, "-TimeoutSeconds", 75,
++                          "-ParentId", owner[0], "-IntervalMs", 250, "-PostSeconds", 6,
++                          "-TimeoutSeconds", MODEL_RAM_SECONDS if experimental else 75,
+                           "-FlushEachSample"),
+         "host": ps_command("standard/Monitor-LlamaProcess.ps1", "-HostOnly", "-LogPath",
+                            directory / "resources-host.csv", "-RunId", run_id, "-IntervalSeconds", 2,
+-                           "-BackgroundIntervalSeconds", 300, "-C3Capture", "-ParentId", owner[0], "-StopFile", directory / "host-stop"),
+-        "adlx": [str(ADLX), "--duration", str(ADLX_SECONDS), "--interval-ms", "2000", "--gpu-index",
++                           "-BackgroundIntervalSeconds", 300, "-C3Capture", "-ParentId", owner[0], "-StopFile", directory / "host-stop",
++                           *(("-SkipBackground",) if experimental else ())),
++        "adlx": [str(ADLX), "--duration", str(MODEL_ADLX_SECONDS if experimental else ADLX_SECONDS), "--interval-ms", "2000", "--gpu-index",
+                  str(approval["hardware"]["gpu_index"]), "--emit-pci-instance", "--output", str(directory / "adlx.csv")],
+         "events": event_command(directory, owner, cursors, run_id),
+     }
+@@ -159,7 +162,8 @@
+ def pid_command(directory, approval, child):
+     return ps_command("standard/Monitor-LlamaProcess.ps1", "-TargetProcessId", child[0], "-LogPath",
+                       directory / "resources.csv", "-RunId", approval["run_id"], "-IntervalSeconds", 2,
+-                      "-BackgroundIntervalSeconds", 300, "-C3Capture", "-StopFile", directory / "pid-stop")
++                      "-BackgroundIntervalSeconds", 300, "-C3Capture", "-StopFile", directory / "pid-stop",
++                      *(("-SkipBackground",) if approval["profile"] == MODEL else ()))
+ 
+ 
+ def atomic_marker(directory, name, content=b""):
+--- a/hip_i3_live_adapter.py
++++ b/hip_i3_live_adapter.py
+@@ -7,7 +7,7 @@
+ import re
+ import time
+ 
+-from hip_i3_c3_contract import LIMITED, EVENT_GAP_MS, PCI_INSTANCE
++from hip_i3_c3_contract import LIMITED, MODEL, EVENT_GAP_MS, PCI_INSTANCE
+ from hip_i3_contract import FULL, integer, keys, parse, require
+ from hip_i3_events import now_ms
+ from hip_i3_monitor import filetime_roundtrip, numbers
+@@ -279,7 +279,7 @@
+         _, hi = clock.bounds(end, "qpc")
+     elif source in ("host", "pid"):
+         require(row["RunId"] == approval["run_id"], "wrong PDH run ID")
+-        values, lo, hi = pdh(row, source, hardware, child, clock, limited=approval.get("profile") == LIMITED)
++        values, lo, hi = pdh(row, source, hardware, child, clock, limited=approval.get("profile") in (LIMITED, MODEL))
+         proof = {"adapter_luid": hardware["adapter_luid"]}
+         if source == "pid":
+             proof["target"] = child
+--- a/hip_i3_supervisor.py
++++ b/hip_i3_supervisor.py
+@@ -1,7 +1,7 @@
+ """One-run C3 supervisor. State and native signal decisions have one owner."""
+ import argparse
+ import ctypes as ct
+-from contextlib import nullcontext
++from contextlib import contextmanager, nullcontext
+ import hashlib
+ import json
+ import os
+@@ -17,15 +17,17 @@
+ if __name__ == "__main__":
+     sys.path.insert(0, str(Path(__file__).resolve().parent))
+ 
+-from hip_i3_b1_interface import check_b1_ready, driver_config, event_prefix, prepare_limited_gpu_probe
++from hip_i3_b1_interface import (audit_ro_gpu_qual_probe, check_b1_ready, driver_config, event_prefix,
++                                 prepare_limited_gpu_probe)
+ from hip_i3_c3_contract import (ADLX_SECONDS, BDF, BINDING, CAPSULE_SCHEMA, COMMON_RAW, HERE, LIMITED, LIMITED_EXE, LIMITED_EXE_BYTES, LIMITED_SETTINGS, LIVE_PROFILES, PID_PROFILES, POST_LIMIT_MS, POST_MS,
+                                PREFLIGHT_MS, PRE_MS, PRE_WINDOW_MS, PROFILES, PYTHON, RAW_NAMES, ROOT,
+-                               STAGING, capsule)
++                               STAGING, MODEL, MODEL_ADLX_SECONDS, MODEL_BIN, MODEL_EXE, MODEL_FILE, MODEL_MTIME_FT,
++                               MODEL_QUAL, MODEL_REF, MODEL_SHA, MODEL_SIZE, MODEL_DLLS, RO_PROBE_SHA, binding_path, capsule)
+ from hip_i3_c3_windows import (atomic_marker, audit_command, audit_synthetic_events, compare_snapshots,
+                                event_command, monitor_commands, observe, pid_command, target_tickets, validate_snapshot)
+-from hip_i3_contract import FULL, HEX, RUN, identity, integer, jsonl, keys, parse, pinned, raw_manifest, require, sha, windows_path, write_json
++from hip_i3_contract import ARENA, GIB, FULL, HEX, RUN, identity, integer, jsonl, keys, parse, pinned, raw_manifest, require, sha, validate_observed_gpu_binding, windows_path, write_json
+ from hip_i3_events import NamedEvents, now_ms, process_identity, terminate
+-from hip_i3_live_adapter import GAPS
++from hip_i3_live_adapter import GAPS, Tail
+ from hip_i3_process_audit import CENSUS_VERSION, held_wrapper
+ from hip_i3_state import MONITOR_KEYS, Watch, validate_sample
+ 
+@@ -81,6 +83,9 @@
+         self.live = approval["profile"] in LIVE_PROFILES
+         self.strict = approval["profile"] in PID_PROFILES
+         self.limited = approval["profile"] == LIMITED
++        self.model = approval["profile"] == MODEL
++        self.deferred_pid = self.limited or self.model
++        self.alloc_tick = None
+         self.ram = None
+         self.required = {"ram", "host", "adlx", "events"} if self.live else set(MONITOR_KEYS)
+         self.running_required = self.required | ({"pid_ram", "pid"} if self.strict else {"pid_ram"} if self.live else set())
+@@ -92,7 +97,7 @@
+         self.started = None
+ 
+     def fresh(self, now, names=None):
+-        if names is None and self.limited and "pid" not in self.samples:
++        if names is None and self.deferred_pid and "pid" not in self.samples:
+             names = self.running_required - {"pid"}
+         return all(name in self.samples and 0 <= now - self.samples[name] < self.gaps[name]
+                    for name in (self.running_required if names is None else names))
+@@ -110,7 +115,8 @@
+             return "driver readiness timeout"
+         if not monitor_alive:
+             return "monitor worker stopped"
+-        if self.limited and self.started is not None and "pid" not in self.samples and now - self.started >= self.gaps["pid"]:
++        pid_epoch = self.started if self.limited else self.alloc_tick if self.model else None
++        if pid_epoch is not None and "pid" not in self.samples and now - pid_epoch >= self.gaps["pid"]:
+             return "PID GPU qualification deadline"
+         stale = [name for name, tick in self.samples.items() if now - tick >= self.gaps[name]]
+         if stale:
+@@ -134,8 +140,8 @@
+             require(self.child and row["proof"]["target"] == self.child and tick >= self.spawn_tick,
+                     "RAM process sample outside child lifetime")
+             names.append("pid_ram")
+-        if self.limited and source == "pid":
+-            require(tick >= self.alloc_tick, "PID GPU capture predates allocation")
++        if self.deferred_pid and source == "pid":
++            require(self.alloc_tick is not None and tick >= self.alloc_tick, "PID GPU capture predates allocation")
+         if self.live and source == "pid":
+             require(self.child and row["proof"]["target"] == self.child and tick >= self.spawn_tick,
+                     "WDDM sample outside child lifetime")
+@@ -382,11 +388,15 @@
+     return None
+ 
+ 
+-def checked_handshake(lines, cfg, child, floor, now):
++def checked_handshake(lines, cfg, child, floor, now, *, native=False):
+     require(lines is not None, "missing fixture readiness")
+     first, second = map(parse, lines)
+-    keys(first, {"schema", "seq", "kind", "ticks_ms", "process", "config"}, "limits")
+-    keys(second, {"schema", "seq", "kind", "ticks_ms", "pid", "process_start_100ns"}, "driver_ready")
++    utc = {"utc_filetime_100ns"} if native else set()
++    keys(first, {"schema", "seq", "kind", "ticks_ms", "process", "config"} | utc, "limits")
++    keys(second, {"schema", "seq", "kind", "ticks_ms", "pid", "process_start_100ns"} | utc, "driver_ready")
++    if native:
++        stamp = integer(first["utc_filetime_100ns"], child[1], FULL, "limits FILETIME")
++        integer(second["utc_filetime_100ns"], stamp, FULL, "ready FILETIME")
+     observed = check_b1_ready(*lines, cfg, child)
+     integer(first["ticks_ms"], floor, now, "limits tick")
+     integer(second["ticks_ms"], first["ticks_ms"], now, "ready tick")
+@@ -432,6 +442,99 @@
+     return alloc["ticks_ms"]
+ 
+ 
++def model_arena_record(row):
++    return (row.get("kind") == "sample" and row.get("phase") == "post_arena" and row.get("label") == "ROCm0"
++            and row.get("allow") is True and type(row.get("request_bytes")) is int and row["request_bytes"] == ARENA)
++
++
++def await_model_arena(path, cancel):
++    tail = Tail(path, csv_format=False)
++    try:
++        while not cancel.is_set():
++            for row, origin in tail.poll():
++                if model_arena_record(row):
++                    return row, origin
++            cancel.wait(0.025)
++        return None
++    finally:
++        tail.close()
++
++
++def model_qualification(approval, binding, boot, raw):
++    gpu = approval["limits"]["gpu_binding"]
++    expected = {windows_path(k): v for k, v in approval["pins"].items()}
++    require(hashlib.sha256(raw).hexdigest() == expected[MODEL_QUAL], "GPU qualification digest")
++    envelope = parse(raw)
++    keys(envelope, {"boot_filetime", "phase1", "probe_exit", "probe_sha256", "hip_pins"}, "GPU boot qualification")
++    require(envelope["probe_sha256"] == RO_PROBE_SHA and type(envelope["probe_exit"]) is int and envelope["probe_exit"] == 0
++            and envelope["hip_pins"] == {name: MODEL_DLLS[name] for name in
++                                       ("amdhip64_7.dll", "amd_comgr.dll", "rocm_kpack.dll")},
++            "unapproved read-only probe or HIP runtime pins")
++    cfg = envelope["phase1"]
++    require(type(envelope["boot_filetime"]) is int and envelope["boot_filetime"] == boot
++            and cfg["creation_filetime"] >= boot, "stale GPU boot qualification")
++    require(cfg["qualification_ok"] is True, "read-only GPU probe qualified=false")
++    ro = audit_ro_gpu_qual_probe(cfg, exit_code=0, expected_bdf=gpu["hip_bdf"],
++                                 expected_luid_high=gpu["adapter_luid_high"], expected_luid_low=gpu["adapter_luid_low"])
++    require(ro["hip_runtime_version"] == approval["limits"]["hip_runtime_version"]
++            and cfg["hip"]["integrated"] == 1 and cfg["dxgi"]["dedicated_video_memory"] == 102895403008,
++            "unexpected qualified HIP runtime or UMA size")
++    local, nonlocal_group = (cfg["dxgi"][group] for group in ("local_after", "nonlocal_after"))
++    require(local["hr"] == nonlocal_group["hr"] == "0x00000000"
++            and all(type(v) is int for v in (local["budget"], local["current_usage"],
++                    nonlocal_group["budget"], nonlocal_group["current_usage"]))
++            and local["budget"] - local["current_usage"] >= ARENA + 4 * GIB
++            and nonlocal_group["budget"] == nonlocal_group["current_usage"] == 0
++            and ro["hip_mem_free"] >= ARENA + 4 * GIB, "read-only qualification has insufficient GPU budget")
++    validate_observed_gpu_binding(gpu, binding, observed_boot_start_filetime=boot, observed_node_count=ro["node_count"])
++    return ro
++
++
++def model_argv(approval, directory):
++    output = windows_path(str(directory))
++    require(output.name == approval["run_id"], "model output run mismatch")
++    return [str(p) for p in (MODEL_EXE, MODEL_FILE, output / "driver.jsonl",
++                             output / "driver-config.json", MODEL_REF)] + ["none", event_prefix(approval["run_id"])]
++
++
++def model_capacity(ram):
++    require(ram["available"] >= 16 * GIB and ram["limit"] - ram["commit"] > ARENA + 4 * GIB,
++            "experiment host start RAM or full commit charge failed")
++
++
++def check_model_pin(record):
++    require(record == {"path": str(MODEL_FILE), "size": MODEL_SIZE, "mtime_filetime": MODEL_MTIME_FT,
++                       "sha256": MODEL_SHA}, "fixed single-shard model pin mismatch")
++
++
++@contextmanager
++def verified_model(approval):
++    import msvcrt
++    from ctypes import wintypes as w
++    from hip_i3_events import kernel, native, check
++    candidate = Path(MODEL_FILE)
++    check_unredirected(candidate)
++    native(kernel, "CreateFileW", w.HANDLE, w.LPCWSTR, w.DWORD, w.DWORD, w.LPVOID, w.DWORD, w.DWORD, w.HANDLE)
++    handle = kernel.CreateFileW(str(candidate), 0x80000000, 1, None, 3, 0x08000000, None)
++    check(handle not in (None, ct.c_void_p(-1).value))
++    try:
++        descriptor = msvcrt.open_osfhandle(handle, os.O_RDONLY | os.O_BINARY)
++    except OSError:
++        kernel.CloseHandle(handle)
++        raise
++    with os.fdopen(descriptor, "rb") as stream:
++        info = os.fstat(stream.fileno())
++        mtime = 116444736000000000 + info.st_mtime_ns // 100
++        require(info.st_size == MODEL_SIZE and mtime == MODEL_MTIME_FT, "unexpected model size or mtime")
++        digest = hashlib.sha256()
++        while block := stream.read(8 * 1024 * 1024):
++            require(real_utc() < approval["expires_utc"], "approval expired during model pin verification")
++            digest.update(block)
++        record = {"path": str(MODEL_FILE), "size": info.st_size, "mtime_filetime": mtime, "sha256": digest.hexdigest()}
++        check_model_pin(record)
++        yield record
++
++
+ def windows_session():
+     from ctypes import wintypes as w
+     from hip_i3_events import check, kernel, native
+@@ -481,13 +584,16 @@
+ 
+ def verified_pins(approval):
+     for name, digest in approval["pins"].items():
++        if approval["profile"] == MODEL and windows_path(name) == MODEL_FILE:
++            continue  # The read-only handle remains held through child closure.
+         candidate = Path(name)
+         check_unredirected(candidate)
+         pinned(candidate, digest)
+ 
+ 
+ class Run:
+-    def __init__(self, directory, approval, approval_hash, sid, input_stream, output_stream, *, wrapper=None):
++    def __init__(self, directory, approval, approval_hash, sid, input_stream, output_stream, *, wrapper=None, model_pin=None):
++        self.model_pin = model_pin
+         self.directory, self.approval, self.approval_hash = directory, approval, approval_hash
+         self.owner = identity(*process_identity())
+         self.wrapper = wrapper
+@@ -568,11 +674,14 @@
+                     self.tasks["handshake"] = Task(handshake, log, self.cancel, 1)
+                     self.tasks["allocation"] = Task(handshake, log, self.cancel, 5)
+                 else:
+-                    self.tasks["handshake"] = Task(handshake, self.directory / "driver.jsonl", self.cancel)
++                    log = self.directory / "driver.jsonl"
++                    self.tasks["handshake"] = Task(handshake, log, self.cancel)
++                    if self.gate.model:
++                        self.tasks["model_arena"] = Task(await_model_arena, log, self.cancel)
+                 if self.live:
+-                    target_name = LIMITED_EXE.stem if self.gate.limited else "python"
++                    target_name = MODEL_EXE.stem if self.gate.model else LIMITED_EXE.stem if self.gate.limited else "python"
+                     self.tasks["attach"] = Task(target_tickets, self.directory, ident, target_name)
+-                    if self.gate.strict and not self.gate.limited:
++                    if self.gate.strict and not self.gate.deferred_pid:
+                         self.launch("pid", pid_command(self.directory, self.approval, ident))
+             elif name in OBSERVERS:
+                 self.state["workers"][name] = ident
+@@ -583,9 +692,9 @@
+                 self.uncertainty(f"{name} exit identity unconfirmed")
+             if name == "child":
+                 self.exit_tick = now_ms()
+-                if self.gate.limited and (not self.gate.fresh(self.exit_tick) or "pid" not in self.gate.samples):
++                if self.gate.deferred_pid and (not self.gate.fresh(self.exit_tick) or "pid" not in self.gate.samples):
+                     self.failed = True
+-                    self.emit(self.exit_tick, "audit_error", reason="probe exited without fresh qualified PID monitoring")
++                    self.emit(self.exit_tick, "audit_error", reason="child exited without fresh qualified PID monitoring")
+                 if row["identity_confirmed"]:
+                     self.gate.exit(self.exit_tick, row["code"], row["identity"])
+                 if self.live:
+@@ -668,7 +777,7 @@
+             if child is not None and child[0].poll() is not None:
+                 self.sweep()
+                 active = False
+-            if self.failed and not active:
++            if self.failed and not active and not self.gate.model:
+                 continue
+             if row["missing"] is not None:
+                 self.failed = True
+@@ -702,7 +811,7 @@
+     def preflight(self):
+         if self.live:
+             # The approved record is supplied by the operator for the chosen existing binary and session.
+-            source = Path(BINDING).read_bytes()
++            source = Path(binding_path(self.approval["profile"])).read_bytes()
+             if self.gate.limited:
+                 self.binding_bytes = source
+                 require(Path(LIMITED_EXE).stat().st_size == LIMITED_EXE_BYTES, "limited probe EXE size mismatch")
+@@ -726,6 +835,12 @@
+         if self.live:
+             require(binding["boot_filetime"] == self.pre_audit["boot_filetime"],
+                     "adapter binding belongs to a different OS boot")
++            if self.gate.model:
++                qual = Path(MODEL_QUAL).read_bytes()
++                model_qualification(self.approval, source, self.pre_audit["boot_filetime"], qual)
++                (self.directory / MODEL_QUAL.name).write_bytes(qual)
++                check_model_pin(self.model_pin)
++                write_json(self.directory / "model-pin.json", self.model_pin)
+             self.state["cursors"] = self.pre_audit["cursors"]
+             self.state["session"] = self.session
+         now = now_ms()
+@@ -749,7 +864,7 @@
+     def snapshot(self, role):
+         run_id = self.approval["run_id"]
+         event_worker = self.state["workers"].get("events") if role == "post" and self.live else None
+-        self.launch(role, audit_command(self.owner, run_id, role, live=self.live))
++        self.launch(role, audit_command(self.owner, run_id, role, live=self.live, no_cim=self.gate.model))
+ 
+         def read(record):
+             raw = parse((self.directory / f"{role}.stdout.log").read_bytes())
+@@ -816,6 +931,9 @@
+                 argv = self.limited_argv() if self.gate.limited else [
+                     sys.executable, "-I", "-B", str(HERE / "hip_i3_c3_fixture.py"),
+                     str(self.directory), self.approval["run_id"], self.config_hash]
++                if self.gate.model:
++                    model_capacity(self.gate.ram)
++                    argv = model_argv(self.approval, self.directory)
+                 self.launch("child", argv)
+             elif self.gate.phase == "waiting" and now - opened >= PRE_WINDOW_MS:
+                 self.stop("pre-window deadline")
+@@ -826,13 +944,24 @@
+                         self.limited_argv()  # Recheck live capacity before opening the start event.
+                         claimed = limited_ready(task.result[0], self.gate.child, self.gate.spawn_tick, now)
+                     else:
+-                        claimed = checked_handshake(task.result, self.cfg, self.gate.child, self.gate.spawn_tick, now)
++                        if self.gate.model:
++                            model_capacity(self.gate.ram)
++                        claimed = checked_handshake(task.result, self.cfg, self.gate.child, self.gate.spawn_tick, now,
++                                                    native=self.gate.model)
+                     require(self.active_error(now_ms()) is None, "readiness deadline exceeded")
+                     self.gate.permit(now_ms(), claimed, self.gate.child, self.guarded)
+             elif self.gate.phase == "running":
+                 if self.gate.limited and "allocation" in self.tasks and self.tasks["allocation"].done():
+                     lines = self.tasks.pop("allocation").result
+                     self.gate.alloc_tick = limited_alloc(lines, self.gate.started, now)
++                    self.launch("pid", pid_command(self.directory, self.approval, self.gate.child))
++                if self.gate.model and "model_arena" in self.tasks and self.tasks["model_arena"].done():
++                    row, origin = self.tasks.pop("model_arena").result
++                    captured = origin["received_ms"]
++                    self.gate.alloc_tick = integer(row["ticks_ms"], self.gate.started, captured, "model post-arena tick")
++                    require(0 <= now_ms() - self.gate.alloc_tick < self.gate.gaps["pid"], "late model arena evidence")
++                    self.emit(now_ms(), "model_arena", driver_seq=row["seq"], capture_ms=self.gate.alloc_tick,
++                              received_ms=captured, row_sha256=origin["row_sha256"])
+                     self.launch("pid", pid_command(self.directory, self.approval, self.gate.child))
+                 if now - self.gate.beat >= self.gate.deadlines["heartbeat_interval_ms"]:
+                     self.gate.heartbeat(now, self.guarded)
+@@ -872,15 +1001,16 @@
+                 jsonl(self.directory / "events.jsonl"), self.pre_audit, post))
+             self.emit(now_ms(), "synthetic_event_audit", cursors=cursors)
+             return
+-        if self.gate.started is None or self.failed:
++        if self.gate.started is None or (self.failed and not self.gate.model):
+             return
+         # Cooperative collection keeps the child deadlines unchanged. ADLX is finite and exits on its own.
+         close_at = self.exit_tick + POST_LIMIT_MS
+-        adlx_end = self.timeline[0]["ticks_ms"] + PREFLIGHT_MS + ADLX_SECONDS * 1000 + 5000
++        duration = MODEL_ADLX_SECONDS if self.gate.model else ADLX_SECONDS
++        adlx_end = self.timeline[0]["ticks_ms"] + PREFLIGHT_MS + duration * 1000 + 5000
+         while now_ms() < adlx_end:
+             self.sweep()
+             self.consume(False)
+-            if self.failed:
++            if self.failed and not self.gate.model:
+                 return
+             if all(name in self.post_last and
+                    self.post_last[name]["capture_lo_ms"] - self.post_first[name]["capture_hi_ms"] >= POST_MS
+@@ -967,6 +1097,8 @@
+         names = COMMON_RAW - {"child.stdout.log", "child.stderr.log", "driver.jsonl"}
+         if self.live:
+             names.add("adapter-binding.json")
++        if self.gate.model:
++            names |= {MODEL_QUAL.name, "model-pin.json"}
+         if self.tasks.get("observe") and self.tasks["observe"].done():
+             names |= {"monitor-evidence.jsonl", "clock.jsonl"}
+         for role in self.processes.closed:
+@@ -1038,20 +1170,38 @@
+     require(hashlib.sha256(raw).hexdigest() == args.approval_sha, "capsule hash mismatch")
+     approval = capsule(parse(raw), args.mode, args.run_id, offline=offline)
+     require(real_utc() < approval["expires_utc"], "approval expired")
+-    verified_pins(approval)
+-    require(real_utc() < approval["expires_utc"], "approval expired during pin validation")
++    model = args.mode == MODEL
+     check_unredirected(root)
+     directory = root / args.run_id
+-    directory.mkdir(mode=0o700)
++    if model:
++        directory.mkdir(mode=0o700)  # Claim the approval's RunId before touching the model.
++    verified_pins(approval)
++    if model:
++        approved_files = {windows_path(p) for p in approval["pins"] if windows_path(p).is_relative_to(MODEL_BIN)}
++        installed = set()
++        for entry in Path(MODEL_BIN).rglob("*"):
++            check_unredirected(entry)
++            if entry.is_file():
++                installed.add(windows_path(str(entry)))
++        require(installed == approved_files, "unexpected model executable, DLL or rocBLAS tree")
++        library = Path(MODEL_BIN / "rocblas/library")
++        require(sum(file.stat().st_size for file in library.rglob("*") if file.is_file()) == 16956915,
++                "rocBLAS library size mismatch")
++    require(real_utc() < approval["expires_utc"], "approval expired during pin validation")
++    if not model:
++        directory.mkdir(mode=0o700)
+     if os.name == "nt":
+         import msvcrt
+         msvcrt.setmode(sys.stdin.fileno(), os.O_BINARY)
+         msvcrt.setmode(sys.stdout.fileno(), os.O_BINARY)
+     with os.fdopen(os.dup(sys.stdin.fileno()), "rb", buffering=0) as incoming, (
+         os.fdopen(os.dup(sys.stdout.fileno()), "wb", buffering=0)) as outgoing:
+-        with (nullcontext(None) if offline else held_wrapper()) as wrapper:
++        with (nullcontext(None) if offline else held_wrapper()) as wrapper, (
++            verified_model(approval) if model else nullcontext(None)
++        ) as model_pin:
++            require(real_utc() < approval["expires_utc"], "approval expired before supervisor startup")
+             return Run(directory, approval, args.approval_sha, args.sid, incoming, outgoing,
+-                       wrapper=wrapper).run()
++                       wrapper=wrapper, model_pin=model_pin).run()
+ 
+ 
+ if __name__ == "__main__":
+--- a/model_load_audit.py
++++ b/model_load_audit.py
+@@ -40,6 +40,9 @@
+     end = phase == "after_backend_free"
+     gpu = (arena and label == "ROCm0") or start
+     pinned = staging and label == "ROCm_Host"
++    experimental = limits.get("memory_contract") == EXPERIMENT
++    observe_physical = experimental and gpu
++    uma_nonlocal = experimental and (gpu or pinned)
+     asks_bytes = arena or staging or mapping or transfer or start
+     two_host_spans = transfer and label in {"sync", "host_read"}
+     charge_fits = not two_host_spans or unsigned(size) and size <= MAX_U64 // 2
+@@ -51,6 +54,9 @@
+         and (phase != "pre_mapping_buffer" or label == "CPU")
+         and (not transfer or label in {"sync", "async", "host_read", "mapped"})
+         and charge_fits
++        and (not experimental or (not mapping and phase != "pre_mapping_buffer" and label != "mapped"
++             and (not gpu or size == EXPERIMENT_ARENA)
++             and (not pinned or size == PINNED_BYTES)))
+     )
+     if not unsigned(size):
+         size = 0
+@@ -73,7 +79,8 @@
+         "timely": unsigned(row["sample_elapsed_ms"]) and row["sample_elapsed_ms"] <= limits["max_sample_ms"],
+         "request": valid,
+         "physical": row["physical_ok"] is True
+-        and remaining(row["physical_free"], 0, phys, ram_floor, strict=not (start or end)),
++        and (remaining(row["physical_free"], 0, 0, limits["start_ram_bytes"]) if observe_physical
++             else remaining(row["physical_free"], 0, phys, ram_floor, strict=not (start or end))),
+         "commit": row["commit_ok"] is True
+         and remaining(row["commit_limit"], row["commit"], charge_commit, limits["commit_floor_bytes"], strict=True),
+         "hip": all(integer_zero(row[key]) for key in ("hip_status", "hip_device_status", "hip_device")) and unsigned(hip_total) and hip_total > 0
+@@ -81,10 +88,16 @@
+         "local": hresult_success(row["local_hresult"])
+         and remaining(row["local_budget"], row["local_usage"], local, budget_floor),
+         "nonlocal": hresult_success(row["nonlocal_hresult"])
+-        and ((integer_zero(row["nonlocal_budget"]) and integer_zero(row["nonlocal_usage"]) and nonlocal_bytes == 0)
+-             or remaining(row["nonlocal_budget"], row["nonlocal_usage"], nonlocal_bytes, budget_floor)),
++        and ((integer_zero(row["nonlocal_budget"]) and integer_zero(row["nonlocal_usage"]))
++             if experimental else
++             ((integer_zero(row["nonlocal_budget"]) and integer_zero(row["nonlocal_usage"]) and nonlocal_bytes == 0)
++              or remaining(row["nonlocal_budget"], row["nonlocal_usage"], nonlocal_bytes, budget_floor))),
+     }
+     charges = {"charge_phys": phys, "charge_commit": charge_commit, "charge_local": local, "charge_nonlocal": nonlocal_bytes}
++    if observe_physical:
++        charges["charge_phys"] = None
++    if uma_nonlocal:
++        charges["charge_nonlocal"] = None
+     return checks, charges
+ 
+ 
+@@ -251,6 +264,8 @@
+ REFERENCE_SHA256 = "a53e8ae607958076058aba882917d0d544f97250577a13678bc37329c2e3ec9b"
+ FILE_BYTES = 93484237760
+ PINNED_BYTES = 1048576
++EXPERIMENT = "evox2-uma96-load-only-v1"
++EXPERIMENT_ARENA = 92951820544
+ MODEL_PARAMS = {
+     "devices": ["ROCm0"], "n_gpu_layers": 999, "main_gpu": 0, "split_mode": "none",
+     "tensor_split": None, "tensor_buft_overrides": None, "kv_overrides": None,
+@@ -297,7 +312,7 @@
+         checks, charges = budget_checks(row, self.config)
+         require(all(checks.values()) and equal_json(checks, row["checks"]) and row["allow"] is True,
+                 f"gate rejected or replay disagreed at sequence {row['seq']}")
+-        require(all(unsigned(row[key]) and row[key] == value for key, value in charges.items()),
++        require(all(type(row[key]) is type(value) and row[key] == value for key, value in charges.items()),
+                 f"invalid request charges at {row['seq']}")
+         return row
+ 
+@@ -354,6 +369,17 @@
+             and config["max_sample_ms"] < config["heartbeat_ms"] < config["wall_ms"]
+             and min(config["start_ram_bytes"], config["end_ram_bytes"]) >= config["ram_floor_bytes"],
+             "inconsistent approved limits")
++    if "memory_contract" in config:
++        gib = 1 << 30
++        require(config["memory_contract"] == EXPERIMENT and config["schema"] == 2
++                and config["expected_effective_mode"] == "none"
++                and all(config[k] == MAX_U64 for k in ("gpu_physical_bound_bytes", "gpu_nonlocal_bound_bytes",
++                                                       "pinned_nonlocal_bound_bytes"))
++                and config["start_ram_bytes"] == config["end_ram_bytes"] == 16 * gib
++                and config["ram_floor_bytes"] == config["commit_floor_bytes"] == config["budget_floor_bytes"] == 4 * gib
++                and config["wall_ms"] == 180000 and config["heartbeat_ms"] == 7500
++                and config["max_sample_ms"] == 1000 and config["hip_runtime_version"] == 71526333,
++                "invalid experimental memory contract")
+     if config["schema"] == 1:
+         require("gpu_binding" not in config, "legacy schema 1 config must not contain gpu_binding")
+     else:
+@@ -391,6 +417,9 @@
+             and unsigned(low) and low <= 0xffffffff and (high or low)
+             and unsigned(node) and node < 32 and positive(mask) and mask == 1 << node,
+             "invalid runtime identity, LUID, or node")
++    if config.get("memory_contract") == EXPERIMENT:
++        require(runtime["hip_integrated"] == 1 and node == 0 and mask == 1
++                and runtime.get("dedicated_video_memory") == 102895403008, "experimental UMA runtime identity")
+     if config["schema"] == 2:
+         gb = config["gpu_binding"]
+         require(runtime.get("identity_source") == "hip_pci_bus_id+approved_binding"
+@@ -539,6 +568,8 @@
+         planned_count = inventory(log, expected, "planned_tensor")
+         log.sample("planned_complete")
+         requests = allocations(log, mode, expected[HOST]["bytes"])
++        if approved_config.get("memory_contract") == EXPERIMENT:
++            require(len(requests["ROCm0"]) == 1, "experiment requires a single fixed ROCm0 arena")
+         log.sample("before_upload")
+         uploads(log, mode, expected)
+         log.sample("after_load_before_visit")
+--- a/run_hip_i3_load.py
++++ b/run_hip_i3_load.py
+@@ -9,7 +9,7 @@
+ if __name__ == "__main__" and sys.flags.isolated:
+     sys.path.insert(0, str(Path(__file__).resolve().parent))
+ 
+-from hip_i3_c3_contract import (HERE, PROFILES, PYTHON, PYTHON_DLL, ROOT, STAGING, TOOLS, capsule, verify_c3_raw, verify_local_source_pins)
++from hip_i3_c3_contract import (HERE, PROFILES, PYTHON, PYTHON_DLL, ROOT, STAGING, MODEL, capsule, tools_for, verify_c3_raw, verify_local_source_pins)
+ from hip_i3_contract import HEX, RUN, parse, pinned, require, windows_path, write_json
+ from hip_i3_supervisor import frames, send, worker
+ 
+@@ -22,7 +22,7 @@
+ def remote_command(approved, digest):
+     pins = {windows_path(name): value for name, value in approved["pins"].items()}
+     verify_local_source_pins(approved)
+-    tool_hashes = "".join(pins[STAGING / name] for name in TOOLS)
++    tool_hashes = "".join(pins[STAGING / name] for name in tools_for(approved["profile"]))
+     return ["ssh", *SSH_OPTIONS, HOST, "powershell.exe", "-NoProfile", "-NonInteractive",
+             "-ExecutionPolicy", "RemoteSigned", "-File", (STAGING / "Invoke-HipI3C3.ps1").as_posix(),
+             "-Mode", approved["profile"], "-RunId", approved["run_id"], "-ApprovalSha", digest,
+@@ -142,7 +142,7 @@
+     folder.mkdir(mode=0o700)
+     (folder / "approval.json").write_bytes(args.approval.read_bytes())
+     try:
+-        code, manifest = conduct(command, approved["run_id"], TRANSPORT_LIMIT, folder / "ssh.stderr.log", True,
++        code, manifest = conduct(command, approved["run_id"], 900 if profile == MODEL else TRANSPORT_LIMIT, folder / "ssh.stderr.log", True,
+                                  answer=lambda _: time.time() < approved["expires_utc"])
+         verify_c3_raw(None, manifest, {"supervisor.jsonl", "lifecycle.json", "provenance.json"})
+         write_json(folder / "remote-manifest.json", manifest)
+--- a/standard/Evox2.OsStartup.psm1
++++ b/standard/Evox2.OsStartup.psm1
+@@ -3,7 +3,7 @@
+ 
+ function Get-Evox2OsStartup {
+     [CmdletBinding()]
+-    param()
++    param([switch]$NoCim)
+ 
+     $snapshot = [ordered]@{
+         CapturedAtUtc = $null
+@@ -23,14 +23,18 @@
+         FastStartupStatus = 'Unavailable'
+     }
+ 
+-    try {
+-        $os = Get-CimInstance -ClassName Win32_OperatingSystem -Property LastBootUpTime -OperationTimeoutSec 3 -ErrorAction Stop
+-        if ($null -ne $os.LastBootUpTime) {
+-            $snapshot.LastBootUpTimeUtc = $os.LastBootUpTime.ToUniversalTime().ToString('o')
+-            $snapshot.LastBootUpTimeSource = 'Win32_OperatingSystem.LastBootUpTime'
+-            $snapshot.CimStatus = 'OK'
+-        }
+-    } catch { $snapshot.CimStatus = $_.FullyQualifiedErrorId }
++    if ($NoCim) {
++        $snapshot.CimStatus = "NotRequested"
++    } else {
++        try {
++            $os = Get-CimInstance -ClassName Win32_OperatingSystem -Property LastBootUpTime -OperationTimeoutSec 3 -ErrorAction Stop
++            if ($null -ne $os.LastBootUpTime) {
++                $snapshot.LastBootUpTimeUtc = $os.LastBootUpTime.ToUniversalTime().ToString('o')
++                $snapshot.LastBootUpTimeSource = 'Win32_OperatingSystem.LastBootUpTime'
++                $snapshot.CimStatus = 'OK'
++            }
++        } catch { $snapshot.CimStatus = $_.FullyQualifiedErrorId }
++    }
+ 
+     try {
+         $null = Get-WinEvent -LogName System -MaxEvents 1 -ErrorAction Stop
+--- a/standard/Monitor-LlamaProcess.ps1
++++ b/standard/Monitor-LlamaProcess.ps1
+@@ -18,6 +18,7 @@
+     # from the high-frequency GPU/memory/disk resource samples.
+     [ValidateRange(10, 300)]
+     [int]$BackgroundIntervalSeconds = 15,
++    [switch]$SkipBackground,
+ 
+     [Parameter(Mandatory = $true, ParameterSetName = 'Host')][switch]$HostOnly,
+     [switch]$C3Capture,
+@@ -253,7 +254,7 @@
+     $backgroundError = $null
+     $collectionMilliseconds = [math]::Round($sampleClock.Elapsed.TotalMilliseconds, 0)
+ 
+-    if ((Get-Date) -ge $nextBackgroundSampleAt) {
++    if (!$SkipBackground -and (Get-Date) -ge $nextBackgroundSampleAt) {
+         $backgroundSampleTaken = $true
+         $backgroundStopwatch = [Diagnostics.Stopwatch]::StartNew()
+         try {

@@ -1,0 +1,107 @@
+{
+  "h3n_bin_exists": true,
+  "dlls": {
+    "amd_comgr.dll": {
+      "size": 121750016,
+      "sha256": "213db0bedaa07027ce136ba1797299a2b0cfa2c6bb33584ce3861be8be067937",
+      "reparse": false
+    },
+    "amdhip64_7.dll": {
+      "size": 16555520,
+      "sha256": "546fb3d6e2d2194a9526fb94ec2fd3aa5b92a48a7595f04efece80162047ef69",
+      "reparse": false
+    },
+    "evox2-build.json": {
+      "size": 109795,
+      "sha256": "259ec11f5b4be34218b6737a2b14f7a71dd2f83f5d04d66f79e42cda88478824",
+      "reparse": false
+    },
+    "ggml-base.dll": {
+      "size": 921600,
+      "sha256": "d653c5552eaaeb4682f157cc8fe3e8f1450bdf0121bd8977339bd1ddbe65df5c",
+      "reparse": false
+    },
+    "ggml-cpu.dll": {
+      "size": 1495552,
+      "sha256": "39eeabf505c5f0bc7563ab4ca917a7e0af4bcd543225a32284c501043e5d7f6b",
+      "reparse": false
+    },
+    "ggml-hip.dll": {
+      "size": 80092672,
+      "sha256": "0011aa3b85dd62cd117a65789e00a1156b70388c312f88bbf5495caeefbb0d37",
+      "reparse": false
+    },
+    "ggml-rpc.dll": {
+      "size": 261120,
+      "sha256": "3e6e93b0f1c61000cb150f9b0a54a1d62fcab5a8fce2265be5db040083651a94",
+      "reparse": false
+    },
+    "ggml.dll": {
+      "size": 86528,
+      "sha256": "8d5e4c78cf62f9a5cb12bbf7f4384aa89a711cd7cf2618086ead4bfcca713c92",
+      "reparse": false
+    },
+    "hipblas.dll": {
+      "size": 801280,
+      "sha256": "343bd57671dc96d035ff0e7591ecce926a102df1d52b50025f4a41a45cdf9581",
+      "reparse": false
+    },
+    "libhipblaslt.dll": {
+      "size": 6301696,
+      "sha256": "746fa2f7e037b3d03a0b904659bfc21bfbf0fe1a86f127564ac2dee38b85442e",
+      "reparse": false
+    },
+    "llama-bench-impl.dll": {
+      "size": 427520,
+      "sha256": "bdfdcf51f75d24af3e6d94fef75946d2b6ce2df3b5ace666ceac30c9a77837bf",
+      "reparse": false
+    },
+    "llama-cli-impl.dll": {
+      "size": 3594752,
+      "sha256": "d8119c51b73ac3a4da8ecf93aff9c1286012ead504e3a8546468f28a0590fbb2",
+      "reparse": false
+    },
+    "llama-common.dll": {
+      "size": 9203712,
+      "sha256": "eb6c54245cf9dea15bc52a1a69b2df076a0baf79fcba081e54095c0abfefa286",
+      "reparse": false
+    },
+    "llama-server-impl.dll": {
+      "size": 6995456,
+      "sha256": "410f07b0d4b63c5c857cc8f7d052e458fd748eb9b9a2ede30b343834b440284e",
+      "reparse": false
+    },
+    "llama.dll": {
+      "size": 4207104,
+      "sha256": "b99f49a2263a4d81098f5d0c3bcd94ec30623042a0a3ccabdb96fefa8b4be636",
+      "reparse": false
+    },
+    "mtmd.dll": {
+      "size": 3463168,
+      "sha256": "2896d3974c9d8a1fa5854254ed242ecdacf92fce9c509818a80e91a9b96a10e5",
+      "reparse": false
+    },
+    "origami.dll": {
+      "size": 368128,
+      "sha256": "f10a142efc441e90f4ba116f2f901a9433899d0f74860c20b58bf4f1381e2b56",
+      "reparse": false
+    },
+    "rocblas.dll": {
+      "size": 21020160,
+      "sha256": "8ecbe340d8052e5292a47b96f3c93c20767ced0032db47851b792da7039d1e0b",
+      "reparse": false
+    },
+    "rocm_kpack.dll": {
+      "size": 181248,
+      "sha256": "97b59ca4e7b5edfcda72d66c5b6643f557168b3c60091cf5c6fe9bb226597bf1",
+      "reparse": false
+    },
+    "rocsolver.dll": {
+      "size": 24983040,
+      "sha256": "9eedf3904e548f6b9b049abb41728ce6dc25a3b26266a5e1e94af55be1e779bd",
+      "reparse": false
+    }
+  },
+  "rocblas_library_count": 150,
+  "rocblas_library_bytes": 16956915
+}

@@ -1,0 +1,47 @@
+path	bytes	sha256	source
+C:\Python314\python.exe	recheck	e67f33a86fc64a07798a136af126f38a8e0d3c0a25787c635fb1678c2b66b12a	D-B existing Windows pin
+C:\Python314\python314.dll	recheck	6a0abe3e09cf7896c54b5b065c9a268f6545d3ca93437f7e55b9f8258bf0bc18	D-B existing Windows pin
+C:\llama-build\automation\hip-i3c3-b12ea\Get-HipI3PreAudit.ps1	4279	cd9e6d619e2eeef7d5e2d152f37d905cb57b10feb4ecef6c29bb25722c6c8ebd	candidate-overlay/Get-HipI3PreAudit.ps1
+C:\llama-build\automation\hip-i3c3-b12ea\Invoke-HipI3C3.ps1	2588	f385aa73f60f864eba00fb15d1ba92920cabda5aa1addec1a08bf809c4120842	candidate-overlay/Invoke-HipI3C3.ps1
+C:\llama-build\automation\hip-i3c3-b12ea\Watch-HipI3C3Events.ps1	3009	fc9c4cbfc657d937530afce570f1aab7dfdf9dfb3ed27c78896ba2bb520227e2	candidate-overlay/Watch-HipI3C3Events.ps1
+C:\llama-build\automation\hip-i3c3-b12ea\audit_hip_i3_c3.py	40300	a76f5f4092bef9a47e3a6cea234ee65161b25c58ecdc0dea992048c08d3ee5cf	candidate-overlay/audit_hip_i3_c3.py
+C:\llama-build\automation\hip-i3c3-b12ea\audit_hip_i3_load.py	21634	d7887b6106d36cf8ffec4b932cd76d0a2db7b9cb00f5cc8b7c3b0a7588c4527b	B1-2D-A base/audit_hip_i3_load.py
+C:\llama-build\automation\hip-i3c3-b12ea\boot-gpu-qualification.json	pending	PENDING	Windows preflight, pending
+C:\llama-build\automation\hip-i3c3-b12ea\fast-reference.json	205570	a53e8ae607958076058aba882917d0d544f97250577a13678bc37329c2e3ec9b	fixed review reference
+C:\llama-build\automation\hip-i3c3-b12ea\hip_i3_b1_interface.py	13358	bff5b6d407b38bbb49622e67fb31213c3d51bf5e1af32088e4e7781932dc043d	B1-2D-A base/hip_i3_b1_interface.py
+C:\llama-build\automation\hip-i3c3-b12ea\hip_i3_c3_contract.py	15507	5150ca90ec8924af79c02e3a8ca7d539e5658636e020bca71d6c6f612b253ccd	candidate-overlay/hip_i3_c3_contract.py
+C:\llama-build\automation\hip-i3c3-b12ea\hip_i3_c3_fixture.py	4555	a95fa73b2de29082bd25f4b80fd98fd2784d1b3e0e04f6d81d55ae8e7e1f251a	B1-2D-A base/hip_i3_c3_fixture.py
+C:\llama-build\automation\hip-i3c3-b12ea\hip_i3_c3_windows.py	12903	28b7cd03ab8a5d7e1a3228381370b195bc4d6562306d132028ee2ac385e8aa43	candidate-overlay/hip_i3_c3_windows.py
+C:\llama-build\automation\hip-i3c3-b12ea\hip_i3_contract.py	17296	ca6560ae6537222525917698cdd3bbfa6a3a3918f184ce6c5d45491166044786	B1-2D-A base/hip_i3_contract.py
+C:\llama-build\automation\hip-i3c3-b12ea\hip_i3_events.py	5154	30286781dc7f4a53d56f1a09900ea2384c479c3339abb7aac3eea062965d67a7	B1-2D-A base/hip_i3_events.py
+C:\llama-build\automation\hip-i3c3-b12ea\hip_i3_live_adapter.py	15019	51f5144adc73cfa034f5389325f101e804840d0b8388db7d296d2e4d4451ce7c	candidate-overlay/hip_i3_live_adapter.py
+C:\llama-build\automation\hip-i3c3-b12ea\hip_i3_monitor.py	8856	2a67432c789f598d3e55077373c65732d0bff54e915206ce8dea4b3cae3da495	B1-2D-A base/hip_i3_monitor.py
+C:\llama-build\automation\hip-i3c3-b12ea\hip_i3_process_audit.py	23614	740682b3e4e08d75d5325f6f6f740f050727d28071edf6887012820032a9333e	B1-2D-A base/hip_i3_process_audit.py
+C:\llama-build\automation\hip-i3c3-b12ea\hip_i3_state.py	6100	0abdbbcdaea8b201ff50e1c56bbd7d250a1d34a03710981fcd7eb70af76bc745	B1-2D-A base/hip_i3_state.py
+C:\llama-build\automation\hip-i3c3-b12ea\hip_i3_supervisor.py	60088	96369769a04c92577a0e0dcf2452c1d7bcaebfde06ec607317bc5376e043a748	candidate-overlay/hip_i3_supervisor.py
+C:\llama-build\automation\hip-i3c3-b12ea\model-bin\amd_comgr.dll	121750016	213db0bedaa07027ce136ba1797299a2b0cfa2c6bb33584ce3861be8be067937	h3n runtime
+C:\llama-build\automation\hip-i3c3-b12ea\model-bin\amdhip64_7.dll	16555520	546fb3d6e2d2194a9526fb94ec2fd3aa5b92a48a7595f04efece80162047ef69	h3n runtime
+C:\llama-build\automation\hip-i3c3-b12ea\model-bin\evox2-model-load-diag.exe	pending	PENDING	Windows preflight, pending
+C:\llama-build\automation\hip-i3c3-b12ea\model-bin\ggml-base.dll	923648	4c0f55779541d31b00e6ea12025fd16ab5e09837e3d2a0637960bfb0e8268f41	R2 archived DLL
+C:\llama-build\automation\hip-i3c3-b12ea\model-bin\ggml-cpu.dll	1495552	b8466ce3b5920238f6849b487ef7e7ccafcec6cf671810c5f2d6f8e453e2dd7a	R2 archived DLL
+C:\llama-build\automation\hip-i3c3-b12ea\model-bin\ggml-hip.dll	80094208	7c2a409af483a1959147cc138a528d313869f66bc31830bce1dea6a208da80d5	R2 archived DLL
+C:\llama-build\automation\hip-i3c3-b12ea\model-bin\ggml.dll	86528	f36827e69339bb49129ec3778935cf1ca109e047d5d66b7e8673954e2baa0d1d	R2 archived DLL
+C:\llama-build\automation\hip-i3c3-b12ea\model-bin\hipblas.dll	801280	343bd57671dc96d035ff0e7591ecce926a102df1d52b50025f4a41a45cdf9581	h3n runtime
+C:\llama-build\automation\hip-i3c3-b12ea\model-bin\libhipblaslt.dll	6301696	746fa2f7e037b3d03a0b904659bfc21bfbf0fe1a86f127564ac2dee38b85442e	h3n runtime
+C:\llama-build\automation\hip-i3c3-b12ea\model-bin\llama.dll	4218368	7c7d784aa35dd51b1d4d46589eb8b79560d781bd6443e3ae9ca0f7caa60d07de	R2 archived DLL
+C:\llama-build\automation\hip-i3c3-b12ea\model-bin\origami.dll	368128	f10a142efc441e90f4ba116f2f901a9433899d0f74860c20b58bf4f1381e2b56	h3n runtime
+C:\llama-build\automation\hip-i3c3-b12ea\model-bin\rocblas.dll	21020160	8ecbe340d8052e5292a47b96f3c93c20767ced0032db47851b792da7039d1e0b	h3n runtime
+C:\llama-build\automation\hip-i3c3-b12ea\model-bin\rocm_kpack.dll	181248	97b59ca4e7b5edfcda72d66c5b6643f557168b3c60091cf5c6fe9bb226597bf1	h3n runtime
+C:\llama-build\automation\hip-i3c3-b12ea\model-bin\rocsolver.dll	24983040	9eedf3904e548f6b9b049abb41728ce6dc25a3b26266a5e1e94af55be1e779bd	h3n runtime
+C:\llama-build\automation\hip-i3c3-b12ea\model_load_audit.py	30738	90e7730bca31ae88fea843795a252574809b45d34154783834c587ed8a3b3d33	candidate-overlay/model_load_audit.py
+C:\llama-build\automation\hip-i3c3-b12ea\standard\Evox2.Benchmark.psm1	45803	d3b903b4ea2d997b5bdc4e9fea4ad4080ffbd05a7e4453289a705110d488d956	B1-2D-A base/standard/Evox2.Benchmark.psm1
+C:\llama-build\automation\hip-i3c3-b12ea\standard\Evox2.Common.psm1	39364	9bd42a69415cb17e59cc4b5f8005268f7586e98646074f040e697464c0871812	B1-2D-A base/standard/Evox2.Common.psm1
+C:\llama-build\automation\hip-i3c3-b12ea\standard\Evox2.Memory.psm1	2459	3ff38634c7d7b5572cc300a019d89dc3eb9183e7ff10f25a1043ade73ffa80fe	B1-2D-A base/standard/Evox2.Memory.psm1
+C:\llama-build\automation\hip-i3c3-b12ea\standard\Evox2.OsStartup.psm1	5695	de90c8785e8cb923544d5e78d48511399438109db08ec3ba13376c2d20af9b33	candidate-overlay/standard/Evox2.OsStartup.psm1
+C:\llama-build\automation\hip-i3c3-b12ea\standard\Evox2.RuntimeDependencies.psm1	16785	1af296d0ade1d0164cab77714734ec0c37b4416662e3d34900504ad51c335e2e	B1-2D-A base/standard/Evox2.RuntimeDependencies.psm1
+C:\llama-build\automation\hip-i3c3-b12ea\standard\Monitor-Evox2RamDetail.ps1	7218	7b11f226f12963583759bf186391ceb99fddc82c5394ccf91b2099bff5dc5e52	B1-2D-A base/standard/Monitor-Evox2RamDetail.ps1
+C:\llama-build\automation\hip-i3c3-b12ea\standard\Monitor-LlamaProcess.ps1	19248	53b7130899149cdba2d47c7d13343b9ac7f0c1a0edd584ae7a10a8f00bb229d5	candidate-overlay/standard/Monitor-LlamaProcess.ps1
+C:\llama-build\automation\hip-i3c3-b12ea\standard\adapter-binding.json	pending	PENDING	Windows preflight, pending
+C:\llama-build\automation\hip-i3c3-b3\standard\evox2-adlx-gpu-monitor.exe	recheck	485582503bd3d351c662a2219b39960ad17b432d122efe9a4d2dc8cdeadf3d78	D-B existing Windows pin
+C:\llama\models\agentionai\Qwen3.8-Flash-Next-ROCmFP4-FAST-v2-ple16.gguf	93484237760	552a7a162f6a620c3aa0850d070086bc2b95094e0a4e8b860694c7f212cb59d8	2026-11-26 model-sha256.csv; one GGUF
+C:\llama-build\automation\hip-i3c3-b12ea\model-bin\rocblas\library	16956915 total	PENDING 150 SHA-256	individual entries required

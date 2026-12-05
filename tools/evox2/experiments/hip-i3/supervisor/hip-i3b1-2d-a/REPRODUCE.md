@@ -1,0 +1,6 @@
+# オフライン再現
+
+1. `INPUT-SHA256SUMS` で6 ZIPを照合し、workspace 内で展開して各 `SHA256SUMS` を確認する。B-5 ZIP 内 `B5/hip-i3c3/` を一時 tree にコピーし、`B5-to-B1-2D-A.patch` を適用する。等価に `candidate-overlay/` を同パスに重ねられる。差分は B1-2C の既存契約2本と、その上の B-5 起動・監視・replay 接続を含む。Windows には変更ファイルだけでなく `WINDOWS-PINS.tsv` の新規 stage を B-5 base から組み立てる。`run_hip_i3_load.py` は B-5 版を使う。
+2. オフライン tree に B1-2C ZIP の `b1-2c-supervisor-candidate/test_*.py` と本 ZIP の `tests/test_hip_i3_b12da.py` をコピー。tree の同階層 `evidence/` に同梱2ファイル、C3-D ZIP の固定 `raw/adapter-binding.json`、B3 検証済み `evidence/arrival-anchors.json` と `evidence/adlx-probe-20s-raw.csv` を置く。後者2点は既存 workspace `review/hip-i3c3b3/package/` の原本。anchors SHA `df0d3642b85ab8525f44e5af16553dcac417c5c02dd74158ff053eb39fe7f56e`、CSV SHA `c07168f5b4eafe2477cc6cde6304f0868a6a48ff5edbd8005bcfc427105d2e35`。
+3. tree 内で `python3 -B -m unittest discover -v`。Windows 専用試験は Linux で SKIP。既存 B-5 実機 archive は未変更 B-5 の `audit_hip_i3_c3.py` で、各 run の raw、approval、remote-manifest と approval SHA を渡して再生。候補の新 staging pin を過去の live 実行に読み替えない。
+4. 診断 audit は R2 の `b1-2/` に既存の B1-1 `make_reference.py`、`tests/test_hip_i3b1.py`、`reference/` を組み合わせる。固定 base に R2 patch を適用した tree を `HIP_I3B1_SOURCE` に設定し、`python3 -B -m unittest discover -s tests -v`。モデル本体は使わない。

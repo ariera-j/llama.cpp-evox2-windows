@@ -1,0 +1,1459 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 7be920fbb..2c632d5f2 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -230,8 +230,21 @@ endif()
+ # build the library
+ #
+ 
++option(LLAMA_EVOX2_LOAD_DIAG "Build the isolated EVO-X2 model load diagnostic" OFF)
++if (LLAMA_EVOX2_LOAD_DIAG)
++    if (NOT WIN32 OR NOT CMAKE_SIZEOF_VOID_P EQUAL 8 OR NOT BUILD_SHARED_LIBS OR
++            NOT GGML_HIP OR NOT GGML_BACKEND_DL OR LLAMA_USE_SYSTEM_GGML)
++        message(FATAL_ERROR "EVO-X2 load diagnostic requires Windows x64, shared libraries and the local dynamic HIP backend")
++    endif()
++    target_compile_definitions(ggml-base PRIVATE LLAMA_EVOX2_LOAD_DIAG)
++endif()
++
+ add_subdirectory(src)
+ 
++if (LLAMA_EVOX2_LOAD_DIAG)
++    add_subdirectory(tools/evox2/hip-i3b1)
++endif()
++
+ #
+ # utils, programs, examples and tests
+ #
+diff --git a/ggml/include/ggml-evox2-diag.h b/ggml/include/ggml-evox2-diag.h
+new file mode 100644
+index 000000000..d1990aedf
+--- /dev/null
++++ b/ggml/include/ggml-evox2-diag.h
+@@ -0,0 +1,19 @@
++#pragma once
++
++#include "ggml-backend.h"
++
++#ifdef __cplusplus
++extern "C" {
++#endif
++
++// Callback returns 1 to proceed. No exceptions across this interface.
++typedef int32_t (*ggml_evox2_alloc_gate_v1)(void * user, int32_t after, uint64_t bytes);
++
++// Uses the default allocator's actual plan. Custom alloc_buffer_n is rejected.
++GGML_API ggml_backend_buffer_t ggml_evox2_alloc_guarded_v1(
++        ggml_backend_buffer_type_t buft, struct ggml_tensor ** tensors, int count,
++        ggml_evox2_alloc_gate_v1 gate, void * user);
++
++#ifdef __cplusplus
++}
++#endif
+diff --git a/ggml/src/ggml-backend.cpp b/ggml/src/ggml-backend.cpp
+index 8e175649b..6666b672d 100644
+--- a/ggml/src/ggml-backend.cpp
++++ b/ggml/src/ggml-backend.cpp
+@@ -20,6 +20,10 @@
+ #include <stdlib.h>
+ #include <string.h>
+ #include <algorithm>
++#ifdef LLAMA_EVOX2_LOAD_DIAG
++#include "ggml-evox2-diag.h"
++#include <exception>
++#endif
+ #include <unordered_map>
+ #include <vector>
+ 
+@@ -55,7 +59,11 @@ struct ggml_backend_buft_alloc_buffer_n_plan_item {
+ using ggml_backend_buft_alloc_buffer_n_plan_t = std::vector<ggml_backend_buft_alloc_buffer_n_plan_item>;
+ 
+ static ggml_backend_buft_alloc_buffer_n_plan_t ggml_backend_buft_alloc_buffer_n_plan(
+-        ggml_backend_buffer_type_t buft, struct ggml_tensor ** tensors, int n_tensors) {
++        ggml_backend_buffer_type_t buft, struct ggml_tensor ** tensors, int n_tensors
++#ifdef LLAMA_EVOX2_LOAD_DIAG
++        , bool guarded = false
++#endif
++        ) {
+     ggml_backend_buft_alloc_buffer_n_plan_t plan;
+ 
+     const size_t alignment = ggml_backend_buft_get_alignment(buft);
+@@ -68,7 +76,21 @@ static ggml_backend_buft_alloc_buffer_n_plan_t ggml_backend_buft_alloc_buffer_n_
+         size_t this_size = 0;
+         struct ggml_tensor * t = tensors[i];
+         if (t->data == NULL && t->view_src == NULL) {
+-            this_size = GGML_PAD(ggml_backend_buft_get_alloc_size(buft, t), alignment);
++#ifdef LLAMA_EVOX2_LOAD_DIAG
++            if (guarded) {
++                const size_t bytes = ggml_backend_buft_get_alloc_size(buft, t);
++                if (alignment == 0 || (alignment & (alignment - 1)) || bytes > SIZE_MAX - (alignment - 1)) {
++                    return {};
++                }
++                this_size = GGML_PAD(bytes, alignment);
++                if (this_size > max_size || this_size > SIZE_MAX - cur_buf_size) {
++                    return {};
++                }
++            } else
++#endif
++            {
++                this_size = GGML_PAD(ggml_backend_buft_get_alloc_size(buft, t), alignment);
++            }
+         }
+ 
+         // flush the current buffer if adding this tensor would exceed max_size
+@@ -90,14 +112,55 @@ static ggml_backend_buft_alloc_buffer_n_plan_t ggml_backend_buft_alloc_buffer_n_
+ 
+ // default implementation of alloc_buffer_n
+ // allocates tensors from a list into one or more buffers of the given type
+-static ggml_backend_buffer_t ggml_backend_buft_alloc_buffer_n_default(ggml_backend_buffer_type_t buft, struct ggml_tensor ** tensors, int n_tensors) {
+-    const ggml_backend_buft_alloc_buffer_n_plan_t plan = ggml_backend_buft_alloc_buffer_n_plan(buft, tensors, n_tensors);
++static ggml_backend_buffer_t ggml_backend_buft_alloc_buffer_n_default(
++        ggml_backend_buffer_type_t buft, struct ggml_tensor ** tensors, int n_tensors
++#ifdef LLAMA_EVOX2_LOAD_DIAG
++        , ggml_evox2_alloc_gate_v1 gate = nullptr, void * user = nullptr
++#endif
++        ) {
++    const ggml_backend_buft_alloc_buffer_n_plan_t plan = ggml_backend_buft_alloc_buffer_n_plan(buft, tensors, n_tensors
++#ifdef LLAMA_EVOX2_LOAD_DIAG
++        , gate != nullptr
++#endif
++        );
+ 
+     std::vector<ggml_backend_buffer_t> buffers;
+     buffers.reserve(plan.size());
++#ifdef LLAMA_EVOX2_LOAD_DIAG
++    struct arena_exception_cleanup {
++        const std::vector<ggml_backend_buffer_t> & completed;
++        ggml_backend_buffer_t pending = nullptr;
++        int depth = std::uncaught_exceptions();
++        bool guarded;
++        ~arena_exception_cleanup() {
++            if (guarded && std::uncaught_exceptions() > depth) {
++                ggml_backend_buffer_free(pending);
++                for (auto * buffer : completed) {
++                    ggml_backend_buffer_free(buffer);
++                }
++            }
++        }
++    } cleanup{buffers, nullptr, std::uncaught_exceptions(), gate != nullptr};
++#endif
+ 
+     for (const ggml_backend_buft_alloc_buffer_n_plan_item & item : plan) {
++#ifdef LLAMA_EVOX2_LOAD_DIAG
++        if (gate && gate(user, 0, item.size) != 1) {
++            for (auto * previous : buffers) {
++                ggml_backend_buffer_free(previous);
++            }
++            return NULL;
++        }
++#endif
+         ggml_backend_buffer_t buffer = ggml_backend_buft_alloc_buffer(buft, item.size);
++#ifdef LLAMA_EVOX2_LOAD_DIAG
++        cleanup.pending = buffer;
++        if (buffer && gate && gate(user, 1, item.size) != 1) {
++            ggml_backend_buffer_free(buffer);
++            cleanup.pending = nullptr;
++            buffer = NULL;
++        }
++#endif
+         if (buffer == NULL) {
+             GGML_LOG_ERROR("%s: failed to allocate %s buffer of size %zu\n", __func__, ggml_backend_buft_name(buft), item.size);
+             for (ggml_backend_buffer_t b : buffers) {
+@@ -144,6 +207,9 @@ static ggml_backend_buffer_t ggml_backend_buft_alloc_buffer_n_default(ggml_backe
+         }
+ 
+         buffers.push_back(buffer);
++#ifdef LLAMA_EVOX2_LOAD_DIAG
++        cleanup.pending = nullptr;
++#endif
+     }
+ 
+     if (buffers.empty()) {
+@@ -177,6 +243,21 @@ ggml_backend_buffer_t ggml_backend_buft_alloc_buffer_n(ggml_backend_buffer_type_
+     return ggml_backend_buft_alloc_buffer_n_default(buft, tensors, n_tensors);
+ }
+ 
++#ifdef LLAMA_EVOX2_LOAD_DIAG
++ggml_backend_buffer_t ggml_evox2_alloc_guarded_v1(
++        ggml_backend_buffer_type_t buft, struct ggml_tensor ** tensors, int count,
++        ggml_evox2_alloc_gate_v1 gate, void * user) {
++    if (!buft || !gate || !tensors || count <= 0 || buft->iface.alloc_buffer_n) {
++        return NULL;
++    }
++    try {
++        return ggml_backend_buft_alloc_buffer_n_default(buft, tensors, count, gate, user);
++    } catch (...) {
++        return NULL;
++    }
++}
++#endif
++
+ size_t ggml_backend_buft_get_alignment(ggml_backend_buffer_type_t buft) {
+     GGML_ASSERT(buft);
+     return buft->iface.get_alignment(buft);
+diff --git a/include/llama-evox2-diag.h b/include/llama-evox2-diag.h
+new file mode 100644
+index 000000000..36e9b79a7
+--- /dev/null
++++ b/include/llama-evox2-diag.h
+@@ -0,0 +1,55 @@
++#pragma once
++
++#include "llama.h"
++
++#ifdef __cplusplus
++extern "C" {
++#endif
++
++// Windows x64 v1. Records and strings are borrowed during the synchronous callback.
++typedef int32_t (*llama_evox2_gate_v1)(
++        void * user, const char * phase, uint64_t bytes, const char * buft, const char * detail);
++
++struct llama_evox2_tensor_v1 {
++    const char * name;
++    const char * root;
++    const char * type;
++    const char * buft;
++    const char * buffer_name;
++    const char * device;
++    const char * registry;
++    int64_t ne[4];
++    uint64_t nb[4];
++    uint64_t span;
++    uint64_t root_span;
++    uint64_t root_offset;
++    uint64_t view_offset;
++    uint64_t allocation;
++    uint64_t alignment;
++    uint64_t buffer_id;
++    uint64_t buffer_size;
++    int32_t type_id;
++    int32_t usage;
++    int32_t host;
++    int32_t roc_default;
++    int32_t cpu_default;
++    int32_t cpu_mapped;
++    int32_t is_view;
++    int32_t range_ok;
++    int32_t data_present;
++    int32_t root_data_present;
++    int32_t base_present;
++};
++
++typedef int32_t (*llama_evox2_tensor_visitor_v1)(
++        void * user, const struct llama_evox2_tensor_v1 * row, const void * buffer_base);
++
++// Install for one synchronous llama_model_load_from_file call on this thread.
++LLAMA_API void llama_evox2_set_gate_v1(llama_evox2_gate_v1 gate, void * user);
++LLAMA_API int32_t llama_evox2_visit_v1(
++        const struct llama_model * model, ggml_backend_dev_t rocm,
++        llama_evox2_tensor_visitor_v1 visit, void * user);
++
++#ifdef __cplusplus
++}
++#endif
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 426c48741..8b19a16dd 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -65,6 +65,12 @@ set_source_files_properties(${LLAMA_CORE_SOURCES} ../include/llama.h unicode.h
+ 
+ configure_file(llama-version.h.in ${CMAKE_CURRENT_BINARY_DIR}/llama-version.h @ONLY)
+ 
++if (LLAMA_EVOX2_LOAD_DIAG)
++    target_sources(llama PRIVATE llama-evox2-diag.cpp)
++    set_source_files_properties(llama-evox2-diag.cpp PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON)
++    target_compile_definitions(llama PRIVATE LLAMA_EVOX2_LOAD_DIAG)
++endif()
++
+ target_include_directories(llama PRIVATE . ${CMAKE_CURRENT_BINARY_DIR})
+ target_include_directories(llama PUBLIC ../include)
+ target_compile_features   (llama PRIVATE cxx_std_17) # don't bump
+diff --git a/src/llama-evox2-diag.cpp b/src/llama-evox2-diag.cpp
+new file mode 100644
+index 000000000..26f5ffcb5
+--- /dev/null
++++ b/src/llama-evox2-diag.cpp
+@@ -0,0 +1,143 @@
++#include "llama-evox2-diag.h"
++#include "llama-model.h"
++#include "ggml-cpp.h"
++
++#include <unordered_map>
++#include <vector>
++
++static_assert(sizeof(llama_evox2_tensor_v1) == 232 &&
++    offsetof(llama_evox2_tensor_v1, ne) == 56 &&
++    offsetof(llama_evox2_tensor_v1, span) == 120 &&
++    offsetof(llama_evox2_tensor_v1, type_id) == 184, "EVO-X2 diagnostic v1 ABI");
++
++static thread_local llama_evox2_gate_v1 active_gate;
++static thread_local void * active_user;
++
++void llama_evox2_set_gate_v1(llama_evox2_gate_v1 gate, void * user) {
++    active_gate = gate;
++    active_user = gate ? user : nullptr;
++}
++
++bool llama_evox2_diagnostic_active() {
++    return active_gate != nullptr;
++}
++
++bool llama_evox2_check(const char * phase, uint64_t bytes, const char * buft, const char * detail) {
++    return !active_gate || active_gate(active_user, phase, bytes, buft, detail) == 1;
++}
++
++ggml_backend_buffer_t llama_evox2_alloc_model_buffer(ggml_context * ctx, ggml_backend_buffer_type_t buft) {
++    std::vector<ggml_tensor *> tensors;
++    for (auto * t = ggml_get_first_tensor(ctx); t; t = ggml_get_next_tensor(ctx, t)) {
++        tensors.push_back(t);
++    }
++    if (tensors.empty() || tensors.size() > INT32_MAX) {
++        return nullptr;
++    }
++    const char * name = ggml_backend_buft_name(buft);
++    return ggml_evox2_alloc_guarded_v1(buft, tensors.data(), static_cast<int>(tensors.size()),
++        [](void * user, int32_t after, uint64_t bytes) -> int32_t {
++            return llama_evox2_check(after ? "post_arena" : "pre_arena", bytes, static_cast<const char *>(user));
++        }, const_cast<char *>(name));
++}
++
++uint64_t llama_evox2_tensor_span(const ggml_tensor * t) {
++    const int type = t->type;
++    if (type < 0 || type >= GGML_TYPE_COUNT) {
++        return 0;
++    }
++    const auto block = ggml_blck_size(t->type);
++    uint64_t span = ggml_type_size(t->type);
++    if (block <= 0 || !span || t->ne[0] <= 0 || t->ne[0] % block) {
++        return 0;
++    }
++    for (int i = 0; i < 4; i++) {
++        const auto count = i == 0 ? t->ne[0] / block : t->ne[i];
++        if (count <= 0 || !t->nb[i] || uint64_t(count - 1) > (UINT64_MAX - span) / t->nb[i]) {
++            return 0;
++        }
++        span += uint64_t(count - 1) * t->nb[i];
++    }
++    return span;
++}
++
++int32_t llama_evox2_visit_v1(const llama_model * model, ggml_backend_dev_t rocm,
++        llama_evox2_tensor_visitor_v1 visit, void * user) {
++    if (!model || !rocm || !visit) {
++        return 0;
++    }
++    try {
++        auto * cpu = ggml_backend_dev_by_type(GGML_BACKEND_DEVICE_TYPE_CPU);
++        auto * roc_buft = ggml_backend_dev_buffer_type(rocm);
++        auto * cpu_buft = cpu ? ggml_backend_dev_buffer_type(cpu) : nullptr;
++        alignas(128) unsigned char marker[128]{};
++        ggml_backend_buffer_ptr cpu_mapping(ggml_backend_cpu_buffer_from_ptr(marker, sizeof(marker)));
++        auto * mapped_buft = ggml_backend_buffer_get_type(cpu_mapping.get());
++        std::unordered_map<ggml_backend_buffer_t, uint64_t> ids;
++        for (const auto & [name, tensor] : llama_internal_get_tensor_map(model)) {
++            const auto * root = tensor->view_src ? tensor->view_src : tensor;
++            auto * buffer = root->buffer;
++            auto * buft = buffer ? ggml_backend_buffer_get_type(buffer) : nullptr;
++            auto * dev = buft ? ggml_backend_buft_get_device(buft) : nullptr;
++            const void * base = buffer ? ggml_backend_buffer_get_base(buffer) : nullptr;
++            // CPU buft has a null device in this revision. Resolve its exact default handle.
++            if (!dev && buft && (buft == cpu_buft || buft == mapped_buft)) {
++                dev = cpu;
++            }
++            auto * reg = dev ? ggml_backend_dev_backend_reg(dev) : nullptr;
++
++            llama_evox2_tensor_v1 row{};
++            row.name = name.c_str();
++            row.root = ggml_get_name(root);
++            row.type_id = tensor->type;
++            row.span = llama_evox2_tensor_span(tensor);
++            row.root_span = llama_evox2_tensor_span(root);
++            row.type = row.span ? ggml_type_name(tensor->type) : nullptr;
++            row.buft = buft ? ggml_backend_buft_name(buft) : nullptr;
++            row.buffer_name = buffer ? ggml_backend_buffer_name(buffer) : nullptr;
++            row.device = dev ? ggml_backend_dev_name(dev) : nullptr;
++            row.registry = reg ? ggml_backend_reg_name(reg) : nullptr;
++            row.usage = buffer ? ggml_backend_buffer_get_usage(buffer) : -1;
++            row.host = buffer && ggml_backend_buffer_is_host(buffer);
++            row.roc_default = buft && buft == roc_buft && dev == rocm;
++            row.cpu_default = buft && buft == cpu_buft && dev == cpu;
++            row.cpu_mapped = buft && buft == mapped_buft && dev == cpu;
++            row.is_view = tensor->view_src != nullptr;
++            row.view_offset = tensor->view_offs;
++            for (int i = 0; i < 4; i++) {
++                row.ne[i] = tensor->ne[i];
++                row.nb[i] = tensor->nb[i];
++            }
++            if (buffer) {
++                row.buffer_id = ids.emplace(buffer, ids.size() + 1).first->second;
++                row.buffer_size = ggml_backend_buffer_get_size(buffer);
++                row.alignment = ggml_backend_buft_get_alignment(buft);
++            }
++
++            const uintptr_t start = reinterpret_cast<uintptr_t>(base);
++            const uintptr_t root_addr = reinterpret_cast<uintptr_t>(root->data);
++            const uintptr_t addr = reinterpret_cast<uintptr_t>(tensor->data);
++            row.data_present = addr != 0;
++            row.root_data_present = root_addr != 0;
++            row.base_present = start != 0;
++            if (start && row.buffer_size <= UINTPTR_MAX - start && root_addr >= start) {
++                row.root_offset = root_addr - start;
++                row.range_ok = tensor->buffer == buffer && !root->view_src && row.root_span && row.span &&
++                    row.root_offset <= row.buffer_size && row.root_span <= row.buffer_size - row.root_offset &&
++                    row.view_offset <= row.root_span && row.span <= row.root_span - row.view_offset &&
++                    addr == root_addr + row.view_offset && (row.is_view || row.view_offset == 0);
++                if (row.range_ok && (row.roc_default || row.cpu_default || buft == mapped_buft)) {
++                    row.allocation = ggml_backend_buft_get_alloc_size(buft, root);
++                    row.range_ok = row.allocation >= row.root_span &&
++                        row.allocation <= row.buffer_size - row.root_offset;
++                }
++            }
++            if (visit(user, &row, base) != 1) {
++                return 0;
++            }
++        }
++        return 1;
++    } catch (...) {
++        return 0;
++    }
++}
+diff --git a/src/llama-evox2-diag.h b/src/llama-evox2-diag.h
+new file mode 100644
+index 000000000..5b906cf0a
+--- /dev/null
++++ b/src/llama-evox2-diag.h
+@@ -0,0 +1,9 @@
++#pragma once
++
++#include "../include/llama-evox2-diag.h"
++#include "ggml-evox2-diag.h"
++
++bool llama_evox2_diagnostic_active();
++bool llama_evox2_check(const char * phase, uint64_t bytes = 0, const char * buft = nullptr, const char * detail = nullptr);
++uint64_t llama_evox2_tensor_span(const ggml_tensor * tensor);
++ggml_backend_buffer_t llama_evox2_alloc_model_buffer(ggml_context * ctx, ggml_backend_buffer_type_t buft);
+diff --git a/src/llama-model-loader.cpp b/src/llama-model-loader.cpp
+index 8ae786d7a..9c4396fd3 100644
+--- a/src/llama-model-loader.cpp
++++ b/src/llama-model-loader.cpp
+@@ -1,4 +1,7 @@
+ #include "llama-model-loader.h"
++#ifdef LLAMA_EVOX2_LOAD_DIAG
++#include "llama-evox2-diag.h"
++#endif
+ 
+ #include "ggml-alloc.h"
+ #include "ggml.h"
+@@ -1540,8 +1543,18 @@ void llama_model_loader::init_mappings(bool prefetch, llama_mlocks * mlock_mmaps
+ 
+             const size_t prefetch_size = prefetch && use_mmap ? -1 : 0;
+ 
++#ifdef LLAMA_EVOX2_LOAD_DIAG
++            if (!llama_evox2_check("pre_mmap", file->size(), nullptr, prefetch_size ? "prefetch_requested" : "map_only")) {
++                throw std::runtime_error("diagnostic gate rejected mapping");
++            }
++#endif
+             std::unique_ptr<llama_mmap> mapping = std::make_unique<llama_mmap>(file.get(), prefetch_size, is_numa,
+                     lazy.for_file(idx));
++#ifdef LLAMA_EVOX2_LOAD_DIAG
++            if (!llama_evox2_check("post_mmap", mapping->size())) {
++                throw std::runtime_error("diagnostic gate stopped after mapping");
++            }
++#endif
+             mmaps_used.emplace_back(mapping->size(), 0);
+             if (mlock_mmaps) {
+                 std::unique_ptr<llama_mlock> mlock_mmap(new llama_mlock());
+@@ -1686,6 +1699,13 @@ bool llama_model_loader::load_all_data(
+         alignment = std::max(file->read_alignment(), alignment);
+     }
+ 
++#ifdef LLAMA_EVOX2_LOAD_DIAG
++    const bool diagnostic = llama_evox2_diagnostic_active();
++    if (diagnostic && alignment != 1) {
++        throw std::runtime_error("diagnostic does not support direct I/O");
++    }
++#endif
++
+     // Buffer size: balance between memory usage and I/O efficiency
+     const size_t buffer_size = alignment != 1 ? LLAMA_DIRECT_IO_BUFFER_SIZE + 2 * alignment : 1 * 1024 * 1024;
+ 
+@@ -1693,7 +1713,34 @@ bool llama_model_loader::load_all_data(
+     std::vector<ggml_backend_event_t> events;
+     std::vector<void *> host_ptrs;
+     size_t buffer_idx = 0; // buffer to use for async loads
++#ifdef LLAMA_EVOX2_LOAD_DIAG
++    ggml_backend_t upload_backend = nullptr;
++    const auto release_on_abort = [&]() {
++        if (upload_backend) {
++            ggml_backend_synchronize(upload_backend);
++        }
++        for (auto * event : events) {
++            ggml_backend_event_free(event);
++        }
++        for (auto * buffer : host_buffers) {
++            ggml_backend_buffer_free(buffer);
++        }
++        ggml_backend_free(upload_backend);
++    };
++    struct abort_cleanup {
++        const decltype(release_on_abort) & release;
++        bool armed;
++        ~abort_cleanup() { if (armed) { release(); } }
++    } cleanup{release_on_abort, diagnostic};
++    if (diagnostic) {
++        host_buffers.reserve(n_buffers);
++        events.reserve(n_buffers);
++        host_ptrs.reserve(n_buffers);
++    }
++    upload_backend = [&](const char * func) -> ggml_backend_t {
++#else
+     ggml_backend_t upload_backend = [&](const char * func) -> ggml_backend_t {
++#endif
+         if (use_mmap || check_tensors) {
+             return nullptr;
+         }
+@@ -1736,19 +1783,40 @@ bool llama_model_loader::load_all_data(
+ 
+         // If the backend is supported, create pinned memory buffers and events for synchronisation.
+         for (size_t idx = 0; idx < n_buffers; ++idx) {
++#ifdef LLAMA_EVOX2_LOAD_DIAG
++            if (!llama_evox2_check("pre_staging", buffer_size, ggml_backend_buft_name(host_buft))) {
++                throw std::runtime_error("diagnostic gate rejected pinned staging");
++            }
++#endif
+             auto * buf = ggml_backend_buft_alloc_buffer(host_buft, buffer_size);
+ 
+             if (!buf) {
++#ifdef LLAMA_EVOX2_LOAD_DIAG
++                if (diagnostic) {
++                    throw std::runtime_error("diagnostic upload setup failed");
++                }
++#endif
+                 LLAMA_LOG_DEBUG("%s: failed to allocate host buffer for async uploads for device %s\n", func,
+                     ggml_backend_dev_name(dev));
+                 return nullptr;
+             }
+ 
+             host_buffers.emplace_back(buf);
++#ifdef LLAMA_EVOX2_LOAD_DIAG
++            if (diagnostic && (ggml_backend_buffer_get_type(buf) != host_buft ||
++                    !llama_evox2_check("post_staging", buffer_size, ggml_backend_buft_name(host_buft)))) {
++                throw std::runtime_error("diagnostic stopped after pinned staging");
++            }
++#endif
+             host_ptrs.emplace_back(ggml_backend_buffer_get_base(buf));
+ 
+             auto * event = ggml_backend_event_new(dev);
+             if (!event) {
++#ifdef LLAMA_EVOX2_LOAD_DIAG
++                if (diagnostic) {
++                    throw std::runtime_error("diagnostic upload setup failed");
++                }
++#endif
+                 LLAMA_LOG_DEBUG("%s: failed to create event for async uploads for device %s\n", func,
+                     ggml_backend_dev_name(dev));
+                 return nullptr;
+@@ -1759,6 +1827,11 @@ bool llama_model_loader::load_all_data(
+ 
+         ggml_backend_t backend = ggml_backend_dev_init(dev, nullptr);
+         if (!backend) {
++#ifdef LLAMA_EVOX2_LOAD_DIAG
++            if (diagnostic) {
++                throw std::runtime_error("diagnostic upload setup failed");
++            }
++#endif
+             LLAMA_LOG_DEBUG("%s: failed to initialize backend for device %s for async uploads\n", func,
+                 ggml_backend_dev_name(dev));
+             return nullptr;
+@@ -1811,6 +1884,15 @@ bool llama_model_loader::load_all_data(
+         size_t n_size = ggml_nbytes(cur);
+ 
+         const bool from_mapping = use_mmap || lazy.has(cur);
++#ifdef LLAMA_EVOX2_LOAD_DIAG
++        if (diagnostic) {
++            const char * path = from_mapping ? "mapped" :
++                ggml_backend_buffer_is_host(cur->buffer) ? "host_read" : upload_backend ? "async" : "sync";
++            if (!llama_evox2_check("pre_tensor_io", n_size, path, ggml_get_name(cur))) {
++                return false;
++            }
++        }
++#endif
+ 
+         if (from_mapping) {
+             const auto & mapping = mappings.at(weight->idx);
+@@ -1926,7 +2008,17 @@ bool llama_model_loader::load_all_data(
+                     if (!read_buf || read_buf_size < buf_size || read_buf_size > 2*buf_size) {
+                         // free the old buffer first, so only one is alive
+                         read_buf.reset();
++#ifdef LLAMA_EVOX2_LOAD_DIAG
++                        if (!llama_evox2_check("pre_staging", buf_size, "CPU")) {
++                            return false;
++                        }
++#endif
+                         read_buf.reset(ggml_backend_buft_alloc_buffer(ggml_backend_cpu_buffer_type(), buf_size));
++#ifdef LLAMA_EVOX2_LOAD_DIAG
++                        if (read_buf && !llama_evox2_check("post_staging", buf_size, "CPU")) {
++                            return false;
++                        }
++#endif
+                         if (!read_buf) {
+                             throw std::runtime_error(format("failed to allocate a %zu-byte staging buffer", buf_size));
+                         }
+@@ -1956,6 +2048,9 @@ bool llama_model_loader::load_all_data(
+         ggml_backend_buffer_free(buf);
+     }
+     ggml_backend_free(upload_backend);
++#ifdef LLAMA_EVOX2_LOAD_DIAG
++    cleanup.armed = false;
++#endif
+ 
+     // check validation results
+     bool validation_failed = false;
+diff --git a/src/llama-model.cpp b/src/llama-model.cpp
+index 06eb7c929..238339ded 100644
+--- a/src/llama-model.cpp
++++ b/src/llama-model.cpp
+@@ -1,4 +1,7 @@
+ #include "llama-model.h"
++#ifdef LLAMA_EVOX2_LOAD_DIAG
++#include "llama-evox2-diag.h"
++#endif
+ 
+ #include "llama-arch.h"
+ #include "llama-ext.h"
+@@ -2090,6 +2093,27 @@ bool llama_model_base::load_tensors(llama_model_loader & ml) {
+     // per-tensor activation precision policy
+     prec_policy.load(ml, *this);
+ 
++#ifdef LLAMA_EVOX2_LOAD_DIAG
++    if (llama_evox2_diagnostic_active()) {
++        if (per_layer_tok_embd_s || !hdmd.weight_blocks.empty() || !hdmd.inverse_blocks.empty() ||
++                ml.lazy.any() || !llama_evox2_check("before_mappings", 0, nullptr, load_mode_name)) {
++            return false;
++        }
++        for (const auto & [key, ctx] : ml.ctx_map) {
++            for (auto * tensor = ggml_get_first_tensor(ctx.get()); tensor; tensor = ggml_get_next_tensor(ctx.get(), tensor)) {
++                const uint64_t span = llama_evox2_tensor_span(tensor);
++                if (tensor->view_src || tensor->data || tensor->op != GGML_OP_NONE || !span ||
++                        span > ml.files.front()->size() || !ggml_is_contiguous(tensor) ||
++                        !llama_evox2_check("planned_tensor", span, ggml_backend_buft_name(key.buft), ggml_get_name(tensor))) {
++                    return false;
++                }
++            }
++        }
++        if (!llama_evox2_check("planned_complete")) {
++            return false;
++        }
++    }
++#endif
+     ml.init_mappings(true, use_mlock ? &pimpl->mlock_mmaps : nullptr);
+     pimpl->mappings.reserve(ml.mappings.size());
+ 
+@@ -2144,11 +2168,21 @@ bool llama_model_base::load_tensors(llama_model_loader & ml) {
+                 void * addr = ml.mappings.at(idx)->addr();
+ 
+                 for (const auto & range : ml.get_mapping_ranges(idx, ctx)) {
++#ifdef LLAMA_EVOX2_LOAD_DIAG
++                    if (!llama_evox2_check("pre_mapping_buffer", range.last - range.first, ggml_backend_buft_name(buft))) {
++                        return false;
++                    }
++#endif
+                     ggml_backend_buffer_t buf = ggml_backend_dev_buffer_from_host_ptr(dev, (char *) addr + range.first, range.last - range.first, max_size);
+                     if (buf == nullptr) {
+                         throw std::runtime_error(format("unable to allocate %s buffer", ggml_backend_buft_name(buft)));
+                     }
+                     bufs.emplace_back(buf);
++#ifdef LLAMA_EVOX2_LOAD_DIAG
++                    if (!llama_evox2_check("post_mapping_buffer", range.last - range.first, ggml_backend_buft_name(buft))) {
++                        return false;
++                    }
++#endif
+                 }
+             }
+         } else {
+@@ -2159,7 +2193,14 @@ bool llama_model_base::load_tensors(llama_model_loader & ml) {
+                     t->buffer = buf; // set dummy buffer for weights so that the backend scheduler won't try to allocate them
+                 }
+             } else {
+-                buf = ggml_backend_alloc_ctx_tensors_from_buft(ctx, buft); // real buffer
++#ifdef LLAMA_EVOX2_LOAD_DIAG
++                if (llama_evox2_diagnostic_active()) {
++                    buf = llama_evox2_alloc_model_buffer(ctx, buft);
++                } else
++#endif
++                {
++                    buf = ggml_backend_alloc_ctx_tensors_from_buft(ctx, buft);
++                }
+             }
+             if (buf == nullptr) {
+                 throw std::runtime_error(format("unable to allocate %s buffer", ggml_backend_buft_name(buft)));
+@@ -2234,6 +2275,11 @@ bool llama_model_base::load_tensors(llama_model_loader & ml) {
+         });
+     }
+ 
++#ifdef LLAMA_EVOX2_LOAD_DIAG
++    if (!llama_evox2_check("before_upload")) {
++        return false;
++    }
++#endif
+     // load tensor data
+     for (auto & [ctx, bufs] : ctx_bufs) {
+         if (!ml.load_all_data(ctx, bufs, use_mlock ? &pimpl->mlock_mmaps : NULL, params.progress_callback, params.progress_callback_user_data)) {
+diff --git a/src/llama.cpp b/src/llama.cpp
+index cee6a7dc4..bc6fe242a 100644
+--- a/src/llama.cpp
++++ b/src/llama.cpp
+@@ -1,4 +1,7 @@
+ #include "llama.h"
++#ifdef LLAMA_EVOX2_LOAD_DIAG
++#include "llama-evox2-diag.h"
++#endif
+ 
+ #include "llama-impl.h"
+ #include "llama-version.h"
+@@ -319,6 +322,27 @@ static std::pair<int, llama_model *> llama_model_load(struct gguf_context * meta
+         llama_model_loader ml(metadata, set_tensor_data, set_tensor_data_ud, fname, splits, file, params.load_mode,
+             params.check_tensors, params.no_alloc, params.load_mtp, params.kv_overrides, params.tensor_buft_overrides);
+ 
++#ifdef LLAMA_EVOX2_LOAD_DIAG
++        if (llama_evox2_diagnostic_active()) {
++            if (ml.files.size() != 1 || !ml.metadata || ml.fver != GGUF_FILE_VERSION_V3 ||
++                    ml.arch_name != "qwen4exp" || ml.ftype != LLAMA_FTYPE_MOSTLY_Q4_0_ROCMFP4_FAST ||
++                    ml.files.front()->size() != 93484237760ULL ||
++                    params.lazy_mode != LLAMA_LAZY_MODE_OFF || params.load_mtp || params.check_tensors ||
++                    params.no_alloc || params.vocab_only || params.load_mode == LLAMA_LOAD_MODE_DIRECT_IO ||
++                    params.load_mode == LLAMA_LOAD_MODE_MLOCK || params.load_mode == LLAMA_LOAD_MODE_MMAP_MLOCK ||
++                    gguf_get_n_tensors(ml.metadata) != 1239 ||
++                    !llama_evox2_check("gguf_count", gguf_get_n_tensors(ml.metadata))) {
++                return {-1, nullptr};
++            }
++            for (int64_t i = 0; i < gguf_get_n_tensors(ml.metadata); ++i) {
++                const char * name = gguf_get_tensor_name(ml.metadata, i);
++                if (!llama_evox2_check("gguf_tensor", gguf_get_tensor_size(ml.metadata, i),
++                        ggml_type_name(gguf_get_tensor_type(ml.metadata, i)), name)) {
++                    return {-2, nullptr};
++                }
++            }
++        }
++#endif
+         ml.lazy.mode = params.lazy_mode;
+ 
+         ml.print_info();
+diff --git a/tools/evox2/hip-i3b1/CMakeLists.txt b/tools/evox2/hip-i3b1/CMakeLists.txt
+new file mode 100644
+index 000000000..dfee18818
+--- /dev/null
++++ b/tools/evox2/hip-i3b1/CMakeLists.txt
+@@ -0,0 +1,11 @@
++set(LLAMA_EVOX2_HIP_INCLUDE_DIR "" CACHE PATH "Pinned TheRock HIP headers for the diagnostic executable")
++if (NOT IS_ABSOLUTE "${LLAMA_EVOX2_HIP_INCLUDE_DIR}" OR
++        NOT EXISTS "${LLAMA_EVOX2_HIP_INCLUDE_DIR}/hip/hip_runtime_api.h")
++    message(FATAL_ERROR "Set LLAMA_EVOX2_HIP_INCLUDE_DIR to the approved TheRock include directory")
++endif()
++
++add_executable(evox2-model-load-diag model-load-diag.cpp)
++target_compile_features(evox2-model-load-diag PRIVATE cxx_std_17)
++target_compile_definitions(evox2-model-load-diag PRIVATE __HIP_PLATFORM_AMD__ NOMINMAX WIN32_LEAN_AND_MEAN _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_include_directories(evox2-model-load-diag PRIVATE "${LLAMA_EVOX2_HIP_INCLUDE_DIR}" "${PROJECT_SOURCE_DIR}/vendor")
++target_link_libraries(evox2-model-load-diag PRIVATE llama dxgi psapi)
+diff --git a/tools/evox2/hip-i3b1/model-load-diag.cpp b/tools/evox2/hip-i3b1/model-load-diag.cpp
+new file mode 100644
+--- /dev/null
++++ b/tools/evox2/hip-i3b1/model-load-diag.cpp
+@@ -0,0 +1,696 @@
++#include "llama-evox2-diag.h"
++
++#include <windows.h>
++#include <dxgi1_4.h>
++#include <psapi.h>
++#include <wrl/client.h>
++#include <hip/hip_runtime_api.h>
++#include <nlohmann/json.hpp>
++
++#include <algorithm>
++#include <atomic>
++#include <cmath>
++#include <cstdio>
++#include <cstring>
++#include <filesystem>
++#include <fstream>
++#include <stdexcept>
++#include <string_view>
++#include <unordered_map>
++#include <unordered_set>
++
++using nlohmann::json;
++using Microsoft::WRL::ComPtr;
++namespace fs = std::filesystem;
++
++static void require(bool ok, const char * message) {
++    if (!ok) {
++        throw std::runtime_error(message);
++    }
++}
++
++static json nullable(const char * value) {
++    return value ? json(value) : json(nullptr);
++}
++
++static std::string normalized_type(const char * type) {
++    std::string result = type ? type : "";
++    for (char & c : result) {
++        if ('A' <= c && c <= 'Z') {
++            c += 'a' - 'A';
++        }
++    }
++    return result;
++}
++
++static uint64_t filetime_number(FILETIME value) {
++    return (uint64_t(value.dwHighDateTime) << 32) | value.dwLowDateTime;
++}
++
++static uint64_t utc_filetime() {
++    FILETIME now;
++    GetSystemTimePreciseAsFileTime(&now);
++    return filetime_number(now);
++}
++
++static uint64_t process_start(HANDLE process) {
++    FILETIME created, exited, kernel, user;
++    require(GetProcessTimes(process, &created, &exited, &kernel, &user) != 0, "GetProcessTimes");
++    return filetime_number(created);
++}
++
++struct unique_handle {
++    HANDLE value = nullptr;
++    unique_handle() = default;
++    unique_handle(const unique_handle &) = delete;
++    unique_handle & operator=(const unique_handle &) = delete;
++    ~unique_handle() {
++        if (value && value != INVALID_HANDLE_VALUE) {
++            CloseHandle(value);
++        }
++    }
++};
++
++static json read_json(const fs::path & path) {
++    std::ifstream in(path, std::ios::binary);
++    require(bool(in), "cannot open JSON input");
++    return json::parse(in);
++}
++
++static uint64_t u64(const json & obj, const char * key, bool zero = false) {
++    const auto & value = obj.at(key);
++    require(value.is_number_unsigned(), key);
++    const uint64_t result = value.get<uint64_t>();
++    require(result || zero, key);
++    return result;
++}
++
++static std::wstring module_path(HMODULE module) {
++    std::wstring path(32768, L'\0');
++    const DWORD count = GetModuleFileNameW(module, path.data(), static_cast<DWORD>(path.size()));
++    require(count > 0 && count < path.size(), "GetModuleFileNameW");
++    path.resize(count);
++    return path;
++}
++
++static HMODULE check_module(const fs::path & expected) {
++    const auto handle = GetModuleHandleW(expected.filename().c_str());
++    require(handle && fs::equivalent(expected, module_path(handle)), "unexpected loaded module");
++    return handle;
++}
++
++template <typename T>
++static T hip_symbol(HMODULE module, const char * name) {
++    const auto symbol = GetProcAddress(module, name);
++    require(symbol != nullptr, name);
++    return reinterpret_cast<T>(symbol);
++}
++
++#define EVOX2_STRING_IMPL(x) #x
++#define EVOX2_STRING(x) EVOX2_STRING_IMPL(x)
++#define EVOX2_HIP_GET(field, name) field = hip_symbol<decltype(field)>(module, EVOX2_STRING(name))
++
++struct hip_api {
++    decltype(&hipGetDeviceCount) get_count = nullptr;
++    decltype(&hipGetDevice) get_device = nullptr;
++    decltype(&hipGetDeviceProperties) get_properties = nullptr;
++    decltype(&hipRuntimeGetVersion) get_runtime = nullptr;
++    decltype(&hipDeviceGetPCIBusId) get_pci_bus_id = nullptr;
++    decltype(&hipMemGetInfo) mem_info = nullptr;
++    decltype(&hipPointerGetAttributes) pointer_info = nullptr;
++
++    void resolve(HMODULE module) {
++        EVOX2_HIP_GET(get_count, hipGetDeviceCount);
++        EVOX2_HIP_GET(get_device, hipGetDevice);
++        EVOX2_HIP_GET(get_properties, hipGetDeviceProperties);
++        EVOX2_HIP_GET(get_runtime, hipRuntimeGetVersion);
++        EVOX2_HIP_GET(get_pci_bus_id, hipDeviceGetPCIBusId);
++        EVOX2_HIP_GET(mem_info, hipMemGetInfo);
++        EVOX2_HIP_GET(pointer_info, hipPointerGetAttributes);
++    }
++};
++
++struct driver {
++    json config;
++    json reference;
++    unique_handle log;
++    unique_handle supervisor;
++    unique_handle ready;
++    unique_handle stop;
++    unique_handle beat;
++    hip_api hip;
++    ComPtr<IDXGIAdapter3> adapter;
++    UINT node = 0;
++    uint64_t origin = GetTickCount64();
++    uint64_t last_beat = 0;
++    uint64_t sequence = 0;
++    uint64_t max_wall_ms = 0;
++    uint64_t max_beat_ms = 0;
++    uint64_t max_sample_ms = 0;
++    uint64_t start_ram = 0;
++    uint64_t end_ram = 0;
++    uint64_t ram_floor = 0;
++    uint64_t commit_floor = 0;
++    uint64_t budget_floor = 0;
++    uint64_t gpu_physical_bound = 0;
++    uint64_t gpu_nonlocal_bound = 0;
++    uint64_t pinned_nonlocal_bound = 0;
++    std::atomic<bool> native_error{false};
++    std::atomic<bool> log_error{false};
++    std::string mode;
++    std::string effective;
++    std::unordered_set<std::string> gguf_names;
++    std::unordered_set<std::string> planned_names;
++    std::unordered_set<std::string> model_names;
++    std::unordered_map<uint64_t, json> attributes;
++    bool placement_ok = true;
++
++    void emit(json row) {
++        row["schema"] = 1;
++        row["seq"] = ++sequence;
++        row["utc_filetime_100ns"] = utc_filetime();
++        row["ticks_ms"] = GetTickCount64();
++        std::string line = row.dump();
++        line += '\n';
++        DWORD written = 0;
++        require(line.size() < MAXDWORD && WriteFile(log.value, line.data(), static_cast<DWORD>(line.size()), &written, nullptr)
++                && written == line.size(), "diagnostic log write failed");
++    }
++
++    void note_error(const char * error) noexcept {
++        try {
++            emit({{"kind", "error"}, {"message", error}});
++        } catch (...) {
++            log_error = true;
++        }
++    }
++
++    void settings() {
++        start_ram = u64(config, "start_ram_bytes");
++        end_ram = u64(config, "end_ram_bytes");
++        ram_floor = u64(config, "ram_floor_bytes");
++        commit_floor = u64(config, "commit_floor_bytes");
++        budget_floor = u64(config, "budget_floor_bytes");
++        gpu_physical_bound = u64(config, "gpu_physical_bound_bytes", true);
++        gpu_nonlocal_bound = u64(config, "gpu_nonlocal_bound_bytes", true);
++        pinned_nonlocal_bound = u64(config, "pinned_nonlocal_bound_bytes", true);
++        max_wall_ms = u64(config, "wall_ms");
++        max_beat_ms = u64(config, "heartbeat_ms");
++        max_sample_ms = u64(config, "max_sample_ms");
++        require(start_ram >= ram_floor && end_ram >= ram_floor &&
++                max_sample_ms < max_beat_ms && max_beat_ms < max_wall_ms, "inconsistent limits");
++    }
++
++    void connect(const std::wstring & prefix) {
++        const auto pid = u64(config, "supervisor_pid");
++        require(pid <= MAXDWORD && pid != GetCurrentProcessId(), "supervisor_pid");
++        supervisor.value = OpenProcess(SYNCHRONIZE | PROCESS_QUERY_LIMITED_INFORMATION, FALSE, static_cast<DWORD>(pid));
++        require(supervisor.value && process_start(supervisor.value) == u64(config, "supervisor_start_100ns"),
++                "supervisor identity");
++        ready.value = OpenEventW(SYNCHRONIZE, FALSE, (prefix + L"-start").c_str());
++        stop.value = OpenEventW(SYNCHRONIZE, FALSE, (prefix + L"-stop").c_str());
++        beat.value = OpenEventW(SYNCHRONIZE, FALSE, (prefix + L"-heartbeat").c_str());
++        require(ready.value && stop.value && beat.value, "supervisor events");
++        emit({{"kind", "driver_ready"}, {"pid", GetCurrentProcessId()},
++              {"process_start_100ns", process_start(GetCurrentProcess())}});
++        // Stop has priority over start. A timeout or abandoned supervisor fails closed.
++        HANDLE wait_for[] = {stop.value, supervisor.value, ready.value};
++        const DWORD wait_limit = static_cast<DWORD>((std::min)(max_beat_ms, uint64_t(MAXDWORD - 1)));
++        require(WaitForMultipleObjects(3, wait_for, FALSE, wait_limit) == WAIT_OBJECT_0 + 2, "start lease denied");
++        require(WaitForSingleObject(beat.value, 0) == WAIT_OBJECT_0, "initial heartbeat missing");
++        last_beat = GetTickCount64();
++    }
++
++    bool lease() {
++        const uint64_t now = GetTickCount64();
++        if (now - last_beat >= max_beat_ms || now - origin >= max_wall_ms || native_error || log_error ||
++                WaitForSingleObject(stop.value, 0) != WAIT_TIMEOUT ||
++                WaitForSingleObject(supervisor.value, 0) != WAIT_TIMEOUT) {
++            return false;
++        }
++        const auto signal = WaitForSingleObject(beat.value, 0);
++        if (signal == WAIT_OBJECT_0) {
++            last_beat = now;
++        }
++        return signal == WAIT_OBJECT_0 || signal == WAIT_TIMEOUT;
++    }
++
++    void identify(HMODULE module, const fs::path & plugin, ggml_backend_dev_t rocm) {
++        hip.resolve(module);
++        int count = -1, active = -1, version = 0;
++        require(hip.get_count(&count) == hipSuccess && count == 1 &&
++                hip.get_device(&active) == hipSuccess && active == 0, "HIP physical device count or ordinal");
++        require(hip.get_runtime(&version) == hipSuccess && version > 0 &&
++                uint64_t(version) == u64(config, "hip_runtime_version"), "HIP runtime version");
++        hipDeviceProp_t prop{};
++        require(hip.get_properties(&prop, 0) == hipSuccess, "HIP device properties");
++        const std::string arch(prop.gcnArchName);
++        require(arch.substr(0, arch.find(':')) == "gfx1151", "unexpected HIP architecture");
++
++        char bdf_buf[64]{};
++        require(hip.get_pci_bus_id(bdf_buf, static_cast<int>(sizeof(bdf_buf)), 0) == hipSuccess, "HIP PCI bus ID");
++        std::string observed_bdf = normalized_type(bdf_buf);
++        auto is_hex = [](char c) { return ('0' <= c && c <= '9') || ('a' <= c && c <= 'f'); };
++        require(observed_bdf.size() == 12 &&
++                is_hex(observed_bdf[0]) && is_hex(observed_bdf[1]) && is_hex(observed_bdf[2]) && is_hex(observed_bdf[3]) &&
++                observed_bdf[4] == ':' && is_hex(observed_bdf[5]) && is_hex(observed_bdf[6]) &&
++                observed_bdf[7] == ':' && is_hex(observed_bdf[8]) && is_hex(observed_bdf[9]) &&
++                observed_bdf[10] == '.' && ('0' <= observed_bdf[11] && observed_bdf[11] <= '7'),
++                "invalid HIP PCI bus ID format");
++
++        const auto & gb = config.at("gpu_binding");
++        require(gb.is_object(), "gpu_binding object required");
++        const std::string approved_bdf = gb.at("hip_bdf").get<std::string>();
++        require(observed_bdf == approved_bdf, "HIP PCI bus ID differs from approved binding");
++
++        const auto & high_j = gb.at("adapter_luid_high");
++        require(high_j.is_number_integer() && !high_j.is_boolean(), "invalid adapter_luid_high");
++        const int64_t high_v = high_j.get<int64_t>();
++        require(high_v >= -(int64_t(1) << 31) && high_v < (int64_t(1) << 31), "adapter_luid_high range");
++        const uint64_t low_v = u64(gb, "adapter_luid_low", true);
++        require(low_v <= 0xffffffffULL, "adapter_luid_low range");
++        const uint64_t node_v = u64(gb, "node_index", true);
++        const uint64_t mask_v = u64(gb, "node_mask");
++        const uint64_t vendor_v = u64(gb, "vendor_id");
++        const uint64_t boot_ft = u64(gb, "boot_filetime");
++        const std::string binding_sha = gb.at("binding_sha256").get<std::string>();
++        require(node_v < 32 && mask_v == (uint64_t(1) << node_v) && vendor_v == 0x1002 && boot_ft > 0 &&
++                binding_sha.size() == 64 &&
++                std::all_of(binding_sha.begin(), binding_sha.end(), is_hex),
++                "invalid approved gpu_binding fields");
++
++        LUID luid{};
++        luid.HighPart = static_cast<LONG>(high_v);
++        luid.LowPart = static_cast<DWORD>(low_v);
++        const unsigned mask = static_cast<unsigned>(mask_v);
++        node = static_cast<UINT>(node_v);
++        static_assert(sizeof(luid) == 8, "DXGI LUID ABI");
++        require((luid.LowPart || luid.HighPart) && mask && !(mask & (mask - 1)), "approved LUID or node mask");
++
++        ComPtr<IDXGIFactory4> factory;
++        require(SUCCEEDED(CreateDXGIFactory1(IID_PPV_ARGS(factory.GetAddressOf()))), "DXGI factory");
++        require(SUCCEEDED(factory->EnumAdapterByLuid(luid, IID_PPV_ARGS(adapter.GetAddressOf()))), "DXGI LUID match");
++        DXGI_ADAPTER_DESC2 desc{};
++        require(SUCCEEDED(adapter->GetDesc2(&desc)) && desc.AdapterLuid.HighPart == luid.HighPart &&
++                desc.AdapterLuid.LowPart == luid.LowPart && desc.VendorId == vendor_v &&
++                !(desc.Flags & DXGI_ADAPTER_FLAG_SOFTWARE), "unexpected DXGI adapter");
++        DXGI_QUERY_VIDEO_MEMORY_INFO probe_local{}, probe_nonlocal{};
++        require(SUCCEEDED(adapter->QueryVideoMemoryInfo(node, DXGI_MEMORY_SEGMENT_GROUP_LOCAL, &probe_local)) &&
++                SUCCEEDED(adapter->QueryVideoMemoryInfo(node, DXGI_MEMORY_SEGMENT_GROUP_NON_LOCAL, &probe_nonlocal)),
++                "DXGI node memory query failed");
++        ggml_backend_dev_props info{};
++        ggml_backend_dev_get_props(rocm, &info);
++        emit({{"kind", "runtime"}, {"backend_path", fs::path(module_path(check_module(plugin))).u8string()},
++              {"hip_path", fs::path(module_path(module)).u8string()}, {"runtime_version", version}, {"device", info.name},
++              {"arch", arch}, {"hip_integrated", prop.integrated}, {"mmap_capability", info.caps.mmap_support},
++              {"hip_ordinal", active}, {"hip_pci_bus_id", observed_bdf},
++              {"identity_source", "hip_pci_bus_id+approved_binding"}, {"vendor_id", desc.VendorId},
++              {"boot_filetime", boot_ft}, {"binding_sha256", binding_sha},
++              {"adapter_luid_high", luid.HighPart}, {"adapter_luid_low", luid.LowPart},
++              {"node_index", node}, {"node_mask", mask}});
++    }
++
++    static bool remaining(uint64_t capacity, uint64_t used, uint64_t request, uint64_t floor) {
++        return used <= capacity && request <= capacity - used && floor <= capacity - used - request;
++    }
++
++    bool sample(const char * phase, uint64_t bytes = 0, const char * buft = nullptr, const char * detail = nullptr) {
++        const bool live_before = lease();
++        if (!live_before) {
++            emit({{"kind", "stopped"}, {"phase", phase}, {"reason", "lease/native_error/log_error"},
++                  {"request_bytes", bytes}});
++            return false;
++        }
++        const uint64_t started = GetTickCount64();
++        const uint64_t started_utc = utc_filetime();
++        MEMORYSTATUSEX ram{};
++        ram.dwLength = sizeof(ram);
++        PERFORMANCE_INFORMATION commit{};
++        commit.cb = sizeof(commit);
++        DXGI_QUERY_VIDEO_MEMORY_INFO local{}, nonlocal{};
++        size_t hip_free = 0, hip_total = 0;
++        int active = -1;
++
++        const bool ram_ok = GlobalMemoryStatusEx(&ram) && ram.ullTotalPhys && ram.ullAvailPhys <= ram.ullTotalPhys;
++        const bool commit_ok = GetPerformanceInfo(&commit, sizeof(commit)) && commit.PageSize && commit.CommitLimit &&
++            commit.CommitTotal <= commit.CommitLimit && commit.CommitLimit <= UINT64_MAX / commit.PageSize;
++        const HRESULT local_hr = adapter->QueryVideoMemoryInfo(node, DXGI_MEMORY_SEGMENT_GROUP_LOCAL, &local);
++        const HRESULT nonlocal_hr = adapter->QueryVideoMemoryInfo(node, DXGI_MEMORY_SEGMENT_GROUP_NON_LOCAL, &nonlocal);
++        const hipError_t dev_status = hip.get_device(&active);
++        const hipError_t hip_status = dev_status == hipSuccess && active == 0 ? hip.mem_info(&hip_free, &hip_total) : hipErrorInvalidDevice;
++        const bool hip_ok = hip_status == hipSuccess && hip_total && hip_free <= hip_total;
++        const bool live_after = lease();
++        const uint64_t sample_elapsed_ms = GetTickCount64() - started;
++        const bool timely = sample_elapsed_ms <= max_sample_ms;
++
++        const std::string_view stage(phase);
++        const std::string_view kind = buft ? buft : "";
++        const bool arena = stage == "pre_arena";
++        const bool staging = stage == "pre_staging";
++        const bool mapping = stage == "pre_mmap";
++        const bool transfer = stage == "pre_tensor_io";
++        const bool start = stage == "before_load";
++        const bool end = stage == "after_backend_free";
++        const bool gpu = (arena && kind == "ROCm0") || start;
++        const bool pinned = staging && kind == "ROCm_Host";
++        const bool two_host_spans = transfer && (kind == "sync" || kind == "host_read");
++        const bool charge_fits = !two_host_spans || bytes <= UINT64_MAX / 2;
++        const bool valid_request = (!arena || kind == "CPU" || kind == "ROCm0") &&
++            (!staging || kind == "CPU" || kind == "ROCm_Host") &&
++            (stage != "pre_mapping_buffer" || kind == "CPU") &&
++            (!transfer || kind == "sync" || kind == "async" || kind == "host_read" || kind == "mapped") &&
++            (!(arena || staging || mapping || transfer || start) || bytes != 0) && charge_fits;
++        const uint64_t phys_request = arena && gpu ? (std::min)(bytes, gpu_physical_bound) :
++            two_host_spans ? (charge_fits ? bytes * 2 : UINT64_MAX) :
++            arena || staging || mapping || transfer ? bytes : 0;
++        const uint64_t local_request = gpu ? bytes : 0;
++        const uint64_t nonlocal_request = gpu ? (std::min)(bytes, gpu_nonlocal_bound) :
++            pinned ? (std::min)(bytes, pinned_nonlocal_bound) : 0;
++        const uint64_t commit_request = arena || staging || transfer || start ? bytes : 0;
++        const uint64_t ram_minimum = start ? start_ram : end ? end_ram : ram_floor;
++        const uint64_t used_commit = commit_ok ? uint64_t(commit.CommitTotal) * commit.PageSize : 0;
++        const uint64_t limit_commit = commit_ok ? uint64_t(commit.CommitLimit) * commit.PageSize : 0;
++        const bool ram_pass = ram_ok && remaining(ram.ullAvailPhys, 0, phys_request, ram_minimum) &&
++            (start || end || ram.ullAvailPhys - phys_request > ram_minimum);
++        const bool commit_pass = commit_ok && remaining(limit_commit, used_commit, commit_request, commit_floor) &&
++            limit_commit - used_commit - commit_request > commit_floor;
++        const bool hip_pass = hip_ok && remaining(hip_free, 0, local_request, budget_floor);
++        const bool local_pass = local_hr == S_OK && remaining(local.Budget, local.CurrentUsage, local_request, budget_floor);
++        const bool nonlocal_pass = nonlocal_hr == S_OK &&
++            ((!nonlocal.Budget && !nonlocal.CurrentUsage && !nonlocal_request) ||
++             remaining(nonlocal.Budget, nonlocal.CurrentUsage, nonlocal_request, budget_floor));
++        const bool ok = live_before && live_after && timely && valid_request && ram_pass && commit_pass &&
++            hip_pass && local_pass && nonlocal_pass;
++
++        emit({{"kind", "sample"}, {"phase", phase}, {"request_bytes", bytes}, {"label", std::string(kind)}, {"detail", nullable(detail)},
++              {"sample_start_ticks_ms", started}, {"sample_start_utc_100ns", started_utc}, {"sample_elapsed_ms", sample_elapsed_ms},
++              {"scope", "driver_process"}, {"physical_ok", ram_ok}, {"physical_free", ram_ok ? json(ram.ullAvailPhys) : json(nullptr)},
++              {"commit_ok", commit_ok}, {"commit", commit_ok ? json(used_commit) : json(nullptr)},
++              {"commit_limit", commit_ok ? json(limit_commit) : json(nullptr)},
++              {"local_hresult", local_hr}, {"local_budget", local_hr == S_OK ? json(local.Budget) : json(nullptr)},
++              {"local_usage", local_hr == S_OK ? json(local.CurrentUsage) : json(nullptr)},
++              {"nonlocal_hresult", nonlocal_hr}, {"nonlocal_budget", nonlocal_hr == S_OK ? json(nonlocal.Budget) : json(nullptr)},
++              {"nonlocal_usage", nonlocal_hr == S_OK ? json(nonlocal.CurrentUsage) : json(nullptr)},
++              {"hip_status", hip_status}, {"hip_device_status", dev_status}, {"hip_device", active},
++              {"hip_free", hip_ok ? json(hip_free) : json(nullptr)}, {"hip_total", hip_ok ? json(hip_total) : json(nullptr)},
++              {"charge_phys", phys_request}, {"charge_commit", commit_request},
++              {"charge_local", local_request}, {"charge_nonlocal", nonlocal_request},
++              {"checks", {{"lease", live_before && live_after}, {"timely", timely}, {"request", valid_request},
++                          {"physical", ram_pass}, {"commit", commit_pass}, {"hip", hip_pass},
++                          {"local", local_pass}, {"nonlocal", nonlocal_pass}}}, {"allow", ok}});
++        if (ok && (GetTickCount64() - started > max_sample_ms || !lease())) {
++            emit({{"kind", "stopped"}, {"phase", phase}, {"reason", "gate approval expired before return"}});
++            return false;
++        }
++        return ok;
++    }
++};
++
++static void native_log(ggml_log_level level, const char * line, void * user) noexcept {
++    auto & state = *static_cast<driver *>(user);
++    if (level == GGML_LOG_LEVEL_ERROR) {
++        state.native_error = true;
++    }
++    if (std::fputs(line, stderr) < 0 || std::fflush(stderr) != 0) {
++        state.log_error = true;
++    }
++}
++
++static int32_t gate(void * user, const char * phase, uint64_t bytes, const char * buft, const char * detail) noexcept {
++    auto & state = *static_cast<driver *>(user);
++    try {
++        const std::string_view stage(phase);
++        if (stage == "gguf_count") {
++            state.emit({{"kind", std::string(stage)}, {"count", bytes}});
++            return state.lease() && bytes == state.reference.at("tensors").size();
++        }
++        if (stage == "gguf_tensor") {
++            const auto & tensors = state.reference.at("tensors");
++            const auto expected = tensors.find(detail);
++            const bool ok = expected != tensors.end() && expected->at("bytes") == bytes &&
++                expected->at("type") == normalized_type(buft) && state.gguf_names.emplace(detail).second;
++            state.emit({{"kind", std::string(stage)}, {"name", detail}, {"type", buft}, {"bytes", bytes}, {"match", ok}});
++            return ok && state.lease();
++        }
++        if (stage == "planned_tensor") {
++            const auto & tensors = state.reference.at("tensors");
++            const auto expected = tensors.find(detail);
++            const char * required = std::strcmp(detail, "token_embd.weight") == 0 ? "CPU" : "ROCm0";
++            const bool ok = expected != tensors.end() && expected->at("bytes") == bytes &&
++                std::strcmp(required, buft) == 0 && state.planned_names.emplace(detail).second;
++            state.emit({{"kind", "planned_tensor"}, {"name", detail}, {"buft", buft}, {"bytes", bytes}, {"match", ok}});
++            return ok && state.lease();
++        }
++        if (stage == "planned_complete" && state.planned_names.size() != state.reference.at("tensors").size()) {
++            state.note_error("model tensor plan count mismatch");
++            return 0;
++        }
++        if (stage == "before_mappings") {
++            state.effective = detail;
++            if (state.gguf_names.size() != state.reference.at("tensors").size() ||
++                    state.effective != state.config.at("expected_effective_mode")) {
++                state.note_error("GGUF count or effective mode mismatch");
++                return 0;
++            }
++        }
++        return state.sample(phase, bytes, buft, detail);
++    } catch (const std::exception & error) {
++        state.note_error(error.what());
++        return 0;
++    } catch (...) {
++        state.note_error("unknown gate error");
++        return 0;
++    }
++}
++
++static bool progress(float fraction, void * user) noexcept {
++    auto & state = *static_cast<driver *>(user);
++    try {
++        if (!std::isfinite(fraction) || fraction < 0 || fraction > 1) {
++            return false;
++        }
++        char decimal[32];
++        std::snprintf(decimal, sizeof(decimal), "%.9g", double(fraction));
++        return state.sample("progress", 0, nullptr, decimal);
++    } catch (...) {
++        state.note_error("progress sampling failed");
++        return false;
++    }
++}
++
++static int32_t visit(void * user, const llama_evox2_tensor_v1 * row, const void * base) noexcept {
++    auto & state = *static_cast<driver *>(user);
++    try {
++        if (!state.lease()) {
++            return 0;
++        }
++        json hip = nullptr;
++        bool storage_ok;
++        if (row->host) {
++            storage_ok = std::strcmp(row->name, "token_embd.weight") == 0 && row->device && row->registry &&
++                std::strcmp(row->device, "CPU") == 0 && std::strcmp(row->registry, "CPU") == 0 &&
++                ((row->cpu_default && state.effective == "none") || (row->cpu_mapped && state.effective == "mmap"));
++        } else {
++            if (base && row->roc_default) {
++                auto it = state.attributes.find(row->buffer_id);
++                if (it == state.attributes.end()) {
++                    hipPointerAttribute_t attr{};
++                    const auto status = state.hip.pointer_info(&attr, base);
++                    json result = {{"status", status}};
++                    if (status == hipSuccess) {
++                        result.update(json{{"type", attr.type}, {"device_memory", attr.type == hipMemoryTypeDevice},
++                                           {"managed", attr.isManaged != 0}, {"physical_device", attr.device}});
++                    }
++                    it = state.attributes.emplace(row->buffer_id, std::move(result)).first;
++                }
++                hip = it->second;
++            }
++            storage_ok = row->roc_default && row->device && row->registry &&
++                std::strcmp(row->device, "ROCm0") == 0 && std::strcmp(row->registry, "ROCm") == 0 &&
++                !hip.is_null() && hip.value("device_memory", false) && !hip.value("managed", true) &&
++                hip.value("physical_device", -1) == 0 && std::strcmp(row->name, "token_embd.weight") != 0;
++        }
++        const auto & tensors = state.reference.at("tensors");
++        const auto expected = tensors.find(row->name);
++        const json ne = {row->ne[0], row->ne[1], row->ne[2], row->ne[3]};
++        const json nb = {row->nb[0], row->nb[1], row->nb[2], row->nb[3]};
++        const bool registered = state.model_names.emplace(row->name).second && expected != tensors.end();
++        const bool matches = registered && expected->at("type_id") == row->type_id &&
++            expected->at("type") == normalized_type(row->type) && expected->at("ne") == ne &&
++            expected->at("bytes") == row->span &&
++            (!expected->contains("nb") || (expected->at("nb") == nb && expected->at("allocation") == row->allocation &&
++                                          row->alignment == 128 && row->root_offset % 128 == 0));
++        const bool ok = matches && storage_ok && row->range_ok && !row->is_view &&
++            std::strcmp(row->name, row->root) == 0 && row->usage == GGML_BACKEND_BUFFER_USAGE_WEIGHTS;
++        state.placement_ok = state.placement_ok && ok;
++        state.emit({{"kind", "tensor"}, {"name", row->name}, {"root", row->root}, {"type", nullable(row->type)},
++            {"type_id", row->type_id}, {"ne", ne}, {"nb", nb}, {"span", row->span},
++            {"root_span", row->root_span}, {"root_offset", row->root_offset}, {"view_offset", row->view_offset},
++            {"allocation", row->allocation}, {"alignment", row->alignment}, {"buffer_id", row->buffer_id},
++            {"buffer_size", row->buffer_size}, {"buffer_name", nullable(row->buffer_name)}, {"buft", nullable(row->buft)},
++            {"device", nullable(row->device)}, {"registry", nullable(row->registry)}, {"usage_weights", row->usage == GGML_BACKEND_BUFFER_USAGE_WEIGHTS},
++            {"host", bool(row->host)}, {"roc_default", bool(row->roc_default)}, {"cpu_default", bool(row->cpu_default)},
++            {"usage_id", row->usage}, {"cpu_mapped", bool(row->cpu_mapped)}, {"is_view", bool(row->is_view)}, {"range_ok", bool(row->range_ok)}, {"data_present", bool(row->data_present)}, {"root_data_present", bool(row->root_data_present)},
++            {"base_present", bool(row->base_present)}, {"hip", hip}, {"native_ok", ok}});
++        return 1;
++    } catch (...) {
++        state.note_error("tensor visitor failed");
++        return 0;
++    }
++}
++
++struct backend_session {
++    bool initialized = false;
++    void close() {
++        if (initialized) {
++            llama_backend_free();
++            initialized = false;
++        }
++    }
++    ~backend_session() {
++        close();
++    }
++};
++
++static void load_once(driver & state, ggml_backend_dev_t rocm, const fs::path & model_path) {
++    llama_model_params params{};
++    ggml_backend_dev_t devices[] = {rocm, nullptr};
++    params.devices = devices;
++    params.tensor_buft_overrides = nullptr;
++    params.n_gpu_layers = 999;
++    params.split_mode = LLAMA_SPLIT_MODE_NONE;
++    params.load_mode = state.mode == "none" ? LLAMA_LOAD_MODE_NONE :
++        state.mode == "mmap" ? LLAMA_LOAD_MODE_MMAP : LLAMA_LOAD_MODE_AUTO;
++    params.lazy_mode = LLAMA_LAZY_MODE_OFF;
++    params.main_gpu = 0;
++    params.tensor_split = nullptr;
++    params.progress_callback = progress;
++    params.progress_callback_user_data = &state;
++    params.kv_overrides = nullptr;
++    params.vocab_only = false;
++    params.check_tensors = false;
++    params.use_extra_bufts = true;
++    params.no_host = true;
++    params.no_alloc = false;
++    params.load_mtp = false;
++
++    state.emit({{"kind", "model_params"}, {"model", model_path.u8string()}, {"devices", {"ROCm0"}},
++        {"load_mode", state.mode}, {"expected_effective_mode", state.config.at("expected_effective_mode")},
++        {"n_gpu_layers", params.n_gpu_layers}, {"main_gpu", params.main_gpu}, {"split_mode", "none"},
++        {"tensor_split", nullptr}, {"tensor_buft_overrides", nullptr}, {"kv_overrides", nullptr}, {"fit", false},
++        {"lazy_mode", "off"}, {"load_mtp", params.load_mtp}, {"vocab_only", params.vocab_only},
++        {"check_tensors", params.check_tensors}, {"use_extra_bufts", params.use_extra_bufts},
++        {"no_host", params.no_host}, {"no_alloc", params.no_alloc}, {"progress_callback", true}});
++
++    require(state.sample("before_load", u64(state.reference, "device_static_bytes")), "pre-load gate");
++    std::unique_ptr<llama_model, decltype(&llama_model_free)> model(nullptr, llama_model_free);
++    {
++        struct gate_scope {
++            ~gate_scope() { llama_evox2_set_gate_v1(nullptr, nullptr); }
++        } reset_gate;
++        llama_evox2_set_gate_v1(gate, &state);
++        model.reset(llama_model_load_from_file(model_path.u8string().c_str(), params));
++    }
++    require(bool(model), "model load failed or stopped");
++    require(state.sample("after_load_before_visit"), "post-load gate");
++    require(llama_evox2_visit_v1(model.get(), rocm, visit, &state) == 1, "placement enumeration failed");
++    model.reset();
++    state.emit({{"kind", "model_freed"}});
++    require(state.placement_ok && state.model_names.size() == state.reference.at("tensors").size(),
++            "placement rejected by native checks");
++}
++
++int wmain(int argc, wchar_t ** argv) {
++    if (argc != 7) {
++        std::fputs("usage: evox2-model-load-diag <model> <new-jsonl> <config-json> <reference-json> <none|mmap|auto> <lease-prefix>\n", stderr);
++        return 2;
++    }
++    driver state;
++    int result = 1;
++    try {
++        require(fs::path(argv[1]).is_absolute() && fs::path(argv[2]).is_absolute() &&
++                fs::path(argv[3]).is_absolute() && fs::path(argv[4]).is_absolute(), "absolute paths required");
++        const std::wstring prefix(argv[6]);
++        const std::wstring base = L"Local\\Evox2I3Load-";
++        require(prefix.size() == base.size() + 32 && prefix.compare(0, base.size(), base) == 0 &&
++                prefix.find_first_not_of(L"0123456789abcdef", base.size()) == std::wstring::npos, "invalid lease prefix");
++        state.mode = fs::path(argv[5]).u8string();
++        require(state.mode == "auto" || state.mode == "none" || state.mode == "mmap", "invalid load mode");
++        state.log.value = CreateFileW(argv[2], GENERIC_WRITE, FILE_SHARE_READ, nullptr, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, nullptr);
++        require(state.log.value != INVALID_HANDLE_VALUE, "cannot create exclusive diagnostic log");
++        state.config = read_json(argv[3]);
++        state.reference = read_json(argv[4]);
++        require(state.config.at("schema") == 2 && state.reference.at("schema") == 1 &&
++                state.reference.at("tensors").size() == 1239 &&
++                u64(state.reference, "device_static_bytes") == 92951820544ULL, "diagnostic input schema or reference");
++        const auto expected = state.config.at("expected_effective_mode").get<std::string>();
++        require((expected == "none" || expected == "mmap") && (state.mode == "auto" || state.mode == expected),
++                "effective mode approval missing or invalid");
++        state.settings();
++        state.emit({{"kind", "limits"}, {"process", GetCurrentProcessId()}, {"config", state.config}});
++        state.connect(prefix);
++        require(state.lease(), "lease lost before backend registration");
++
++        const char * blocked_env[] = {
++            "GGML_CUDA_ENABLE_UNIFIED_MEMORY", "GGML_CUDA_REGISTER_HOST", "GGML_CUDA_DEVICES", "GGML_CUDA_NO_PINNED",
++            "GGML_BACKEND_PATH", "HIP_VISIBLE_DEVICES", "ROCR_VISIBLE_DEVICES", "CUDA_VISIBLE_DEVICES", "GPU_DEVICE_ORDINAL",
++            "HIP_LAUNCH_BLOCKING", "GGML_CUDA_CUBLAS_COMPUTE_TYPE", "GGML_CUDA_DISABLE_FUSION", "AMD_SERIALIZE_COPY",
++        };
++        for (const char * key : blocked_env) {
++            SetLastError(ERROR_SUCCESS);
++            require(GetEnvironmentVariableA(key, nullptr, 0) == 0 && GetLastError() == ERROR_ENVVAR_NOT_FOUND, key);
++        }
++        require(SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_APPLICATION_DIR | LOAD_LIBRARY_SEARCH_SYSTEM32),
++                "restricted process DLL search");
++        const auto directory = fs::path(module_path(nullptr)).parent_path();
++        const auto cpu_plugin = directory / L"ggml-cpu.dll";
++        const auto hip_plugin = directory / L"ggml-hip.dll";
++        const auto hip_runtime = directory / L"amdhip64_7.dll";
++
++        llama_log_set(native_log, &state);
++        backend_session session;
++        auto * cpu_reg = ggml_backend_load(cpu_plugin.u8string().c_str());
++        require(cpu_reg && ggml_backend_reg_dev_count(cpu_reg) == 1, "CPU backend registration");
++        check_module(cpu_plugin);
++        auto * hip_reg = ggml_backend_load(hip_plugin.u8string().c_str());
++        require(hip_reg && ggml_backend_reg_dev_count(hip_reg) == 1 && ggml_backend_dev_count() == 2 &&
++                ggml_backend_reg_count() == 2, "single ROCm backend registration");
++        auto * rocm = ggml_backend_reg_dev_get(hip_reg, 0);
++        require(std::strcmp(ggml_backend_dev_name(rocm), "ROCm0") == 0 &&
++                std::strcmp(ggml_backend_reg_name(hip_reg), "ROCm") == 0, "unexpected ROCm backend");
++        llama_backend_init();
++        session.initialized = true;
++        state.identify(check_module(hip_runtime), hip_plugin, rocm);
++        for (const auto * name : {L"llama.dll", L"ggml.dll", L"ggml-base.dll", L"ggml-cpu.dll", L"ggml-hip.dll",
++                                  L"amdhip64_7.dll", L"rocblas.dll", L"hipblas.dll"}) {
++            const auto module = check_module(directory / name);
++            state.emit({{"kind", "module"}, {"path", fs::path(module_path(module)).u8string()}});
++        }
++        try {
++            load_once(state, rocm, argv[1]);
++            result = 0;
++        } catch (const std::exception & error) {
++            state.note_error(error.what());
++        } catch (...) {
++            state.note_error("unknown load error");
++        }
++        session.close();
++        state.emit({{"kind", "backend_free"}});
++        if (!state.sample("after_backend_free")) {
++            result = 1;
++        }
++        state.emit({{"kind", "driver_end"}, {"exit_code", result}});
++        require(FlushFileBuffers(state.log.value), "final log flush");
++    } catch (const std::exception & error) {
++        std::fprintf(stderr, "%s\n", error.what());
++        if (state.log.value != INVALID_HANDLE_VALUE && state.log.value) {
++            state.note_error(error.what());
++        }
++        result = 1;
++    } catch (...) {
++        std::fputs("unknown diagnostic error\n", stderr);
++        result = 1;
++    }
++    llama_log_set(nullptr, nullptr);
++    return result;
++}
