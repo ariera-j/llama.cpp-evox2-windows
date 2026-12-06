@@ -4,7 +4,7 @@
 
 2026-09-16の実機計測で使用した推論ソースを保存する基準版です。初期登録では新しい推論最適化を追加していません。
 
-元forkのコミットは `5e085d123eead2e89b5c19f824fccb05727da6a2`。r1パッチ（`backport-r1/qwen38-upstream-r1.patch`、`main` 未収録・r1 履歴参照）を適用済みです。13件のupstream PRから必要部分を取り込んでおり、upstream全体の最新版への更新ではありません。[manifest](backport-r1/manifest.json)と[採用範囲](backport-r1/UPSTREAM-AUDIT-ja.md)を参照してください。
+元forkのコミットは `5e085d123eead2e89b5c19f824fccb05727da6a2`。r1パッチ（`backport-r1/qwen38-upstream-r1.patch`、`main` 未収録・パッチ実体未取得。記録済み SHA-256 `d7a28899d5e556f70041392dbf0439303df11d61a430fb6b13d7ff34687417b0` および取り込み 13 PR の根拠は [manifest](backport-r1/manifest.json) を参照）を適用済みです。13件のupstream PRから必要部分を取り込んでおり、upstream全体の最新版への更新ではありません。[採用範囲](backport-r1/UPSTREAM-AUDIT-ja.md)も参照してください。
 
 ## 確認済みの条件
 

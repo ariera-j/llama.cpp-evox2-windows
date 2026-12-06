@@ -21,10 +21,10 @@ ROCm b12013 with identical MH-Hard 110k input: old IQ3 PP ub512=296.48 vs ub1024
 
 ## Files
 
-- `ggml/src/ggml-cuda/mmq.cu`（実験ブランチ `investigation/r6-rocm-pp64k-iq3-iq4-mmq-trace-20261110` 保存、`main` 版とは異なる可能性あり・アーカイブ側未確認）
-- `tools/evox2/benchmark/prepare-code-64k-cli-prompt.py`（実験ブランチ保存、`main` 未収録）
-- `tools/evox2/benchmark/configs/qwen38-r6-rocm-pp64k-iq3-iq4-mmq-cli-20261110.psd1`（実験ブランチ保存、`main` 未収録）
-- `tools/evox2/tests/test_rocm_mmq_host_trace.py`（実験ブランチ保存、`main` 未収録）
+- [MMQ source](https://github.com/ariera-j/llama.cpp-evox2-windows/blob/ba1ccc53a3182fdb92e811334bcc0baf51286906/ggml/src/ggml-cuda/mmq.cu)（固定 SHA `ba1ccc53` / `main` 未収録）
+- [64k prefix preparer](https://github.com/ariera-j/llama.cpp-evox2-windows/blob/ba1ccc53a3182fdb92e811334bcc0baf51286906/tools/evox2/benchmark/prepare-code-64k-cli-prompt.py)（固定 SHA `ba1ccc53` / `main` 未収録）
+- [CLI plan](https://github.com/ariera-j/llama.cpp-evox2-windows/blob/ba1ccc53a3182fdb92e811334bcc0baf51286906/tools/evox2/benchmark/configs/qwen38-r6-rocm-pp64k-iq3-iq4-mmq-cli-20261110.psd1)（固定 SHA `ba1ccc53` / `main` 未収録）
+- [Static contract tests](https://github.com/ariera-j/llama.cpp-evox2-windows/blob/ba1ccc53a3182fdb92e811334bcc0baf51286906/tools/evox2/tests/test_rocm_mmq_host_trace.py)（固定 SHA `ba1ccc53` / `main` 未収録）
 - [Older MMQ source audit](R6-ROCM-MMQ-SOURCE-AUDIT-2026-11-07.md)
 
 ## 1. Isolated Windows build
@@ -161,7 +161,7 @@ Full measurements and provenance are archived in [experiment run report](https:/
 
 **Motivation:** IQ3 ub512 HIP RGP captures using the previous selective rgp-anchor mode at start dispatch indices 386000, 390000, and 394000, count512, each showed ordinary FA kernels but no evox2_hip_anchor_fa_layer19/23 symbol. The ZIP from the start=390000 run had host FA launch records for KV49152/layer19 and layer23, confirming the run's flag selection; those records do not prove the same GPU dispatches appeared inside the limited capture. Rather than guessing more starts, the same branch now contains a **default-OFF all-FA survey**.
 
-- Portable helper: `ggml/src/ggml-cuda/evox2-hip-fa-survey.cuh`（実験ブランチ保存、`main` 未収録）
+- Portable helper: [evox2-hip-fa-survey.cuh](https://github.com/ariera-j/llama.cpp-evox2-windows/blob/832f0c5e71ac6f08130d4190d4df75e3d960d265/ggml/src/ggml-cuda/evox2-hip-fa-survey.cuh)（固定 SHA `832f0c5e` / `main` 未収録）
 - Standalone build/run/portability guide: [R6-HIP-FA-RGP-SURVEY-PORTING-2026-11-11.md](R6-HIP-FA-RGP-SURVEY-PORTING-2026-11-11.md)
 - Environment: GGML_HIP_RGP_FA_SURVEY=1. Other anchor and host-trace flags remain 0 in the new **rgp-survey** matrix variant.
 - GPU kernel symbols: evox2_hip_fa_survey_kv_band<N>, where N=floor(KV/4096) for 0..64 (up to 256k). The kernel's X workgroup count=129+layer for layer0..126; 128 indicates an unrecognized layer. For KV49152, band12; for layer19, 148 workgroups; for layer23, 152 workgroups.

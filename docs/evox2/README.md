@@ -166,7 +166,7 @@ runtime/build facts rather than trusting lookup-key labels.
 - [CURRENT-REFRESH.json](CURRENT-REFRESH.json): frozen historical r6 bootstrap snapshot (`2026-10-25`)
 - [INTEGRATION-POLICY.md](INTEGRATION-POLICY.md): optional upstream intake, selective porting and integrated-snapshot policy
 - [INTEGRATED-RELEASES.md](INTEGRATED-RELEASES.md): integrated snapshot and release index (`evox2-integrated-2026-10-29` published; `b12651` active product branch unreleased)
-- [AI-AGENT-EVALUATION-20261127.md](AI-AGENT-EVALUATION-20261127.md): AI agent evaluation and failure/approval records (through HIP-4C-4-R2)
+- [AI-AGENT-EVALUATION-20261127.md](AI-AGENT-EVALUATION-20261127.md): AI agent evaluation and failure/approval records (through HIP-4C-4-R2 and DOC-AUDIT-1..5B)
 - [EVOX2-UNEXPECTED-WINDOWS-RESTART-INCIDENT-LOG.md](EVOX2-UNEXPECTED-WINDOWS-RESTART-INCIDENT-LOG.md): ongoing unexpected Windows restart & manual-recovery hard-freeze ledger
 - [INCIDENT-20261126-M005.md](automation/INCIDENT-20261126-M005.md): 2026-11-26 M005 hard-freeze incident report
 - [ADRENALIN-UPDATE-COMPARISON-20261126.md](automation/ADRENALIN-UPDATE-COMPARISON-20261126.md): Adrenalin 26.8.1 -> 26.11.2 update comparison

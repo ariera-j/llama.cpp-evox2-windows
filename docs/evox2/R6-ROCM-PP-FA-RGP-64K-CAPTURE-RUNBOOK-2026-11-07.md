@@ -2,8 +2,8 @@
 
 **作成済み、未実行。コード変更・ビルド・GPU計測はしていない。** 前回Vulkanの同条件調査の次段。最初はROCmコード1回だけでHIP RGP kernelを確認し、文学はその後にする。
 
-- Plan: `tools/evox2/benchmark/configs/qwen38-r6-rocm-pp-fa-rgp-64k-realprompt-20261107.psd1`（実験ブランチ保存、`main` 未収録）
-- RDP values: `tools/evox2/benchmark/configs/qwen38-r6-rocm-pp-fa-rgp-64k-rdp-settings-20261107.json`（実験ブランチ保存、`main` 未収録）
+- Plan: [qwen38-r6-rocm-pp-fa-rgp-64k-realprompt-20261107.psd1](https://github.com/ariera-j/llama.cpp-evox2-windows/blob/ee8610f1f5d3dfd733fc440f2418b3f79882f61b/tools/evox2/benchmark/configs/qwen38-r6-rocm-pp-fa-rgp-64k-realprompt-20261107.psd1)（固定 SHA `ee8610f1` / `main` 未収録）
+- RDP values: [qwen38-r6-rocm-pp-fa-rgp-64k-rdp-settings-20261107.json](https://github.com/ariera-j/llama.cpp-evox2-windows/blob/ee8610f1f5d3dfd733fc440f2418b3f79882f61b/tools/evox2/benchmark/configs/qwen38-r6-rocm-pp-fa-rgp-64k-rdp-settings-20261107.json)（固定 SHA `ee8610f1` / `main` 未収録）
 - Background: [r6 ROCm PP investigation plan](R6-ROCM-PP-FA-INPUT-DEPENDENCE-PLAN-2026-11-07.md), [Vulkan final report](https://github.com/ariera-j/evox2-llm-experiments/blob/main/benchmarks/pp-input-dependence-64k-20261104/runs/2026-11-07-vulkan-pp-input-dependence-consolidated-ja.md)
 
 ## 重要：ユーザーが持っている3系統のROCmビルド
@@ -201,6 +201,6 @@ The main ongoing technical outcome is a plausible source-backed explanation for 
 Previous "optional next step" is now **implemented, not yet compiled or run**:
 - Branch: `investigation/r6-rocm-pp-fa-trace-20261107` (the current investigation branch; b11908/b12013/b12038 preserved)
 - Source `ggml/src/ggml-cuda/fattn.cu`, HIP-only `GGML_HIP_FA_TRACE=1`, optional KV49152/layer filter. Logs host FA `fa_id / KV / N / Qcur layer / mma|tile|vec / suffix_scan_candidate / host_us`. **Host id is not GPU RGP Event ID.**
-- [Gate/runbook](R6-ROCM-PP-FA-HOST-TRACE-GATE-2026-11-07.md), `tools/evox2/benchmark/configs/qwen38-r6-rocm-hip-fa-host-trace-64k-20261107.psd1`（実験ブランチ保存、`main` 未収録）, `tools/evox2/benchmark/Compare-HipFaTrace.ps1`（実験ブランチ保存、`main` 未収録）.
+- [Gate/runbook](R6-ROCM-PP-FA-HOST-TRACE-GATE-2026-11-07.md), [dedicated 64k benchmark plan](https://github.com/ariera-j/llama.cpp-evox2-windows/blob/ee8610f1f5d3dfd733fc440f2418b3f79882f61b/tools/evox2/benchmark/configs/qwen38-r6-rocm-hip-fa-host-trace-64k-20261107.psd1)（固定 SHA `ee8610f1` / `main` 未収録）, [log-pairing helper](https://github.com/ariera-j/llama.cpp-evox2-windows/blob/ee8610f1f5d3dfd733fc440f2418b3f79882f61b/tools/evox2/benchmark/Compare-HipFaTrace.ps1)（固定 SHA `ee8610f1` / `main` 未収録）.
 - Host metadata first; a future independent correlation Gate or targeted HIP GPU-event diagnostic may still be needed to prove RGP Event423 == KV49152/Qcur19. Do not mislabel this host trace as a GPU event correlation.
 - Secondary question: code has ~3.06s slower full RGP-on PP despite a ~0.447ms faster sampled HIP FA MAIN. **No hotspot attribution yet**; ask for existing RGP code/lit **Overview → Most expensive events** screenshots before deciding whether MoE, GET_ROWS, Indexer, GDN or other FA regions dominate.

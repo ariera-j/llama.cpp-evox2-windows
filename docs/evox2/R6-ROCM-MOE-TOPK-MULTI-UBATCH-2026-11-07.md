@@ -25,7 +25,7 @@
 
 ## 新しい計測プラン
 
-`tools/evox2/benchmark/configs/qwen38-r6-rocm-moe-topk-multi-ubatch-20261107.psd1`（実験ブランチ保存、`main` 未収録）
+[config](https://github.com/ariera-j/llama.cpp-evox2-windows/blob/1142fc2f87ad492497d62a9f56ab762155f4b995/tools/evox2/benchmark/configs/qwen38-r6-rocm-moe-topk-multi-ubatch-20261107.psd1)（固定 SHA `1142fc2f` / `main` 未収録）
 
 - job `rocm-moe-topk-code-samples`: `moe-topk-code-u15`, `moe-topk-code-u31`
 - job `rocm-moe-topk-literature-samples`: `moe-topk-literature-u15`, `moe-topk-literature-u31`
