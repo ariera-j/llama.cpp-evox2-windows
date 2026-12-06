@@ -2,9 +2,9 @@
 
 ## 1. レビュー対象
 
-- [run_hip3d_suite.py](file:///home/antigravity/workspaces/evox2-controller/review/hip3d/run_hip3d_suite.py)
-- [test_run_hip3d_suite.py](file:///home/antigravity/workspaces/evox2-controller/review/hip3d/test_run_hip3d_suite.py)
-- [README.md](file:///home/antigravity/workspaces/evox2-controller/review/hip3d/README.md)
+- [run_hip3d_suite.py](run_hip3d_suite.py)
+- [test_run_hip3d_suite.py](test_run_hip3d_suite.py)
+- [README.md](README.md)
 
 ## 2. HIP-3D-1A 修正点の確認
 

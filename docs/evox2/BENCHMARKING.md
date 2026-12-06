@@ -75,8 +75,7 @@ Reference only:
 
 See [R3-BASELINE.md](R3-BASELINE.md) for the historical context. The r4 plan uses
 the original joined model, not the PLE16-converted model; record this layout
-condition when comparing against r3 COMMON-004/005. All r4 results remain
-pending in [BASELINE.md](BASELINE.md).
+condition when comparing against r3 COMMON-004/005. *(Historical r4 note: at that time r4 results were pending; see [BASELINE.md](BASELINE.md) for current `r6` and `b12651` records.)*
 
 
 ## Historical P-MODE and ADLX calibration

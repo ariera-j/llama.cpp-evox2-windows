@@ -18,7 +18,7 @@ pinned upstream: de7fa0a3c6a2e1b4cd9f22eb8d6bf5b12dbdb63b
 branch: r5/upstream-refresh-20261009
 ```
 
-The procedure is carried from the previously used r4 tooling and r3 toolchain. r5 Windows build/runtime validation remains pending; see [R5-REFRESH-2026-10-09.md](R5-REFRESH-2026-10-09.md).
+The procedure below is carried as a **historical r5 reference** from the previously used r4 tooling and r3 toolchain (r5 Windows build/runtime validation was pending at that 2026-10-09 snapshot; see [R5-REFRESH-2026-10-09.md](R5-REFRESH-2026-10-09.md)). For current `b12651` builds, use [automation/RUNBOOK.md](automation/RUNBOOK.md#b12651-の再現コマンド).
 
 ## Previously tested toolchain (r3)
 
@@ -88,7 +88,7 @@ cmake -S . -B .\build-vulkan-clean -G "Ninja Multi-Config" `
   -DGGML_VULKAN=ON `
   -DGGML_NATIVE=OFF `
   -DGGML_BACKEND_DL=ON `
-  -DGGML_CPU_ALL_VARIANTS=ON `
+  -DGGML_CPU_ALL_VARIANTS=OFF `
   -DGGML_OPENMP=ON `
   -DGGML_OPENMP_FETCH=ON `
   -DLLAMA_BUILD_BORINGSSL=ON `
@@ -97,8 +97,11 @@ cmake -S . -B .\build-vulkan-clean -G "Ninja Multi-Config" `
   -DLLAMA_BUILD_TOOLS=ON `
   -DLLAMA_BUILD_SERVER=ON `
   -DLLAMA_BUILD_UI=OFF `
+  -DLLAMA_USE_PREBUILT_UI=OFF `
   -DGGML_RPC=ON
 ```
+
+> **b12651 note:** Current b12651 Vulkan builds use `-DGGML_CPU_ALL_VARIANTS=OFF` (to avoid ~7.5h Sapphire Rapids AMX compile), both `-DLLAMA_BUILD_UI=OFF` and `-DLLAMA_USE_PREBUILT_UI=OFF`, and VS2026 Clang `22.1.3` via [the standard Codex runbook](automation/RUNBOOK.md#b12651-の再現コマンド).
 
 If dependency caches are used, keep them outside the source tree or in explicitly ignored build/cache directories.
 
@@ -130,9 +133,9 @@ Confirm that the Radeon 8060S appears as the Vulkan device and that the build id
 
 ## Backend and model-load checks
 
-```powershell
-& "$Bin\test-backend-ops.exe" test -b Vulkan0 -o FLASH_ATTN_EXT
+> **Safety policy (prohibited automatic/broad backend-op sweeps):** Under [AGENT-RULES.md](automation/AGENT-RULES.md) and [KNOWN-ISSUES.md](automation/KNOWN-ISSUES.md), automatic `test-backend-ops.exe` execution, `-RunBackendTest`, and broad `FLASH_ATTN_EXT` sweeps are **prohibited** on Windows/gfx1151. Do not run unfiltered `test-backend-ops.exe` commands; bounded, operator-only numerical GPU tests require explicit prior approval and strict op/type/shape filters.
 
+```powershell
 .\tools\evox2\benchmark\Measure-LlamaCli.ps1 `
   -BuildKey CleanVulkan -ModelKey UnslothOriginal `
   -Context 65536 -FlashAttn auto -AllocationOnly -ResourceMonitor
@@ -146,7 +149,7 @@ it verifies allocation and real execution rather than long-context throughput.
 
 Use the workload defined in [BENCHMARKING.md](BENCHMARKING.md) and compare against [BASELINE.md](BASELINE.md).
 
-The current-refresh results are pending. The historical clean r3 b11247 Vulkan baseline is:
+*(Historical 2026-10-09 r5 snapshot)*: r5 clean-refresh results were pending at that time (see [BASELINE.md](BASELINE.md) for current `b12651` and `r6` records). The historical clean r3 b11247 Vulkan baseline is:
 
 ```text
 PP: 265.10 tok/s

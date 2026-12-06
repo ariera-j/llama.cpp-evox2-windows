@@ -1,17 +1,21 @@
-# Evo-X2 upstream-refresh overview
+# Evo-X2 documentation index
 
-> **HIP-4C-5 累積検証・BACKLOG 記録（2026-12-06）:**
-> ROCmFP4 FAST PLE16 TG 直接 dot 検証（`32k TG 2.099x` / `64k TG 2.000x`, 既定 OFF 採用候補）は [ROCMFP4-FAST-PLE16-HIP-TG-DIRECT-DOT-VALIDATION-20261206.md](ROCMFP4-FAST-PLE16-HIP-TG-DIRECT-DOT-VALIDATION-20261206.md)、計測・監視改善 BACKLOG は [BENCHMARK-AND-MONITORING-BACKLOG-20261206.md](BENCHMARK-AND-MONITORING-BACKLOG-20261206.md)、次工程 PP 調査・全体文書棚卸し引き継ぎは [ROCMFP4-FAST-PLE16-HIP-PERFORMANCE-NEXT-20261206.md](ROCMFP4-FAST-PLE16-HIP-PERFORMANCE-NEXT-20261206.md)、実験ソース・パッチ・ツールは [tools/evox2/experiments/hip-4/README.md](../../tools/evox2/experiments/hip-4/README.md) を参照。
+> **現行ステータス入口（2026-12-06）:** 4 軸別の最新状態・製品/実験分離・最小読解セットは **[STATUS.md](STATUS.md)** を参照。
 
-> **共通文書と確定記録（2026-11-25）**
-> 作業前は [AGENT-RULES.md](automation/AGENT-RULES.md)、[実機のビルド環境](automation/EVOX2-ENVIRONMENT.md)、[RUNBOOK.md](automation/RUNBOOK.md)、[既知の問題](automation/KNOWN-ISSUES.md) を参照する。
-> b12651 ベースライン、COMMON-001、ROCmFP4 FAST Vulkan、PR #30904 移植前調査、IQ2_S MatVec 実験の確定記録は [基準計測・検証記録の索引](BASELINE.md) を参照する。移植前調査と IQ2_S 実験の実装・採否は各記録を参照する。
+> **HIP-4C-4-R2 累積検証 / HIP-4C-5 保存（2026-12-06）:**
+> ROCmFP4 FAST PLE16 TG 直接 dot（`GGML_HIP_FAST_TG_DIRECT_DOT=1`、**既定 OFF・製品未統合**）は、32k/64k OFF/ON の全 4 条件で推論・終了後回復を確認し、公式判定は 2 件 PASS（`32k-on` `2.099x`, `64k-off`）・2 件 HOLD（`32k-off` SPP, `64k-on` `2.000x` + Defender 更新による性能外乱の可能性）。全 48 層証明・128k/256k・長文品質/MH 回帰・PP 高速化は未検証/未着手。`HIP-4C-5` は成果保存および BACKLOG 整理工程。詳細は [ROCMFP4-FAST-PLE16-HIP-TG-DIRECT-DOT-VALIDATION-20261206.md](ROCMFP4-FAST-PLE16-HIP-TG-DIRECT-DOT-VALIDATION-20261206.md)、[BENCHMARK-AND-MONITORING-BACKLOG-20261206.md](BENCHMARK-AND-MONITORING-BACKLOG-20261206.md)、[ROCMFP4-FAST-PLE16-HIP-PERFORMANCE-NEXT-20261206.md](ROCMFP4-FAST-PLE16-HIP-PERFORMANCE-NEXT-20261206.md)、[tools/evox2/experiments/hip-4/README.md](../../tools/evox2/experiments/hip-4/README.md) を参照。
+
+> **共通文書と安全制約（P0）:**
+> 作業前は [STATUS.md](STATUS.md)、[AGENT-RULES.md](automation/AGENT-RULES.md)、[実機のビルド環境](automation/EVOX2-ENVIRONMENT.md)、[RUNBOOK.md](automation/RUNBOOK.md)、[既知の問題](automation/KNOWN-ISSUES.md) を参照する。自動 backend-op 実行・`-RunBackendTest` は禁止。また、旧 IQ3（`UnslothOriginal`）`UMA96GB / --load-mode none` の無人再計測は禁止（`B1-2E-E` で空き RAM `4.36 MiB`・`<4 GiB` 79 サンプル発生、4 GiB 自動強制停止は `BL-MEM-01` として未実装）。
+> b12651 ベースライン、COMMON-001、ROCmFP4 FAST Vulkan、PR #30904 移植前調査、IQ2_S MatVec 実験の確定記録は [基準計測・検証記録の索引](BASELINE.md) を参照する。
 
 > **文書ファイル名の整理（2026-11-24）:** バージョン固有の実験・計測・調査は `R2-` ～ `R6-` / `V1-` を先頭に付ける。旧ファイル名との対応、履歴ブランチとの比較方法は [DOCUMENT-NAMING.md](DOCUMENT-NAMING.md) を参照。汎用ビルド手順・運用ルール・横断ログは従来の名前を維持する。ベースラインの横断入口は [BASELINE.md](BASELINE.md)。
 
-> **2026-11-23 の作業状況:** [文書・ブランチ差分の統合状況と作業ステータス](DOCUMENTATION-RECONCILIATION-2026-11-23.md)を優先して読む。r6のS8/S9・COMMON-005・PP調査、MH-Hard、Strata、Gemma4 TG/PP調査はその後進展済み。当時は Codex/EVO-X2 推論接続テスト中で、その後にブランチ整理と高速化候補の個別検証を予定していた。**下の2026-10-25「Current execution order」等は歴史的チェックポイントであり、11/23現在のToDoではない。**
+## Historical checkpoints (r5 / r6)
 
-> **Current r6 execution order — 2026-10-25 (supersedes the historical r5/V1 'next' notice):** r6 is bootstrapped on locked upstream b11870. Follow [the fixed r6 patch and measurement-gate plan](R6-INTEGRATION-EXECUTION-PLAN-2026-10-25.md): clean Vulkan/ROCm → COMMON-001 → ROCmFPx Vulkan → MTP compatibility → VULKAN-002 → DENSE → NOOP → Stage-B → flatten → final Qwen/Gemma checks. IQ3 original is measured only around PLE16 migration; IQ3 split PLE16 and, after support, ROCmFP4 are primary benchmarks. IQ4/huihui/Gemma4 are deferred until the integrated candidate, except a necessary clean-build compatibility probe. r5 research documents remain historical evidence; no new optimization experiments enter this first r6 integration.
+> **2026-11-23 の作業状況（歴史的チェックポイント）:** [文書・ブランチ差分の統合状況と作業ステータス](DOCUMENTATION-RECONCILIATION-2026-11-23.md)を参照。**下の 2026-10-25 以前のブロックは歴史的チェックポイントであり、現行の作業順ではない。**
+
+> **[HISTORICAL 2026-10-25] r6 execution order (supersedes the historical r5/V1 'next' notice):** r6 is bootstrapped on locked upstream b11870. Follow [the fixed r6 patch and measurement-gate plan](R6-INTEGRATION-EXECUTION-PLAN-2026-10-25.md): clean Vulkan/ROCm → COMMON-001 → ROCmFPx Vulkan → MTP compatibility → VULKAN-002 → DENSE → NOOP → Stage-B → flatten → final Qwen/Gemma checks. IQ3 original is measured only around PLE16 migration; IQ3 split PLE16 and, after support, ROCmFP4 are primary benchmarks. IQ4/huihui/Gemma4 are deferred until the integrated candidate, except a necessary clean-build compatibility probe. r5 research documents remain historical evidence; no new optimization experiments enter this first r6 integration.
 
 > **r6 S4 complete / S5 in progress (2026-10-26):** [S4 Vulkan QSA grouped-union audit and full Windows results](R6-QSA-UNION-S4-IMPLEMENTATION-2026-10-25.md) are **12/12 PASS**, with approximately **+6% PP at 64k and +22% at 128k** across IQ3 PLE16 and ROCmFP4 FAST PLE16, and minimal TG change. Keep union **opt-in/default OFF** until S7. Next: [S5 MTP-DENSE-001 upstream audit, isolated implementation and Windows acceptance plan](R6-MTP-DENSE-S5-IMPLEMENTATION-2026-10-26.md). S5 is not yet Windows-validated, and NOOP/Stage-B/flatten are not included.
 
@@ -49,21 +53,21 @@ Find research results here:
 
 **Repeatable documentation sync:** finish the experiment report with the branch name, actual *compiled* commit/build/binary fingerprint, conditions and raw log ZIP checksums; at a test milestone, copy the **finalized documentation files only** onto this docs home. Merge **content** of PATCHES/ROADMAP/README rather than replacing canonical indices blindly. **Do not merge/cherry-pick a source experiment into stable simply to sync docs**, and do not overwrite stable-specific investigation logs or upstream pins. Keep original raw ZIPs external to Git, linked by file name/sha. Time-stamped historical “NEXT” messages are snapshots, not current instructions. Choose the next stable docs home explicitly at a future refresh instead of implicitly scattering new reports.
 
-## Current refresh
+## Historical r5/r6 refresh note (see STATUS.md for current state)
 
 r5 began as a clean upstream-first refresh pinned at `de7fa0a3c6a2e1b4cd9f22eb8d6bf5b12dbdb63b`. Documentation/tooling were imported from r4 `bddf73442c24545879c9acadc078ba5b2c3cb7d8`. Since the clean baseline, r5 has selectively added COMMON-001, real-prompt llama-bench and opt-in Vulkan QSA grouped union/statistics. **Windows Vulkan/ROCm builds, model-loading and the 64k/128k corpus PP comparison were validated by 2026-10-10**; read the dated r5 reports for exact builds and gates.
 
-The durable current identity is [CURRENT-REFRESH.json](CURRENT-REFRESH.json). Start with [R5-REFRESH-2026-10-09.md](R5-REFRESH-2026-10-09.md) and follow [UPSTREAM-REFRESH.md](UPSTREAM-REFRESH.md) for the next refresh cycle.
+[CURRENT-REFRESH.json](CURRENT-REFRESH.json) is preserved as a frozen historical snapshot from the r6 bootstrap (`2026-10-25`); see **[STATUS.md](STATUS.md)** for the current project state. Historical r5/r6 bootstrap context: [R5-REFRESH-2026-10-09.md](R5-REFRESH-2026-10-09.md) and [UPSTREAM-REFRESH.md](UPSTREAM-REFRESH.md).
 
 The validated r3 comparison branch and the [r4 checkpoint](R4-CHECKPOINT-2026-10-09.md) remain available. Their implemented patches and results do not describe the initial r5 source.
 
 Use the same source revision for Vulkan and ROCm. Re-port only downstream changes justified by the clean baseline and the roadmap.
 
-### Research lane and planned integrated lane (2026-10-11)
+### Research lane and integrated lane (historical 2026-10-11 policy vs 2026-10-29 publication)
 
-This is a hobby research project: pinned research branches are allowed to run until a hypothesis is closed even if upstream refreshes weekly. On each research branch, COMMON-001 is restored to compare PLE16 models; additional downstream patches are applied only when relevant to that particular investigation. A separate future integration session will evaluate the recorded beneficial candidates on a selected newer upstream, approximately every 4–6 weeks if convenient or at a natural stopping point.
+This is a hobby research project: pinned research branches are allowed to run until a hypothesis is closed even if upstream refreshes weekly. On each research branch, COMMON-001 is restored to compare PLE16 models; additional downstream patches are applied only when relevant to that particular investigation.
 
-**No integrated snapshot has been created yet.** The first is planned for a future checkpoint; do not treat r5 or a current measurement as an all-patches integrated build. The proposed integrated branch/tag convention and acceptance procedure are in [INTEGRATION-POLICY.md](INTEGRATION-POLICY.md); pending and accepted snapshots are tracked in [INTEGRATED-RELEASES.md](INTEGRATED-RELEASES.md). The [PATCHES.md cross-branch matrix](PATCHES.md) distinguishes implemented, validated, upstream-covered, and merely proposed candidates.
+The first public r6 source tag (`evox2-integrated-2026-10-29`) and Vulkan preview ZIP were published on `2026-10-29`, and the separate `b12651` product branch (`a650d641...`) is active for internal validation; see [STATUS.md](STATUS.md), [INTEGRATION-POLICY.md](INTEGRATION-POLICY.md), [INTEGRATED-RELEASES.md](INTEGRATED-RELEASES.md), and [PATCHES.md](PATCHES.md).
 
 ## Target machine
 
@@ -83,22 +87,26 @@ The manual `96GB` label used in benchmark files describes the configured test co
 
 ## Current toolchains
 
-### Vulkan
+Authoritative machine and toolchain records are maintained in **[automation/EVOX2-ENVIRONMENT.md](automation/EVOX2-ENVIRONMENT.md)**. Current `b12651` verified configuration (historical r3/r5 builds used LLVM/Clang `20.1.8`, CMake `4.3.1`, Ninja `1.13.2`, Adrenalin `26.8.1`):
+
+### Vulkan (b12651)
 
 ```text
-LLVM/Clang 20.1.8
+VS2022 x64 Native Tools host (MSVC 14.44.35207) + VS2026 LLVM/Clang 22.1.3
+LLVM OpenMP 22.1.8
 Vulkan SDK 1.4.357.0
-CMake 4.3.1
-Ninja 1.13.2
+CMake 3.31.6-msvc6
+Ninja 1.12.1
+Adrenalin 26.11.2 (Display Driver 32.0.32029.2010)
 ```
 
-### ROCm
+### ROCm (b12651)
 
 ```text
 ROCm 10.0.0 / TheRock
-ROCm compiler: Clang 23.0.0
-Visual Studio 2022 Build Tools
-MSVC 14.44.35207
+ROCm compiler: AMD Clang 23.0.0git
+Visual Studio 2022 Build Tools (MSVC 14.44.35207)
+CMake 3.31.6-msvc6 / Ninja 1.12.1
 GPU target: gfx1151
 ```
 
@@ -154,9 +162,17 @@ runtime/build facts rather than trusting lookup-key labels.
 
 ## Documentation map
 
-- [CURRENT-REFRESH.json](CURRENT-REFRESH.json): current research branch and pinned source identities
-- [INTEGRATION-POLICY.md](INTEGRATION-POLICY.md): optional upstream intake, selective porting and future integrated-snapshot gates
-- [INTEGRATED-RELEASES.md](INTEGRATED-RELEASES.md): integrated snapshot index (first release not yet created)
+- [STATUS.md](STATUS.md): single current-status entry point and four-axis separation
+- [CURRENT-REFRESH.json](CURRENT-REFRESH.json): frozen historical r6 bootstrap snapshot (`2026-10-25`)
+- [INTEGRATION-POLICY.md](INTEGRATION-POLICY.md): optional upstream intake, selective porting and integrated-snapshot policy
+- [INTEGRATED-RELEASES.md](INTEGRATED-RELEASES.md): integrated snapshot and release index (`evox2-integrated-2026-10-29` published; `b12651` active product branch unreleased)
+- [AI-AGENT-EVALUATION-20261127.md](AI-AGENT-EVALUATION-20261127.md): AI agent evaluation and failure/approval records (through HIP-4C-4-R2)
+- [EVOX2-UNEXPECTED-WINDOWS-RESTART-INCIDENT-LOG.md](EVOX2-UNEXPECTED-WINDOWS-RESTART-INCIDENT-LOG.md): ongoing unexpected Windows restart & manual-recovery hard-freeze ledger
+- [INCIDENT-20261126-M005.md](automation/INCIDENT-20261126-M005.md): 2026-11-26 M005 hard-freeze incident report
+- [ADRENALIN-UPDATE-COMPARISON-20261126.md](automation/ADRENALIN-UPDATE-COMPARISON-20261126.md): Adrenalin 26.8.1 -> 26.11.2 update comparison
+- [PMODE-PROBE.md](automation/PMODE-PROBE.md): protected P-MODE read-only probe operation
+- [UPSTREAM-OPTIMIZATION-REVIEW-2026-11-26.md](UPSTREAM-OPTIMIZATION-REVIEW-2026-11-26.md) · [B12651-ANTIGRAVITY-OPTIMIZATION-REVIEW-20261127.md](B12651-ANTIGRAVITY-OPTIMIZATION-REVIEW-20261127.md): b12651 upstream optimization reviews
+- [DIAGNOSTIC-CODE-INVENTORY-2026-11-24.md](DIAGNOSTIC-CODE-INVENTORY-2026-11-24.md) · [BRANCH-ARCHIVE-INVENTORY-2026-11-23.md](BRANCH-ARCHIVE-INVENTORY-2026-11-23.md): diagnostic code and branch archive inventories
 - [R5-REFRESH-2026-10-09.md](R5-REFRESH-2026-10-09.md): r5 bootstrap and pending validation gates
 - [UPSTREAM-REFRESH.md](UPSTREAM-REFRESH.md): reusable branch/import/verification procedure
 - [R4-CHECKPOINT-2026-10-09.md](R4-CHECKPOINT-2026-10-09.md): current r4 implementation state, open gates, investigation heads and r5 validation decision
@@ -178,7 +194,8 @@ runtime/build facts rather than trusting lookup-key labels.
 - [R5-ADLX-PMODE-VALIDATION-2026-10-15.md](R5-ADLX-PMODE-VALIDATION-2026-10-15.md): ADLX benchmark integration/overhead, display/power-state validation and Evo-X2 P-MODE performance + WMI/event mapping
 - [PATCHES.md](PATCHES.md): downstream patch registry and status
 - [R5-MTP-PP-INVESTIGATION-PLAN-2026-10-13.md](R5-MTP-PP-INVESTIGATION-PLAN-2026-10-13.md): MTP ON prompt-wall slowdown breakdown plan and historical r2 QSA re-evaluation
-- [R5-MTP-PP-TRACE-VULKAN-64K-2026-10-13.md](R5-MTP-PP-TRACE-VULKAN-64K-2026-10-13.md): verified b11569 Windows short/64k MTP PP phase diagnostic, draft depth trend and resource I/O caveat\n- [R5-MTP-PP-TRACE-IMPLEMENTATION-2026-10-13.md](R5-MTP-PP-TRACE-IMPLEMENTATION-2026-10-13.md): isolated phase-tracing implementation, source/measurement boundaries and Windows validation gates; experimental source remains outside stable inference code.
+- [R5-MTP-PP-TRACE-VULKAN-64K-2026-10-13.md](R5-MTP-PP-TRACE-VULKAN-64K-2026-10-13.md): verified b11569 Windows short/64k MTP PP phase diagnostic, draft depth trend and resource I/O caveat
+- [R5-MTP-PP-TRACE-IMPLEMENTATION-2026-10-13.md](R5-MTP-PP-TRACE-IMPLEMENTATION-2026-10-13.md): isolated phase-tracing implementation, source/measurement boundaries and Windows validation gates; experimental source remains outside stable inference code.
 - [R5-MTP-PP-TRACE-VULKAN-128K-2026-10-13.md](R5-MTP-PP-TRACE-VULKAN-128K-2026-10-13.md): same-binary b11569 128k Vulkan OFF/ON trace, stage/NextN wait depth trends and GPU-attribution boundary
 - [R5-MTP-PP-VULKAN-SOURCE-RGP-PLAN-2026-10-13.md](R5-MTP-PP-VULKAN-SOURCE-RGP-PLAN-2026-10-13.md): pinned r5 target NextN final-layer crop, draft dense FA, Vulkan pinned-host readback/fallback, and bounded RGP evidence gate
 - [2026-10-14 Draft K/V-only follow-up](R5-MTP-PP-VULKAN-OPTIMIZATION-SOURCE-REVIEW-2026-10-14.md#continuation-checkpoint--2026-10-14-outputfalse-is-not-a-kv-only-execution-mode): confirms zero Draft catch-up output flags do not suppress full-row FA/FFN; records implementation/correctness gates and keeps RGP evidence provenance.
@@ -189,6 +206,12 @@ runtime/build facts rather than trusting lookup-key labels.
 
 ### ROCmFP4 / ROCmFPX HIP records
 
+- [ROCM-002 (D0-5) final regression validation (2026-11-28)](B12651-ROCM002-FINAL-REGRESSION-20261128.md)
+- [HIP-4 TG direct-dot cumulative validation (HIP-4A..4C-4-R2, 2026-12-06)](ROCMFP4-FAST-PLE16-HIP-TG-DIRECT-DOT-VALIDATION-20261206.md)
+- [HIP-4 next PP investigation & docs audit handoff (2026-12-06)](ROCMFP4-FAST-PLE16-HIP-PERFORMANCE-NEXT-20261206.md)
+- [Benchmark & monitoring BACKLOG (42 items, 2026-12-06)](BENCHMARK-AND-MONITORING-BACKLOG-20261206.md)
+- [HIP-I3-B1-2..B1-2E-E cumulative validation (2026-12-05)](B12651-ROCMFP4-HIP-I3-B1-2-VALIDATION-20261205.md)
+- [HIP-I3-C3 cumulative validation (2026-12-04)](B12651-ROCMFP4-HIP-I3-C3-VALIDATION-20261204.md)
 - [HIP-2E-4A scheduler placement investigation and preservation status](B12651-ROCMFP4-HIP2E4A-INVESTIGATION-STATUS-20261129.md)
 - [HIP-3A FP3 GET_ROWS implementation](B12651-ROCMFP4-HIP3A-IMPLEMENTATION-20261129.md)
 - [HIP-3B independent reviews](B12651-ROCMFP4-HIP3B-INDEPENDENT-REVIEW-20261129.md) ([Neon Cloud full review](B12651-ROCMFP4-HIP3B-NEON-CLOUD-REVIEW-20261129.md))
@@ -223,7 +246,9 @@ Older r1/r2/r3 Evo-X2 documents are historical records. They may refer to:
 
 Use the current build guides for commands on this refresh. The dated r3 validation/profiling documents and R3-BASELINE.md are retained as historical comparison evidence.
 
-## Current performance decisions
+## Historical r5 performance decisions (2026-10-10)
+
+> For current performance priorities (PP optimization investigation and TG direct-dot remaining checks), see [STATUS.md](STATUS.md) and [ROCMFP4-FAST-PLE16-HIP-PERFORMANCE-NEXT-20261206.md](ROCMFP4-FAST-PLE16-HIP-PERFORMANCE-NEXT-20261206.md).
 
 r5 completed baseline and follow-up PP measurements by 2026-10-10; the old checklist below is historical decision context, **not a current pending-validation status**. For active evidence see [r5 Vulkan 64k/128k real-document A/B](R5-QSA-UNION-CORPUS-AB-64K-128K-2026-10-10.md), [Vulkan 64k seven-corpus union statistics](R5-QSA-UNION-SEVEN-CORPORA-64K-2026-10-10.md), [Vulkan 128k union statistics](R5-QSA-UNION-128K-THREE-CORPUS-STATS-2026-10-10.md), and [ROCm vs Vulkan 64k/128k](R5-ROCM-VULKAN-CORPUS-PP-64K-128K-2026-10-10.md). The Vulkan OFF FA dispatch **diagnostic source** is isolated in [`investigation/r5-vulkan-off-fa-dispatch-20261010`](https://github.com/ariera-j/llama.cpp-evox2-windows/tree/investigation/r5-vulkan-off-fa-dispatch-20261010), **not merged into stable r5**. Its complete [Vulkan FA / mask-tile investigation report](R5-VULKAN-OFF-FA-DISPATCH-DIAGNOSTICS-2026-10-10.md) is archived here on r5 for durable reference. The repeated late-KV result is ~4.1x FA-main GPU time (literature/code), while the completely skippable mask-tile share is 35.68%/75.03% respectively. **Next priority: verify ROCm HIP FA actual kernel/mask-scan/Stream-K runtime and FA time attribution, before attempting any Vulkan optimization or wholesale import of experimental diagnostics.**
 

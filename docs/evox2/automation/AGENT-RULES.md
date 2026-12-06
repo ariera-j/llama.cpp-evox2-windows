@@ -1,6 +1,6 @@
 # EVO-X2 エージェント運用ルール
 
-Codex、Antigravity、OpenCode などが ThinkPad から EVO-X2 の専用 clone を操作するときに適用する。作業前にリポジトリの [AGENTS.md](../../../AGENTS.md) と今回の依頼範囲を確認する。
+Codex、Antigravity、OpenCode などが ThinkPad から EVO-X2 の専用 clone を操作するときに適用する。作業前にリポジトリの [AGENTS.md](../../../AGENTS.md)、現行状態の入口 [STATUS.md](../STATUS.md)（本書以下の詳細な安全規則に優先しない）、および今回の依頼範囲を確認する。
 
 ## SSH と Windows ACL
 

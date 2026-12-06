@@ -1,5 +1,7 @@
 # llama.cpp Evo-X2 Windows fork
 
+> **2026-12-06 現行ステータス入口:** プロジェクト全体の現在地・4軸分離（①公開 r6 `b11908` Vulkan ZIP［不変］、②未公開 b12651 製品ブランチ `a650d641...`［`ROCM-002` 採用済・HIP FP4 未統合］、③HIP-4 実験ブランチ［TG 直接 dot `GGML_HIP_FAST_TG_DIRECT_DOT=1` 既定 OFF・32k/64k 4条件推論完了・公式 2 PASS / 2 HOLD・PP 未着手］、④`main` 共通ツール［BACKLOG 42件］）は **[現行ステータス (docs/evox2/STATUS.md)](docs/evox2/STATUS.md)** を参照。最新検証は [HIP-4 TG 直接 dot 検証記録](docs/evox2/ROCMFP4-FAST-PLE16-HIP-TG-DIRECT-DOT-VALIDATION-20261206.md)、未解決課題は [BACKLOG](docs/evox2/BENCHMARK-AND-MONITORING-BACKLOG-20261206.md)、安全制約は [KNOWN-ISSUES](docs/evox2/automation/KNOWN-ISSUES.md) を確認してください。
+
 > **2026-11-23 文書・研究状況:** [文書差分統合と現行ステータス](docs/evox2/DOCUMENTATION-RECONCILIATION-2026-11-23.md)を参照。r6の実験履歴、11月のMH-Hard／Strata／Gemma4 RGP、Codex接続・ビルドの状態を時点別に整理。**COMMON-005の128k検索品質18runは11/03に限定検証済み**（MTP-ON、Vulkan active path、数値完全一致は引き続き未検証）。実験用worktreeや文書の取り込みは公開b11908配布物の更新を意味しない。
 
 > **2026-11-03 COMMON-005ソース統合：** r6向けQSA選択K/V Gatherを実験機能として取り込みました（`QWEN4EXP_QSA_GATHER=1`で有効、**既定OFF**）。EVO-X2／ROCm／Qwen3.8 Flash Next／MTP OFFの64k・128k・256k ABBAでTG **+12.7%／+28.9%／+56.0%**、PPはおおむね維持。128kのRGPでもCompact Attentionを確認しました。**当初未検証だった128k検索品質は2026-11-03に18run限定ゲートが完了しています。MTP ON・Vulkan active path・数値完全一致は引き続き未検証です。** ソースに統合しただけで、公開済みの**b11908 Vulkan ZIP／タグは変更していません**。詳細：[COMMON-005検証記録](docs/evox2/R6-COMMON005-IMPLEMENTATION-2026-11-02.md)。
@@ -47,11 +49,11 @@ Set-Location '.\evox2-vulkan-preview\llama.cpp-evox2-b11908-win-vulkan-preview-v
 | 機能 | 内容・適用範囲 |
 | --- | --- |
 | PLE16 / GGUF | Unsloth Qwen3.8-Flash-Nextの分割PLE16への互換対応（COMMON-001）。[変換・検証](tools/evox2/model/README.md) |
-| ROCmFP4 / Vulkan | Agention ROCmFP4 FAST PLE16の形式とVulkan GPU演算への対応。**ROCm HIPでのFP4 GPU kernel対応ではありません** |
+| ROCmFP4 / Vulkan | Agention ROCmFP4 FAST PLE16の形式とVulkan GPU演算への対応。**公開r6 b11908 ZIPおよびb12651製品ブランチではROCm HIPでのFP4 GPU kernel未統合**（実験ブランチでのHIP移植進捗は[STATUS.md](docs/evox2/STATUS.md)参照） |
 | Vulkan QSA-union | f16 KVでの長文PP改善。`GGML_VK_QSA_UNION=1`、対象時に`GGML_VK_QSA_UNION_MIN_KV=32768` |
 | MTP DENSE / NOOP | 対象Qwen4Exp経路のDraft indexer省略とTarget invalidation抑止。Vulkan・ROCmで検証済み条件に限りopt-in |
 | Stage-B / flatten | Draft KV-only prefill / `mtp_eh_proj`最適化。数値的Draft K/V一致は**DEFER**、研究用途のopt-inのみ |
-| 計測・運用ツール | Vulkan/ROCm個別ビルド、TheRock依存管理、ADLX/P-MODE計測、SHA付きbenchmark plan。[Vulkanビルド前検証](tools/evox2/build/README.md)と[Windowsバックグラウンド負荷の記録](tools/evox2/benchmark/BACKGROUND-ACTIVITY-MONITORING.md)を追加（Windows上の動作再確認は未実施） |
+| 計測・運用ツール | Vulkan/ROCm個別ビルド、TheRock依存管理、ADLX/P-MODE計測、SHA付きbenchmark plan。[Vulkanビルド前検証](tools/evox2/build/README.md)と[Windowsバックグラウンド負荷の記録](tools/evox2/benchmark/BACKGROUND-ACTIVITY-MONITORING.md)（10/29限定PASS）、および11/26の[b12651標準ツール統合](docs/evox2/automation/BENCHMARK-INTEGRATION.md)を参照 |
 
 適用条件は[フラグ別の判定表](docs/evox2/R6-S8-SUPPORTED-FLAG-PROFILES-2026-10-28.md)を参照してください。全モデル・全バックエンドに自動的に有効な機能という意味ではありません。
 

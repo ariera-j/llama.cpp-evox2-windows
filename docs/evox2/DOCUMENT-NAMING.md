@@ -8,6 +8,7 @@
 - 新規の時点付き文書は `R6-<SUBJECT>-<YYYY-MM-DD>.md` の形式を基本とする。既存の日付表記と既に世代先頭のファイル名は不要な変更を避けるため維持する。
 - README、PATCHES、ROADMAP、PERFORMANCE-RESEARCH-LOG、BUILD-*-WINDOWS、BENCHMARKING、INTEGRATION-POLICY、INTEGRATED-RELEASES、UPSTREAM-REFRESH、運用・障害・ブランチ保全の横断記録は汎用名のままとする。CURRENT-REFRESH.json は設定・来歴データであり改名しない。BASELINE.md は世代別計測への索引とする。
 - 既に世代別サブディレクトリに入っている `r2/` と `backport-r1/` の来歴・検証資料はディレクトリ名で区別できるため変更しない。automation/ の複数世代にまたがる運用・移植計画も維持する。
+- 例外維持: `HIP-3B-INDEPENDENT-REVIEW-20261129.md` は `B12651-ROCMFP4-HIP3B-INDEPENDENT-REVIEW-20261129.md` から SHA-256 参照済みの原報告書であるため、改名せず現行名のまま例外維持する。
 
 ## 旧名と現行名（13件）
 

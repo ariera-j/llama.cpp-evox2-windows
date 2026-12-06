@@ -23,13 +23,15 @@ Use `Measure-LlamaBench.ps1` or `Measure-LlamaCli.ps1` for a single condition. U
 
 Enable the resource monitor with `-ResourceMonitor`. Use `-AdlxMonitorExe` when the installed helper lies outside the search paths. To run the unmonitored control, use `-NoAdlxMonitor` and leave both resource monitoring and RAM detail disabled. These are operating profiles. RAM detail remains off by default. [Unattended run procedure](../../docs/evox2/automation/RUNBOOK.md#無人計測の-run-単位の停止手順)
 
-## Historical refresh entry point
+## Historical refresh entry point (r4 / r5 snapshot)
+
+> **Note:** The sections below (`## Historical refresh entry point` through `## Historical implementation status`) preserve r4/r5 historical notes. For current `b12651` build/measurement tooling, see `## Standard benchmark tools` above, [STATUS.md](../../docs/evox2/STATUS.md), [BUILD-INTEGRATION.md](../../docs/evox2/automation/BUILD-INTEGRATION.md), and [BENCHMARK-INTEGRATION.md](../../docs/evox2/automation/BENCHMARK-INTEGRATION.md). Current directories also include `automation/` (`Invoke-CodexBuild.ps1`), `experiments/` (`hip3d/`, `hip-i/`, `hip-i3/`, `hip-4/`), `benchmark/tests/`, `Monitor-Evox2RamDetail.ps1`, `Evox2.Memory.psm1`, `Evox2.RamDetail.psm1`, `Evox2.OsStartup.psm1`, and `Evox2.MatrixComparison.psm1`.
 
 Build and measurement utilities are imported from r4 `bddf73442c24545879c9acadc078ba5b2c3cb7d8`. Use the [current handoff](../../docs/evox2/R5-REFRESH-2026-10-09.md), [refresh procedure](../../docs/evox2/UPSTREAM-REFRESH.md) and current build guides.
 
 Use explicit `-BuildDir .\build-vulkan-clean` / `.\build-rocm-clean`, the generic `benchmark/configs/qwen38-clean.psd1`, and `local.clean.example.psd1` copied to ignored `local.psd1`. Correct the new binary/model/input paths; leave `LogRoot` empty for worktree-local logs. The wrappers retain their historical default directory names.
 
-Imported r4 native diagnostics and test fixtures need matching native-source support and are not current-refresh baseline tests. New Windows builds, PowerShell runtime compatibility and inference measurements are pending. Real-prompt llama-bench and union statistics remain on their separate investigation branches.
+*(Historical r5 bootstrap note as of 2026-10-09)*: Imported r4 native diagnostics and test fixtures need matching native-source support and are not current-refresh baseline tests. New Windows builds, PowerShell runtime compatibility and inference measurements were pending at that time. Real-prompt llama-bench and union statistics remained on their separate investigation branches.
 
 ## Imported r4 tooling reference
 
@@ -76,10 +78,9 @@ tools/evox2/
 
 `local.psd1` remains machine-local and ignored by Git.
 
-The next step is the clean r4 build/load baseline, then 64k/128k/256k PP/TG.
-No COMMON-001/004/005 implementation is imported. `model/` and `experiments/`
-remain on r3. Windows builds and original-model allocation checks passed;
-long-context performance measurement is next. ROCm auto-test failure and manual
+*(Historical r4 snapshot as of 2026-10)*: The next step was the clean r4 build/load baseline, then 64k/128k/256k PP/TG.
+At that time, no COMMON-001/004/005 implementation was imported; `model/` and `experiments/` remained on r3. Windows builds and original-model allocation checks passed;
+long-context performance measurement was next. ROCm auto-test failure and manual
 retest results are recorded in the r4 validation document.
 
 ## PowerShell compatibility

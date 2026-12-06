@@ -99,7 +99,7 @@ Next decision: for studying *Expert selection* as an independent research topic,
 
 ## Gate MOE-TOPK-2 — additional UBatch15/31 prepared (2026-11-07)
 
-Following MOE-TOPK-1 PASS, [matched 16k/32k follow-up plan](R6-ROCM-MOE-TOPK-MULTI-UBATCH-2026-11-07.md) and [four-variant PSD1](../../tools/evox2/benchmark/configs/qwen38-r6-rocm-moe-topk-multi-ubatch-20261107.psd1) were added on the *same branch*.
+Following MOE-TOPK-1 PASS, [matched 16k/32k follow-up plan](R6-ROCM-MOE-TOPK-MULTI-UBATCH-2026-11-07.md) and `tools/evox2/benchmark/configs/qwen38-r6-rocm-moe-topk-multi-ubatch-20261107.psd1`（実験ブランチ保存、`main` 未収録） were added on the *same branch*.
 
 - Reuse **exactly b12156** / `R6RocmMoeTopk`; **no rebuild or additional smoke**.
 - Add zero-based UBatch **15 (KV16384)** and **31 (KV32768)**, code and literature each, layers19/23, 4 independent runs. The already-complete UBatch47 (KV49152) pair is reused, not rerun.

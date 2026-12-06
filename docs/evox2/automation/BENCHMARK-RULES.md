@@ -1,6 +1,6 @@
 # EVO-X2 性能計測ルール
 
-共通ルールと標準計測ツールの正本は GitHub の `main` に置く。計測の計画・実行前に本書と [AGENT-RULES.md](AGENT-RULES.md)、[実機環境](EVOX2-ENVIRONMENT.md)、[RUNBOOK.md](RUNBOOK.md)、[KNOWN-ISSUES.md](KNOWN-ISSUES.md) を確認する。実行承認、権限、GPU 異常時の停止条件は既存の運用文書に従う。ラッパーの引数や出力例は [ツール README](../../../tools/evox2/README.md)、過去の長文評価条件は [BENCHMARKING.md](../BENCHMARKING.md) を参照する。
+共通ルールと標準計測ツールの正本は GitHub の `main` に置く。現行状態の入口は [STATUS.md](../STATUS.md)（本書の詳細な計測・安全規則には優先しない）を参照し、計測の計画・実行前に本書と [AGENT-RULES.md](AGENT-RULES.md)、[実機環境](EVOX2-ENVIRONMENT.md)、[RUNBOOK.md](RUNBOOK.md)、[KNOWN-ISSUES.md](KNOWN-ISSUES.md) を確認する。実行承認、権限、GPU 異常時の停止条件は既存の運用文書に従う。ラッパーの引数や出力例は [ツール README](../../../tools/evox2/README.md)、過去の長文評価条件は [BENCHMARKING.md](../BENCHMARKING.md) を参照する。
 
 ## 1. 計測ツールの選択
 
@@ -74,6 +74,8 @@ UMA では CPU 側物理 RAM と GPU 側の計数範囲が重なり得るため�
 全 run の生データを保存する。各値、中央値、最小値、最大値、同じラウンドの Base に対する差を確認する。異常値を無断で除外せず、除外の根拠と除外前後の結果を記録する。差が通常の変動幅に比べて小さい場合は採用を裏付ける高速化と判断しない。
 
 ロード、初回 eval、定常 TG の異常を区別し、原因未特定の場合は観測事実と推定を分ける。GPU 時間はタイマー境界と重複の扱いを添えて報告する。正当性の検証結果と性能評価は別に記録し、検証済み・未検証の条件を示す。GPU 異常や実行失敗時は [AGENT-RULES.md](AGENT-RULES.md) と [KNOWN-ISSUES.md](KNOWN-ISSUES.md) の停止条件に従う。Matrix の継続オプションを使う場合も停止条件を優先する。
+
+- **旧 IQ3 物理 RAM 安全床の扱い（`B1-2E-E`）**: `B1-2E-E`（旧 IQ3 `UnslothOriginal`、`UMA96GB`、`--load-mode none`）では速度計測自体は完走（PASS）したが、ロード中に空き物理 RAM が最小 `4.36 MiB`・`4 GiB` 未満が `79` サンプル観測された。速度計測 PASS と安全床逸脱を区別し、当該条件での旧 IQ3 無人再計測は禁止する。標準計測経路には実行中の 4 GiB 自動強制停止が未実装（`BL-MEM-01` / `BL-MEM-02` `OPEN`）であるため、詳細は [KNOWN-ISSUES.md](KNOWN-ISSUES.md) および [BACKLOG](../BENCHMARK-AND-MONITORING-BACKLOG-20261206.md) を参照する。
 
 障害復旧後の無人計測は、各 run 終了時に SSH、結果 JSON、対象・監視プロセス終了、RAM／コミット／GPU メモリの回復、P-MODE、新規重大イベントを確認する。必要な確認ができない場合は開始または続行を停止する。SSH 切断後に実機側が次の run を開始できないよう、コントローラーから1件ずつ起動する方式を使える。evox2-runner の System／Application の読み取り方法と欠損の区別は [実機環境](EVOX2-ENVIRONMENT.md#ssh-のイベントログ読み取り) を参照。再試行は運用者の判断を待つ。 [M005 復旧時の停止記録](INCIDENT-20261126-M005.md#復旧確認再開条件)
 

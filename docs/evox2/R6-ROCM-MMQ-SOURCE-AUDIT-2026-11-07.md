@@ -131,7 +131,7 @@ The four new source Event timing screenshots directly confirm **top-k→MoE rout
 [Detailed Gate MOE-TOPK-1](R6-ROCM-MOE-TOPK-64K-GATE-2026-11-07.md) on `investigation/r6-rocm-moe-topk-diag-20261107`.
 
 - A default-OFF **llama-bench-only** evaluation callback reads `ffn_moe_topk-19` and `-23` (noncontiguous top-k view; correctly accesses underlying contiguous full argsort tensor). Capture is limited to the **48th UBatch (index47)** corresponding to the earlier confirmed `KV49152` processing schedule.
-- Saves exact selected Expert IDs per token (when RAW enabled), per-Expert assignment histograms, active Expert count, and predicted J32 live tile count = `Σ_e ceil(count_e/32)`, to `stderr.log` in benchmark ZIP. Compare with [Compare-MoeTopkTrace.ps1](../../tools/evox2/benchmark/Compare-MoeTopkTrace.ps1).
+- Saves exact selected Expert IDs per token (when RAW enabled), per-Expert assignment histograms, active Expert count, and predicted J32 live tile count = `Σ_e ceil(count_e/32)`, to `stderr.log` in benchmark ZIP. Compare with `tools/evox2/benchmark/Compare-MoeTopkTrace.ps1`（実験ブランチ保存、`main` 未収録）.
 - **Critical profiling caveat:** the built-in graph eval callback inserts GPU synchronization and changes graph splitting. Captured routing is meaningful, but PP speed from such a run is NOT comparable to clean/RGP historical runs. This is not intended for GPU timing. No HIP kernel patch was made.
 - No actual source build or runtime data yet; do not infer any histogram differences until pilot + code/literature runs pass.
 

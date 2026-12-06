@@ -1,6 +1,6 @@
 # EVO-X2: unexplained Windows restarts during LLM benchmarking
 
-**Last updated:** 2026-10-22 JST (22:50 RDP-only completion follow-up)  
+**Last updated:** 2026-12-06 JST (2026-11-26 M005 manual-recovery hard freeze added; spontaneous OS restart count remains 3)
 **Host:** GMKtec EVO-X2 / Ryzen AI Max+ 395 / Windows 11 / UMA VRAM ordinarily configured at 96 GB
 
 This is the **single ongoing incident ledger** for sudden *OS-level* restarts, resets or apparent hard power-cycle events during llama.cpp or local LLM **performance testing**. Preserve exact measured facts and provenance; do not treat an unexplained reset as an established model, driver, power-supply, firmware or application bug.
@@ -177,6 +177,10 @@ The user **shut down normally**, left AC attached, **disconnected the physical m
 
 ## Events excluded from the unexplained-reboot count
 
+- **2026-11-26 ~00:03 JST (`HNG-20261126-M005`) — Hard freeze during Stage 2 `b12676` Vulkan IQ3 PLE16 PP warmup (manual power-button forced shutdown & restart):**
+  - **Classification:** System-wide hard freeze requiring manual forced shutdown and restart; **NOT** an observed spontaneous OS restart (keep confirmed spontaneous reboot count at **3**).
+  - **Observed facts:** During Round 2 cell D (`M005`, `UMA 96 GiB`, `PP8192 / TG256`, warmup ON), normal/ADLX/RAM-detail monitors stopped shortly after PP warmup start (`00:03:06.454` last RAM sample); RDP, ping, SSH, physical display, and USB keyboard became unresponsive. Manual power-button shutdown and boot recovered at `00:21:08` JST (`Kernel-Power 41` logged at `00:21:11`, `BugcheckCode=0`, `PowerButtonTimestamp=0`, `LongPowerButtonPressDetected=false`, `WHEABootErrorCount=0`, no new WATCHDOG/Minidump/MEMORY.DMP).
+  - **Cause:** **Unknown** (do not infer root cause from `Kernel-Power 41` or prior `atieclxx.exe` stops). See the dedicated report: [INCIDENT-20261126-M005.md](automation/INCIDENT-20261126-M005.md).
 - **2026-10-22 ~02:44 — ROCm FLASH_ATTN_EXT backend-test failure:** A broad backend test reached an unsupported DKQ=64/logit-softcap HIP kernel and invoked a `NO_DEVICE_CODE` trap; Windows reported **LiveKernelEvent 141**, `WATCHDOG-20261022-0244.dmp`, display/RDP became unusable and manual reboot followed. **Separate, comparatively well-correlated backend-test issue, not the unexplained benchmark restart above.** The exact kernel→OS failure chain remains unproven without dump analysis. See [R5-ROCM-QSA-REPEATABILITY-2026-10-22.md](R5-ROCM-QSA-REPEATABILITY-2026-10-22.md#build-script-side-findings-during-this-investigation). **Do not routinely run the full FLASH_ATTN_EXT test sweep** on this configuration pending support-check fix.
 - Earlier WATCHDOG/dump incidents or llama.cpp asserts/process-only failures are not counted here unless evidence ties them to a corresponding OS-level restart.
 - **2026-10-10:** user recalled this as a possible earlier date, but a separate unexplained reboot on that date **was not supported by the retrieved conversation/repository evidence**. The documented October incident is **2026-10-06**. Keep 10/10 as unverified, not as a fourth confirmed event.

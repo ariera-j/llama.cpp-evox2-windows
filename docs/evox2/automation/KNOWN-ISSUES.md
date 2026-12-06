@@ -108,10 +108,20 @@ Adrenalin 26.8.1 から 26.11.2（表示ドライバー 32.0.32029.2010）へ更
 
 限定テストは過去に Vulkan ROCmFPx で r6 150/150、b12651 159/159 の PASS 実績がある。ただし HIP または新ドライバー下の安全性を示すものではない。[r6 S2](../R6-ROCMFPX-S2-IMPLEMENTATION-2026-10-25.md)・[b12651 Stage 2](../B12651-STAGE2-ROCMFP4-VULKAN-20261124.md)
 
-次の D0（ROCm IQ4_NL GET_ROWS 幅160対応）ではソース実装とケース表を先にレビューし、D0-2 の限定 GPU 数値検証を別途承認する。小規模な GET_ROWS のみを対象とし、対象外ケースが実行されないフィルター、期待件数、CPU 参照比較、タイムアウト、プロセス・RAM/コミット/GPU 回復、イベント監査を事前に確認する。既存の安全閾値を変更せず、異常終了、SSH 切断、GPU エラー、重大イベント、資源回復不良では後続テストを停止してログを保全する。自動再試行、TDR 設定変更は行わない。今回の記録は将来の個別承認の代わりではない。[D0 の実装計画](../ROCMFP4-HIP-PORT-REVIEW-2026-11-26.md)・[AGENT-RULES](AGENT-RULES.md)
+次の D0（2026-11-26 時点の計画記録。D0 は 11/27 製品採用・11/28 最終回帰完了）ではソース実装とケース表を先にレビューし、D0-2 の限定 GPU 数値検証を別途承認する。小規模な GET_ROWS のみを対象とし、対象外ケースが実行されないフィルター、期待件数、CPU 参照比較、タイムアウト、プロセス・RAM/コミット/GPU 回復、イベント監査を事前に確認する。既存の安全閾値を変更せず、異常終了、SSH 切断、GPU エラー、重大イベント、資源回復不良では後続テストを停止してログを保全する。自動再試行、TDR 設定変更は行わない。今回の記録は将来の個別承認の代わりではない。[D0 の実装計画](../ROCMFP4-HIP-PORT-REVIEW-2026-11-26.md)・[AGENT-RULES](AGENT-RULES.md)
 
 FA の対応判定と dispatch の整合性修正は、Gemma 4 HIP FA の候補 #32901 / #33045 と併せて将来の独立調査候補とする。これらの PR が旧障害を修正するとは未確認。D0 に混在させない。今回は文書と静的ソースの確認のみで、実機の backend-op テスト、ビルド、推論、ソースや運用ルールの変更は行っていない。
 
 ## 2026-11-27 D0製品採用後のROCm IQ3の配置とメモリ
 
 host配置制限付きROCM-002を採用した。旧D0でOriginalのjoined PLEがROCm_Hostに移り、ロード中に仮想メモリ枯渇とROCmエラーが発生した記録を保持する。最終版ではOriginal 4kでCPU配置・正常応答が復帰した。UMA 96 GiBのロード中には空きRAMが一時3.691 MiBまで低下し、空き1 GiB未満を20サンプル観測した。終了監査は通過した。PLE16の4k・64kはROCm0配置を支持するバッファ容量を維持した。限定GPUテストの合格範囲はIQ4_NL GET_ROWSのみ。 [採用記録](../B12651-D0-5-HIP-IQ4NL-GETROWS-INTEGRATION-20261127.md) · [Original失敗時](../B12651-D0-4C-ORIGINAL-HIP-IQ4NL-GETROWS-20261127.md) · [Original再確認](../B12651-D0-4D-4-HIP-IQ4NL-GETROWS-ORIGINAL-20261127.md)
+
+## 2026-12-05〜12-06 HIP-I3 / HIP-4 で確認された既知問題と安全制約
+
+- **旧 IQ3（`UnslothOriginal`）`UMA96GB / --load-mode none` の物理 RAM 枯渇リスク（`B1-2E-E`、`BL-MEM-01` / `BL-MEM-02` `OPEN`）**: `B1-2E-E` では速度計測自体は `Status: OK` / `ExitCode: 0` で完走したが、ロード中に空き物理 RAM が最小 **`4.36 MiB`**（`4,575,232 B`）、`4 GiB` 未満が **`79` サンプル**観測された。速度計測 PASS と安全床逸脱を区別し、**当該条件（旧 IQ3 / `UMA96GB` / `--load-mode none`）での無人再計測は禁止**とする。なお、標準計測経路（`Invoke-BenchmarkMatrix.ps1` / `Measure-LlamaCli.ps1` / `Monitor-Evox2RamDetail.ps1`）には**実行中の 4 GiB 床による自動強制停止が未実装**（`BL-MEM-01` `OPEN`）である。[HIP-I3-B1-2 検証記録 §4](../B12651-ROCMFP4-HIP-I3-B1-2-VALIDATION-20261205.md#4-旧-iq3-計測b1-2e-eの重要な安全条件逸脱)
+- **同期大口 GPU 割当中の監視停止遅延リスク（`BL-MEM-03` `OPEN`）**: `hipMalloc` 等による単発大口割当の途中では監督監視による途中停止が間に合わない可能性がある。
+- **計測・監視・PowerShell 周辺の既知制約（個別実験回避済み・共通ツール未反映）**:
+  - `hipEventElapsedTime` が `hipSuccess` のまま微小負値を返す現象（`BL-CLK-04` `LOCAL_FIX_ONLY`）。
+  - Windows 定常イベント（`Security-SPP` 16384/16394、`SecurityCenter` 15、Windows Update Defender 更新）による不要 HOLD および性能外乱（`BL-EVT-01..05` `LOCAL_FIX_ONLY` / `OPEN`）。
+  - PowerShell 5.1 における `ConvertTo-Json` 巨大オブジェクトハング（`BL-PSB-01`）、`Start-Process -PassThru` の `.Handle` 未取得による `ExitCode` 欠測（`BL-PSB-02`）、`cp932`/UTF-8 不整合による JSON 破損（`BL-PSB-04`）。
+- **詳細台帳・障害台帳への参照**: 全 42 件（`OPEN=15`, `PARTIALLY_RESOLVED=15`, `LOCAL_FIX_ONLY=10`, `RESOLVED=0`, `NOT_VERIFIED=2`）は [計測・監視・実機運用改善 BACKLOG](../BENCHMARK-AND-MONITORING-BACKLOG-20261206.md)、異常再起動・ハードフリーズ台帳は [EVOX2-UNEXPECTED-WINDOWS-RESTART-INCIDENT-LOG.md](../EVOX2-UNEXPECTED-WINDOWS-RESTART-INCIDENT-LOG.md) を参照する。

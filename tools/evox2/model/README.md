@@ -136,8 +136,8 @@ ROCm CPU. **Status update (2026-10-24): the huihui IQ4_XS was converted,
 recovered using `-FinalizePartial -VerifyBytes`, and validated on both
 backends at 4k; Vulkan proceeded to 128k plus 126,253 actual input tokens.**
 On this IQ4_XS, Vulkan PLE16 device model allocation is 86.61 GiB with no
-CPU model buffer reported; ROCm still reports 26.82 GiB CPU model buffer.
-See [run-by-run validation and ZIP hashes](../../docs/evox2/R5-HUIHUI-IQ4XS-PLE16-VALIDATION-2026-10-24.md).
+CPU model buffer reported; ROCm still reports 26.82 GiB CPU model buffer *(historical r5 snapshot; for post-`ROCM-002` `b12651` `ROCm0` placement, see [B12651-D0-5-HIP-IQ4NL-GETROWS-INTEGRATION-20261127.md](../../../docs/evox2/B12651-D0-5-HIP-IQ4NL-GETROWS-INTEGRATION-20261127.md))*.
+See [run-by-run validation and ZIP hashes](../../../docs/evox2/R5-HUIHUI-IQ4XS-PLE16-VALIDATION-2026-10-24.md).
 The following original source-boundary note describes only the conversion-tool
 commit, not the subsequent Windows acceptance runs.
 

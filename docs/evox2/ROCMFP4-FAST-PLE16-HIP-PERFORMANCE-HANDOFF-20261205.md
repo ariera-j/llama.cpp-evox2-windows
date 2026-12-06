@@ -1,5 +1,7 @@
 # ROCmFP4 FAST PLE16 HIP 性能調査引き継ぎ（2026-12-05）
 
+> **【履歴スナップショット：2026-12-05】** 本書は TG 直接 dot 実装前の引き継ぎ記録です。最新の累積検証結果・数値・公式判定および次工程引き継ぎは [ROCMFP4-FAST-PLE16-HIP-TG-DIRECT-DOT-VALIDATION-20261206.md](ROCMFP4-FAST-PLE16-HIP-TG-DIRECT-DOT-VALIDATION-20261206.md) および [ROCMFP4-FAST-PLE16-HIP-PERFORMANCE-NEXT-20261206.md](ROCMFP4-FAST-PLE16-HIP-PERFORMANCE-NEXT-20261206.md) を参照してください（本書の数値・条件は当時の記録として保持）。
+
 本資料は、B1-2E-D（ROCmFP4 FAST PLE16 32k/64k 実測）および B1-2E-E（旧 IQ3 32k 対照実測）の結果に基づき、今後の HIP 側高速化調査へ引き継ぐべき優先候補と実測制約を整理したものである。**本チェックポイント時点では、実装変更・プロファイリングは開始していない。**
 
 ---

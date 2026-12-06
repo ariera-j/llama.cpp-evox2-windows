@@ -1,6 +1,6 @@
 # 新bootのGPU再適格化
 
-2B-1R BUILD 35,933 B・外部SHA `65b919f8e91a9a1ff42ed0acd3c303fdc977e1c29e9ec6f07b409e51cf548bf7`・内部14/14、2B-2 QUALIFICATION 114,528 B・外部SHA `865cdfa1cd74d80ab1c64c78affbab9b6ad42aa08a49c29c8911c2dec22c9ad4`・35件中34/34を照合した。 [2B-1R pin](evidence/gpu/2B-1R/B3-ID-R1-PIN-MANIFEST.tsv) · [2B-2資格結果](evidence/gpu/2B-2/HIP-I3-C3-C2A-2B-2-QUALIFICATION.md)
+2B-1R BUILD 35,933 B・外部SHA `65b919f8e91a9a1ff42ed0acd3c303fdc977e1c29e9ec6f07b409e51cf548bf7`・内部14/14、2B-2 QUALIFICATION 114,528 B・外部SHA `865cdfa1cd74d80ab1c64c78affbab9b6ad42aa08a49c29c8911c2dec22c9ad4`・35件中34/34を照合した。 `2B-1R pin`（`evidence/gpu/2B-1R/B3-ID-R1-PIN-MANIFEST.tsv`、非公開証跡・`main` 未収録） · `2B-2資格結果`（`evidence/gpu/2B-2/HIP-I3-C3-C2A-2B-2-QUALIFICATION.md`、非公開証跡・`main` 未収録）
 
 | 再利用 | 固定値・成功資料 |
 |---|---|

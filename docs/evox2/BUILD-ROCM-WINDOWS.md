@@ -21,7 +21,7 @@ GPU target:
 gfx1151
 ```
 
-The procedure is carried from the previously used r4 tooling and r3 toolchain. r5 Windows build/runtime validation remains pending; see [R5-REFRESH-2026-10-09.md](R5-REFRESH-2026-10-09.md).
+The procedure below is carried as a **historical r5 reference** from the previously used r4 tooling and r3 toolchain (r5 Windows build/runtime validation was pending at that 2026-10-09 snapshot; see [R5-REFRESH-2026-10-09.md](R5-REFRESH-2026-10-09.md)). For current `b12651` builds, use [automation/RUNBOOK.md](automation/RUNBOOK.md#b12651-の再現コマンド).
 
 ## Previously tested toolchain (r3)
 
@@ -160,6 +160,7 @@ cmake -S . -B .\build-rocm-clean -G "Ninja Multi-Config" `
   -DLLAMA_BUILD_TOOLS=ON `
   -DLLAMA_BUILD_SERVER=ON `
   -DLLAMA_BUILD_UI=OFF `
+  -DLLAMA_USE_PREBUILT_UI=OFF `
   -DGGML_RPC=ON
 ```
 
@@ -200,6 +201,8 @@ build-rocm-clean\bin\Release
 ```
 
 ## Copy the ROCm runtime DLLs beside the executables
+
+> **Current staging note:** The manual 3-DLL copy below (`amdhip64_7.dll`, `rocm_kpack.dll`, `amd_comgr.dll`) is a **historical r3/early-r5 procedure** that can allow mixed ROCm 7.2 BLAS DLL loading. Current `Build-ROCm.ps1` / `Invoke-CodexBuild.ps1` builds use **TheRock 10.0.0 unified staging** (8 runtime DLLs plus `rocblas` and `hipblaslt` `gfx1151` data trees; see [automation/BUILD-INTEGRATION.md](automation/BUILD-INTEGRATION.md)).
 
 This step is required for the tested Windows setup.
 
@@ -341,8 +344,7 @@ The clean current-refresh baseline does not modify source code merely to suppres
 
 ## Historical r3 64k result
 
-The current-refresh result is pending in [BASELINE.md](BASELINE.md). The following accepted
-result belongs to [R3-BASELINE.md](R3-BASELINE.md).
+*(Historical 2026-10-09 r5 snapshot)*: The r5 clean-refresh result was pending at that time (see [BASELINE.md](BASELINE.md) for current `b12651` and `r6` records). The following accepted result belongs to [R3-BASELINE.md](R3-BASELINE.md).
 
 Accepted self-built b11247 ROCm baseline:
 

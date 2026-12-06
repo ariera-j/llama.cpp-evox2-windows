@@ -366,7 +366,7 @@ Source is pinned to runtime-equivalent r4 commit
 - [Hidden-state extraction](https://github.com/ariera-j/llama.cpp-evox2-windows/blob/b1623c961d35988342094d08e02815aeadf0913a/src/llama-context.cpp) and [draft input upload](https://github.com/ariera-j/llama.cpp-evox2-windows/blob/b1623c961d35988342094d08e02815aeadf0913a/src/llama-graph.cpp).
 - [Vulkan union query-count guard](https://github.com/ariera-j/llama.cpp-evox2-windows/blob/b1623c961d35988342094d08e02815aeadf0913a/ggml/src/ggml-vulkan/ggml-vulkan.cpp): `ggml_vk_qsa_union`, `ggml_vk_flash_attn`.
 - [CUDA/HIP dispatch](https://github.com/ariera-j/llama.cpp-evox2-windows/blob/b1623c961d35988342094d08e02815aeadf0913a/ggml/src/ggml-cuda/fattn.cu) and [HIP sparse exclusion](https://github.com/ariera-j/llama.cpp-evox2-windows/blob/b1623c961d35988342094d08e02815aeadf0913a/ggml/src/ggml-cuda/fattn-mma-f16.cuh).
-- Historical [ROCm decode trace](ROCM-QSA-PROFILING-SOURCE-TRACE-2026-10-01.md) is r3 evidence; do not substitute it for current r4 PP profiling.
+- Historical [ROCm decode trace](R3-ROCM-QSA-PROFILING-SOURCE-TRACE-2026-10-01.md) is r3 evidence; do not substitute it for current r4 PP profiling.
 
 ## Individual runs
 

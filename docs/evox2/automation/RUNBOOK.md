@@ -1,10 +1,10 @@
 # Vulkan / ROCm 自動ビルド運用
 
-運用範囲は [エージェントルール](AGENT-RULES.md)、ツールの固定値は [EVO-X2 環境](EVOX2-ENVIRONMENT.md) を参照する。ラッパーの構文、キャッシュ形式、マニフェストの正本は [ビルドラッパー README](../../../tools/evox2/build/README.md) と各ビルドガイド ([Vulkan](../BUILD-VULKAN-WINDOWS.md)、[ROCm](../BUILD-ROCM-WINDOWS.md))。
+運用範囲は [エージェントルール](AGENT-RULES.md)、ツールの固定値は [EVO-X2 環境](EVOX2-ENVIRONMENT.md)、現行状態の入口は [STATUS.md](../STATUS.md)（`automation/` の安全規則には優先しない）を参照する。ラッパーの構文、キャッシュ形式、マニフェストの正本は [ビルドラッパー README](../../../tools/evox2/build/README.md) と各ビルドガイド ([Vulkan](../BUILD-VULKAN-WINDOWS.md)、[ROCm](../BUILD-ROCM-WINDOWS.md))。
 
 このランブックと標準ビルドツールの正本は GitHub の `main`。b12651 のコマンドは現行製品ブランチなど、レビュー済みの b12651 系ソースを選んだ専用 clone で実行する。実行前に製品ソースの SHA とラッパーの引数を照合する。 [標準ツールの採用元と実ビルド検証](BUILD-INTEGRATION.md)
 
-性能計測は main の標準ツールを使用する。単独の条件は Measure、複数条件は Matrix で `-PlanOnly` の展開を先に確認する。通常は監視2秒＋ADLX 2,000 ms、詳細診断は250 msから始める。設定の意味と採用条件は [BENCHMARK-RULES.md](BENCHMARK-RULES.md) を参照する。
+性能計測は main の標準ツールを使用する。単独の条件は Measure、複数条件は Matrix で `-PlanOnly` の展開を先に確認する。通常は監視2秒＋ADLX 2,000 ms、詳細診断は250 msから始める。設定の意味と採用条件は [BENCHMARK-RULES.md](BENCHMARK-RULES.md) を参照する。また、共通ツールに未反映の個別回避（`LOCAL_FIX_ONLY` 10件）や未解決課題（全42件: `OPEN=15`, `PARTIALLY_RESOLVED=15`, `LOCAL_FIX_ONLY=10`, `RESOLVED=0`, `NOT_VERIFIED=2`）の境界は [計測・監視 BACKLOG](../BENCHMARK-AND-MONITORING-BACKLOG-20261206.md) を確認する。
 
 ## 実行順序
 
@@ -104,6 +104,15 @@ GPU メモリ値は CLI 終了時の内訳で、ピーク値は未計測。ADLX 
 4. 前回の EventRecordID より新しいイベントを System／Application で確認する。Display/GPU ドライバ、WHEA、BugCheck、リソース枯渇などを対象にし、WER は実際の障害発生時刻を照合する。正常なチャネルでの `NoMatchingEventsFound` は0件。アクセス拒否、読取り失敗、カーソル巻き戻りは安全確認失敗として停止する。
 5. SSH 切断、異常終了、新規重大イベント、持続的な回復不良、P-MODE の変化があれば後続セルを送らず、ログを保存して報告する。自動再試行・再接続・再起動を行わない。1接続で送るのは1セルなので切断時に実機側が次のセルを起動することはない。
 
+- **旧 IQ3 物理 RAM 安全床の制約**: `B1-2E-E`（旧 IQ3 `UnslothOriginal` / `UMA96GB` / `--load-mode none`）では空き物理 RAM が最小 `4.36 MiB`・`4 GiB` 未満が `79` サンプルまで低下した。当該条件での旧 IQ3 無人再計測は禁止する。また標準計測ツールには実行中の 4 GiB 自動強制停止が未実装（`BL-MEM-01` / `BL-MEM-02` `OPEN`）である。[KNOWN-ISSUES](KNOWN-ISSUES.md) 参照。
+
+#### 事前手動更新確認の運用候補（`BL-EVT-09` / `NOT_VERIFIED`）
+
+計測セッション開始時（OS 起動後）に手動で Windows Update / Defender の更新確認を行う運用案は、未検証の運用候補（`BL-EVT-09`、`NOT_VERIFIED`）として記録する。
+
+- **運用者による初回実施記録（2026-12-06 JST）**: EVO-X2 の朝の起動時に運用者が Windows Update を手動確認し、Defender のデータ更新 1 件を手動適用した（更新時刻、KB 番号、定義バージョン、イベント ID 等は未取得のため推測で補わない）。この状態で夜まで経過観察予定であり、更新後の長時間運用結果、自動更新の再発有無、計測への影響は現時点で未確認。
+- **制約**: 手動更新を行えば計測中の自動更新が確実に防止できるとは扱わない。Windows Update / Defender の無効化、サービス停止、除外設定変更、更新ポリシー変更は行わない。
+
 標準 Matrix は実行順、絞り込み、結果・残留 PID 記録、`-StopOnError`、任意の `SafetyGate` による開始／終了の確認を提供する。SSH の監督、複数の単独呼び出しに共通の回復基準、イベントカーソルによる監査、後続セルの開始条件は作業3-4の ThinkPad 側の手順。標準 Matrix 単体で SSH 切断や Windows の重大イベントを監査する機能はない。 [作業3-4の実行記録](BENCHMARK-MATRIX-ROUNDS-B12651.md#event-log-readers-追加後の再開)
 
 ## Controller で作成したコミットの EVO-X2 経由 push
@@ -144,3 +153,4 @@ GPU メモリ値は CLI 終了時の内訳で、ピーク値は未計測。ADLX 
 - スクリプトを EVO-X2 へ転送する場合は転送前後の SHA-256 を照合し、平文の `powershell.exe -NoProfile -NonInteractive -ExecutionPolicy RemoteSigned -File <path>` で起動する。
 - エンコードが不可避の場合は、エンコード前の全文・目的・対象・実行範囲を事前に提示し、実際のエンコード済みバイト列との一致を確認する（独立レビュー・ハッシュ固定済みの監督ツール内部処理を除く）。
 - 承認回数削減のために認証・ACL・sandbox・恒久許可リストを変更せず、操作集約時も個別コマンドの終了コード、停止条件、ログ回収を省略しない。
+- **PowerShell 5.1 実装上の注意（BACKLOG `LOCAL_FIX_ONLY`）**: 日本語イベント等を含む標準出力の `cp932`/UTF-8 文字化けを防ぐため `[Console]::OutputEncoding = [System.Text.Encoding]::UTF8` を明示する（`BL-PSB-04`）。`Start-Process -PassThru` では短時間終了プロセスの `ExitCode` 欠測を防ぐため `$null = $p.Handle` を取得する（`BL-PSB-02`）。巨大オブジェクトへの `ConvertTo-Json` によるハングを避ける（`BL-PSB-01`）。詳細は [BACKLOG](../BENCHMARK-AND-MONITORING-BACKLOG-20261206.md) を参照。

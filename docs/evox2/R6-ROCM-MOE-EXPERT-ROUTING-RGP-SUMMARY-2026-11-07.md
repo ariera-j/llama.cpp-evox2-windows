@@ -120,7 +120,7 @@ MMQ内訳、単位ms：
 - b12156 Expert callback: `investigation/r6-rocm-moe-topk-diag-20261107`; 代表combined ZIP `20261107-160711-663-bench-rocm-b12156-ctx65536-23f1e78b3ed8.zip`（u47）と`20261107-171020-102-bench-rocm-b12156-ctx65536-ddcd7a30de72.zip`（u15/u31）。外部実験レポート：[12条件比較](https://github.com/ariera-j/evox2-llm-experiments/blob/main/benchmarks/pp-input-dependence-64k-20261104/runs/2026-11-07-rocm-moe-expert-topk-multi-ubatch-16k32k48k.md)。
 - b12161 original anchor: `investigation/r6-rocm-rgp-moe-anchor-20261107`。
 - b12162 visibility probe: `investigation/r6-rocm-rgp-anchor-visibility-20261107`。128×64のHIP汎用タグがRGPで初めて見えた。
-- b12164 layer-tags: `investigation/r6-rocm-rgp-moe-layer-tags-20261107`。計測プラン：[64k HIP RGP](../../tools/evox2/benchmark/configs/qwen38-r6-rocm-moe-rgp-anchor-20261107.psd1)。コード/文学同条件。実行順反転Layer23再検証のZIPは`20261107-224217-882-bench-rocm-b12164-ctx65536-cab91edc1b65.zip`（ユーザー提供）。原本RGP/ZIPは会話添付・実機ローカル資料であり、**この文書を作成するだけではリポジトリへ格納していない**。
+- b12164 layer-tags: `investigation/r6-rocm-rgp-moe-layer-tags-20261107`。計測プラン：`tools/evox2/benchmark/configs/qwen38-r6-rocm-moe-rgp-anchor-20261107.psd1`（実験ブランチ保存、`main` 未収録）。コード/文学同条件。実行順反転Layer23再検証のZIPは`20261107-224217-882-bench-rocm-b12164-ctx65536-cab91edc1b65.zip`（ユーザー提供）。原本RGP/ZIPは会話添付・実機ローカル資料であり、**この文書を作成するだけではリポジトリへ格納していない**。
 - 診断カーネルは調査ブランチでdefault-OFFのまま。最適化・本番動作に有効化する意図はない。
 - **本Gateの追加ROCm MoE計測は保留**。次にPP入力依存を調べる場合は、予定していたROCmのFA位置合わせ・VulkanのQSA mask解析の統合、さらに必要ならPP全体の寄与内訳を検討する。MoEタイル数の厳密な因果検証は別の独立Gateとして再開する場合だけ。
 

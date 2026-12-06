@@ -150,4 +150,4 @@ K/Vとmaskの一時領域はgroup間で再利用し、unionリストと件数だ
 
 元の[MITライセンス](../../../LICENSE)を維持しています。AI支援をソース適応、スクリプト、ドキュメントに使用しました。実機でのビルドと測定はリポジトリ所有者が行いました。
 
-ソフトウェア側の検証範囲は[verification.txt](verification.txt)、全体の経緯は[最適化まとめ](../OPTIMIZATION-SUMMARY-ja.md)を参照してください。
+ソフトウェア側の検証範囲は[verification.txt](verification.txt)、全体の経緯は[最適化まとめ](../R2-OPTIMIZATION-SUMMARY-ja.md)を参照してください。

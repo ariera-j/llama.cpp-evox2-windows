@@ -53,7 +53,7 @@ R6RocmFaTrace = @{
 
 ## 3. Minimal tests — smoke then 64k host trace
 
-Plan: [qwen38-r6-rocm-hip-fa-host-trace-64k-20261107.psd1](../../tools/evox2/benchmark/configs/qwen38-r6-rocm-hip-fa-host-trace-64k-20261107.psd1)
+Plan: `tools/evox2/benchmark/configs/qwen38-r6-rocm-hip-fa-host-trace-64k-20261107.psd1`（実験ブランチ保存、`main` 未収録）
 
 ```powershell
 $plan = '.\tools\evox2\benchmark\configs\qwen38-r6-rocm-hip-fa-host-trace-64k-20261107.psd1'

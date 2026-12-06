@@ -1,6 +1,6 @@
 # HIP-I3 設計・診断実装・外部安全監督・Windows非モデル検証 成果物一式
 
-本ディレクトリは、HIP-I3-A〜C2-D4-B の独立レビュー済み成果物、オフライン検証ツール、および Windows 実機非モデル試験の原ログ一式を保存する。確定記録は [HIP-I3 確定記録](../../../docs/evox2/B12651-ROCMFP4-HIP-I3ABC2-VALIDATION-20261130.md) を参照。
+本ディレクトリは、HIP-I3-A〜C2-D4-B の独立レビュー済み成果物、オフライン検証ツール、および Windows 実機非モデル試験の原ログ一式を保存する。確定記録は [HIP-I3 確定記録](../../../../docs/evox2/B12651-ROCMFP4-HIP-I3ABC2-VALIDATION-20261130.md) を参照。
 
 ## ディレクトリ構成
 
@@ -46,13 +46,13 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover \
 
 ## HIP-I3-C3 採用成果物（2026-12-04 追記）
 
-- [HIP-I3-C3 累積検証記録](../../../docs/evox2/B12651-ROCMFP4-HIP-I3-C3-VALIDATION-20261204.md)
+- [HIP-I3-C3 累積検証記録](../../../../docs/evox2/B12651-ROCMFP4-HIP-I3-C3-VALIDATION-20261204.md)
 - `supervisor/hip-i3c3-b5/`: B-5 採用監督・ADLX tick 68 ms 限定修正（`hip_i3_live_adapter.py` `c9b3b996...`）・B-4-R1 `Monitor-LlamaProcess.ps1`（`1a1fc4e4...`）・WDDM probe ソース・pin manifest（実機固有 `adapter-binding.json` 非収録）
 - `audit/r4-r4/`: R4-R4 時刻補正対応再開監査・GPU 再適格化手順・異常電源断復旧と性能健全性方針
 
 ## HIP-I3-B1-2〜B1-2E-E 採用成果物（2026-12-05 追記）
 
-- [HIP-I3-B1-2〜B1-2E-E 累積検証記録](../../../docs/evox2/B12651-ROCMFP4-HIP-I3-B1-2-VALIDATION-20261205.md) · [性能調査引き継ぎ](../../../docs/evox2/ROCMFP4-FAST-PLE16-HIP-PERFORMANCE-HANDOFF-20261205.md)
+- [HIP-I3-B1-2〜B1-2E-E 累積検証記録](../../../../docs/evox2/B12651-ROCMFP4-HIP-I3-B1-2-VALIDATION-20261205.md) · [性能調査引き継ぎ](../../../../docs/evox2/ROCMFP4-FAST-PLE16-HIP-PERFORMANCE-HANDOFF-20261205.md)
 - `diagnostics/hip-i3b1-2/`: B1-2 TheRock GPU 識別互換修正（`hip-i3b1-2.patch`）・診断オフラインテスト
 - `diagnostics/hip-i3b1-2c-probes/`: HIP/DXGI/D3D12 probe・64 MiB 限定 GPU probe・B1-2C 監督候補
 - `supervisor/hip-i3b1-2d-a/`: B-5 起点差分 overlay（`B5-to-B1-2D-A.patch`）・195 pin・限定 GPU メモリ契約

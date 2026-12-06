@@ -1,5 +1,17 @@
 # Evo-X2 optimization roadmap
 
+## 2026-12-06 現行ロードマップ（HIP-4C-5 完了後）
+
+> 全体の現在地と 4 軸分離は [STATUS.md](STATUS.md) を参照。
+
+- **製品ブランチ（`a650d641ee99198543697e1e3913c593059721f7`）**: 11/28 に `ROCM-002` 最終回帰（`b12709` 4/4 run PASS）を完了。HIP FP4 は未統合。
+- **HIP-2/3/I3/4 到達点（`ce6ce3646...`）**: `HIP-I3-B1-2` で実モデルロード・全テンソル GPU 配置を成立。`HIP-4C-1〜4C-4-R2` で TG 直接 dot（`GGML_HIP_FAST_TG_DIRECT_DOT=1`、**既定 OFF**）の単体 12 プロセス PASS、32k/64k 4 条件（`32k-on` `2.099x` PASS, `64k-off` PASS, `32k-off` HOLD, `64k-on` `2.000x` HOLD + Defender 更新外乱可能性）を観測。`HIP-4C-5` で成果保存と [BACKLOG（42件）](BENCHMARK-AND-MONITORING-BACKLOG-20261206.md) 整理を完了。
+- **次工程の優先項目**:
+  1. **PP 高速化調査（未着手）**: FAST PLE16 ROCm の PP（`260 / 235 tok/s` 帯）の原因調査（[PERFORMANCE-NEXT](ROCMFP4-FAST-PLE16-HIP-PERFORMANCE-NEXT-20261206.md)）。
+  2. **TG 直接 dot 残余検証 6 項目**: 全 48 層適用証明、長文品質/MH 回帰、128k/256k、既存量子化非干渉、OFF 等価性/累積回帰、製品統合・既定値判断。
+  3. **BACKLOG 42 件（`OPEN=15`, `PARTIALLY_RESOLVED=15`, `LOCAL_FIX_ONLY=10`, `RESOLVED=0`, `NOT_VERIFIED=2`）**: 特に `P0` の 4 GiB RAM 床自動停止（`BL-MEM-01`/`02`）等の共通ツール統合。
+  4. **HIP 完了後の Gemma 4 比較**: 条件付き方針（[PERFORMANCE-RESEARCH-LOG.md](PERFORMANCE-RESEARCH-LOG.md) §2026-11-30）に基づき、まず r6 と b12651 の MTP ON/OFF 計測比較を実施。
+
 ## 2026-11-27 b12651製品のD0採用
 
 D0（ROCM-002）を製品へ採用した。PLE16 64kでGPU配置と応答を維持し、Original 4kではjoined PLEのCPU配置が復帰した。次工程は製品SHA `a650d641ee99198543697e1e3913c593059721f7` を基準とするROCmFP4 FAST HIP対応。実装と検証は別承認で進める。 [D0採用記録](B12651-D0-5-HIP-IQ4NL-GETROWS-INTEGRATION-20261127.md) · [HIP移植レビュー](ROCMFP4-HIP-PORT-REVIEW-2026-11-26.md)
@@ -8,7 +20,7 @@ D0（ROCM-002）を製品へ採用した。PLE16 64kでGPU配置と応答を維�
 ## 2026-11-26 計測環境の安定性
 
 - 作業3-4の本計測・スモークと作業3-5の計測ツール統合が完了。モデルロード遅延等は [作業4への引き継ぎ](automation/BENCHMARK-MATRIX-ROUNDS-B12651.md#ram-詳細監視と作業4への引き継ぎ) を参照。
-- 現行 Adrenalin 26.8.1 を維持する。26.11.2 への更新と ROCm 10.2 の試用は作業3-5および作業4の後に独立して評価する。安定性問題が続く場合は優先度を見直す。 [M005 障害記録](automation/INCIDENT-20261126-M005.md)
+- 現行 Adrenalin 26.8.1 を維持する。26.11.2 への更新と ROCm 10.2 の試用は作業3-5および作業4の後に独立して評価する。安定性問題が続く場合は優先度を見直す。 [M005 障害記録](automation/INCIDENT-20261126-M005.md) *(注: 2026-11-26 時点の記録。同日 Adrenalin 26.11.2 へ更新済み。[EVOX2-ENVIRONMENT.md](automation/EVOX2-ENVIRONMENT.md) / [ADRENALIN-UPDATE-COMPARISON-20261126.md](automation/ADRENALIN-UPDATE-COMPARISON-20261126.md) 参照)*
 
 ## 2026-11-25 Vulkan MatVec の採否と独立候補
 

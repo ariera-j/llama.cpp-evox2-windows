@@ -1,6 +1,6 @@
 # B12651 ROCM-002（D0-5）製品統合後の残存回帰検証（2026-11-28）
 
-> 将来の GitHub 保存先: `docs/evox2/B12651-ROCM002-FINAL-REGRESSION-20261128.md`
+> GitHub 保存先: `docs/evox2/B12651-ROCM002-FINAL-REGRESSION-20261128.md`
 
 ## 1. 目的と結論
 

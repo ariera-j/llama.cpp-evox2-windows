@@ -832,7 +832,7 @@ C3-E（GitHub 保存）、B1-2A-R1〜B1-2D-B（診断互換修正・HIP API 実�
 
 ## 34. HIP-4A〜HIP-4C-4-R2 のエージェント評価記録（2026-12-05〜2026-12-06）
 
-HIP-4A（性能原因調査・見積り）から HIP-4C-4-R2（32k/64k OFF/ON 実モデル評価完走）までの 15 工程について、担当モデル、利用枠、手動承認回数、失敗・補助修正、役割分担の実績を記録する。[TG 直接 dot 検証記録](ROCMFP4-FAST-PLE16-HIP-TG-DIRECT-DOT-VALIDATION-20261206.md) · [BACKLOG](BENCHMARK-AND-MONITORING-BACKLOG-20261206.md)
+HIP-4A（性能原因調査・見積り）から HIP-4C-4-R2（32k/64k OFF/ON 全4条件で推論・終了後回復を確認、公式判定は 2件 PASS [`32k-on`, `64k-off`]・2件 HOLD [`32k-off` SPP, `64k-on` SC15 + Defender 更新による性能外乱の可能性]、HIP-4C-5 は成果保存・BACKLOG 整理工程）までの 15 工程について、担当モデル、利用枠、手動承認回数、失敗・補助修正、役割分担の実績を記録する。[TG 直接 dot 検証記録](ROCMFP4-FAST-PLE16-HIP-TG-DIRECT-DOT-VALIDATION-20261206.md) · [BACKLOG](BENCHMARK-AND-MONITORING-BACKLOG-20261206.md)
 
 - **記録方針**: 運用者報告の手動承認回数、`BypassSandbox` / 操作グループ数、補助修正・ローカル失敗・実機再試行を区別し、原記録に存在しない利用枠・Context・所要時間は推定で補完せず `未確定` として扱う。
 

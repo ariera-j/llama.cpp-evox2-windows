@@ -13,6 +13,9 @@
   - `P0`: 安全性・停止・回復に直結
   - `P1`: 計測の正当性・長時間計測・再現性に直結
   - `P2`: 承認頻度・開発効率・文書保守
+- **根拠文書の所在注記（未収録原報告書の扱い）**:
+  - 本表の「根拠文書・原記録」欄に記載される `HIP-4B-4B-REPORT.md`、`HIP-4B-4D-REPORT.md`、`HIP-4C-3-R1-REPORT.md`、`HIP-4C-4-REPORT.md`、`HIP-4C-4-R2-REPORT.md`、`EVENT-GATE-REVISION.md` および個別工程の `FAILURE-REGISTER.md` は **GitHub `main` 未収録の外部アーカイブ／実機保管原記録** です。公開リポジトリ上の代替正本は [ROCMFP4-FAST-PLE16-HIP-TG-DIRECT-DOT-VALIDATION-20261206.md](ROCMFP4-FAST-PLE16-HIP-TG-DIRECT-DOT-VALIDATION-20261206.md)、[RunId/アーカイブ一覧 (`ARCHIVE-INVENTORY.tsv`)](../../tools/evox2/experiments/hip-4/results/ARCHIVE-INVENTORY.tsv)、[SOURCE-MANIFEST.tsv](../../tools/evox2/experiments/hip-4/SOURCE-MANIFEST.tsv)、および [HIP-I3-B1-2 検証記録](B12651-ROCMFP4-HIP-I3-B1-2-VALIDATION-20261205.md) を参照してください。
+  - `BL-EVT-09` 補足（2026-12-06 運用者報告）: 朝の起動時に Windows Update 手動確認・Defender データ更新 1 件を手動適用して経過観察中（時刻・KB・バージョン未取得、長時間結果・影響未確認のため状態は **`NOT_VERIFIED`** を維持。詳細は [RUNBOOK.md](automation/RUNBOOK.md#事前手動更新確認の運用候補bl-evt-09--not_verified) 参照）。
 
 ---
 

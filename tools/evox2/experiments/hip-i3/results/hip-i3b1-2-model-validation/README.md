@@ -1,6 +1,6 @@
 # HIP-I3-B1-2〜B1-2E-E 実験ツール・検証結果一覧
 
-本ディレクトリは、HIP-I3-B1-2A-R1 〜 B1-2E-E の診断パッチ・読み取り専用/限定 GPU probe・監督 overlay・検証レポートを保存する。累積検証記録は [B12651-ROCMFP4-HIP-I3-B1-2-VALIDATION-20261205.md](../../../../docs/evox2/B12651-ROCMFP4-HIP-I3-B1-2-VALIDATION-20261205.md) を参照。
+本ディレクトリは、HIP-I3-B1-2A-R1 〜 B1-2E-E の診断パッチ・読み取り専用/限定 GPU probe・監督 overlay・検証レポートを保存する。累積検証記録は [B12651-ROCMFP4-HIP-I3-B1-2-VALIDATION-20261205.md](../../../../../../docs/evox2/B12651-ROCMFP4-HIP-I3-B1-2-VALIDATION-20261205.md) を参照。
 
 ## 1. ディレクトリ構成と元アーカイブ対応
 

@@ -53,4 +53,4 @@
 ## 6. 健全性・引き継ぎデータ
 
 - 実機健全性：作業前後の OS 起動時刻同一、System RecordId `70275` 不変、Application RecordId `45134 → 45136`（`Microsoft-Windows-Security-SPP` ID 16394/16384 のみ、重大イベント 0 件）、Available MBytes `25724 → 25619`、Committed `9.53 GB → 9.60 GB`、WDDM Dedicated `454299648 B` 不変、残留プロセス 0 件、`w68` clean。
-- HIP-3D 引き継ぎ JSON：[hip3d-handoff-20261129.json](file:///home/antigravity/workspaces/evox2-controller/review/hip3c/hip3d-handoff-20261129.json)
+- HIP-3D 引き継ぎ JSON：[hip3d-handoff-20261129.json](hip3d-handoff-20261129.json)

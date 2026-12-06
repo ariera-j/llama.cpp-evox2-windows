@@ -1,5 +1,7 @@
 # llama.cpp Evo-X2 Windows fork
 
+> **Current status entry (2026-12-06):** See **[Current Status (docs/evox2/STATUS.md)](docs/evox2/STATUS.md)** for the four-axis separation: (1) immutable public r6 `b11908` Vulkan ZIP, (2) unreleased `b12651` product branch `a650d641...` (`ROCM-002` adopted; HIP FP4 not integrated), (3) `HIP-4` experimental branch (TG direct-dot `GGML_HIP_FAST_TG_DIRECT_DOT=1` default OFF; 32k/64k 4-condition inference/recovery completed with official 2 PASS / 2 HOLD; PP optimization not started), and (4) `main` common tooling (42-item BACKLOG). See [HIP-4 TG direct-dot validation](docs/evox2/ROCMFP4-FAST-PLE16-HIP-TG-DIRECT-DOT-VALIDATION-20261206.md), [BACKLOG](docs/evox2/BENCHMARK-AND-MONITORING-BACKLOG-20261206.md), and [KNOWN-ISSUES](docs/evox2/automation/KNOWN-ISSUES.md).
+
 > **November 23, 2026 documentation status:** See the [reconciled project status and branch-document inventory](docs/evox2/DOCUMENTATION-RECONCILIATION-2026-11-23.md). The bounded 128k COMMON-005 answer-quality gate (18 runs) was completed on November 3; numeric parity, MTP-ON and Vulkan active-path validation remain open. The November Strata, MH-Hard, Gemma4 profiling and Codex setup are tracked separately from the immutable b11908 release binary.
 
 > **November 3, 2026 — COMMON-005 source integration:** An experimental QSA selected K/V Gather path is available via `QWEN4EXP_QSA_GATHER=1` (**default OFF**). On EVO-X2 / ROCm / Qwen3.8 Flash Next / MTP OFF, 64k/128k/256k matched ABBA tests showed **+12.7%/+28.9%/+56.0% TG**, with PP broadly unchanged; 128k RGP confirmed shorter compact attention. **The initially pending 128k answer-quality screen was completed in a bounded 18-run gate on November 3. MTP-ON, Vulkan active-path and numerical parity validation remain open.** This is a source-only change: the previously published **b11908 Vulkan ZIP and tag are unchanged**. [Measured COMMON-005 report](docs/evox2/R6-COMMON005-IMPLEMENTATION-2026-11-02.md).
@@ -46,11 +48,11 @@ Check that `--list-devices` shows a `Vulkan0` device. A compatible AMD Vulkan dr
 | Feature | Purpose and validation scope |
 | --- | --- |
 | PLE16 / GGUF | Compatibility for Unsloth Qwen3.8-Flash-Next split-PLE16 GGUF (COMMON-001). [Conversion and verification](tools/evox2/model/README.md) |
-| ROCmFP4 / Vulkan | Support for Agention ROCmFP4 FAST PLE16 data layout and Vulkan GPU operations. **This is not ROCm/HIP FP4 GPU-kernel support.** |
+| ROCmFP4 / Vulkan | Support for Agention ROCmFP4 FAST PLE16 data layout and Vulkan GPU operations. **ROCm/HIP FP4 GPU-kernel support is not included in the public r6 b11908 ZIP or b12651 product branch** (see [STATUS.md](docs/evox2/STATUS.md) for experimental HIP progress). |
 | Vulkan QSA-union | Long-context prompt-processing optimization for f16 KV. Opt in with `GGML_VK_QSA_UNION=1`; tested eligibility includes `GGML_VK_QSA_UNION_MIN_KV=32768`. |
 | MTP DENSE / NOOP | Avoid unnecessary Draft indexing and Target invalidation on eligible Qwen4Exp paths. Opt-in only for validated model/backend conditions. |
 | Stage-B / flatten | Experimental Draft KV-only prefill and `mtp_eh_proj` flattening. **Numeric Draft K/V parity has not been established.** Lab-only opt-in, not a recommended default profile. |
-| Build and measurement tooling | Separate Vulkan/ROCm builds, TheRock runtime provenance, ADLX/P-MODE monitoring, benchmark plans and SHA-based records. Added [Vulkan preflight/CMake pin](tools/evox2/build/README.md) and [Windows background-activity evidence](tools/evox2/benchmark/BACKGROUND-ACTIVITY-MONITORING.md) (pending Windows rerun verification). |
+| Build and measurement tooling | Separate Vulkan/ROCm builds, TheRock runtime provenance, ADLX/P-MODE monitoring, benchmark plans and SHA-based records. See [Vulkan preflight/CMake pin](tools/evox2/build/README.md), [Windows background-activity evidence](tools/evox2/benchmark/BACKGROUND-ACTIVITY-MONITORING.md) (10/29 scoped PASS), and [b12651 standard tooling integration](docs/evox2/automation/BENCHMARK-INTEGRATION.md). |
 
 For backend-specific restrictions and the difference between tested and deferred flags, consult the [supported flag decision sheet](docs/evox2/R6-S8-SUPPORTED-FLAG-PROFILES-2026-10-28.md).
 

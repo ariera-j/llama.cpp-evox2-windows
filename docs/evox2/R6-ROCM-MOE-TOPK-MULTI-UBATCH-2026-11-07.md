@@ -25,7 +25,7 @@
 
 ## 新しい計測プラン
 
-[config](../../tools/evox2/benchmark/configs/qwen38-r6-rocm-moe-topk-multi-ubatch-20261107.psd1)
+`tools/evox2/benchmark/configs/qwen38-r6-rocm-moe-topk-multi-ubatch-20261107.psd1`（実験ブランチ保存、`main` 未収録）
 
 - job `rocm-moe-topk-code-samples`: `moe-topk-code-u15`, `moe-topk-code-u31`
 - job `rocm-moe-topk-literature-samples`: `moe-topk-literature-u15`, `moe-topk-literature-u31`

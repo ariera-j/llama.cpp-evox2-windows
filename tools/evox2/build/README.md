@@ -193,9 +193,10 @@ Example:
 ```powershell
 .\tools\evox2\build\Build-ROCm.ps1 `
   -BuildDir .\build-rocm-r4 `
-  -Parallel 4 `
-  -RunBackendTest
+  -Parallel 4
 ```
+
+> **Safety policy (`-RunBackendTest` prohibited):** Do **not** pass `-RunBackendTest` or run automatic `test-backend-ops.exe` sweeps on Windows/gfx1151 (`docs/evox2/automation/AGENT-RULES.md`, `docs/evox2/automation/KNOWN-ISSUES.md`). Bounded numerical GPU tests require explicit operator approval and strict op/shape filters.
 
 The wrapper records the SDK version with:
 
@@ -216,7 +217,7 @@ and keeps the tested `gfx1151` target by default.
 The HIP backend is built before the user-facing tools, matching the documented
 bring-up procedure.
 
-The wrapper also copies:
+The wrapper also copies (historical r3/early-r5 minimal list; **current TheRock 10.0.0 unified staging copies 8 runtime DLLs plus `rocblas` and `hipblaslt` data trees**, see `docs/evox2/automation/BUILD-INTEGRATION.md`):
 
 ```text
 amdhip64_7.dll
@@ -317,7 +318,9 @@ value:
 A build manifest records the cache root, expected dependency versions, reused
 sources, OpenMP seeding, and any dependency captured after configure.
 
-## Full ROCm backend-test diagnostics
+## Historical: Full ROCm backend-test diagnostics (DO NOT USE routinely on gfx1151)
+
+> **Prohibition notice:** Automatic backend-op execution and `-RunBackendTest` are **prohibited** under current rules (`docs/evox2/automation/AGENT-RULES.md`, `docs/evox2/automation/KNOWN-ISSUES.md`) due to the 2026-10-22 `FLASH_ATTN_EXT` `LiveKernelEvent 141` incident. The behavior below is retained only as historical wrapper documentation.
 
 `-RunBackendTest` still returns an error when the native test exits nonzero.
 It now saves all captured output to a timestamped

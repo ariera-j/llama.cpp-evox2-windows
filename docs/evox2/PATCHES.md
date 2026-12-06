@@ -1,10 +1,30 @@
 # Evo-X2 downstream patch registry
 
-## b12651 製品採用（2026-11-27）
+> 全体の現在地は [STATUS.md](STATUS.md) を参照。本台帳は製品採用済み・実験ブランチ検証中・見送り/保留を区別して記録する。
+
+## b12651 現行パッチ状態（2026-12-06 更新）
+
+### 1. 製品採用済み（`codex/vulkan-manifest-cpu-variants-20261124` / `a650d641ee99198543697e1e3913c593059721f7`）
 
 | パッチ | 対象 | 製品状態 |
 | --- | --- | --- |
+| **COMMON-001** | Qwen3.8-Flash-Next 分割 PLE16 ローダー | Stage 1 で b12651 製品採用・検証済み。[Stage 1 記録](B12651-STAGE1-COMMON001-20261124.md) |
+| **ROCmFP4 Vulkan** | Agention ROCmFP4 FAST PLE16 の Vulkan GPU 演算 | Stage 2 で b12651 製品採用・`159/159` 限定 backend-op PASS。[Stage 2 記録](B12651-STAGE2-ROCMFP4-VULKAN-20261124.md) |
 | **ROCM-002** | CUDA/HIP共有のIQ4_NL GET_ROWS。非256整列の32要素経路とCUDA系host配置制限 | 製品 `a650d641ee99198543697e1e3913c593059721f7` に採用。gfx1151で対応判定6件・数値比較5件、PLE16 4k・64kとOriginal 4kを確認（統合時点では128k/256k・Gemma 4はb12709未検証）。2026-11-28にb12709でPLE16 64k/128k/256kおよびGemma 4 31B 32kの残存回帰検証を完了（全4 run合格、5%超の低下なし）。CUDA・MUSAは未検証。 [採用記録](B12651-D0-5-HIP-IQ4NL-GETROWS-INTEGRATION-20261127.md) · [最終回帰検証](B12651-ROCM002-FINAL-REGRESSION-20261128.md) |
+
+### 2. 実験ブランチ検証中・製品未統合（`ce6ce3646d7da98b028447b8f42697c78f26f897` 系）
+
+| パッチ / 候補 | 対象・既定値 | 検証状態・未検証範囲 |
+| --- | --- | --- |
+| **HIP-2/3 累積実装** | ROCmFP4 FAST + PLE16 HIP 移植基盤 (`ce6ce3646...`) | 23 ケース限定 GPU 検証 PASS、HIP-I3 で実モデルロード・全テンソル GPU 配置成立（`B1-2E-B2` 公式リプレイ `FAIL / HOLD` 維持）。**製品未統合**。[HIP-I1/I2](B12651-ROCMFP4-HIP-I1-I2-CUMULATIVE-VALIDATION-20261129.md) · [HIP-I3-B1-2](B12651-ROCMFP4-HIP-I3-B1-2-VALIDATION-20261205.md) |
+| **HIP-4 TG 直接 dot** | `direct-dot/hip-fast-tg-direct-dot.patch` (`GGML_HIP_FAST_TG_DIRECT_DOT=1`, **既定 OFF**) | 単体 12 独立プロセス PASS（`fixed 7.5138x`, `rotate 6.1967x`）。実モデル 32k/64k 4 条件推論・回復完了、公式 2 PASS（`32k-on` `2.099x`, `64k-off`）/ 2 HOLD（`32k-off` SPP, `64k-on` `2.000x` + Defender 更新外乱可能性）。**製品未統合**。全 48 層証明・128k/256k・長文品質/MH・既存量子化/PP 非干渉・OFF 等価性未検証。[TG 検証記録](ROCMFP4-FAST-PLE16-HIP-TG-DIRECT-DOT-VALIDATION-20261206.md) · [hip-4/README](../../tools/evox2/experiments/hip-4/README.md) |
+
+### 3. 検討中・見送り（b12651 Vulkan）
+
+| 候補 | 判断 | 根拠 |
+| --- | --- | --- |
+| **PR #30904 直接移植** | 見送り | 常用 2 モデルの IQ3_XXS テンソル 0 件。[移植前調査](pr30904-preport-20261125/README.md) |
+| **IQ2_S Vulkan MatVec (A1 / A2)** | A1 見送り / A2 保留 | A2 の TG256 中央値 +0.36% は確定的改善と判断せず保留。[IQ2_S 実験](iq2-s-vulkan-matvec-20261125/README.md) |
 
 
 > **2026-11-23現行運用補足:** [文書統合・実験ステータス](DOCUMENTATION-RECONCILIATION-2026-11-23.md)。2026-10-29の公開tag／Vulkan b11908、後日r6のCOMMON-005最適化（ROCm/MTP-OFF・opt-in/default OFF）、11月の研究用診断ブランチは**異なるソース／検証範囲**。MH-Hard・Strata・Gemma4の後続実験やCodex preflightの完了は、これらの高速化パッチがmainや公開ZIPへ自動的に追加された証拠ではない。以前の「not implemented / quality pending / next」は記載日時の履歴であり、当該ゲートの最終結果を優先。

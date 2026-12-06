@@ -1,14 +1,8 @@
-# Evo-X2 ADLX GPU monitor (investigation)
+# Evo-X2 ADLX GPU monitor
 
-This folder contains a small Windows-only ADLX performance-metrics logger for the GMKtec Evo-X2 / Radeon 8060S investigation.
+This folder contains the Windows-only ADLX performance-metrics logger for the GMKtec Evo-X2 / Radeon 8060S.
 
-Its first purpose is deliberately narrow:
-
-1. verify that AMD ADLX performance metrics can be read while the machine is accessed through Windows Remote Desktop (RDP);
-2. write those metrics to a simple timestamped CSV at roughly the same cadence used for the existing benchmark resource logs;
-3. keep the experiment isolated from the existing benchmark PowerShell scripts until RDP behavior and monitoring overhead are understood.
-
-This tool is **not integrated into `Measure-LlamaCli.ps1` or `Monitor-LlamaProcess.ps1` yet**. If the RDP test succeeds, the intended next step is to integrate it as an optional, fail-open sidecar monitor and then move the validated implementation into the r5 main branch.
+> **Integration status:** Integrated into the standard measurement wrappers (`Measure-LlamaCli.ps1`, `Measure-LlamaBench.ps1`, `Monitor-LlamaProcess.ps1`) on `main` and the active product branch ([R5-ADLX-PMODE-VALIDATION-2026-10-15.md](../../../docs/evox2/R5-ADLX-PMODE-VALIDATION-2026-10-15.md), [BENCHMARK-RULES.md](../../../docs/evox2/automation/BENCHMARK-RULES.md)). Use `-AdlxMonitorExe` to specify an out-of-tree built executable when needed; for high-frequency or strict live-adapter experiments, see the respective experiment documentation.
 
 ## Why ADLX
 
@@ -56,23 +50,9 @@ If CMake is installed in another location, pass it explicitly:
 .\Build-AdlxGpuMonitor.ps1 -CMakePath 'C:\path\to\cmake.exe'
 ```
 
-## 1. Switch to the investigation branch
+## 1. Navigate to the tool directory
 
-From the repository root:
-
-```powershell
-git fetch origin
-git switch --track origin/investigation/r5-adlx-gpu-monitor-20261015
-```
-
-If the branch already exists locally:
-
-```powershell
-git switch investigation/r5-adlx-gpu-monitor-20261015
-git pull --ff-only
-```
-
-Then:
+From the repository root (`main` or active working branch):
 
 ```powershell
 cd .\tools\evox2\adlx-gpu-monitor

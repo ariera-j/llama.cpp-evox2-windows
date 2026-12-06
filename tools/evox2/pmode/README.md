@@ -18,6 +18,8 @@ Normal user processes cannot open this WMI execute block on the target machine. 
 
 ## One-time setup
 
+> **EVO-X2 protected production operation:** On the primary EVO-X2 machine, the authoritative runbook is [docs/evox2/automation/PMODE-PROBE.md](../../../docs/evox2/automation/PMODE-PROBE.md) (and [AGENT-RULES.md](../../../docs/evox2/automation/AGENT-RULES.md)). The scheduled task `\Evox2\PModeProbe` executes a protected administrator copy under `C:\Program Files\Evox2\PModeProbe` with dedicated DACLs. **Do not re-run `Install-Evox2PModeProbeTask.ps1` or overwrite the existing task/protected copy on an already-configured EVO-X2.** Use the installer only for initial setup on a new machine after administrator review.
+
 Open Windows PowerShell as Administrator in the repository and run:
 
 ```powershell
