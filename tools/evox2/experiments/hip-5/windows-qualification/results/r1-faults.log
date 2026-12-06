@@ -1,0 +1,22 @@
+PASS ram_3_gib finish_rejected
+PASS ram_4_gib finish_rejected
+PASS ram_below_16_gib finish_rejected
+PASS commit_shortage finish_rejected
+PASS gpu_dedicated finish_rejected
+PASS gpu_shared finish_rejected
+PASS competitor finish_rejected
+PASS named_event finish_rejected
+PASS ram_without_presence finish_rejected
+PASS gpu_without_presence finish_rejected
+PASS presence_not_updated hold
+PASS presence_stale hold
+PASS reset_and_two_new finish_rejected
+PASS three_new pass
+PASS safety_latch_persists hold
+PASS healthy_control pass
+PASS perf_disturbance perf_disturbance
+PASS unresolved_final_event hold
+PASS closed_before_audit pass
+PASS presence_missing missing or stale presence
+PASS event_monitor_stale missing or stale events
+PASS post_commit_safety_floor hold

@@ -1,0 +1,17 @@
+PASS syntax events.py
+PASS syntax pp-a0/pp_a0_io.py
+PASS syntax qualification_worker.py
+PASS syntax qualify_driver.py
+PASS syntax run_pp.py
+PASS syntax supervisor.py
+PASS syntax test_recovery_r1.py
+PASS syntax test_supervisor.py
+PASS PS wrapper unchanged and BOM contract Read-PpEventDelta.ps1
+PASS PS wrapper unchanged and BOM contract Read-PpPresence.ps1
+PASS baseline byte-identical events.py 509665ce39c98c414a15b7732354b890af609d6d588e934eb59821f10bf93c3d
+PASS baseline byte-identical qualify_driver.py bcb2f3743e9a5e81e68669455a9a514081d5111cc6ff941ef0965567bae5339d
+PASS baseline byte-identical qualification_worker.py e445b7832fe42bed7064facd096ec32c8d2dc76bbe4df4ec0d15281fbf0a4430
+PASS baseline byte-identical test_supervisor.py 5ee5d1cefa620d256383fd1b7fa5ffe4cae44e72ae1bd25dc6f22cf0d7857ac9
+PASS baseline byte-identical pp-a0/pp_a0_io.py 1343a71c97c0997ca3615c1a0d5e3fc58284852d02848a08d4063e4eee0eb565
+PASS baseline byte-identical PP-A0-AUDIT.patch d14aab7a75af8c1ef8484cc7b4334a83971cb2aef6f000aa29ae2c06d63043b4
+SKIP Windows PowerShell parser, native monitoring, Windows ABI and GPU path (not executed)

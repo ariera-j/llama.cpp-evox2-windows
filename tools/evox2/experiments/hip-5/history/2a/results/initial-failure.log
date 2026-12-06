@@ -1,0 +1,4 @@
+Initial local harmless-process replay: journal and child outcomes were written, but interpreter shutdown emitted:
+Fatal Python error: _enter_buffered_busy: could not acquire lock for <_io.BufferedReader name='<stdin>'> at interpreter shutdown, possibly due to daemon threads
+Python runtime state: finalizing
+The driver initially did not check supervisor stderr/exit code. Replaced the threaded buffered stdin read with bounded unbuffered os.read and asserted exit codes and stderr in the retry.

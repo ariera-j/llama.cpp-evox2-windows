@@ -1,0 +1,204 @@
+BEGIN native.stdout.log
+{"kind": "ram", "capture": 0, "available": 27906342912, "commit": 7923449856, "limit": 137060225024, "received_ms": 0, "qpc_ms": 0, "page_size": 4096, "pages": {"available": 6813072, "commit": 1934436, "limit": 33461969}, "byte_aligned": true}
+{"kind": "ram", "capture": 263, "available": 27913093120, "commit": 7915917312, "limit": 137060225024, "received_ms": 263, "qpc_ms": 263, "page_size": 4096, "pages": {"available": 6814720, "commit": 1932597, "limit": 33461969}, "byte_aligned": true}
+{"kind": "ram", "capture": 519, "available": 27905921024, "commit": 7915917312, "limit": 137060225024, "received_ms": 519, "qpc_ms": 519, "page_size": 4096, "pages": {"available": 6812969, "commit": 1932597, "limit": 33461969}, "byte_aligned": true}
+{"kind": "ram", "capture": 779, "available": 27909087232, "commit": 7915343872, "limit": 137060225024, "received_ms": 779, "qpc_ms": 779, "page_size": 4096, "pages": {"available": 6813742, "commit": 1932457, "limit": 33461969}, "byte_aligned": true}
+{"kind": "ram", "capture": 1039, "available": 27909402624, "commit": 7915225088, "limit": 137060225024, "received_ms": 1040, "qpc_ms": 1040, "page_size": 4096, "pages": {"available": 6813819, "commit": 1932428, "limit": 33461969}, "byte_aligned": true}
+{"kind": "ram", "capture": 1299, "available": 27910066176, "commit": 7914594304, "limit": 137060225024, "received_ms": 1299, "qpc_ms": 1299, "page_size": 4096, "pages": {"available": 6813981, "commit": 1932274, "limit": 33461969}, "byte_aligned": true}
+{"kind": "ram", "capture": 1557, "available": 27910098944, "commit": 7914545152, "limit": 137060225024, "received_ms": 1557, "qpc_ms": 1557, "page_size": 4096, "pages": {"available": 6813989, "commit": 1932262, "limit": 33461969}, "byte_aligned": true}
+{"kind": "ram", "capture": 1819, "available": 27910045696, "commit": 7914549248, "limit": 137060225024, "received_ms": 1820, "qpc_ms": 1820, "page_size": 4096, "pages": {"available": 6813976, "commit": 1932263, "limit": 33461969}, "byte_aligned": true}
+{"kind": "ram", "capture": 2078, "available": 27910172672, "commit": 7916552192, "limit": 137060225024, "received_ms": 2078, "qpc_ms": 2078, "page_size": 4096, "pages": {"available": 6814007, "commit": 1932752, "limit": 33461969}, "byte_aligned": true}
+{"kind": "ram", "capture": 2338, "available": 27910180864, "commit": 7916552192, "limit": 137060225024, "received_ms": 2338, "qpc_ms": 2338, "page_size": 4096, "pages": {"available": 6814009, "commit": 1932752, "limit": 33461969}, "byte_aligned": true}
+{"kind": "ram", "capture": 2594, "available": 27910377472, "commit": 7916552192, "limit": 137060225024, "received_ms": 2595, "qpc_ms": 2595, "page_size": 4096, "pages": {"available": 6814057, "commit": 1932752, "limit": 33461969}, "byte_aligned": true}
+{"kind": "ram", "capture": 2852, "available": 27911430144, "commit": 7915892736, "limit": 137060225024, "received_ms": 2852, "qpc_ms": 2852, "page_size": 4096, "pages": {"available": 6814314, "commit": 1932591, "limit": 33461969}, "byte_aligned": true}
+{"kind": "ram", "capture": 3113, "available": 27911512064, "commit": 7915872256, "limit": 137060225024, "received_ms": 3113, "qpc_ms": 3113, "page_size": 4096, "pages": {"available": 6814334, "commit": 1932586, "limit": 33461969}, "byte_aligned": true}
+{"kind": "ram", "capture": 3374, "available": 27911516160, "commit": 7915868160, "limit": 137060225024, "received_ms": 3374, "qpc_ms": 3374, "page_size": 4096, "pages": {"available": 6814335, "commit": 1932585, "limit": 33461969}, "byte_aligned": true}
+{"kind": "ram", "capture": 3633, "available": 27911163904, "commit": 7915802624, "limit": 137060225024, "received_ms": 3633, "qpc_ms": 3633, "page_size": 4096, "pages": {"available": 6814249, "commit": 1932569, "limit": 33461969}, "byte_aligned": true}
+{"kind": "ram", "capture": 3893, "available": 27911163904, "commit": 7915802624, "limit": 137060225024, "received_ms": 3893, "qpc_ms": 3893, "page_size": 4096, "pages": {"available": 6814249, "commit": 1932569, "limit": 33461969}, "byte_aligned": true}
+{"kind": "ram", "capture": 4153, "available": 27913945088, "commit": 7915491328, "limit": 137060225024, "received_ms": 4153, "qpc_ms": 4153, "page_size": 4096, "pages": {"available": 6814928, "commit": 1932493, "limit": 33461969}, "byte_aligned": true}
+{"kind": "ram", "capture": 4413, "available": 27913977856, "commit": 7915491328, "limit": 137060225024, "received_ms": 4413, "qpc_ms": 4413, "page_size": 4096, "pages": {"available": 6814936, "commit": 1932493, "limit": 33461969}, "byte_aligned": true}
+{"kind": "ram", "capture": 4674, "available": 27910914048, "commit": 7915491328, "limit": 137060225024, "received_ms": 4674, "qpc_ms": 4674, "page_size": 4096, "pages": {"available": 6814188, "commit": 1932493, "limit": 33461969}, "byte_aligned": true}
+{"kind": "ram", "capture": 4935, "available": 27910914048, "commit": 7915491328, "limit": 137060225024, "received_ms": 4935, "qpc_ms": 4935, "page_size": 4096, "pages": {"available": 6814188, "commit": 1932493, "limit": 33461969}, "byte_aligned": true}
+{"kind": "ram", "capture": 5191, "available": 27910930432, "commit": 7915491328, "limit": 137060225024, "received_ms": 5191, "qpc_ms": 5191, "page_size": 4096, "pages": {"available": 6814192, "commit": 1932493, "limit": 33461969}, "byte_aligned": true}
+{"kind": "ram", "capture": 5452, "available": 27911045120, "commit": 7915376640, "limit": 137060225024, "received_ms": 5452, "qpc_ms": 5452, "page_size": 4096, "pages": {"available": 6814220, "commit": 1932465, "limit": 33461969}, "byte_aligned": true}
+{"kind": "ram", "capture": 5709, "available": 27911065600, "commit": 7915376640, "limit": 137060225024, "received_ms": 5709, "qpc_ms": 5709, "page_size": 4096, "pages": {"available": 6814225, "commit": 1932465, "limit": 33461969}, "byte_aligned": true}
+{"kind": "ram", "capture": 5965, "available": 27911069696, "commit": 7915376640, "limit": 137060225024, "received_ms": 5965, "qpc_ms": 5965, "page_size": 4096, "pages": {"available": 6814226, "commit": 1932465, "limit": 33461969}, "byte_aligned": true}
+{"kind": "ram", "capture": 6226, "available": 27911102464, "commit": 7915376640, "limit": 137060225024, "received_ms": 6226, "qpc_ms": 6226, "page_size": 4096, "pages": {"available": 6814234, "commit": 1932465, "limit": 33461969}, "byte_aligned": true}
+BEGIN reference.json
+[
+  {
+    "before": -86,
+    "after": -63,
+    "available": 27916218368,
+    "commit": 7914479616,
+    "limit": 137060225024
+  },
+  {
+    "before": 185,
+    "after": 187,
+    "available": 27906338816,
+    "commit": 7923449856,
+    "limit": 137060225024
+  },
+  {
+    "before": 439,
+    "after": 440,
+    "available": 27912241152,
+    "commit": 7915917312,
+    "limit": 137060225024
+  },
+  {
+    "before": 697,
+    "after": 699,
+    "available": 27909087232,
+    "commit": 7915343872,
+    "limit": 137060225024
+  },
+  {
+    "before": 959,
+    "after": 960,
+    "available": 27909402624,
+    "commit": 7915225088,
+    "limit": 137060225024
+  },
+  {
+    "before": 1217,
+    "after": 1219,
+    "available": 27909447680,
+    "commit": 7915225088,
+    "limit": 137060225024
+  },
+  {
+    "before": 1476,
+    "after": 1478,
+    "available": 27910246400,
+    "commit": 7914545152,
+    "limit": 137060225024
+  },
+  {
+    "before": 1738,
+    "after": 1739,
+    "available": 27910025216,
+    "commit": 7914541056,
+    "limit": 137060225024
+  },
+  {
+    "before": 1997,
+    "after": 1998,
+    "available": 27910045696,
+    "commit": 7916654592,
+    "limit": 137060225024
+  },
+  {
+    "before": 2257,
+    "after": 2258,
+    "available": 27910176768,
+    "commit": 7916552192,
+    "limit": 137060225024
+  },
+  {
+    "before": 2513,
+    "after": 2514,
+    "available": 27910230016,
+    "commit": 7916552192,
+    "limit": 137060225024
+  },
+  {
+    "before": 2771,
+    "after": 2772,
+    "available": 27911430144,
+    "commit": 7915892736,
+    "limit": 137060225024
+  },
+  {
+    "before": 3031,
+    "after": 3032,
+    "available": 27911430144,
+    "commit": 7915892736,
+    "limit": 137060225024
+  },
+  {
+    "before": 3293,
+    "after": 3295,
+    "available": 27911516160,
+    "commit": 7915868160,
+    "limit": 137060225024
+  },
+  {
+    "before": 3552,
+    "after": 3553,
+    "available": 27911163904,
+    "commit": 7915802624,
+    "limit": 137060225024
+  },
+  {
+    "before": 3811,
+    "after": 3813,
+    "available": 27911163904,
+    "commit": 7915802624,
+    "limit": 137060225024
+  },
+  {
+    "before": 4072,
+    "after": 4074,
+    "available": 27911114752,
+    "commit": 7915802624,
+    "limit": 137060225024
+  },
+  {
+    "before": 4332,
+    "after": 4333,
+    "available": 27913945088,
+    "commit": 7915491328,
+    "limit": 137060225024
+  },
+  {
+    "before": 4592,
+    "after": 4594,
+    "available": 27910914048,
+    "commit": 7915491328,
+    "limit": 137060225024
+  },
+  {
+    "before": 4854,
+    "after": 4856,
+    "available": 27910914048,
+    "commit": 7915491328,
+    "limit": 137060225024
+  },
+  {
+    "before": 5111,
+    "after": 5112,
+    "available": 27910930432,
+    "commit": 7915491328,
+    "limit": 137060225024
+  },
+  {
+    "before": 5370,
+    "after": 5372,
+    "available": 27911045120,
+    "commit": 7915376640,
+    "limit": 137060225024
+  },
+  {
+    "before": 5630,
+    "after": 5632,
+    "available": 27911065600,
+    "commit": 7915376640,
+    "limit": 137060225024
+  },
+  {
+    "before": 5885,
+    "after": 5886,
+    "available": 27911069696,
+    "commit": 7915376640,
+    "limit": 137060225024
+  },
+  {
+    "before": 6145,
+    "after": 6147,
+    "available": 27911102464,
+    "commit": 7915376640,
+    "limit": 137060225024
+  }
+]

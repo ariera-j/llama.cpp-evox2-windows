@@ -7,9 +7,9 @@
 - **製品ブランチ（`a650d641ee99198543697e1e3913c593059721f7`）**: 11/28 に `ROCM-002` 最終回帰（`b12709` 4/4 run PASS）を完了。HIP FP4 は未統合。
 - **HIP-2/3/I3/4 到達点（`ce6ce3646...`）**: `HIP-I3-B1-2` で実モデルロード・全テンソルの配置監査により想定配置（`ROCm0` 1,238、`CPU` 1、`CPU_Mapped` 0）を確認（`B1-2E-B2` 公式 `FAIL / HOLD` 維持）。`HIP-4C-1〜4C-4-R2` で TG 直接 dot（`GGML_HIP_FAST_TG_DIRECT_DOT=1`、**既定 OFF**）の単体 12 プロセス PASS、32k/64k 4 条件（`32k-on` `2.099x` PASS, `64k-off` PASS, `32k-off` HOLD, `64k-on` `2.000x` HOLD + Defender 更新外乱可能性）を観測。`HIP-4C-5` で成果保存と [BACKLOG（42件）](BENCHMARK-AND-MONITORING-BACKLOG-20261206.md) 整理を完了。
 - **次工程の優先項目**:
-  1. **PP 高速化調査（未着手）**: FAST PLE16 ROCm の PP（`260 / 235 tok/s` 帯）の原因調査（[PERFORMANCE-NEXT](ROCMFP4-FAST-PLE16-HIP-PERFORMANCE-NEXT-20261206.md)）。
+  1. **PP-A0 の live 接続準備（HIP-5B-3A）**: 静的分析、オフライン単体ベンチ、Windows 非GPU適格化は保存済み。既存 presence・GPU 観測・runtime pin を R1 へ接続する準備を優先し、PP-A0 実測後に高速化候補の実装順を判断する。 [HIP-5 PP 準備](ROCMFP4-FAST-PLE16-HIP-PP-PREPARATION-20261206.md)
   2. **TG 直接 dot 残余検証 6 項目**: 全 48 層適用証明、長文品質/MH 回帰、128k/256k、既存量子化非干渉、OFF 等価性/累積回帰、製品統合・既定値判断。
-  3. **BACKLOG 42 件（`OPEN=15`, `PARTIALLY_RESOLVED=15`, `LOCAL_FIX_ONLY=10`, `RESOLVED=0`, `NOT_VERIFIED=2`）**: 特に `P0` の 4 GiB RAM 床自動停止（`BL-MEM-01`/`02`）等の共通ツール統合。
+  3. **BACKLOG 42 件（`OPEN=13`, `PARTIALLY_RESOLVED=15`, `LOCAL_FIX_ONLY=12`, `RESOLVED=0`, `NOT_VERIFIED=2`）**: 特に `P0` の 4 GiB RAM 床自動停止（`BL-MEM-01`/`02`）等の共通ツール統合。
   4. **HIP 完了後の Gemma 4 比較**: 条件付き方針（[PERFORMANCE-RESEARCH-LOG.md](PERFORMANCE-RESEARCH-LOG.md) §2026-11-30）に基づき、まず r6 と b12651 の MTP ON/OFF 計測比較を実施。
 
 ## 2026-11-27 b12651製品のD0採用

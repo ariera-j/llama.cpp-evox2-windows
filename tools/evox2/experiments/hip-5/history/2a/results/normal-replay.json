@@ -1,0 +1,449 @@
+[
+  {
+    "event": "event_classification",
+    "tick": 100,
+    "rows": [],
+    "counts": {
+      "safety_hold": 0,
+      "perf_disturbance": 0,
+      "allowed_info": 0
+    },
+    "cursors": {
+      "System": 100,
+      "Application": 100
+    }
+  },
+  {
+    "event": "admitted",
+    "tick": 100,
+    "commit_charge": 2147483648,
+    "device_required": 1073741824,
+    "arena": 536870912,
+    "device_runtime_reserve": 128
+  },
+  {
+    "event": "worker_bound",
+    "tick": 100,
+    "pid": 42,
+    "filetime": 12345,
+    "ppid": 77
+  },
+  {
+    "event": "start_confirmed",
+    "tick": 100
+  },
+  {
+    "event": "event_classification",
+    "tick": 250,
+    "rows": [
+      {
+        "channel": "System",
+        "record": 101,
+        "class": "perf_disturbance"
+      },
+      {
+        "channel": "System",
+        "record": 102,
+        "class": "perf_disturbance"
+      },
+      {
+        "channel": "System",
+        "record": 103,
+        "class": "perf_disturbance"
+      }
+    ],
+    "counts": {
+      "safety_hold": 0,
+      "perf_disturbance": 3,
+      "allowed_info": 0
+    },
+    "cursors": {
+      "System": 103,
+      "Application": 100
+    }
+  },
+  {
+    "event": "worker_phase",
+    "tick": 400,
+    "phase": "backend_setup",
+    "utc_ms": 400
+  },
+  {
+    "event": "worker_phase",
+    "tick": 400,
+    "phase": "device_alloc",
+    "utc_ms": 400
+  },
+  {
+    "event": "worker_phase",
+    "tick": 400,
+    "phase": "fixture_upload",
+    "utc_ms": 400
+  },
+  {
+    "event": "worker_phase",
+    "tick": 400,
+    "phase": "measure",
+    "utc_ms": 400
+  },
+  {
+    "event": "worker_phase",
+    "tick": 400,
+    "phase": "validate",
+    "utc_ms": 400
+  },
+  {
+    "event": "worker_phase",
+    "tick": 400,
+    "phase": "backend_teardown",
+    "utc_ms": 400
+  },
+  {
+    "event": "worker_phase",
+    "tick": 400,
+    "phase": "file_output",
+    "utc_ms": 400
+  },
+  {
+    "event": "worker_phase",
+    "tick": 400,
+    "phase": "complete",
+    "utc_ms": 400
+  },
+  {
+    "event": "worker_exit",
+    "tick": 500,
+    "code": 0,
+    "process_wall_ms": 400,
+    "stop_to_exit_ms": null,
+    "pid": 42,
+    "filetime": 12345,
+    "ppid": 77
+  },
+  {
+    "event": "event_classification",
+    "tick": 750,
+    "rows": [],
+    "counts": {
+      "safety_hold": 0,
+      "perf_disturbance": 3,
+      "allowed_info": 0
+    },
+    "cursors": {
+      "System": 103,
+      "Application": 100
+    }
+  },
+  {
+    "event": "recovery",
+    "tick": 750,
+    "passed": true,
+    "streak": 1
+  },
+  {
+    "event": "event_classification",
+    "tick": 1000,
+    "rows": [],
+    "counts": {
+      "safety_hold": 0,
+      "perf_disturbance": 3,
+      "allowed_info": 0
+    },
+    "cursors": {
+      "System": 103,
+      "Application": 100
+    }
+  },
+  {
+    "event": "event_classification",
+    "tick": 1250,
+    "rows": [],
+    "counts": {
+      "safety_hold": 0,
+      "perf_disturbance": 3,
+      "allowed_info": 0
+    },
+    "cursors": {
+      "System": 103,
+      "Application": 100
+    }
+  },
+  {
+    "event": "event_classification",
+    "tick": 1500,
+    "rows": [],
+    "counts": {
+      "safety_hold": 0,
+      "perf_disturbance": 3,
+      "allowed_info": 0
+    },
+    "cursors": {
+      "System": 103,
+      "Application": 100
+    }
+  },
+  {
+    "event": "event_classification",
+    "tick": 1750,
+    "rows": [],
+    "counts": {
+      "safety_hold": 0,
+      "perf_disturbance": 3,
+      "allowed_info": 0
+    },
+    "cursors": {
+      "System": 103,
+      "Application": 100
+    }
+  },
+  {
+    "event": "event_classification",
+    "tick": 2000,
+    "rows": [],
+    "counts": {
+      "safety_hold": 0,
+      "perf_disturbance": 3,
+      "allowed_info": 0
+    },
+    "cursors": {
+      "System": 103,
+      "Application": 100
+    }
+  },
+  {
+    "event": "event_classification",
+    "tick": 2250,
+    "rows": [],
+    "counts": {
+      "safety_hold": 0,
+      "perf_disturbance": 3,
+      "allowed_info": 0
+    },
+    "cursors": {
+      "System": 103,
+      "Application": 100
+    }
+  },
+  {
+    "event": "event_classification",
+    "tick": 2500,
+    "rows": [],
+    "counts": {
+      "safety_hold": 0,
+      "perf_disturbance": 3,
+      "allowed_info": 0
+    },
+    "cursors": {
+      "System": 103,
+      "Application": 100
+    }
+  },
+  {
+    "event": "event_classification",
+    "tick": 2750,
+    "rows": [],
+    "counts": {
+      "safety_hold": 0,
+      "perf_disturbance": 3,
+      "allowed_info": 0
+    },
+    "cursors": {
+      "System": 103,
+      "Application": 100
+    }
+  },
+  {
+    "event": "event_classification",
+    "tick": 3000,
+    "rows": [],
+    "counts": {
+      "safety_hold": 0,
+      "perf_disturbance": 3,
+      "allowed_info": 0
+    },
+    "cursors": {
+      "System": 103,
+      "Application": 100
+    }
+  },
+  {
+    "event": "event_classification",
+    "tick": 3250,
+    "rows": [],
+    "counts": {
+      "safety_hold": 0,
+      "perf_disturbance": 3,
+      "allowed_info": 0
+    },
+    "cursors": {
+      "System": 103,
+      "Application": 100
+    }
+  },
+  {
+    "event": "recovery",
+    "tick": 3250,
+    "passed": true,
+    "streak": 2
+  },
+  {
+    "event": "event_classification",
+    "tick": 3500,
+    "rows": [],
+    "counts": {
+      "safety_hold": 0,
+      "perf_disturbance": 3,
+      "allowed_info": 0
+    },
+    "cursors": {
+      "System": 103,
+      "Application": 100
+    }
+  },
+  {
+    "event": "event_classification",
+    "tick": 3750,
+    "rows": [],
+    "counts": {
+      "safety_hold": 0,
+      "perf_disturbance": 3,
+      "allowed_info": 0
+    },
+    "cursors": {
+      "System": 103,
+      "Application": 100
+    }
+  },
+  {
+    "event": "event_classification",
+    "tick": 4000,
+    "rows": [],
+    "counts": {
+      "safety_hold": 0,
+      "perf_disturbance": 3,
+      "allowed_info": 0
+    },
+    "cursors": {
+      "System": 103,
+      "Application": 100
+    }
+  },
+  {
+    "event": "event_classification",
+    "tick": 4250,
+    "rows": [],
+    "counts": {
+      "safety_hold": 0,
+      "perf_disturbance": 3,
+      "allowed_info": 0
+    },
+    "cursors": {
+      "System": 103,
+      "Application": 100
+    }
+  },
+  {
+    "event": "event_classification",
+    "tick": 4500,
+    "rows": [],
+    "counts": {
+      "safety_hold": 0,
+      "perf_disturbance": 3,
+      "allowed_info": 0
+    },
+    "cursors": {
+      "System": 103,
+      "Application": 100
+    }
+  },
+  {
+    "event": "event_classification",
+    "tick": 4750,
+    "rows": [],
+    "counts": {
+      "safety_hold": 0,
+      "perf_disturbance": 3,
+      "allowed_info": 0
+    },
+    "cursors": {
+      "System": 103,
+      "Application": 100
+    }
+  },
+  {
+    "event": "event_classification",
+    "tick": 5000,
+    "rows": [],
+    "counts": {
+      "safety_hold": 0,
+      "perf_disturbance": 3,
+      "allowed_info": 0
+    },
+    "cursors": {
+      "System": 103,
+      "Application": 100
+    }
+  },
+  {
+    "event": "event_classification",
+    "tick": 5250,
+    "rows": [],
+    "counts": {
+      "safety_hold": 0,
+      "perf_disturbance": 3,
+      "allowed_info": 0
+    },
+    "cursors": {
+      "System": 103,
+      "Application": 100
+    }
+  },
+  {
+    "event": "event_classification",
+    "tick": 5500,
+    "rows": [],
+    "counts": {
+      "safety_hold": 0,
+      "perf_disturbance": 3,
+      "allowed_info": 0
+    },
+    "cursors": {
+      "System": 103,
+      "Application": 100
+    }
+  },
+  {
+    "event": "event_classification",
+    "tick": 5750,
+    "rows": [],
+    "counts": {
+      "safety_hold": 0,
+      "perf_disturbance": 3,
+      "allowed_info": 0
+    },
+    "cursors": {
+      "System": 103,
+      "Application": 100
+    }
+  },
+  {
+    "event": "recovery",
+    "tick": 5750,
+    "passed": true,
+    "streak": 3
+  },
+  {
+    "event": "event_final",
+    "tick": 5750,
+    "rows": [],
+    "counts": {
+      "safety_hold": 0,
+      "perf_disturbance": 3,
+      "allowed_info": 0
+    },
+    "cursors": {
+      "System": 103,
+      "Application": 100
+    }
+  }
+]

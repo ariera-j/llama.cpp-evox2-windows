@@ -1,0 +1,12 @@
+PASS span, stride, offset, root, overflow, ID, and exact budget boundaries
+PASS small-valid T=2 pitch=2048 offset=0 elements=51200 sentinel_elements=0 output_hash=15afffccbfd38396
+PASS small-edges T=2 pitch=2048 offset=4 elements=51200 sentinel_elements=7680 output_hash=bd2940a418239e86
+PASS small-edges T=2 pitch=40 offset=0 elements=51200 sentinel_elements=7680 output_hash=bd2940a418239e86
+PASS small-edges T=16 pitch=40 offset=40 elements=409600 sentinel_elements=43520 output_hash=29dc83d3a2a70024
+PASS small-edges T=16 pitch=2048 offset=4 elements=409600 sentinel_elements=43520 output_hash=29dc83d3a2a70024
+PASS small-sentinel T=2 pitch=2048 offset=0 elements=51200 sentinel_elements=51200 output_hash=d5eabda9cd10a325
+PASS balanced-fixed T=1024 sampled=1546
+PASS balanced-rotate T=1024 sampled=1546
+PASS hot8 T=1024 sampled=1546
+PASS balanced-fixed T=349 sampled=1546
+PASS balanced-fixed T=885 sampled=1546

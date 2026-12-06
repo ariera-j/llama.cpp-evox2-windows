@@ -1,0 +1,4 @@
+case,injection,expected,actual,status
+ram_3_gib,{'available': 3221225472},pass,pass,PASS
+gpu_dedicated,{'dedicated': 2147483648},pass,pass,PASS
+competitor,{'competitor': [123]},pass,pass,PASS

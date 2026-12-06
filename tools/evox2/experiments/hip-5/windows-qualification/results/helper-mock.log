@@ -1,0 +1,12 @@
+{"case": "RAM-floor-equal", "expected": "True", "actual": "True", "status": "PASS"}
+{"case": "RAM-floor-below", "expected": "RAM floor", "actual": "RAM floor", "status": "PASS"}
+{"case": "commit-floor", "expected": "commit floor", "actual": "commit floor", "status": "PASS"}
+{"case": "stale", "expected": "missing or stale ram", "actual": "missing or stale ram", "status": "PASS"}
+{"case": "monitor-stopped", "expected": "required monitor stopped", "actual": "required monitor stopped", "status": "PASS"}
+{"case": "wall-timeout", "expected": "wall timeout", "actual": "wall timeout", "status": "PASS"}
+{"case": "lease-expiry", "expected": "lease expired", "actual": "lease expired", "status": "PASS"}
+{"case": "wrong-parent", "expected": "reject:owned worker parent mismatch", "actual": "owned worker parent mismatch", "status": "PASS"}
+{"case": "reused-identity", "expected": "reject:worker marker identity mismatch", "actual": "worker marker identity mismatch", "status": "PASS"}
+{"case": "residual-event", "expected": "reject:occupancy", "actual": "preflight occupancy or event unresolved", "status": "PASS"}
+{"case": "failed-recovery", "expected": "hold", "actual": "hold", "status": "PASS"}
+{"case": "short-child-and-owned-stop", "expected": "owned stop and short exit", "actual": "owned stop and short exit", "status": "PASS"}

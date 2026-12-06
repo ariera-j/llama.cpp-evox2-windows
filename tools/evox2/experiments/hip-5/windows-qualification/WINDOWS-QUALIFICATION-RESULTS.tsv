@@ -1,0 +1,21 @@
+check	status	evidence_type	result	evidence
+B0-1	PASS	ThinkPad	R1 ZIP + SHA256SUMS + 47件・main固定ref	results/r1-integrity.log
+B0-2	PASS	ThinkPad 合成	R1 追加22件、閉包、Python構文、PS BOM・予約変数	results/r1-faults.csv
+B1-1	PASS	Windows 実測	26300.10075 / PS5.1 / Python3.14.9 / boot / Performance / RAM・commit 16GiB以上・競合なし	SOURCE-MANIFEST.tsv (original member results/b1-preflight-rs.stdout.log)
+B1-2	PASS	Windows 実測	新規専用一時ステージ、stage ZIP と12 memberのハッシュ一致	SOURCE-MANIFEST.tsv (original member results/b1-stage-verify.stdout.log)
+B2-1	PASS	Windows 実測	両 collector の PS5.1 パーサー	SOURCE-MANIFEST.tsv (original member results/windows/evidence-B2)
+B2-2	PASS	Windows子・合成監視	正常exit 0・FILETIME・PPID・phase・回復、EOF HOLD・停止・PID解放	SOURCE-MANIFEST.tsv (original member results/windows/evidence-B2)
+B3-1	PASS	Windows 合成	R1 22件と追加Gate 11件	SOURCE-MANIFEST.tsv (original member results/windows/evidence-B3)
+B3-2	PASS	Windows 無害な子	短命終了と既存 owned-process 停止	SOURCE-MANIFEST.tsv (original member results/windows/evidence-B3/gate-subset.stdout.log)
+B3-3	SKIP	未実行	対象と同名の別PIDを同時に置く停止対照。PPID/PID/FILETIME不整合は合成で確認	SOURCE-MANIFEST.tsv (original member results/windows/evidence-B3/gate-subset.stdout.log)
+B3-4	SKIP	歴史SKIP継承	非公開Windowsイベント原本を必要とする旧試験	HIP-5B-2B-REPORT.md
+B4-1	PASS	Windows 実測	R1 GetPerformanceInfo 25、有効鮮度・QPC・比較	results/b4-comparison.json
+B4-2	PASS	モック／Windows合成	GetPerformanceInfo失敗→monitor_stop、stale→latch	results/native-ram-failure.mock.log
+B4-3	SKIP	未分離	R1内のAPI単体時間。captureから受信と比較reader時間は実測	NATIVE-RAM-QUALIFICATION.md
+B5-1	PASS	Windows 実測	System/Application既存2件raw XMLと試験区間0件	results/evidence-analysis.json
+B5-2	SKIP	実ログに該当なし	JA SPP、実Defender相関と実アクセス拒否。合成契約は維持	EVENT-AND-PRESENCE-QUALIFICATION.md
+B5-3	PASS	Windows 実測	fixture PID/FILETIME・OpenEventW・存在あり/なし	SOURCE-MANIFEST.tsv (original member results/windows/evidence-B5)
+B5-4	HOLD	Windows 実測	cold presence 327–347ms。250ms周期producerとして未達。観測age最大160ms	SOURCE-MANIFEST.tsv (original member results/b6-timing.stdout.log)
+B6-1	PASS	Windows 実測	boot不変、Performance、RAM・commit回復、worker監視と試験named event残留ゼロ	SOURCE-MANIFEST.tsv (original member results/b6-recovery.stdout.log)
+B6-2	PASS	Windows→ThinkPad	SCP回収・ZIP SHA-256・42 member一致・HOLD lock保全	results/b6-recovered-integrity.log
+GPU-live	SKIP	範囲外	DXGI/HIP free、GPU観測producer、実効DLL観測、PP-A0ビルド/GPU演算	HIP-5B-3-REQUIREMENTS.md

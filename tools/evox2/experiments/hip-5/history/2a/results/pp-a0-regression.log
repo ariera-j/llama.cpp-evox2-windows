@@ -1,0 +1,20 @@
+PASS all 4,096 scale/code pairs against pinned HIP2A Python decoder, including signed zero
+PASS 14 worker config refusals and 6 JSON shape/type/parse refusals
+PASS small-2-valid 1 schedule(s) U=20
+PASS small-2-padded 1 schedule(s) U=15
+PASS small-2-compact 1 schedule(s) U=15
+PASS small-16-padded 1 schedule(s) U=32
+PASS small-16-compact 1 schedule(s) U=32
+PASS small-2-all-sentinel 1 schedule(s) U=0
+PASS balanced512-fixed 26 schedule(s) U=512
+PASS balanced512-rotate 26 schedule(s) U=512
+PASS hot8-singleton-tail 26 schedule(s) U=512
+PASS u10-fixed 26 schedule(s) U=10
+PASS u128-fixed 26 schedule(s) U=128
+PASS u128-rotate 26 schedule(s) U=128
+PASS balanced-t349 26 schedule(s) U=512
+PASS balanced-t512 26 schedule(s) U=512
+PASS balanced-t885 26 schedule(s) U=512
+PASS balanced-t2048 26 schedule(s) U=512
+PASS balanced-compact 26 schedule(s) U=512
+PASS input plan and shared verify/timing result writer and schemas, invalid placement, metrics, IDs, and timing phase rejection

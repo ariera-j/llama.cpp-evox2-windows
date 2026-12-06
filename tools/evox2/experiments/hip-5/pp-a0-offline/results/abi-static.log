@@ -1,0 +1,38 @@
+ggml_backend_alloc_ctx_tensors ggml-base.dll
+ggml_backend_alloc_ctx_tensors_from_buft_size ggml-base.dll
+ggml_backend_buffer_get_base ggml-base.dll
+ggml_backend_buffer_get_size ggml-base.dll
+ggml_backend_buffer_get_type ggml-base.dll
+ggml_backend_buffer_set_usage ggml-base.dll
+ggml_backend_buft_get_alignment ggml-base.dll
+ggml_backend_buft_get_alloc_size ggml-base.dll
+ggml_backend_buft_get_device ggml-base.dll
+ggml_backend_buft_is_host ggml-base.dll
+ggml_backend_buft_name ggml-base.dll
+ggml_backend_dev_buffer_type ggml-base.dll
+ggml_backend_dev_init ggml-base.dll
+ggml_backend_dev_name ggml-base.dll
+ggml_backend_dev_supports_op ggml-base.dll
+ggml_backend_get_default_buffer_type ggml-base.dll
+ggml_backend_graph_compute ggml-base.dll
+ggml_backend_load ggml import library
+ggml_backend_reg_dev_count ggml-base.dll
+ggml_backend_reg_dev_get ggml-base.dll
+ggml_backend_synchronize ggml-base.dll
+ggml_backend_tensor_get ggml-base.dll
+ggml_backend_tensor_memset ggml-base.dll
+ggml_backend_tensor_set ggml-base.dll
+ggml_blck_size ggml-base.dll
+ggml_build_forward_expand ggml-base.dll
+ggml_graph_n_nodes ggml-base.dll
+ggml_graph_node ggml-base.dll
+ggml_init ggml-base.dll
+ggml_is_contiguous ggml-base.dll
+ggml_mul_mat_id ggml-base.dll
+ggml_nbytes ggml-base.dll
+ggml_new_graph_custom ggml-base.dll
+ggml_new_tensor_2d ggml-base.dll
+ggml_new_tensor_3d ggml-base.dll
+ggml_view_4d ggml-base.dll
+PASS static inspection of 36 GGML API names in SHA-256 verified historical h3n records.
+PP-A0 Windows compiler, linker, staged runtime, and GPU run remain unverified.

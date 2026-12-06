@@ -1,0 +1,103 @@
+role	commit	path	bytes	git_blob	sha256	provenance
+github	6e0c36e2d1f9b551c07e2005adf85cdb970702c0	AGENTS.md	11761	36390a6b4ad6dd96da2557d95bcde4141ea1f553	67d92a8d2f75a85b640afcfcfb8f8f8d92c0e719f9587d9584f936860bf59c38	https://raw.githubusercontent.com/ariera-j/llama.cpp-evox2-windows/6e0c36e2d1f9b551c07e2005adf85cdb970702c0/AGENTS.md
+github	6e0c36e2d1f9b551c07e2005adf85cdb970702c0	docs/evox2/BENCHMARK-AND-MONITORING-BACKLOG-20261206.md	30551	ad275614bf522325782a91b02f26ed440c72b343	e6ed76df2e284993849a01aa2e32e5a50c4d7fee895e478ef6d6d480af580a16	https://raw.githubusercontent.com/ariera-j/llama.cpp-evox2-windows/6e0c36e2d1f9b551c07e2005adf85cdb970702c0/docs/evox2/BENCHMARK-AND-MONITORING-BACKLOG-20261206.md
+github	6e0c36e2d1f9b551c07e2005adf85cdb970702c0	docs/evox2/ROCMFP4-FAST-PLE16-HIP-TG-DIRECT-DOT-VALIDATION-20261206.md	11922	576b7d977748d55d3953c12a00b3afb58ba10c87	3ff1b8382105f1db0f1afe895d8128080ffec326871bc4aa7125cadf5351d050	https://raw.githubusercontent.com/ariera-j/llama.cpp-evox2-windows/6e0c36e2d1f9b551c07e2005adf85cdb970702c0/docs/evox2/ROCMFP4-FAST-PLE16-HIP-TG-DIRECT-DOT-VALIDATION-20261206.md
+github	6e0c36e2d1f9b551c07e2005adf85cdb970702c0	docs/evox2/STATUS.md	5922	2fd58d57a410040902a2784d7b85618d2f8def4a	c8ef81ec7c79dd78e4dfb6eb2557c794e4fc7ffc62b736da2a1ff037db1a83a5	https://raw.githubusercontent.com/ariera-j/llama.cpp-evox2-windows/6e0c36e2d1f9b551c07e2005adf85cdb970702c0/docs/evox2/STATUS.md
+github	6e0c36e2d1f9b551c07e2005adf85cdb970702c0	docs/evox2/automation/AGENT-RULES.md	10622	fa92a956a8a4b524fa826b3fcbf455c178c39748	5df9f8b966f9936a3d99c52eaf22e11b4fd48b5c66fd169fcc29af0ad41d38a1	https://raw.githubusercontent.com/ariera-j/llama.cpp-evox2-windows/6e0c36e2d1f9b551c07e2005adf85cdb970702c0/docs/evox2/automation/AGENT-RULES.md
+github	6e0c36e2d1f9b551c07e2005adf85cdb970702c0	docs/evox2/automation/BENCHMARK-RULES.md	16506	d7b23c0bf0512f97033105e3c89732d620b36253	90ddb637c0161ed03d68e5f0a8cff45c9c63403236d60048d182df36d11c206a	https://raw.githubusercontent.com/ariera-j/llama.cpp-evox2-windows/6e0c36e2d1f9b551c07e2005adf85cdb970702c0/docs/evox2/automation/BENCHMARK-RULES.md
+github	6e0c36e2d1f9b551c07e2005adf85cdb970702c0	docs/evox2/automation/EVOX2-ENVIRONMENT.md	6089	4d38f08ad29b1f48f745804d05fa7106f94f1913	0f280d80fde2e138dff67db57109e2657185724bde7179090c931810fa855c68	https://raw.githubusercontent.com/ariera-j/llama.cpp-evox2-windows/6e0c36e2d1f9b551c07e2005adf85cdb970702c0/docs/evox2/automation/EVOX2-ENVIRONMENT.md
+github	6e0c36e2d1f9b551c07e2005adf85cdb970702c0	docs/evox2/automation/KNOWN-ISSUES.md	18496	fd2bc3293599df323e5ff03e7a61ac59f7023a93	8de9c5cd07b5c621d22518b081a25423e2c28c5b5925a3bb1ef27f33d609f0c9	https://raw.githubusercontent.com/ariera-j/llama.cpp-evox2-windows/6e0c36e2d1f9b551c07e2005adf85cdb970702c0/docs/evox2/automation/KNOWN-ISSUES.md
+github	6e0c36e2d1f9b551c07e2005adf85cdb970702c0	docs/evox2/automation/RUNBOOK.md	23692	5f3c3f83a14160342f4fee17bebd673b90d94e89	4421930fcf9b6c6fee209dca1fa728c8cb6b7ba083a917cd62cd11099f26405d	https://raw.githubusercontent.com/ariera-j/llama.cpp-evox2-windows/6e0c36e2d1f9b551c07e2005adf85cdb970702c0/docs/evox2/automation/RUNBOOK.md
+github	6e0c36e2d1f9b551c07e2005adf85cdb970702c0	tools/evox2/benchmark/Monitor-Evox2RamDetail.ps1	6880	9958d67c396371051a2bad445da4acdbcbc07fb0	f979bb14bf5dd536313e4c3d4730aa7a8339b1169a8de0584e6a3118513ff561	https://raw.githubusercontent.com/ariera-j/llama.cpp-evox2-windows/6e0c36e2d1f9b551c07e2005adf85cdb970702c0/tools/evox2/benchmark/Monitor-Evox2RamDetail.ps1
+github	6e0c36e2d1f9b551c07e2005adf85cdb970702c0	tools/evox2/experiments/hip-4/launchers/hip4b3_run_mode.ps1	10084	f600fdd551aefdc37f79f363237862304969d314	e40a1b97de0b3dffd8e53ee09eb980a02b154bec37206487bf6e669f4cb56fd9	https://raw.githubusercontent.com/ariera-j/llama.cpp-evox2-windows/6e0c36e2d1f9b551c07e2005adf85cdb970702c0/tools/evox2/experiments/hip-4/launchers/hip4b3_run_mode.ps1
+github	6e0c36e2d1f9b551c07e2005adf85cdb970702c0	tools/evox2/experiments/hip-4/launchers/hip4c4_r2_phase_b.py	18142	6e2665669e5e83e1b77d0fa7d44a960b4190d05d	fda782b5d3316b0e2b9c8271f5c2c4374b5f5917b0ce56d02dbe77d00eb67b72	https://raw.githubusercontent.com/ariera-j/llama.cpp-evox2-windows/6e0c36e2d1f9b551c07e2005adf85cdb970702c0/tools/evox2/experiments/hip-4/launchers/hip4c4_r2_phase_b.py
+github	6e0c36e2d1f9b551c07e2005adf85cdb970702c0	tools/evox2/experiments/hip-4/launchers/test_phase_b_r2_event_gate.ps1	5543	b7debf6563a8786cc9de9c93f14584f6319210dd	2a3778abc3b85952cd39338c645cc1ec1e8cba477b3537d12eb560c80c267ea9	https://raw.githubusercontent.com/ariera-j/llama.cpp-evox2-windows/6e0c36e2d1f9b551c07e2005adf85cdb970702c0/tools/evox2/experiments/hip-4/launchers/test_phase_b_r2_event_gate.ps1
+github	6e0c36e2d1f9b551c07e2005adf85cdb970702c0	tools/evox2/experiments/hip-4/tg-a0-bench/evox2-tg-a0.cpp	13341	d11472e7473c6745050421485580432e04eebec7	3971a77d5fce46006e300e501d785274e02f2ffeea97ac1df0585d2291cff483	https://raw.githubusercontent.com/ariera-j/llama.cpp-evox2-windows/6e0c36e2d1f9b551c07e2005adf85cdb970702c0/tools/evox2/experiments/hip-4/tg-a0-bench/evox2-tg-a0.cpp
+github	6e0c36e2d1f9b551c07e2005adf85cdb970702c0	tools/evox2/experiments/hip-4/tg-a0-bench/hip4b2_build_and_cpu.ps1	10574	764565f98468fbd7bb732fe1cf987a2f74d4e8ee	c9fb2430d4657b7c0abf873299c796fc5d54e3da164e9f131d2a3bfa4b474cd5	https://raw.githubusercontent.com/ariera-j/llama.cpp-evox2-windows/6e0c36e2d1f9b551c07e2005adf85cdb970702c0/tools/evox2/experiments/hip-4/tg-a0-bench/hip4b2_build_and_cpu.ps1
+github	6e0c36e2d1f9b551c07e2005adf85cdb970702c0	tools/evox2/experiments/hip-i3/supervisor/hip-i3b1-2e-a/candidate-overlay/Invoke-HipI3C3.ps1	2588	373845a1e1458162797623aff7c767a6886c864f	f385aa73f60f864eba00fb15d1ba92920cabda5aa1addec1a08bf809c4120842	https://raw.githubusercontent.com/ariera-j/llama.cpp-evox2-windows/6e0c36e2d1f9b551c07e2005adf85cdb970702c0/tools/evox2/experiments/hip-i3/supervisor/hip-i3b1-2e-a/candidate-overlay/Invoke-HipI3C3.ps1
+github	6e0c36e2d1f9b551c07e2005adf85cdb970702c0	tools/evox2/experiments/hip-i3/supervisor/hip-i3b1-2e-a/candidate-overlay/Watch-HipI3C3Events.ps1	3009	3a5ffd543134cd2b49cb60cacbeb38e06da1779d	fc9c4cbfc657d937530afce570f1aab7dfdf9dfb3ed27c78896ba2bb520227e2	https://raw.githubusercontent.com/ariera-j/llama.cpp-evox2-windows/6e0c36e2d1f9b551c07e2005adf85cdb970702c0/tools/evox2/experiments/hip-i3/supervisor/hip-i3b1-2e-a/candidate-overlay/Watch-HipI3C3Events.ps1
+github	6e0c36e2d1f9b551c07e2005adf85cdb970702c0	tools/evox2/experiments/hip-i3/supervisor/hip-i3b1-2e-a/candidate-overlay/hip_i3_c3_contract.py	15507	081bddbb11230d15b31b179d27a1e4c100a81843	5150ca90ec8924af79c02e3a8ca7d539e5658636e020bca71d6c6f612b253ccd	https://raw.githubusercontent.com/ariera-j/llama.cpp-evox2-windows/6e0c36e2d1f9b551c07e2005adf85cdb970702c0/tools/evox2/experiments/hip-i3/supervisor/hip-i3b1-2e-a/candidate-overlay/hip_i3_c3_contract.py
+github	6e0c36e2d1f9b551c07e2005adf85cdb970702c0	tools/evox2/experiments/hip-i3/supervisor/hip-i3b1-2e-a/candidate-overlay/hip_i3_c3_windows.py	12903	71fb09a764f6094a7e695772c5dd5e63a80a7890	28b7cd03ab8a5d7e1a3228381370b195bc4d6562306d132028ee2ac385e8aa43	https://raw.githubusercontent.com/ariera-j/llama.cpp-evox2-windows/6e0c36e2d1f9b551c07e2005adf85cdb970702c0/tools/evox2/experiments/hip-i3/supervisor/hip-i3b1-2e-a/candidate-overlay/hip_i3_c3_windows.py
+github	6e0c36e2d1f9b551c07e2005adf85cdb970702c0	tools/evox2/experiments/hip-i3/supervisor/hip-i3b1-2e-a/candidate-overlay/hip_i3_live_adapter.py	15019	0f68d6ec86826526e265dd54ca1f118230ec3a1e	51f5144adc73cfa034f5389325f101e804840d0b8388db7d296d2e4d4451ce7c	https://raw.githubusercontent.com/ariera-j/llama.cpp-evox2-windows/6e0c36e2d1f9b551c07e2005adf85cdb970702c0/tools/evox2/experiments/hip-i3/supervisor/hip-i3b1-2e-a/candidate-overlay/hip_i3_live_adapter.py
+github	6e0c36e2d1f9b551c07e2005adf85cdb970702c0	tools/evox2/experiments/hip-i3/supervisor/hip-i3b1-2e-a/candidate-overlay/hip_i3_supervisor.py	60088	607ef6086021cc8765cc367be7774bccb6f79743	96369769a04c92577a0e0dcf2452c1d7bcaebfde06ec607317bc5376e043a748	https://raw.githubusercontent.com/ariera-j/llama.cpp-evox2-windows/6e0c36e2d1f9b551c07e2005adf85cdb970702c0/tools/evox2/experiments/hip-i3/supervisor/hip-i3b1-2e-a/candidate-overlay/hip_i3_supervisor.py
+handover		HIP-5A-STATIC-PP-REVIEW-20261206.zip	50676		cd6446214ccfe307f9007ac48c908612d58eb8cb9f997d1634af5348fa35b950	/srv/evox2-handover/HIP-5A-STATIC-PP-REVIEW-20261206.zip
+handover		HIP-5B-1-PP-A0-OFFLINE-REVIEW-20261206.zip	75774		74cff141af420c1e926d4302c4872189e92f1190b72cfd59056726b16728d917	/srv/evox2-handover/HIP-5B-1-PP-A0-OFFLINE-REVIEW-20261206.zip
+handover-member		HIP-5A-COST-MODEL.md	10316		2ade87e472790b5c4d83f0f0aa9b29e0eac8c3dff47d0b4b6aa75b5b2b68ee95	a verified archive
+handover-member		HIP-5A-COST.csv	47078		f0c1bdbd7070cfb3a1cbbed9b1be9fb19cf96a1d2069d77709b53f66f3ed5c8a	a verified archive
+handover-member		HIP-5A-INPUTS.tsv	29262		e38539d5f81b5acbd4756376e92d47d8179bd066a915aac73f1061df90a977aa	a verified archive
+handover-member		HIP-5A-NEXT-STEP.md	15571		7bbb4a9d010be954b81ab4f204dcc84970447d34b7d2d41cbba1ce959a768961	a verified archive
+handover-member		HIP-5A-PROVENANCE.md	5311		3f1ee7228052ed40ef50b77609bf8c718767cd551b8e128dcb5fd964f98233c2	a verified archive
+handover-member		HIP-5A-REPORT.md	20964		3056224b7b821065ffa07cfae8f77844029ca399c03117410398591c4be7ad9e	a verified archive
+handover-member		HIP-5A-SOURCE-TRACE.md	11122		c45bbfbb01501adf3008dcfca4522e6bccb45b20915cd05c1a7d4deea0252be8	a verified archive
+handover-member		SHA256SUMS	678		53df1788dd2b66cfc5d72942e9222e5614d698d8f3a490fabecf477053fedb26	a verified archive
+handover-member		hip5a_cost.py	5682		e9e9b299088770f52aae10245f1a23b03e61afef585c60a55e21b3afc2e657d7	a verified archive
+handover-member		COMMANDS.md	4352		e4a8a37cd23b3e3531b8b4710266de80c3494fd9e398171f46bc725deb97d794	b verified archive
+handover-member		HIP-5B-1-REPORT.md	4705		4112923fa8530bf98ce0493966c70a15226860ba2198ea1e587ff2da52d9a59b	b verified archive
+handover-member		HIP-5B-2-TOOL-REQUIREMENTS.md	8379		dc2cb0f8fb47502c46bc6e4bc99e0828d25fbca3a020fa9551874d6d16afe7a3	b verified archive
+handover-member		PP-A0-DESIGN.md	10835		5e82b92237142ced7238089f09380997b22e76df1c74b54df5a9e251c75e2a89	b verified archive
+handover-member		SHA256SUMS	2074		cff5c4893a2929a1175111a6ce7f7d9f7cc829dc2839e498b1c23411fda4a9ff	b verified archive
+handover-member		SOURCE-MANIFEST.tsv	28007		3c32ea2b48baaf11b1677f6ffc6d62a4d542ecc42e7ebea841a1cf85f306197e	b verified archive
+handover-member		WINDOWS-HANDOFF.md	6349		f419d8ae39b88330b08edf913a3b3a78c2073b88e53bd4944c95cd4b320b98cc	b verified archive
+handover-member		pp-a0/fixture.cpp	19141		ffd73ee2e8d4bee7e4d984f117bd2e33fc120c0b1e4800becd53d5a4ad62bb94	b verified archive
+handover-member		pp-a0/fixture.h	3811		ac4911c6b5d09a804f523e61e4a8ef4cc8ffd67fde8912a928171718d723de07	b verified archive
+handover-member		pp-a0/fixtures.json	6114		654b3915d7cdd0865c2ace00a5d55882035b5797e9deae57ce8b68feb9e2bdb6	b verified archive
+handover-member		pp-a0/gpu.cpp	13986		2749d7d7ec47a72d15b3fe6a4def1486c8709c9a5b7071b9f1efd8afad9a1c21	b verified archive
+handover-member		pp-a0/gpu.h	273		750c231d437d3cd12f1dcdc8c0243dfcd9f04fbbd23cb6d092f8031ad85db352	b verified archive
+handover-member		pp-a0/h3n-expected-runtime.tsv	46962		2c57e1b631edc1a75a843cedfdfc0ada2fc236382eb8e8b75480fb0a615cfeba	b verified archive
+handover-member		pp-a0/main.cpp	5824		22d4b71c1b9ab333326b0eb4e87180683152156a6e669823603baa996320445c	b verified archive
+handover-member		pp-a0/pp_a0_io.py	17335		08690a7b8057cbbaf69fba20d3b1ab40745bf83751e306fff9315e82fca3cbcb	b verified archive
+handover-member		pp-a0/report.cpp	5482		c67be8f72b3625800b8270686cc7e55d6f40b9c60b0ece870f1deedc5adae688	b verified archive
+handover-member		pp-a0/report.h	815		ba362761e7c8072771f2c11f4e5ee8b12a066347ef4ced7a5725ac543007851d	b verified archive
+handover-member		pp-a0/test_cpu.cpp	10507		1ba399ef0723cdc073538f3bfbbc17880b8e388cf8efae3ef00a393b3a60ea95	b verified archive
+handover-member		pp-a0/test_offline.py	9723		6d65d0b708b98ded215ddcf11d768dd2f66f893d60db04e82b2309378d63d28d	b verified archive
+handover-member		results/abi-static.log	1556		c7fa5da9be706cb11018987d3401ba2d6f1f54f8162cf78f57f7976bcbd68afb	b verified archive
+handover-member		results/fixture-summary.csv	38101		7833f74f2da89bf57b8c83f2292a46382ff49541b25bec3af2274b2b4dacd808	b verified archive
+handover-member		results/github-refs.tsv	241		5764ce215b9ed5cc1cc2e1eec758a305b1ed8d11ec11484efa2e88ca4a73521b	b verified archive
+handover-member		results/offline-cpp.log	916		61e32794388146768a85f59a45b50bc53d73fa5673ba573d664ed44594b5f4fe	b verified archive
+handover-member		results/offline-python.log	978		32e2e82ff1f30a60ef1b5dc583f59bf63e3d96434ae60708f51f8b24fa574be5	b verified archive
+handover-member		results/offline-sanitizers.log	916		61e32794388146768a85f59a45b50bc53d73fa5673ba573d664ed44594b5f4fe	b verified archive
+test-input		pp-a0-cpu-final	65456		0a27e0f2487f1eb6808797889173cefe48c8efbae192602d765ab530fd1152e2	../hip-5b-1-20261206/pp-a0-cpu-final
+test-input		pp-a0-test-final	106880		175c3554f1059449d3a66d21f8f2c4c76e04eac0dce3fdd6156b8967f5bb2b4d	../hip-5b-1-20261206/pp-a0-test-final
+test-input		fixtures.py	14786		2d9ff8e25e132f903504fcc5240af5415393bac3963e0a531d4fd82c3751ac45	../hip-5b-1-20261206/input/hip/tools/evox2/hip2a/fixtures.py
+deliverable		BACKLOG-DELTA.md	2642		1eb91dd814e521ac7939b10fe35677405fbcd0f020f7263a1f562ad7d5651e9b	HIP-5B-2A ThinkPad
+deliverable		COMMANDS.md	2484		7cf21d0eeed3687d05f31422e7c7833e20ab4e9dee6139ce55275007f1d24bfd	HIP-5B-2A ThinkPad
+deliverable		HIP-5B-2A-REPORT.md	3736		9f5fed36b748aa825227503484b7d0bb34aae788ecef51605bdd57b28eb8cf72	HIP-5B-2A ThinkPad
+deliverable		HIP-5B-2B-WINDOWS-QUALIFICATION.md	2932		73356df682a7b5c213cdcc549285272d8cb58b85f0e3202eb330754a37852fea	HIP-5B-2A ThinkPad
+deliverable		PP-A0-AUDIT.patch	711		d14aab7a75af8c1ef8484cc7b4334a83971cb2aef6f000aa29ae2c06d63043b4	HIP-5B-2A ThinkPad
+deliverable		Read-PpEventDelta.ps1	3301		45a07fae6c7cf4cee7d5b770116b60b2994ddb8cd7803c35bbb82d84d138750c	HIP-5B-2A ThinkPad
+deliverable		Read-PpPresence.ps1	2011		53e6f833948c97eecb00053341e13050edb73bd928a2fd1d9022e39710baf96e	HIP-5B-2A ThinkPad
+deliverable		SUPERVISOR-DESIGN.md	9423		f5abf67185e6881e69baad2e53aa3c3ee8613925376adf73a56f26cce1206a0f	HIP-5B-2A ThinkPad
+deliverable		events.py	5234		509665ce39c98c414a15b7732354b890af609d6d588e934eb59821f10bf93c3d	HIP-5B-2A ThinkPad
+deliverable		pp-a0/fixtures.json	6114		654b3915d7cdd0865c2ace00a5d55882035b5797e9deae57ce8b68feb9e2bdb6	HIP-5B-2A ThinkPad
+deliverable		pp-a0/h3n-expected-runtime.tsv	46962		2c57e1b631edc1a75a843cedfdfc0ada2fc236382eb8e8b75480fb0a615cfeba	HIP-5B-2A ThinkPad
+deliverable		pp-a0/pp_a0_io.py	17477		1343a71c97c0997ca3615c1a0d5e3fc58284852d02848a08d4063e4eee0eb565	HIP-5B-2A ThinkPad
+deliverable		qualification_worker.py	1615		e445b7832fe42bed7064facd096ec32c8d2dc76bbe4df4ec0d15281fbf0a4430	HIP-5B-2A ThinkPad
+deliverable		qualify_driver.py	4574		bcb2f3743e9a5e81e68669455a9a514081d5111cc6ff941ef0965567bae5339d	HIP-5B-2A ThinkPad
+deliverable		results/fault-injection.csv	3890		aab9ab2a912da5d636c43f73db46df5d12b543d24b878801ffe8c7a777edbd0a	HIP-5B-2A ThinkPad
+deliverable		results/github-refs.tsv	241		5764ce215b9ed5cc1cc2e1eec758a305b1ed8d11ec11484efa2e88ca4a73521b	HIP-5B-2A ThinkPad
+deliverable		results/initial-failure.log	495		addb80d0cc7ec7f2d704da4fb01b3a2de1514cba872af52b22a0a8fc9c60b896	HIP-5B-2A ThinkPad
+deliverable		results/normal-replay.json	7878		40a14845d77b4ab3ebe47d8d8c6b0dbcbe3f2587b62ad9c6e2990b74daacb57c	HIP-5B-2A ThinkPad
+deliverable		results/offline.log	2696		85e43e7a83597c3cf0e9adca1a73d55d705974f268b098d7157faacc2269a94a	HIP-5B-2A ThinkPad
+deliverable		results/pp-a0-regression.log	978		32e2e82ff1f30a60ef1b5dc583f59bf63e3d96434ae60708f51f8b24fa574be5	HIP-5B-2A ThinkPad
+deliverable		results/qualification-final/disconnect/approved.json	551		129daa4dc89c7952eb588aea173e3eab4f2035b55bb6e8e060817aea66da7be5	HIP-5B-2A ThinkPad
+deliverable		results/qualification-final/disconnect/journal.jsonl	1157		0b29c406d62738c9f667a41fb62125f11016a2e6abec0b4ea05eca68ffeb49cf	HIP-5B-2A ThinkPad
+deliverable		results/qualification-final/disconnect/observer.raw.jsonl	744		9e81eb29c8ab4580082306ea28fbe027482ddd6a5c16c12679f758eca15c2a8a	HIP-5B-2A ThinkPad
+deliverable		results/qualification-final/disconnect/outcome.json	78		0215ba4f4ef9edca7a024a8de2967595b60f6593ed6f4050a7cc98f05a1d6192	HIP-5B-2A ThinkPad
+deliverable		results/qualification-final/disconnect/worker.stderr	0		e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	HIP-5B-2A ThinkPad
+deliverable		results/qualification-final/disconnect/worker.stdout	241		96685d62c852bd008972f404d1b3d73ec37a55c48b62908559fe9948a21f0411	HIP-5B-2A ThinkPad
+deliverable		results/qualification-final/disconnect.capsule.json	551		129daa4dc89c7952eb588aea173e3eab4f2035b55bb6e8e060817aea66da7be5	HIP-5B-2A ThinkPad
+deliverable		results/qualification-final/normal/approved.json	546		f41afb6a0ecab79174c69f62e3eb1a7ce1b1f6b40b5055073d9334efd178ca8a	HIP-5B-2A ThinkPad
+deliverable		results/qualification-final/normal/journal.jsonl	5756		2398e199d85a2f8cc4094a1e2e87f221525538b48f3ab21d21011038307f0342	HIP-5B-2A ThinkPad
+deliverable		results/qualification-final/normal/observer.raw.jsonl	16735		b0f77bac6740665134d427ba7e61dc044ed70596259b1515db97d97e9acfe3e9	HIP-5B-2A ThinkPad
+deliverable		results/qualification-final/normal/outcome.json	60		b1efcc86f17463d7c1c362278de3dbcea62f0161c1292d2606afa95f3b7a311e	HIP-5B-2A ThinkPad
+deliverable		results/qualification-final/normal/worker/normal/qualification.json	27		8815e31ef0fc3c6d2b128a27a79b87410f42b8d9eded2f8c0b472980b26551cb	HIP-5B-2A ThinkPad
+deliverable		results/qualification-final/normal/worker.stderr	30		39bfc6c36909c372efb0689496013d18b1da2fc9ae316e227a4d9e0a8388a786	HIP-5B-2A ThinkPad
+deliverable		results/qualification-final/normal/worker.stdout	457		f6c7eed6aeba1a7844aef0899960d5e4d15e1bde4496aeb6feef6d4901f956ac	HIP-5B-2A ThinkPad
+deliverable		results/qualification-final/normal.capsule.json	546		f41afb6a0ecab79174c69f62e3eb1a7ce1b1f6b40b5055073d9334efd178ca8a	HIP-5B-2A ThinkPad
+deliverable		results/qualification-final/pp-a0-admission.lock	25		2b718b24142ee8847e13e8ef1ba2e7907ec956bda121e9fb56dd6c151fe52ff0	HIP-5B-2A ThinkPad
+deliverable		results/qualification.log	235		0e1407c6aeb0b71a65da3924fcc4aec24e4966e7ca17286eef7a448a74dbd38f	HIP-5B-2A ThinkPad
+deliverable		results/replay-inputs.json	3670		f638db35ee8be99554573f9cef34569eace8c4ffe0b0133cfc8c3850180b7d4f	HIP-5B-2A ThinkPad
+deliverable		results/static.log	481		c460e199bab9a6476e4f526c824c774c8c7198b1053f48bc0660e0a3319decf9	HIP-5B-2A ThinkPad
+deliverable		run_pp.py	22933		6bec8463732a74d3b63365ae920823f9a9c5feda8f82205adb4e0036ce856fd9	HIP-5B-2A ThinkPad
+deliverable		supervisor.py	11252		d50a16fe36f4fa70f7458dc7cbb167745b34cba0eacd831a4e04f66132b12a76	HIP-5B-2A ThinkPad
+deliverable		test_supervisor.py	14287		5ee5d1cefa620d256383fd1b7fa5ffe4cae44e72ae1bd25dc6f22cf0d7857ac9	HIP-5B-2A ThinkPad

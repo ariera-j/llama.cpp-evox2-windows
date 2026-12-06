@@ -1,0 +1,11 @@
+--- a/pp-a0/pp_a0_io.py
++++ b/pp-a0/pp_a0_io.py
+@@ -281,6 +281,8 @@
+             integer(numeric["mismatch"], 0, expected_points) and
+             all(number(numeric[k]) for k in ("max_abs", "max_rel_nonzero_ref", "rms", "max_bound_fraction")) and
+             hex16(numeric["output_hash"]), "invalid numeric coverage or statistics")
++    require(numeric["max_bound_fraction"] <= 1 or numeric["mismatch"] > 0,
++            "bound fraction exceeds one without numeric mismatch")
+     failed = any(numeric[k] for k in ("nonfinite", "sentinel_mismatch", "mismatch"))
+     require((result["status"] == "FAIL") == failed and (numeric["first_mismatch"] is not None) == failed,
+             "numeric status mismatch")

@@ -1,0 +1,2 @@
+PASS native API return 0, mock frame {'kind': 'monitor_stop', 'source': 'native_ram', 'error': 'GetPerformanceInfo failed'}
+PASS supervisor stop latch required monitor stopped

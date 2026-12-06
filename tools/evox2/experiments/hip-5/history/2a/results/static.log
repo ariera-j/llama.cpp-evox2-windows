@@ -1,0 +1,10 @@
+PASS Python syntax events.py
+PASS Python syntax pp-a0/pp_a0_io.py
+PASS Python syntax qualification_worker.py
+PASS Python syntax qualify_driver.py
+PASS Python syntax run_pp.py
+PASS Python syntax supervisor.py
+PASS Python syntax test_supervisor.py
+PASS single UTF-8 BOM, CRLF, reserved variable inspection Read-PpEventDelta.ps1
+PASS single UTF-8 BOM, CRLF, reserved variable inspection Read-PpPresence.ps1
+SKIP PowerShell 5.1 parser and Windows native ABI (not executed on ThinkPad)

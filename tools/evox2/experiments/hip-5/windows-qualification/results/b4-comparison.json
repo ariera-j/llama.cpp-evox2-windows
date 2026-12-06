@@ -1,0 +1,296 @@
+{
+  "n": 25,
+  "page_sizes": [
+    4096
+  ],
+  "interval_ms": [
+    256,
+    263
+  ],
+  "capture_to_receipt_ms": 1,
+  "receipt_to_qpc_ms": 0,
+  "standard_read_ms": 23,
+  "comparison_gap_ms": 81,
+  "max_abs_diff_bytes": {
+    "available": 9875456,
+    "commit": 8970240,
+    "limit": 0
+  },
+  "pairs": [
+    {
+      "native_capture": 0,
+      "reference_before": -86,
+      "reference_after": -63,
+      "bracket_gap_ms": 63,
+      "native_minus_standard_bytes": {
+        "available": -9875456,
+        "commit": 8970240,
+        "limit": 0
+      }
+    },
+    {
+      "native_capture": 263,
+      "reference_before": 185,
+      "reference_after": 187,
+      "bracket_gap_ms": 76,
+      "native_minus_standard_bytes": {
+        "available": 6754304,
+        "commit": -7532544,
+        "limit": 0
+      }
+    },
+    {
+      "native_capture": 519,
+      "reference_before": 439,
+      "reference_after": 440,
+      "bracket_gap_ms": 79,
+      "native_minus_standard_bytes": {
+        "available": -6320128,
+        "commit": 0,
+        "limit": 0
+      }
+    },
+    {
+      "native_capture": 779,
+      "reference_before": 697,
+      "reference_after": 699,
+      "bracket_gap_ms": 80,
+      "native_minus_standard_bytes": {
+        "available": 0,
+        "commit": 0,
+        "limit": 0
+      }
+    },
+    {
+      "native_capture": 1039,
+      "reference_before": 959,
+      "reference_after": 960,
+      "bracket_gap_ms": 79,
+      "native_minus_standard_bytes": {
+        "available": 0,
+        "commit": 0,
+        "limit": 0
+      }
+    },
+    {
+      "native_capture": 1299,
+      "reference_before": 1217,
+      "reference_after": 1219,
+      "bracket_gap_ms": 80,
+      "native_minus_standard_bytes": {
+        "available": 618496,
+        "commit": -630784,
+        "limit": 0
+      }
+    },
+    {
+      "native_capture": 1557,
+      "reference_before": 1476,
+      "reference_after": 1478,
+      "bracket_gap_ms": 79,
+      "native_minus_standard_bytes": {
+        "available": -147456,
+        "commit": 0,
+        "limit": 0
+      }
+    },
+    {
+      "native_capture": 1819,
+      "reference_before": 1738,
+      "reference_after": 1739,
+      "bracket_gap_ms": 80,
+      "native_minus_standard_bytes": {
+        "available": 20480,
+        "commit": 8192,
+        "limit": 0
+      }
+    },
+    {
+      "native_capture": 2078,
+      "reference_before": 1997,
+      "reference_after": 1998,
+      "bracket_gap_ms": 80,
+      "native_minus_standard_bytes": {
+        "available": 126976,
+        "commit": -102400,
+        "limit": 0
+      }
+    },
+    {
+      "native_capture": 2338,
+      "reference_before": 2257,
+      "reference_after": 2258,
+      "bracket_gap_ms": 80,
+      "native_minus_standard_bytes": {
+        "available": 4096,
+        "commit": 0,
+        "limit": 0
+      }
+    },
+    {
+      "native_capture": 2594,
+      "reference_before": 2513,
+      "reference_after": 2514,
+      "bracket_gap_ms": 80,
+      "native_minus_standard_bytes": {
+        "available": 147456,
+        "commit": 0,
+        "limit": 0
+      }
+    },
+    {
+      "native_capture": 2852,
+      "reference_before": 2771,
+      "reference_after": 2772,
+      "bracket_gap_ms": 80,
+      "native_minus_standard_bytes": {
+        "available": 0,
+        "commit": 0,
+        "limit": 0
+      }
+    },
+    {
+      "native_capture": 3113,
+      "reference_before": 3031,
+      "reference_after": 3032,
+      "bracket_gap_ms": 81,
+      "native_minus_standard_bytes": {
+        "available": 81920,
+        "commit": -20480,
+        "limit": 0
+      }
+    },
+    {
+      "native_capture": 3374,
+      "reference_before": 3293,
+      "reference_after": 3295,
+      "bracket_gap_ms": 79,
+      "native_minus_standard_bytes": {
+        "available": 0,
+        "commit": 0,
+        "limit": 0
+      }
+    },
+    {
+      "native_capture": 3633,
+      "reference_before": 3552,
+      "reference_after": 3553,
+      "bracket_gap_ms": 80,
+      "native_minus_standard_bytes": {
+        "available": 0,
+        "commit": 0,
+        "limit": 0
+      }
+    },
+    {
+      "native_capture": 3893,
+      "reference_before": 3811,
+      "reference_after": 3813,
+      "bracket_gap_ms": 80,
+      "native_minus_standard_bytes": {
+        "available": 0,
+        "commit": 0,
+        "limit": 0
+      }
+    },
+    {
+      "native_capture": 4153,
+      "reference_before": 4072,
+      "reference_after": 4074,
+      "bracket_gap_ms": 79,
+      "native_minus_standard_bytes": {
+        "available": 2830336,
+        "commit": -311296,
+        "limit": 0
+      }
+    },
+    {
+      "native_capture": 4413,
+      "reference_before": 4332,
+      "reference_after": 4333,
+      "bracket_gap_ms": 80,
+      "native_minus_standard_bytes": {
+        "available": 32768,
+        "commit": 0,
+        "limit": 0
+      }
+    },
+    {
+      "native_capture": 4674,
+      "reference_before": 4592,
+      "reference_after": 4594,
+      "bracket_gap_ms": 80,
+      "native_minus_standard_bytes": {
+        "available": 0,
+        "commit": 0,
+        "limit": 0
+      }
+    },
+    {
+      "native_capture": 4935,
+      "reference_before": 4854,
+      "reference_after": 4856,
+      "bracket_gap_ms": 79,
+      "native_minus_standard_bytes": {
+        "available": 0,
+        "commit": 0,
+        "limit": 0
+      }
+    },
+    {
+      "native_capture": 5191,
+      "reference_before": 5111,
+      "reference_after": 5112,
+      "bracket_gap_ms": 79,
+      "native_minus_standard_bytes": {
+        "available": 0,
+        "commit": 0,
+        "limit": 0
+      }
+    },
+    {
+      "native_capture": 5452,
+      "reference_before": 5370,
+      "reference_after": 5372,
+      "bracket_gap_ms": 80,
+      "native_minus_standard_bytes": {
+        "available": 0,
+        "commit": 0,
+        "limit": 0
+      }
+    },
+    {
+      "native_capture": 5709,
+      "reference_before": 5630,
+      "reference_after": 5632,
+      "bracket_gap_ms": 77,
+      "native_minus_standard_bytes": {
+        "available": 0,
+        "commit": 0,
+        "limit": 0
+      }
+    },
+    {
+      "native_capture": 5965,
+      "reference_before": 5885,
+      "reference_after": 5886,
+      "bracket_gap_ms": 79,
+      "native_minus_standard_bytes": {
+        "available": 0,
+        "commit": 0,
+        "limit": 0
+      }
+    },
+    {
+      "native_capture": 6226,
+      "reference_before": 6145,
+      "reference_after": 6147,
+      "bracket_gap_ms": 79,
+      "native_minus_standard_bytes": {
+        "available": 0,
+        "commit": 0,
+        "limit": 0
+      }
+    }
+  ]
+}

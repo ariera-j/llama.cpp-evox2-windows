@@ -910,3 +910,25 @@ HIP-4A（性能原因調査・見積り）から HIP-4C-4-R2（32k/64k OFF/ON �
 - 危険な旧手順（`FLASH_ATTN_EXT` 広範実行・`-RunBackendTest`・P-MODE タスク上書き）の整理、RAM 安全床（`B1-2E-E` 4.36 MiB / 4 GiB 自動停止未実装）の明記、および公式 `HOLD` / `FAIL` の厳格保全。
 - [CURRENT-REFRESH.json](CURRENT-REFRESH.json) の完全凍結と、アーカイブ済み実験ファイル 23 件（5A 1 件 + 5B 22 件）への固定 SHA 参照復元。
 - TSV からの機械集計徹底（手書き転記ミスの排除）と、partial clone / sparse checkout 環境における「オブジェクト未取得」と「ファイル不存在」の区別。
+
+## 36. HIP-5A〜HIP-5B-2B のエージェント評価（2026-12-06）
+
+| 工程 | Codex モデル表示 | 推論レベル | 週次残量 | コンテキスト使用量 | 手動承認 |
+|---|---|---|---|---|---|
+| HIP-5A | GPT-6.2-Sol | High | 62 → 58% | 281K / 475K | 1 |
+| HIP-5B-1 | GPT-6.2-Sol | High | 58 → 55% | 193K / 475K | 1 |
+| HIP-5B-2A | GPT-6.2-Sol | Medium | 55 → 53% | 244K / 475K | 1 |
+| HIP-5B-2A-R1 | GPT-6.2-Sol | Medium | 53 → 52% | 269K / 475K | 1 |
+| HIP-5B-2B | GPT-6.2-Sol | Medium | 52 → 49% | 322K / 475K | 1 |
+
+R1 は 2A と同一セッションでコンテキスト表示の増分は 25K。5 工程で週次残量表示は 13 ポイント減少した。画面表示の差分であり、厳密なトークン消費量は未集計。手動承認 5 件はすべて共有レビュー ZIP 公開時。HIP-5A の来歴にある承認 0 は公開前の範囲。HIP-5B-2B は SSH 17 回・SCP 2 回、実機操作の手動承認は 0 回。手動承認、BypassSandbox、操作グループ、会話承認は別の指標として扱う。
+
+| 工程 | 成果と失敗・再試行 |
+|---|---|
+| HIP-5A | 静的分析 PASS。GitHub commit の web 表示失敗後に固定 ref/raw と Git tree で照合。controller の `git status` 失敗後に隔離 clone、ソース探索の 404 後に固定ツリーにあるファイルを取得。 [来歴](../../tools/evox2/experiments/hip-5/static-pp/HIP-5A-PROVENANCE.md) |
+| HIP-5B-1 | オフライン PASS。controller に有効な checkout がなく公開 ref 照合に切替。web 表示失敗後は固定 SHA で HTTPS 取得。不足参照ソースを追加取得し、ABI ログ読み取りは UTF-16 BOM の検出を加えて再試行。CPU 監査を共有 writer で再試験。 [コマンド](../../tools/evox2/experiments/hip-5/pp-a0-offline/COMMANDS.md) |
+| HIP-5B-2A | 元テスト 54 PASS / 0 FAIL / 1 SKIP。最初の無害な子試験で Python の shutdown failure。非バッファ読取りと終了値・stderr 検査を適用して隔離先で再試験。独立レビューの回復末尾 3 ケースは誤 PASS、実機移行 HOLD。 [コマンド](../../tools/evox2/experiments/hip-5/history/2a/COMMANDS.md) |
+| HIP-5B-2A-R1 | 限定修正後 76 PASS / 0 FAIL / 1 SKIP を独立再実行。初回 helper は RAM 3 GiB で HOLD 後に GPU フレームを送り閉鎖例外。異常フレーム投入と後続拒否を個別に検証し、pipefail を有効にして再実行。 [コマンド](../../tools/evox2/experiments/hip-5/supervisor-r1/COMMANDS.md) |
+| HIP-5B-2B | Windows 非GPU 14 PASS / 0 FAIL / 1 HOLD / 5 SKIP。初回 preflight は stdout 欠落、次は Import-Module 拒否。規定のプロセス限定実行で読取確認。stage 比較の `./` 正規化を再実行。B2 post の外側 wrapper は未設定の `LASTEXITCODE` で exit 1、保存 JSON と別の読取りで照合し子は再実行せず。回収 ZIP の Windows 区切り警告は別隔離先で検査付き Python 読取りに切替。 [コマンド](../../tools/evox2/experiments/hip-5/windows-qualification/COMMANDS.md) |
+
+[累積検証記録](ROCMFP4-FAST-PLE16-HIP-PP-PREPARATION-20261206.md)

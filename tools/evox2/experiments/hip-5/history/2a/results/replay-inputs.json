@@ -1,0 +1,149 @@
+{
+  "memory": {
+    "device_required": 1073741824,
+    "host_required": 1073741824,
+    "arena": 536870912,
+    "device_runtime_reserve": 128,
+    "pool_reserve": 64,
+    "blas_reserve": 256
+  },
+  "floor-equal": {
+    "available": 4294967296,
+    "capture": 350
+  },
+  "floor-minus-one": {
+    "available": 4294967295,
+    "capture": 350
+  },
+  "stale-RAM": {
+    "capture": 100,
+    "now": 1100
+  },
+  "defender-paired": {
+    "System": {
+      "before": 100,
+      "after": 103,
+      "oldest": 10,
+      "count": 3,
+      "records": [
+        {
+          "id": 44,
+          "provider": "Microsoft-Windows-WindowsUpdateClient",
+          "level": 4,
+          "utc_ms": 100,
+          "message": "Microsoft Defender KB2267602",
+          "package": "KB2267602",
+          "version": "1.2.3",
+          "correlation": "activity-01",
+          "channel": "System",
+          "record": 101
+        },
+        {
+          "id": 43,
+          "provider": "Microsoft-Windows-WindowsUpdateClient",
+          "level": 4,
+          "utc_ms": 101,
+          "message": "Microsoft Defender KB2267602",
+          "package": "KB2267602",
+          "version": "1.2.3",
+          "correlation": "activity-01",
+          "channel": "System",
+          "record": 102
+        },
+        {
+          "id": 19,
+          "provider": "Microsoft-Windows-WindowsUpdateClient",
+          "level": 4,
+          "utc_ms": 102,
+          "message": "Microsoft Defender KB2267602",
+          "package": "KB2267602",
+          "version": "1.2.3",
+          "correlation": "activity-01",
+          "channel": "System",
+          "record": 103
+        }
+      ],
+      "status": "ok"
+    },
+    "Application": {
+      "before": 100,
+      "after": 100,
+      "oldest": 10,
+      "count": 0,
+      "records": [],
+      "status": "ok"
+    }
+  },
+  "defender-other-KB": {
+    "System": {
+      "before": 100,
+      "after": 104,
+      "oldest": 10,
+      "count": 4,
+      "records": [
+        {
+          "id": 44,
+          "provider": "Microsoft-Windows-WindowsUpdateClient",
+          "level": 4,
+          "utc_ms": 100,
+          "message": "Microsoft Defender KB2267602",
+          "package": "KB2267602",
+          "version": "1.2.3",
+          "correlation": "activity-01",
+          "channel": "System",
+          "record": 101
+        },
+        {
+          "id": 43,
+          "provider": "Microsoft-Windows-WindowsUpdateClient",
+          "level": 4,
+          "utc_ms": 143,
+          "message": "KB111111",
+          "package": "",
+          "version": "",
+          "correlation": "",
+          "channel": "System",
+          "record": 102
+        },
+        {
+          "id": 43,
+          "provider": "Microsoft-Windows-WindowsUpdateClient",
+          "level": 4,
+          "utc_ms": 101,
+          "message": "Microsoft Defender KB2267602",
+          "package": "KB2267602",
+          "version": "1.2.3",
+          "correlation": "activity-01",
+          "channel": "System",
+          "record": 103
+        },
+        {
+          "id": 19,
+          "provider": "Microsoft-Windows-WindowsUpdateClient",
+          "level": 4,
+          "utc_ms": 102,
+          "message": "Microsoft Defender KB2267602",
+          "package": "KB2267602",
+          "version": "1.2.3",
+          "correlation": "activity-01",
+          "channel": "System",
+          "record": 104
+        }
+      ],
+      "status": "ok"
+    },
+    "Application": {
+      "before": 100,
+      "after": 100,
+      "oldest": 10,
+      "count": 0,
+      "records": [],
+      "status": "ok"
+    }
+  },
+  "numeric-bound-2.0": {
+    "numeric.max_bound_fraction": 2.0,
+    "numeric.mismatch": 0,
+    "status": "PASS"
+  }
+}

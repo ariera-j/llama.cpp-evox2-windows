@@ -1,0 +1,86 @@
+{
+  "event_raw_records": [
+    {
+      "channel": "System",
+      "provider": "Microsoft-Windows-Kernel-General",
+      "id": 1,
+      "level": 4,
+      "package": "",
+      "version": "",
+      "correlation": ""
+    },
+    {
+      "channel": "Application",
+      "provider": "Windows Error Reporting",
+      "id": 1001,
+      "level": 4,
+      "package": "",
+      "version": "",
+      "correlation": ""
+    }
+  ],
+  "event_historical_classes": [
+    {
+      "channel": "System",
+      "class": "safety_hold"
+    },
+    {
+      "channel": "Application",
+      "class": "safety_hold"
+    }
+  ],
+  "event_counts": {
+    "safety_hold": 2,
+    "perf_disturbance": 0,
+    "allowed_info": 0
+  },
+  "timing": [
+    {
+      "kind": "presence-cold",
+      "total_ms": 347,
+      "age_at_return_ms": 160
+    },
+    {
+      "kind": "presence-cold",
+      "total_ms": 327,
+      "age_at_return_ms": 154
+    },
+    {
+      "kind": "presence-cold",
+      "total_ms": 328,
+      "age_at_return_ms": 154
+    },
+    {
+      "kind": "event-phase-window",
+      "total_ms": 299,
+      "age_at_return_ms": 119
+    }
+  ],
+  "disconnect_trace": [
+    {
+      "event": "worker_bound",
+      "tick": 0
+    },
+    {
+      "event": "stop_latch",
+      "tick": 239,
+      "reason": "control disconnected",
+      "capture": null,
+      "detection_ms": null
+    },
+    {
+      "event": "stop_requested",
+      "tick": 242,
+      "reason": "control disconnected"
+    },
+    {
+      "event": "worker_exit",
+      "tick": 275,
+      "code": 1,
+      "process_wall_ms": 285,
+      "stop_to_exit_ms": 36
+    }
+  ],
+  "final_available": 27850076160,
+  "final_commit_headroom": 129099845632
+}

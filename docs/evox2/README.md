@@ -2,11 +2,13 @@
 
 > **現行ステータス入口（2026-12-06）:** 4 軸別の最新状態・製品/実験分離・最小読解セットは **[STATUS.md](STATUS.md)** を参照。
 
+> **HIP-5 PP 準備（2026-12-06）:** 静的分析・単体ベンチのオフライン検証と R1 の Windows 非GPU適格化を保存。250 ms presence 周期は HOLD、PP の GPU 性能改善は未実証。 [累積記録](ROCMFP4-FAST-PLE16-HIP-PP-PREPARATION-20261206.md)
+
 > **HIP-4C-4-R2 累積検証 / HIP-4C-5 保存（2026-12-06）:**
-> ROCmFP4 FAST PLE16 TG 直接 dot（`GGML_HIP_FAST_TG_DIRECT_DOT=1`、**既定 OFF・製品未統合**）は、32k/64k OFF/ON の全 4 条件で推論・終了後回復を確認し、公式判定は 2 件 PASS（`32k-on` `2.099x`, `64k-off`）・2 件 HOLD（`32k-off` SPP, `64k-on` `2.000x` + Defender 更新による性能外乱の可能性）。全 48 層証明・128k/256k・長文品質/MH 回帰・PP 高速化は未検証/未着手。`HIP-4C-5` は成果保存および BACKLOG 整理工程。詳細は [ROCMFP4-FAST-PLE16-HIP-TG-DIRECT-DOT-VALIDATION-20261206.md](ROCMFP4-FAST-PLE16-HIP-TG-DIRECT-DOT-VALIDATION-20261206.md)、[BENCHMARK-AND-MONITORING-BACKLOG-20261206.md](BENCHMARK-AND-MONITORING-BACKLOG-20261206.md)、[ROCMFP4-FAST-PLE16-HIP-PERFORMANCE-NEXT-20261206.md](ROCMFP4-FAST-PLE16-HIP-PERFORMANCE-NEXT-20261206.md)、[tools/evox2/experiments/hip-4/README.md](../../tools/evox2/experiments/hip-4/README.md) を参照。
+> ROCmFP4 FAST PLE16 TG 直接 dot（`GGML_HIP_FAST_TG_DIRECT_DOT=1`、**既定 OFF・製品未統合**）は、32k/64k OFF/ON の全 4 条件で推論・終了後回復を確認し、公式判定は 2 件 PASS（`32k-on` `2.099x`, `64k-off`）・2 件 HOLD（`32k-off` SPP, `64k-on` `2.000x` + Defender 更新による性能外乱の可能性）。全 48 層証明・128k/256k・長文品質/MH 回帰は未検証。`HIP-4C-5` は成果保存および BACKLOG 整理工程。詳細は [ROCMFP4-FAST-PLE16-HIP-TG-DIRECT-DOT-VALIDATION-20261206.md](ROCMFP4-FAST-PLE16-HIP-TG-DIRECT-DOT-VALIDATION-20261206.md)、[BENCHMARK-AND-MONITORING-BACKLOG-20261206.md](BENCHMARK-AND-MONITORING-BACKLOG-20261206.md)、[ROCMFP4-FAST-PLE16-HIP-PERFORMANCE-NEXT-20261206.md](ROCMFP4-FAST-PLE16-HIP-PERFORMANCE-NEXT-20261206.md)、[tools/evox2/experiments/hip-4/README.md](../../tools/evox2/experiments/hip-4/README.md) を参照。
 
 > **共通文書と安全制約（P0）:**
-> 作業前は [STATUS.md](STATUS.md)、[AGENT-RULES.md](automation/AGENT-RULES.md)、[実機のビルド環境](automation/EVOX2-ENVIRONMENT.md)、[RUNBOOK.md](automation/RUNBOOK.md)、[既知の問題](automation/KNOWN-ISSUES.md) を参照する。自動 backend-op 実行・`-RunBackendTest` は禁止。また、旧 IQ3（`UnslothOriginal`）`UMA96GB / --load-mode none` の無人再計測は禁止（`B1-2E-E` で空き RAM `4.36 MiB`・`<4 GiB` 79 サンプル発生、4 GiB 自動強制停止は `BL-MEM-01` として未実装）。
+> 作業前は [STATUS.md](STATUS.md)、[AGENT-RULES.md](automation/AGENT-RULES.md)、[実機のビルド環境](automation/EVOX2-ENVIRONMENT.md)、[RUNBOOK.md](automation/RUNBOOK.md)、[既知の問題](automation/KNOWN-ISSUES.md) を参照する。自動 backend-op 実行・`-RunBackendTest` は禁止。また、旧 IQ3（`UnslothOriginal`）`UMA96GB / --load-mode none` の無人再計測は禁止（`B1-2E-E` で空き RAM `4.36 MiB`・`<4 GiB` 79 サンプル発生、標準計測経路の 4 GiB 自動強制停止は未実装、`BL-MEM-01` の対策は PP-A0 限定）。
 > b12651 ベースライン、COMMON-001、ROCmFP4 FAST Vulkan、PR #30904 移植前調査、IQ2_S MatVec 実験の確定記録は [基準計測・検証記録の索引](BASELINE.md) を参照する。
 
 > **文書ファイル名の整理（2026-11-24）:** バージョン固有の実験・計測・調査は `R2-` ～ `R6-` / `V1-` を先頭に付ける。旧ファイル名との対応、履歴ブランチとの比較方法は [DOCUMENT-NAMING.md](DOCUMENT-NAMING.md) を参照。汎用ビルド手順・運用ルール・横断ログは従来の名前を維持する。ベースラインの横断入口は [BASELINE.md](BASELINE.md)。
@@ -166,7 +168,7 @@ runtime/build facts rather than trusting lookup-key labels.
 - [CURRENT-REFRESH.json](CURRENT-REFRESH.json): frozen historical r6 bootstrap snapshot (`2026-10-25`)
 - [INTEGRATION-POLICY.md](INTEGRATION-POLICY.md): optional upstream intake, selective porting and integrated-snapshot policy
 - [INTEGRATED-RELEASES.md](INTEGRATED-RELEASES.md): integrated snapshot and release index (`evox2-integrated-2026-10-29` published; `b12651` active product branch unreleased)
-- [AI-AGENT-EVALUATION-20261127.md](AI-AGENT-EVALUATION-20261127.md): AI agent evaluation and failure/approval records (through HIP-4C-4-R2 and DOC-AUDIT-1..5B)
+- [AI-AGENT-EVALUATION-20261127.md](AI-AGENT-EVALUATION-20261127.md): AI agent evaluation and failure/approval records (through HIP-5B-2B and DOC-AUDIT-1..5B)
 - [EVOX2-UNEXPECTED-WINDOWS-RESTART-INCIDENT-LOG.md](EVOX2-UNEXPECTED-WINDOWS-RESTART-INCIDENT-LOG.md): ongoing unexpected Windows restart & manual-recovery hard-freeze ledger
 - [INCIDENT-20261126-M005.md](automation/INCIDENT-20261126-M005.md): 2026-11-26 M005 hard-freeze incident report
 - [ADRENALIN-UPDATE-COMPARISON-20261126.md](automation/ADRENALIN-UPDATE-COMPARISON-20261126.md): Adrenalin 26.8.1 -> 26.11.2 update comparison
@@ -209,6 +211,7 @@ runtime/build facts rather than trusting lookup-key labels.
 - [ROCM-002 (D0-5) final regression validation (2026-11-28)](B12651-ROCM002-FINAL-REGRESSION-20261128.md)
 - [HIP-4 TG direct-dot cumulative validation (HIP-4A..4C-4-R2, 2026-12-06)](ROCMFP4-FAST-PLE16-HIP-TG-DIRECT-DOT-VALIDATION-20261206.md)
 - [HIP-4 next PP investigation & docs audit handoff (2026-12-06)](ROCMFP4-FAST-PLE16-HIP-PERFORMANCE-NEXT-20261206.md)
+- [HIP-5 PP preparation and Windows non-GPU qualification (2026-12-06)](ROCMFP4-FAST-PLE16-HIP-PP-PREPARATION-20261206.md)
 - [Benchmark & monitoring BACKLOG (42 items, 2026-12-06)](BENCHMARK-AND-MONITORING-BACKLOG-20261206.md)
 - [HIP-I3-B1-2..B1-2E-E cumulative validation (2026-12-05)](B12651-ROCMFP4-HIP-I3-B1-2-VALIDATION-20261205.md)
 - [HIP-I3-C3 cumulative validation (2026-12-04)](B12651-ROCMFP4-HIP-I3-C3-VALIDATION-20261204.md)

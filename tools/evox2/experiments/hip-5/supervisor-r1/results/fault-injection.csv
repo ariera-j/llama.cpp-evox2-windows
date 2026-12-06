@@ -1,0 +1,58 @@
+case,expected,actual,status
+normal,pass,pass,PASS
+performance-disturbance,perf_disturbance,perf_disturbance,PASS
+failed-recovery,hold,hold,PASS
+worker-audit-fail,hold,hold,PASS
+floor-equal,True,True,PASS
+floor-minus-one,RAM floor,RAM floor,PASS
+live-commit-floor,commit floor,commit floor,PASS
+live-GPU-budget,GPU budget exhausted,GPU budget exhausted,PASS
+low-pre-RAM,reject:RAM shortage,preflight RAM shortage,PASS
+low-pre-commit,reject:commit shortage,preflight commit shortage,PASS
+low-pre-DXGI,reject:GPU budget shortage,preflight GPU budget shortage,PASS
+low-pre-HIP,reject:GPU budget shortage,preflight GPU budget shortage,PASS
+wrong-binding,reject:binding mismatch,"boot, P-MODE or GPU binding mismatch",PASS
+stale-RAM,missing or stale ram,missing or stale ram,PASS
+stale-GPU,"reject:stale, future or repeated gpu","stale, future or repeated gpu",PASS
+monitor-death,required monitor stopped,required monitor stopped,PASS
+lease-expiry,lease expired,lease expired,PASS
+wall-timeout,wall timeout,wall timeout,PASS
+disconnect,control disconnected,control disconnected,PASS
+monitor-gap-after-stop,RAM floor,RAM floor,PASS
+start-while-latched,reject:duplicate worker launch,duplicate worker launch,PASS
+wrong-ppid,reject:owned worker parent mismatch,owned worker parent mismatch,PASS
+pid-reuse,reject:worker marker identity mismatch,worker marker identity mismatch,PASS
+unavailable-handle,reject:owned process,owned process identity unavailable,PASS
+preexisting-worker,reject:occupancy,preflight occupancy or event unresolved,PASS
+residual-named-event,reject:occupancy,preflight occupancy or event unresolved,PASS
+local-owned-process,owned stop and short exit,owned stop and short exit,PASS
+spp-27,allowed_info,allowed_info,PASS
+spp-28,allowed_info,allowed_info,PASS
+spp-29,allowed_info,allowed_info,PASS
+spp-16394,allowed_info,allowed_info,PASS
+sc15-ON,allowed_info,allowed_info,PASS
+sc15-OFF,safety_hold,safety_hold,PASS
+defender-paired,"perf_disturbance,perf_disturbance,perf_disturbance","perf_disturbance,perf_disturbance,perf_disturbance",PASS
+defender-other-KB,"safety_hold,safety_hold,safety_hold,safety_hold","safety_hold,safety_hold,safety_hold,safety_hold",PASS
+defender-generic-44,"safety_hold,safety_hold,safety_hold","safety_hold,safety_hold,safety_hold",PASS
+defender-wrong-version,"safety_hold,safety_hold,safety_hold","safety_hold,safety_hold,safety_hold",PASS
+cursor-roll,"reject:cursor, query, or raw count disagreement","System cursor, query, or raw count disagreement",PASS
+event-count,"reject:cursor, query, or raw count disagreement","System cursor, query, or raw count disagreement",PASS
+read-denied,"reject:cursor, query, or raw count disagreement","System cursor, query, or raw count disagreement",PASS
+cursor-reset,"reject:cursor, query, or raw count disagreement","System cursor, query, or raw count disagreement",PASS
+wrong-record-id,"reject:malformed, duplicate or missing event","System malformed, duplicate or missing event",PASS
+duplicate-run,reject:File exists,[Errno 17] File exists: '<一時ディレクトリ>/first',PASS
+admission-lock,reject:File exists,[Errno 17] File exists: '<一時ディレクトリ>/pp-a0-admission.lock',PASS
+worker-output-conflict,reject:worker output already exists,worker output already exists,PASS
+reconnect-read-only,hold,hold,PASS
+original-hold-preserved,"{""state"":""hold""}
+","{""state"":""hold""}
+",PASS
+numeric-bound-0.5,PASS,PASS,PASS
+numeric-bound-1.0,PASS,PASS,PASS
+numeric-bound-2.0,reject:bound fraction,bound fraction exceeds one without numeric mismatch,PASS
+numeric-consistent-fail,FAIL,FAIL,PASS
+wrong-argv,reject:argv differs,argv differs from the approved PP-A0 plan,PASS
+runtime-pin-mismatch,reject:file pin mismatch,file pin mismatch: <一時ディレクトリ>/mock.dll,PASS
+runtime-pin-ok,ok,ok,PASS
+historical-Windows-raw-replay,original provider payload,reference implementation available; original event XML not supplied,SKIP

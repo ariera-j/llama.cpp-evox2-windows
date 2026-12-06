@@ -1,0 +1,3 @@
+{"state": "pass", "reason": null, "process_released": true}
+{"state": "hold", "reason": "control disconnected", "process_released": true}
+PASS actual harmless child, original handle path, streams, controlled disconnect and PID release

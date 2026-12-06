@@ -23,13 +23,13 @@
 
 | 分類 | 件数 | P0 | P1 | P2 | OPEN | PARTIALLY_RESOLVED | LOCAL_FIX_ONLY | RESOLVED | NOT_VERIFIED |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **6.1 安全性・メモリ (`MEM`)** | 6 | 3 | 3 | 0 | 4 | 2 | 0 | 0 | 0 |
+| **6.1 安全性・メモリ (`MEM`)** | 6 | 3 | 3 | 0 | 3 | 2 | 1 | 0 | 0 |
 | **6.2 Windows イベント判定 (`EVT`)** | 9 | 1 | 7 | 1 | 2 | 2 | 4 | 0 | 1 |
 | **6.3 時計・GPU 計器 (`CLK`)** | 7 | 0 | 7 | 0 | 3 | 3 | 1 | 0 | 0 |
-| **6.4 プロセス・再開・障害復旧 (`OPS`)** | 7 | 2 | 5 | 0 | 2 | 4 | 0 | 0 | 1 |
+| **6.4 プロセス・再開・障害復旧 (`OPS`)** | 7 | 2 | 5 | 0 | 1 | 4 | 1 | 0 | 1 |
 | **6.5 PowerShell・搬送・ビルド (`PSB`)** | 8 | 0 | 4 | 4 | 1 | 2 | 5 | 0 | 0 |
 | **6.6 エージェント運用・再現性 (`AGT`)** | 5 | 0 | 2 | 3 | 3 | 2 | 0 | 0 | 0 |
-| **合計** | **42** | **6** | **28** | **8** | **15** | **15** | **10** | **0** | **2** |
+| **合計** | **42** | **6** | **28** | **8** | **13** | **15** | **12** | **0** | **2** |
 
 ---
 
@@ -37,7 +37,7 @@
 
 | 課題ID | 問題概要 | 発生工程 / RunId | 根拠文書・原記録 | 既に行った個別対応 | 状態 | 共通ツール反映 | 残存リスク | 改善候補 | 優先度 | 受入基準 | 依存 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| `BL-MEM-01` | 計測実行中の空き物理 RAM 4 GiB 床による自動強制停止が未実装 | `B1-2E-E` (`560001919e54`) | `B12651-ROCMFP4-HIP-I3-B1-2-VALIDATION-20261205.md` §4 | 事後分析・UMA96GB 旧 IQ3 無人再計測停止 | `OPEN` | 未反映（`Monitor-Evox2RamDetail.ps1` / Matrix に停止機能なし） | ロード中の空き RAM 枯渇・OS フリーズ | 250ms/100ms RAM 監視による連続 N サンプル `< 4 GiB` 時の安全停止・`post` 監査連携 | `P0` | fault-injection テストで `< 4 GiB` 検知後に安全停止・PID 解放・ログ保全を確認 | — |
+| `BL-MEM-01` | 計測実行中の空き物理 RAM 4 GiB 床による自動強制停止が未実装 | `B1-2E-E` (`560001919e54`) | `B12651-ROCMFP4-HIP-I3-B1-2-VALIDATION-20261205.md` §4 | 事後分析・UMA96GB 旧 IQ3 無人再計測停止。PP-A0 の床ラッチは合成検証済み（§7） | `LOCAL_FIX_ONLY` | 未反映（`Monitor-Evox2RamDetail.ps1` / Matrix に停止機能なし） | ロード中の空き RAM 枯渇・OS フリーズ | 250ms/100ms RAM 監視による連続 N サンプル `< 4 GiB` 時の安全停止・`post` 監査連携 | `P0` | fault-injection テストで `< 4 GiB` 検知後に安全停止・PID 解放・ログ保全を確認 | — |
 | `BL-MEM-02` | 旧 IQ3 `UMA96GB / --load-mode none` ロード中に空き RAM `4.36 MiB`（`< 4 GiB` 79 サンプル）へ低下 | `B1-2E-E` (`560001919e54`) | `B12651-...-20261205.md` §4 (`ram-detail.csv`) | `UMA96GB/--load-mode none` での旧 IQ3 無人再計測を禁止 | `OPEN` | 未反映 | 同一条件の再実行で OOM / 応答不能 | 事前 `CPU model buffer` + `AvailRAM` 安全マージン検査、必要時 `mmap` / `UMA64GB` 強制 | `P0` | 事前検査で安全床逸脱見込みを拒否できること | `BL-MEM-01` |
 | `BL-MEM-03` | 同期 GPU 割当（例: `hipMalloc` 92.95 GB arena）中に監督監視による途中停止が間に合わない可能性 | `B1-2E-B2` (`19a0a5b28bab...`) | `B12651-...-20261205.md` §2.2 | `load-only` 限定契約で事前 Commit/RAM 確認を実施 | `OPEN` | 未反映 | 単発大口割当の途中で OS Commit 枯渇 | 事前 commit 余裕 (`>= 100 GiB` 等) の共通ゲート化と段階割当設計検討 | `P0` | precheck で必要 commit/VRAM 余裕不足を事前拒否し、単発割当の安全性境界を文書化 | `BL-MEM-04` |
 | `BL-MEM-04` | GPU 割当に伴う物理 RAM 増分・runtime 内部増分の上界が未確定（厳密 `model` 契約 `exit 3 / HOLD` 維持） | `B1-2E-A` / `B1-2E-B2` | `B12651-...-20261205.md` §1, §2.2 | `model-experiment` で `UINT64_MAX`/`null` 上界を暫定許可 | `PARTIALLY_RESOLVED` | 未反映（C3 監督の厳密 `model` は未解除） | 安全余裕の過大/過小評価 | 実測データ（arena + compute + host buffer）に基づく上界モデルの策定と C3 契約更新 | `P1` | `model` プロファイル（`exit 3` 解除）のオフライン/実機検証 PASS | — |
@@ -86,7 +86,7 @@
 | `BL-OPS-04` | 通常シャットダウン後の再開、`BootType` 校正、boot 固有 GPU binding (`adapter-binding.json`) の更新手順 | `B1-2E-B1` / `R4-R4` | `AI-AGENT-EVALUATION-20261127.md` §33.2 (`B1-2E-B1`) | 再起動時に毎回手動で `ro_gpu_qual_probe` と新 boot 記録を再確定 | `PARTIALLY_RESOLVED` | 手動確認・個別スクリプト対応 | 再起動後の誤アダプタ選択や boot 不一致停止 | `Evox2` 共通 precheck での新 boot 検知・GPU 再適格化ワークフロー標準化 | `P1` | 再起動後に定型 1 コマンドで boot/GPU 再適格化が記録できること | — |
 | `BL-OPS-05` | 異常再起動・異常シャットダウン後の手動復旧方針（Windows 原因深追いを避け、バイナリ・メモリ・GPU・P-MODE・性能健全性を別途確認して再開） | `M005` / `R4-R4` | `KNOWN-ISSUES.md`, 運用者方針 | `R4-R4` 文書・運用者確認で個別実施 | `NOT_VERIFIED` | 文書化のみ（チェックリスト自動化なし） | 異常再起動後に不健全な状態（P-MODE 低下・VRAM クロック固定等）で再開する危険 | 復旧後健全性確認スクリプト（EXE/DLL pin, P-MODE MethodId=2, GPU probe, 短時間疎通）の整備 | `P0` | 異常再起動後のチェックリスト 1 回実行で健全/不健全を判定できること | `BL-OPS-04` |
 | `BL-OPS-06` | クライアント PC 側 Wi-Fi ルーター障害時の SSH 切断・再接続と通信切断時の重複実行防止 | `B1-2E-D` | `AI-AGENT-EVALUATION-20261127.md` §33.2 (`B1-2E-D`) | 切断後に既存 RunId を確認し重複実行せず回収のみ実施 | `OPEN` | 未反映（自動化なし、手動確認依存） | 切断時の二重起動・上書き・リソース競合 | ロックファイル／リモート状態確認付き冪等ランチャー・実行済み RunId 再利用 | `P1` | 切断模擬後に再接続して重複起動せず既存完了結果を回収できること | — |
-| `BL-OPS-07` | 完了済み run の再利用と正規 HOLD 記録の保全（上書き・混合の禁止） | `HIP-4C-3-R1` / `4C-4-R1` / `4C-4-R2` | `HIP-4C-4-R2` 依頼文・`HIP-4C-3-R1-REPORT.md` | 新しい `LogRoot`（`hip4c4-r2-64k-off` 等）を毎回手動指定して保全 | `OPEN` | 未反映（手動パス分離運用） | 既存 HOLD ログや R1 記録の上書き・統計混合 | 出力先ディレクトリの非上書きガードと `RunId` 単位の追記禁止制約 | `P1` | 既存ログディレクトリ指定時に上書きを拒否すること | — |
+| `BL-OPS-07` | 完了済み run の再利用と正規 HOLD 記録の保全（上書き・混合の禁止） | `HIP-4C-3-R1` / `4C-4-R1` / `4C-4-R2` | `HIP-4C-4-R2` 依頼文・`HIP-4C-3-R1-REPORT.md` | 新しい `LogRoot`（`hip4c4-r2-64k-off` 等）を毎回手動指定して保全。PP-A0 で排他と HOLD lock 保全を確認（§7） | `LOCAL_FIX_ONLY` | 未反映（PP-A0 専用） | 既存 HOLD ログや R1 記録の上書き・統計混合 | 出力先ディレクトリの非上書きガードと `RunId` 単位の追記禁止制約 | `P1` | 既存ログディレクトリ指定時に上書きを拒否すること | — |
 
 ---
 
@@ -114,3 +114,16 @@
 | `BL-AGT-03` | 成功済みコマンド・スクリプトの再利用徹底（新規再実装によるバグ混入防止） | `HIP-4B-3` / `4C-3-R1` / `4C-4-R2` | `AI-AGENT-EVALUATION-20261127.md` | Hydrogen で成功済み経路をそのまま再利用し効率・成功率向上 | `PARTIALLY_RESOLVED` | 運用知見のみ | 類似ランチャーの乱立 | `tools/evox2/experiments/` 配下の再利用可能テンプレート整備 | `P2` | 新規計測準備時に既存成功スクリプトを複製・最小差分で運用できること | `BL-PSB-08` |
 | `BL-AGT-04` | 公開除外した実機原証跡（巨大ログ等）を要求する回帰テストと、公開リポジトリ単体で実行可能な fixture への整理 | `HIP-I3-B1-2F` / `HIP-4C-5` | 公開前検証要件（§10） | 依存欠測時は未実行記録とし条件緩和を禁止 | `OPEN` | 未反映 | 公開 repo 単体での CI / オフライン回帰カバレッジ低下 | 非公開原ログの最小サニタイズ済み fixture 抜粋を公開テストへ同梱 | `P1` | 公開リポジトリ単体で全オフライン回帰テストが SKIP なしで実行可能になること | — |
 | `BL-AGT-05` | ログ・SHA・入力・環境差分・再現手順の標準化（実験ディレクトリ間フォーマット統一） | `HIP-I3` / `HIP-4` | `SOURCE-MANIFEST.tsv` 各工程 | `SOURCE-MANIFEST.tsv` + `ARCHIVE-INVENTORY.tsv` を整備 | `OPEN` | 実験ごとに手作業生成 | 引き継ぎ時の手戻り | `SOURCE-MANIFEST` 生成・サニタイズ検査・`SHA256SUMS` 検証の共通 CLI 化 | `P1` | 単一チェックコマンドで実験ディレクトリの公開前検査が完了すること | `BL-AGT-04` |
+
+## 7. HIP-5 PP-A0 限定対応（2026-12-06）
+
+初期 2A の独立レビューは移行 HOLD。R1 の回復末尾修正はオフラインで PASS、Windows では非GPUの項目を限定適格化した。`BL-MEM-01` と `BL-OPS-07` は個別実験で対策を検証したため `OPEN` から `LOCAL_FIX_ONLY` に更新。標準ツールへの統合は残る。 [累積検証記録](ROCMFP4-FAST-PLE16-HIP-PP-PREPARATION-20261206.md)
+
+| 課題 ID | PP-A0 限定の証跡 | 残作業 |
+|---|---|---|
+| `BL-MEM-01` / `BL-MEM-03` | 4 GiB 床の即時ラッチ、16 GiB 回復境界、plan の byte 予算と RAM/commit/DXGI/HIP 不足の合成拒否。native RAM は Windows 独立試験で 25 サンプル、256–263 ms | live での停止・鮮度、実効 GPU 予算と大口同期割当中の停止限界、標準監視への統合。同期割当の課題 `BL-MEM-03` は `OPEN` |
+| `BL-OPS-01` / `BL-OPS-03` / `BL-CLK-07` | owned handle、PID/FILETIME/PPID、named event の出現・解放を Windows で確認。cold presence 327–347 ms、age 最大 160 ms、250 ms 周期は HOLD | 常駐 producer と実 cadence、R1 回復末尾の鮮度、複数観測の時刻・欠測・残留監査、同名別 PID と取得不能の実機対照 |
+| `BL-OPS-06` / `BL-OPS-07` | 5 秒 lease は合成、Windows 無害な子の pipe EOF で停止・解放と HOLD lock 保全。排他 run dir と既存 HOLD の非上書きを確認 | 実ネットワーク切断・再接続は未試験のため `BL-OPS-06` は `OPEN`。共通 recovery とクラッシュ後の保全を確認 |
+| `BL-EVT-01` / `02` / `03` / `04` / `06` | 合成 replay の SPP/SC15・Defender 三分類と相関、終端 cursor 監査。Windows の System/Application 原 XML 取得と区間 delta 0 件 | JA SPP、実 Defender 相関・取得拒否、連続観測と共通 classifier/監査への統合 |
+| `BL-PSB-02` / `03` / `07` | PS5.1 parser、単一 BOM、予約変数、owned child の終了、stage 12 ファイル照合。runtime pin の合成検査 | 共通ツールへの展開、PP-A0 Windows EXE/import/ABI と h3n runtime 固定、実効 DLL/module 観測 |
+| `BL-AGT-02` | 5 工程の失敗・再試行と承認を追記。 [評価記録](AI-AGENT-EVALUATION-20261127.md#36-hip-5ahip-5b-2b-のエージェント評価2026-12-06) | 共通チェックの自動化は未着手 |

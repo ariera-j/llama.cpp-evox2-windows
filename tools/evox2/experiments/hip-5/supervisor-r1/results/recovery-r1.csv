@@ -1,0 +1,23 @@
+case,injection,expected,actual,status
+ram_3_gib,{'available': 3221225472},finish_rejected,finish_rejected,PASS
+ram_4_gib,{'available': 4294967296},finish_rejected,finish_rejected,PASS
+ram_below_16_gib,{'available': 17179869183},finish_rejected,finish_rejected,PASS
+commit_shortage,{'commit': 18253611008},finish_rejected,finish_rejected,PASS
+gpu_dedicated,{'dedicated': 2147483648},finish_rejected,finish_rejected,PASS
+gpu_shared,{'shared': 2147483648},finish_rejected,finish_rejected,PASS
+competitor,{'competitor': [123]},finish_rejected,finish_rejected,PASS
+named_event,{'named': ['Local\\residual']},finish_rejected,finish_rejected,PASS
+ram_without_presence,"{'kind': 'ram', 'capture': 6000, 'available': 16106127360, 'commit': 9663676416, 'limit': 34359738368}",finish_rejected,finish_rejected,PASS
+gpu_without_presence,"{'kind': 'gpu', 'capture': 6000, 'budget': 10737418240, 'usage': 1073741824, 'hip_free': 8589934592, 'dedicated': 1073741824, 'shared': 2147483648, 'boot': 'boot-1', 'adapter': 'LUID:gfx1151:bdf', 'segment': 'local', 'pmode': 'Performance'}",finish_rejected,finish_rejected,PASS
+presence_not_updated,RAM/GPU refreshed at 6000; presence remains at 5750,hold,hold,PASS
+presence_stale,RAM/GPU refreshed at 6750; presence remains at 5750,hold,hold,PASS
+reset_and_two_new,competitor between credits; two subsequent credits,finish_rejected,finish_rejected,PASS
+three_new,third independently clean credit after reset,pass,pass,PASS
+safety_latch_persists,RAM 3 GiB followed by normal values,hold,hold,PASS
+healthy_control,three healthy observations,pass,pass,PASS
+perf_disturbance,correlated Defender events plus healthy recovery,perf_disturbance,perf_disturbance,PASS
+unresolved_final_event,a pending Defender 44 in final cursor range,hold,hold,PASS
+closed_before_audit,fresh snapshot closes; late evidence rejected and audit outlasts window,pass,pass,PASS
+presence_missing,no post-exit presence; RAM sample still fresh,missing or stale presence,missing or stale presence,PASS
+event_monitor_stale,"last event capture 5750, other feeds remain fresh",missing or stale events,missing or stale events,PASS
+post_commit_safety_floor,commit headroom 3 GiB without presence,hold,hold,PASS
