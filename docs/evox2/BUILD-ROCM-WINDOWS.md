@@ -160,9 +160,10 @@ cmake -S . -B .\build-rocm-clean -G "Ninja Multi-Config" `
   -DLLAMA_BUILD_TOOLS=ON `
   -DLLAMA_BUILD_SERVER=ON `
   -DLLAMA_BUILD_UI=OFF `
-  -DLLAMA_USE_PREBUILT_UI=OFF `
   -DGGML_RPC=ON
 ```
+
+> **b12651 note:** The `cmake` command above is preserved as the historical r5/r3 configuration (which passed only `-DLLAMA_BUILD_UI=OFF`). Current `b12651` ROCm builds pass both `-DLLAMA_BUILD_UI=OFF` and `-DLLAMA_USE_PREBUILT_UI=OFF` via `Invoke-CodexBuild.ps1` / [automation/RUNBOOK.md](automation/RUNBOOK.md#b12651-の再現コマンド) ([BUILD-INTEGRATION.md](automation/BUILD-INTEGRATION.md), [BUILD-VALIDATION-20261126.md](automation/BUILD-VALIDATION-20261126.md)).
 
 Notes:
 

@@ -88,7 +88,7 @@ cmake -S . -B .\build-vulkan-clean -G "Ninja Multi-Config" `
   -DGGML_VULKAN=ON `
   -DGGML_NATIVE=OFF `
   -DGGML_BACKEND_DL=ON `
-  -DGGML_CPU_ALL_VARIANTS=OFF `
+  -DGGML_CPU_ALL_VARIANTS=ON `
   -DGGML_OPENMP=ON `
   -DGGML_OPENMP_FETCH=ON `
   -DLLAMA_BUILD_BORINGSSL=ON `
@@ -97,11 +97,10 @@ cmake -S . -B .\build-vulkan-clean -G "Ninja Multi-Config" `
   -DLLAMA_BUILD_TOOLS=ON `
   -DLLAMA_BUILD_SERVER=ON `
   -DLLAMA_BUILD_UI=OFF `
-  -DLLAMA_USE_PREBUILT_UI=OFF `
   -DGGML_RPC=ON
 ```
 
-> **b12651 note:** Current b12651 Vulkan builds use `-DGGML_CPU_ALL_VARIANTS=OFF` (to avoid ~7.5h Sapphire Rapids AMX compile), both `-DLLAMA_BUILD_UI=OFF` and `-DLLAMA_USE_PREBUILT_UI=OFF`, and VS2026 Clang `22.1.3` via [the standard Codex runbook](automation/RUNBOOK.md#b12651-の再現コマンド).
+> **b12651 note:** The `cmake` command above is preserved as the historical r5/r3 configuration (`-DGGML_CPU_ALL_VARIANTS=ON`, without `-DLLAMA_USE_PREBUILT_UI=OFF`). Current `b12651` Vulkan builds use `-DGGML_CPU_ALL_VARIANTS=OFF` (to avoid ~7.5h Sapphire Rapids AMX compile), both `-DLLAMA_BUILD_UI=OFF` and `-DLLAMA_USE_PREBUILT_UI=OFF`, and VS2026 Clang `22.1.3` via [the standard Codex runbook](automation/RUNBOOK.md#b12651-の再現コマンド) ([BUILD-INTEGRATION.md](automation/BUILD-INTEGRATION.md), [BUILD-VALIDATION-20261126.md](automation/BUILD-VALIDATION-20261126.md)).
 
 If dependency caches are used, keep them outside the source tree or in explicitly ignored build/cache directories.
 

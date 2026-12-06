@@ -11,7 +11,7 @@ Compare the **same** physical FA kernel invocation for C/C++ source and Japanese
 - Previous score/top-k observations at layer19 Query48640–48703: code 93.933% of selected pools in Key>=40960, literature54.578%; literature more broadly distributed. Existing 2-bit mask Q tiles32–35 have 767 active Key tiles in code and1,912 in literature (ratio2.49). These are **hypotheses about FA skip work**, not observed timing ratios.
 - RGP marker is for the whole **1024-Query physical FA**, *not* a timed 64-Query region. Exact match by KV/N/q and pipeline; if RGP does not show those IDs, classify as exploratory, not an aligned comparison.
 
-Sources: [existing FA RGP dispatch wrapper](../../ggml/src/ggml-vulkan/ggml-vulkan.cpp) (`EVOX2_FA_MASK_OPT`, `EVOX2_FA_MAIN`, sometimes `EVOX2_FA_SPARSE`, `MAIN_SPLIT`, `SPLIT_REDUCE`) and [Gate1 4k RGP trace](R6-PP-RGP-GATE1-4K-CAPTURE-RUNBOOK-2026-11-06.md).
+Sources: `ggml/src/ggml-vulkan/ggml-vulkan.cpp`（実験ブランチ `investigation/r6-pp-fa-mask-rgp-20261105` の FA RGP ラッパー。`EVOX2_FA_MASK_OPT`, `EVOX2_FA_MAIN`, sometimes `EVOX2_FA_SPARSE`, `MAIN_SPLIT`, `SPLIT_REDUCE`） and [Gate1 4k RGP trace](R6-PP-RGP-GATE1-4K-CAPTURE-RUNBOOK-2026-11-06.md).
 
 ## New files
 

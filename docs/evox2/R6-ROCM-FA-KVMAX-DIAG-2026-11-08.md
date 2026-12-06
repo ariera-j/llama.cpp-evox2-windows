@@ -4,7 +4,7 @@
 
 - 前段の結果・ソース監査：[R6 ROCm PP FA input dependence（2026-11-08 results）](R6-ROCM-PP-FA-INPUT-DEPENDENCE-PLAN-2026-11-07.md)
 - 実装箇所：`ggml/src/ggml-cuda/fattn-common.cuh`、`flash_attn_mask_to_KV_max<ncols1>` のGPU launch後、FA MAIN発行前。
-- 計測プラン：`tools/evox2/benchmark/configs/qwen38-r6-rocm-fa-kvmax-diag-20261108.psd1`（実験ブランチ保存、`main` 未収録）
+- 計測プラン：[qwen38-r6-rocm-fa-kvmax-diag-20261108.psd1](https://github.com/ariera-j/llama.cpp-evox2-windows/blob/203f82be67ff9e92b3a24a55af8b5e829cbc7fc9/tools/evox2/benchmark/configs/qwen38-r6-rocm-fa-kvmax-diag-20261108.psd1)（`archive/2026-11-23/investigation/r6-rocm-fa-kvmax-diag-20261108` 固定 SHA）
 - ブランチ：`investigation/r6-rocm-fa-kvmax-diag-20261108`。既存b12164実行物とMoE/FA RGPのベンチ用buildを変更しない。
 
 ## 目的と最小スコープ

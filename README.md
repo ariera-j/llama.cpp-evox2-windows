@@ -1,6 +1,6 @@
 # llama.cpp Evo-X2 Windows fork
 
-> **2026-12-06 現行ステータス入口:** プロジェクト全体の現在地・4軸分離（①公開 r6 `b11908` Vulkan ZIP［不変］、②未公開 b12651 製品ブランチ `a650d641...`［`ROCM-002` 採用済・HIP FP4 未統合］、③HIP-4 実験ブランチ［TG 直接 dot `GGML_HIP_FAST_TG_DIRECT_DOT=1` 既定 OFF・32k/64k 4条件推論完了・公式 2 PASS / 2 HOLD・PP 未着手］、④`main` 共通ツール［BACKLOG 42件］）は **[現行ステータス (docs/evox2/STATUS.md)](docs/evox2/STATUS.md)** を参照。最新検証は [HIP-4 TG 直接 dot 検証記録](docs/evox2/ROCMFP4-FAST-PLE16-HIP-TG-DIRECT-DOT-VALIDATION-20261206.md)、未解決課題は [BACKLOG](docs/evox2/BENCHMARK-AND-MONITORING-BACKLOG-20261206.md)、安全制約は [KNOWN-ISSUES](docs/evox2/automation/KNOWN-ISSUES.md) を確認してください。
+> **2026-12-06 案内:** 本 README は公開配布物（r6 `b11908` Vulkan ZIP）を中心に説明しています。開発中の製品ブランチ、未採用の実験実装（HIP 移植等）、最新の検証状況・安全制約・BACKLOG については **[現行ステータス (docs/evox2/STATUS.md)](docs/evox2/STATUS.md)** を参照してください（実験候補は公開配布版に含まれません）。
 
 > **2026-11-23 文書・研究状況:** [文書差分統合と現行ステータス](docs/evox2/DOCUMENTATION-RECONCILIATION-2026-11-23.md)を参照。r6の実験履歴、11月のMH-Hard／Strata／Gemma4 RGP、Codex接続・ビルドの状態を時点別に整理。**COMMON-005の128k検索品質18runは11/03に限定検証済み**（MTP-ON、Vulkan active path、数値完全一致は引き続き未検証）。実験用worktreeや文書の取り込みは公開b11908配布物の更新を意味しない。
 

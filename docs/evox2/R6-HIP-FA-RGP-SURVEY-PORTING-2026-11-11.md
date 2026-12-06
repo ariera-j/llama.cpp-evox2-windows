@@ -19,7 +19,7 @@ The independent environment flag GGML_HIP_RGP_FA_SURVEY=1 now inserts **one name
 ## Self-contained implementation and porting
 
 - `ggml/src/ggml-cuda/evox2-hip-fa-survey.cuh`（実験ブランチ保存、`main` 未収録） owns the HIP kernel symbols, band/grid encoding, opt-in flag, and rate-limited host summary. It has no ggml_tensor types, Qcur assumptions, or model-specific dependencies.
-- [fattn.cu integration](../../ggml/src/ggml-cuda/fattn.cu) adds only an include and a guarded call before the actual FA kernel. It extracts KV, N and layer from the existing ggml metadata. To port to another model or engine, change only this adapter.
+- `ggml/src/ggml-cuda/fattn.cu`（実験ブランチ上の統合箇所。`main` 版とは異なる可能性あり・アーカイブ側未確認） adds only an include and a guarded call before the actual FA kernel. It extracts KV, N and layer from the existing ggml metadata. To port to another model or engine, change only this adapter.
 - `tools/evox2/benchmark/configs/qwen38-r6-rocm-pp64k-iq3-iq4-mmq-cli-20261110.psd1`（実験ブランチ保存、`main` 未収録） offers a separate rgp-survey variant for each of the existing four jobs; host-trace, rgp-anchor and rgp-clean remain.
 
 Minimal integration in a HIP caller:

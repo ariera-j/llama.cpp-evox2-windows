@@ -21,7 +21,7 @@ ROCm b12013 with identical MH-Hard 110k input: old IQ3 PP ub512=296.48 vs ub1024
 
 ## Files
 
-- [MMQ source](../../ggml/src/ggml-cuda/mmq.cu)
+- `ggml/src/ggml-cuda/mmq.cu`（実験ブランチ `investigation/r6-rocm-pp64k-iq3-iq4-mmq-trace-20261110` 保存、`main` 版とは異なる可能性あり・アーカイブ側未確認）
 - `tools/evox2/benchmark/prepare-code-64k-cli-prompt.py`（実験ブランチ保存、`main` 未収録）
 - `tools/evox2/benchmark/configs/qwen38-r6-rocm-pp64k-iq3-iq4-mmq-cli-20261110.psd1`（実験ブランチ保存、`main` 未収録）
 - `tools/evox2/tests/test_rocm_mmq_host_trace.py`（実験ブランチ保存、`main` 未収録）

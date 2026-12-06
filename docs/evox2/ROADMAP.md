@@ -5,7 +5,7 @@
 > 全体の現在地と 4 軸分離は [STATUS.md](STATUS.md) を参照。
 
 - **製品ブランチ（`a650d641ee99198543697e1e3913c593059721f7`）**: 11/28 に `ROCM-002` 最終回帰（`b12709` 4/4 run PASS）を完了。HIP FP4 は未統合。
-- **HIP-2/3/I3/4 到達点（`ce6ce3646...`）**: `HIP-I3-B1-2` で実モデルロード・全テンソル GPU 配置を成立。`HIP-4C-1〜4C-4-R2` で TG 直接 dot（`GGML_HIP_FAST_TG_DIRECT_DOT=1`、**既定 OFF**）の単体 12 プロセス PASS、32k/64k 4 条件（`32k-on` `2.099x` PASS, `64k-off` PASS, `32k-off` HOLD, `64k-on` `2.000x` HOLD + Defender 更新外乱可能性）を観測。`HIP-4C-5` で成果保存と [BACKLOG（42件）](BENCHMARK-AND-MONITORING-BACKLOG-20261206.md) 整理を完了。
+- **HIP-2/3/I3/4 到達点（`ce6ce3646...`）**: `HIP-I3-B1-2` で実モデルロード・全テンソルの配置監査により想定配置（`ROCm0` 1,238、`CPU` 1、`CPU_Mapped` 0）を確認（`B1-2E-B2` 公式 `FAIL / HOLD` 維持）。`HIP-4C-1〜4C-4-R2` で TG 直接 dot（`GGML_HIP_FAST_TG_DIRECT_DOT=1`、**既定 OFF**）の単体 12 プロセス PASS、32k/64k 4 条件（`32k-on` `2.099x` PASS, `64k-off` PASS, `32k-off` HOLD, `64k-on` `2.000x` HOLD + Defender 更新外乱可能性）を観測。`HIP-4C-5` で成果保存と [BACKLOG（42件）](BENCHMARK-AND-MONITORING-BACKLOG-20261206.md) 整理を完了。
 - **次工程の優先項目**:
   1. **PP 高速化調査（未着手）**: FAST PLE16 ROCm の PP（`260 / 235 tok/s` 帯）の原因調査（[PERFORMANCE-NEXT](ROCMFP4-FAST-PLE16-HIP-PERFORMANCE-NEXT-20261206.md)）。
   2. **TG 直接 dot 残余検証 6 項目**: 全 48 層適用証明、長文品質/MH 回帰、128k/256k、既存量子化非干渉、OFF 等価性/累積回帰、製品統合・既定値判断。

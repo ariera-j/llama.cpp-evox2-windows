@@ -16,7 +16,7 @@
 
 | パッチ / 候補 | 対象・既定値 | 検証状態・未検証範囲 |
 | --- | --- | --- |
-| **HIP-2/3 累積実装** | ROCmFP4 FAST + PLE16 HIP 移植基盤 (`ce6ce3646...`) | 23 ケース限定 GPU 検証 PASS、HIP-I3 で実モデルロード・全テンソル GPU 配置成立（`B1-2E-B2` 公式リプレイ `FAIL / HOLD` 維持）。**製品未統合**。[HIP-I1/I2](B12651-ROCMFP4-HIP-I1-I2-CUMULATIVE-VALIDATION-20261129.md) · [HIP-I3-B1-2](B12651-ROCMFP4-HIP-I3-B1-2-VALIDATION-20261205.md) |
+| **HIP-2/3 累積実装** | ROCmFP4 FAST + PLE16 HIP 移植基盤 (`ce6ce3646...`) | 23 ケース限定 GPU 検証 PASS、HIP-I3 で実モデルロード・全 1,239 テンソル配置監査により想定配置（`ROCm0` 1,238、`CPU` 1 [`token_embd.weight`]、`CPU_Mapped` 0）を確認（`B1-2E-B2` 公式リプレイ `FAIL / HOLD` 維持）。**製品未統合**。[HIP-I1/I2](B12651-ROCMFP4-HIP-I1-I2-CUMULATIVE-VALIDATION-20261129.md) · [HIP-I3-B1-2](B12651-ROCMFP4-HIP-I3-B1-2-VALIDATION-20261205.md) |
 | **HIP-4 TG 直接 dot** | `direct-dot/hip-fast-tg-direct-dot.patch` (`GGML_HIP_FAST_TG_DIRECT_DOT=1`, **既定 OFF**) | 単体 12 独立プロセス PASS（`fixed 7.5138x`, `rotate 6.1967x`）。実モデル 32k/64k 4 条件推論・回復完了、公式 2 PASS（`32k-on` `2.099x`, `64k-off`）/ 2 HOLD（`32k-off` SPP, `64k-on` `2.000x` + Defender 更新外乱可能性）。**製品未統合**。全 48 層証明・128k/256k・長文品質/MH・既存量子化/PP 非干渉・OFF 等価性未検証。[TG 検証記録](ROCMFP4-FAST-PLE16-HIP-TG-DIRECT-DOT-VALIDATION-20261206.md) · [hip-4/README](../../tools/evox2/experiments/hip-4/README.md) |
 
 ### 3. 検討中・見送り（b12651 Vulkan）
