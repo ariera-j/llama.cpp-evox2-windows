@@ -1,5 +1,8 @@
 # Evo-X2 upstream-refresh overview
 
+> **HIP-4C-5 累積検証・BACKLOG 記録（2026-12-06）:**
+> ROCmFP4 FAST PLE16 TG 直接 dot 検証（`32k TG 2.099x` / `64k TG 2.000x`, 既定 OFF 採用候補）は [ROCMFP4-FAST-PLE16-HIP-TG-DIRECT-DOT-VALIDATION-20261206.md](ROCMFP4-FAST-PLE16-HIP-TG-DIRECT-DOT-VALIDATION-20261206.md)、計測・監視改善 BACKLOG は [BENCHMARK-AND-MONITORING-BACKLOG-20261206.md](BENCHMARK-AND-MONITORING-BACKLOG-20261206.md)、次工程 PP 調査・全体文書棚卸し引き継ぎは [ROCMFP4-FAST-PLE16-HIP-PERFORMANCE-NEXT-20261206.md](ROCMFP4-FAST-PLE16-HIP-PERFORMANCE-NEXT-20261206.md)、実験ソース・パッチ・ツールは [tools/evox2/experiments/hip-4/README.md](../../tools/evox2/experiments/hip-4/README.md) を参照。
+
 > **共通文書と確定記録（2026-11-25）**
 > 作業前は [AGENT-RULES.md](automation/AGENT-RULES.md)、[実機のビルド環境](automation/EVOX2-ENVIRONMENT.md)、[RUNBOOK.md](automation/RUNBOOK.md)、[既知の問題](automation/KNOWN-ISSUES.md) を参照する。
 > b12651 ベースライン、COMMON-001、ROCmFP4 FAST Vulkan、PR #30904 移植前調査、IQ2_S MatVec 実験の確定記録は [基準計測・検証記録の索引](BASELINE.md) を参照する。移植前調査と IQ2_S 実験の実装・採否は各記録を参照する。

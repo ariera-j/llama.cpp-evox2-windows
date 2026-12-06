@@ -1,0 +1,819 @@
+{
+  "status": "PARTIAL",
+  "detail": {
+    "gpu_interval_valid": false,
+    "state": "infinity",
+    "hip_status": 0,
+    "raw_ms": "+inf",
+    "raw_bits": "7f800000"
+  },
+  "phases": {
+    "cold": {
+      "ops": 1,
+      "complete_gpu_ops": 0,
+      "gpu_coverage": {
+        "valid": 24,
+        "invalid": 1,
+        "valid_fraction": 0.96,
+        "invalid_fraction": 0.04
+      },
+      "gpu_by_interval": {
+        "gpu_id_ms": {
+          "valid": 1,
+          "invalid": 0,
+          "valid_fraction": 1.0,
+          "invalid_fraction": 0.0,
+          "ms": {
+            "n": 1,
+            "median": 0.009999999776482582,
+            "min": 0.009999999776482582,
+            "max": 0.009999999776482582,
+            "mean": 0.009999999776482582,
+            "stdev": null
+          }
+        },
+        "gpu_map_ms": {
+          "valid": 1,
+          "invalid": 0,
+          "valid_fraction": 1.0,
+          "invalid_fraction": 0.0,
+          "ms": {
+            "n": 1,
+            "median": 0.009999999776482582,
+            "min": 0.009999999776482582,
+            "max": 0.009999999776482582,
+            "mean": 0.009999999776482582,
+            "stdev": null
+          }
+        },
+        "gpu_gather_ms": {
+          "valid": 1,
+          "invalid": 0,
+          "valid_fraction": 1.0,
+          "invalid_fraction": 0.0,
+          "ms": {
+            "n": 1,
+            "median": 0.009999999776482582,
+            "min": 0.009999999776482582,
+            "max": 0.009999999776482582,
+            "mean": 0.009999999776482582,
+            "stdev": null
+          }
+        },
+        "gpu_inverse_ms": {
+          "valid": 0,
+          "invalid": 1,
+          "valid_fraction": 0.0,
+          "invalid_fraction": 1.0,
+          "ms": {
+            "n": 0
+          }
+        },
+        "gpu_span_ms": {
+          "valid": 1,
+          "invalid": 0,
+          "valid_fraction": 1.0,
+          "invalid_fraction": 0.0,
+          "ms": {
+            "n": 1,
+            "median": 0.4699999988079071,
+            "min": 0.4699999988079071,
+            "max": 0.4699999988079071,
+            "mean": 0.4699999988079071,
+            "stdev": null
+          }
+        },
+        "gpu_dequant_ms": {
+          "valid": 10,
+          "invalid": 0,
+          "valid_fraction": 1.0,
+          "invalid_fraction": 0.0,
+          "ms": {
+            "n": 10,
+            "median": 0.009999999776482582,
+            "min": 0.009999999776482582,
+            "max": 0.009999999776482582,
+            "mean": 0.009999999776482582,
+            "stdev": 0.0
+          }
+        },
+        "gpu_sgemm_ms": {
+          "valid": 10,
+          "invalid": 0,
+          "valid_fraction": 1.0,
+          "invalid_fraction": 0.0,
+          "ms": {
+            "n": 10,
+            "median": 0.009999999776482582,
+            "min": 0.009999999776482582,
+            "max": 0.009999999776482582,
+            "mean": 0.009999999776482582,
+            "stdev": 0.0
+          }
+        }
+      },
+      "gpu_totals_ms": {
+        "gpu_dequant_total_ms": {
+          "n": 1,
+          "median": 0.09999999776482582,
+          "min": 0.09999999776482582,
+          "max": 0.09999999776482582,
+          "mean": 0.09999999776482582,
+          "stdev": null
+        },
+        "gpu_sgemm_total_ms": {
+          "n": 1,
+          "median": 0.09999999776482582,
+          "min": 0.09999999776482582,
+          "max": 0.09999999776482582,
+          "mean": 0.09999999776482582,
+          "stdev": null
+        },
+        "gpu_expert_total_ms": {
+          "n": 1,
+          "median": 0.19999999552965164,
+          "min": 0.19999999552965164,
+          "max": 0.19999999552965164,
+          "mean": 0.19999999552965164,
+          "stdev": null
+        },
+        "gpu_classified_total_ms": {
+          "n": 0
+        },
+        "gpu_unclassified_ms": {
+          "n": 0
+        }
+      },
+      "cpu_ns": {
+        "cpu_id_submit_ns": {
+          "n": 1,
+          "median": 0,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "stdev": null
+        },
+        "cpu_id_wait_ns": {
+          "n": 1,
+          "median": 0,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "stdev": null
+        },
+        "cpu_group_ns": {
+          "n": 1,
+          "median": 0,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "stdev": null
+        },
+        "cpu_map_submit_ns": {
+          "n": 1,
+          "median": 0,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "stdev": null
+        },
+        "cpu_map_wait_ns": {
+          "n": 1,
+          "median": 0,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "stdev": null
+        },
+        "cpu_pool_alloc_ns": {
+          "n": 1,
+          "median": 0,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "stdev": null
+        },
+        "cpu_pool_release_ns": {
+          "n": 1,
+          "median": 0,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "stdev": null
+        },
+        "cpu_blas_handle_ns": {
+          "n": 1,
+          "median": 0,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "stdev": null
+        },
+        "cpu_end_wait_ns": {
+          "n": 1,
+          "median": 51,
+          "min": 51,
+          "max": 51,
+          "mean": 51,
+          "stdev": null
+        },
+        "cpu_record_ns": {
+          "n": 1,
+          "median": 4107,
+          "min": 4107,
+          "max": 4107,
+          "mean": 4107,
+          "stdev": null
+        },
+        "cpu_wall_ns": {
+          "n": 1,
+          "median": 42079,
+          "min": 42079,
+          "max": 42079,
+          "mean": 42079,
+          "stdev": null
+        },
+        "cpu_collect_ns": {
+          "n": 1,
+          "median": 9379,
+          "min": 9379,
+          "max": 9379,
+          "mean": 9379,
+          "stdev": null
+        },
+        "cpu_sgemm_total_ns": {
+          "n": 1,
+          "median": 100,
+          "min": 100,
+          "max": 100,
+          "mean": 100,
+          "stdev": null
+        },
+        "cpu_other_ns": {
+          "n": 1,
+          "median": 37821,
+          "min": 37821,
+          "max": 37821,
+          "mean": 37821,
+          "stdev": null
+        },
+        "cpu_outer_remainder_ns": {
+          "n": 1,
+          "median": 127606542,
+          "min": 127606542,
+          "max": 127606542,
+          "mean": 127606542,
+          "stdev": null
+        }
+      }
+    },
+    "warmup": {
+      "ops": 4,
+      "complete_gpu_ops": 4,
+      "gpu_coverage": {
+        "valid": 100,
+        "invalid": 0,
+        "valid_fraction": 1.0,
+        "invalid_fraction": 0.0
+      },
+      "gpu_by_interval": {
+        "gpu_id_ms": {
+          "valid": 4,
+          "invalid": 0,
+          "valid_fraction": 1.0,
+          "invalid_fraction": 0.0,
+          "ms": {
+            "n": 4,
+            "median": 0.009999999776482582,
+            "min": 0.009999999776482582,
+            "max": 0.009999999776482582,
+            "mean": 0.009999999776482582,
+            "stdev": 0.0
+          }
+        },
+        "gpu_map_ms": {
+          "valid": 4,
+          "invalid": 0,
+          "valid_fraction": 1.0,
+          "invalid_fraction": 0.0,
+          "ms": {
+            "n": 4,
+            "median": 0.009999999776482582,
+            "min": 0.009999999776482582,
+            "max": 0.009999999776482582,
+            "mean": 0.009999999776482582,
+            "stdev": 0.0
+          }
+        },
+        "gpu_gather_ms": {
+          "valid": 4,
+          "invalid": 0,
+          "valid_fraction": 1.0,
+          "invalid_fraction": 0.0,
+          "ms": {
+            "n": 4,
+            "median": 0.009999999776482582,
+            "min": 0.009999999776482582,
+            "max": 0.009999999776482582,
+            "mean": 0.009999999776482582,
+            "stdev": 0.0
+          }
+        },
+        "gpu_inverse_ms": {
+          "valid": 4,
+          "invalid": 0,
+          "valid_fraction": 1.0,
+          "invalid_fraction": 0.0,
+          "ms": {
+            "n": 4,
+            "median": 0.009999999776482582,
+            "min": 0.009999999776482582,
+            "max": 0.009999999776482582,
+            "mean": 0.009999999776482582,
+            "stdev": 0.0
+          }
+        },
+        "gpu_span_ms": {
+          "valid": 4,
+          "invalid": 0,
+          "valid_fraction": 1.0,
+          "invalid_fraction": 0.0,
+          "ms": {
+            "n": 4,
+            "median": 0.4699999988079071,
+            "min": 0.4699999988079071,
+            "max": 0.4699999988079071,
+            "mean": 0.4699999988079071,
+            "stdev": 0.0
+          }
+        },
+        "gpu_dequant_ms": {
+          "valid": 40,
+          "invalid": 0,
+          "valid_fraction": 1.0,
+          "invalid_fraction": 0.0,
+          "ms": {
+            "n": 40,
+            "median": 0.009999999776482582,
+            "min": 0.009999999776482582,
+            "max": 0.009999999776482582,
+            "mean": 0.009999999776482582,
+            "stdev": 0.0
+          }
+        },
+        "gpu_sgemm_ms": {
+          "valid": 40,
+          "invalid": 0,
+          "valid_fraction": 1.0,
+          "invalid_fraction": 0.0,
+          "ms": {
+            "n": 40,
+            "median": 0.009999999776482582,
+            "min": 0.009999999776482582,
+            "max": 0.009999999776482582,
+            "mean": 0.009999999776482582,
+            "stdev": 0.0
+          }
+        }
+      },
+      "gpu_totals_ms": {
+        "gpu_dequant_total_ms": {
+          "n": 4,
+          "median": 0.09999999776482582,
+          "min": 0.09999999776482582,
+          "max": 0.09999999776482582,
+          "mean": 0.09999999776482582,
+          "stdev": 0.0
+        },
+        "gpu_sgemm_total_ms": {
+          "n": 4,
+          "median": 0.09999999776482582,
+          "min": 0.09999999776482582,
+          "max": 0.09999999776482582,
+          "mean": 0.09999999776482582,
+          "stdev": 0.0
+        },
+        "gpu_expert_total_ms": {
+          "n": 4,
+          "median": 0.19999999552965164,
+          "min": 0.19999999552965164,
+          "max": 0.19999999552965164,
+          "mean": 0.19999999552965164,
+          "stdev": 0.0
+        },
+        "gpu_classified_total_ms": {
+          "n": 4,
+          "median": 0.23999999463558197,
+          "min": 0.23999999463558197,
+          "max": 0.23999999463558197,
+          "mean": 0.23999999463558197,
+          "stdev": 0.0
+        },
+        "gpu_unclassified_ms": {
+          "n": 4,
+          "median": 0.23000000417232513,
+          "min": 0.23000000417232513,
+          "max": 0.23000000417232513,
+          "mean": 0.23000000417232513,
+          "stdev": 0.0
+        }
+      },
+      "cpu_ns": {
+        "cpu_id_submit_ns": {
+          "n": 4,
+          "median": 0.0,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "stdev": 0.0
+        },
+        "cpu_id_wait_ns": {
+          "n": 4,
+          "median": 0.0,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "stdev": 0.0
+        },
+        "cpu_group_ns": {
+          "n": 4,
+          "median": 0.0,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "stdev": 0.0
+        },
+        "cpu_map_submit_ns": {
+          "n": 4,
+          "median": 0.0,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "stdev": 0.0
+        },
+        "cpu_map_wait_ns": {
+          "n": 4,
+          "median": 0.0,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "stdev": 0.0
+        },
+        "cpu_pool_alloc_ns": {
+          "n": 4,
+          "median": 0.0,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "stdev": 0.0
+        },
+        "cpu_pool_release_ns": {
+          "n": 4,
+          "median": 0.0,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "stdev": 0.0
+        },
+        "cpu_blas_handle_ns": {
+          "n": 4,
+          "median": 0.0,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "stdev": 0.0
+        },
+        "cpu_end_wait_ns": {
+          "n": 4,
+          "median": 28.0,
+          "min": 28,
+          "max": 41,
+          "mean": 31.25,
+          "stdev": 6.5
+        },
+        "cpu_record_ns": {
+          "n": 4,
+          "median": 3380.5,
+          "min": 3372,
+          "max": 3747,
+          "mean": 3470,
+          "stdev": 184.73223865909276
+        },
+        "cpu_wall_ns": {
+          "n": 4,
+          "median": 43139.5,
+          "min": 39431,
+          "max": 80089,
+          "mean": 51449.75,
+          "stdev": 19176.121320972776
+        },
+        "cpu_collect_ns": {
+          "n": 4,
+          "median": 5912.0,
+          "min": 4811,
+          "max": 14107,
+          "mean": 7685.5,
+          "stdev": 4378.974956158881
+        },
+        "cpu_sgemm_total_ns": {
+          "n": 4,
+          "median": 100.0,
+          "min": 100,
+          "max": 100,
+          "mean": 100,
+          "stdev": 0.0
+        },
+        "cpu_other_ns": {
+          "n": 4,
+          "median": 39630.5,
+          "min": 35919,
+          "max": 76214,
+          "mean": 47848.5,
+          "stdev": 18994.413117194927
+        },
+        "cpu_outer_remainder_ns": {
+          "n": 4,
+          "median": 902109.0,
+          "min": 893031,
+          "max": 1014210,
+          "mean": 927864.75,
+          "stdev": 57940.28550945073
+        }
+      }
+    },
+    "warm": {
+      "ops": 32,
+      "complete_gpu_ops": 32,
+      "gpu_coverage": {
+        "valid": 800,
+        "invalid": 0,
+        "valid_fraction": 1.0,
+        "invalid_fraction": 0.0
+      },
+      "gpu_by_interval": {
+        "gpu_id_ms": {
+          "valid": 32,
+          "invalid": 0,
+          "valid_fraction": 1.0,
+          "invalid_fraction": 0.0,
+          "ms": {
+            "n": 32,
+            "median": 0.009999999776482582,
+            "min": 0.009999999776482582,
+            "max": 0.009999999776482582,
+            "mean": 0.009999999776482582,
+            "stdev": 0.0
+          }
+        },
+        "gpu_map_ms": {
+          "valid": 32,
+          "invalid": 0,
+          "valid_fraction": 1.0,
+          "invalid_fraction": 0.0,
+          "ms": {
+            "n": 32,
+            "median": 0.009999999776482582,
+            "min": 0.009999999776482582,
+            "max": 0.009999999776482582,
+            "mean": 0.009999999776482582,
+            "stdev": 0.0
+          }
+        },
+        "gpu_gather_ms": {
+          "valid": 32,
+          "invalid": 0,
+          "valid_fraction": 1.0,
+          "invalid_fraction": 0.0,
+          "ms": {
+            "n": 32,
+            "median": 0.009999999776482582,
+            "min": 0.009999999776482582,
+            "max": 0.009999999776482582,
+            "mean": 0.009999999776482582,
+            "stdev": 0.0
+          }
+        },
+        "gpu_inverse_ms": {
+          "valid": 32,
+          "invalid": 0,
+          "valid_fraction": 1.0,
+          "invalid_fraction": 0.0,
+          "ms": {
+            "n": 32,
+            "median": 0.009999999776482582,
+            "min": 0.009999999776482582,
+            "max": 0.009999999776482582,
+            "mean": 0.009999999776482582,
+            "stdev": 0.0
+          }
+        },
+        "gpu_span_ms": {
+          "valid": 32,
+          "invalid": 0,
+          "valid_fraction": 1.0,
+          "invalid_fraction": 0.0,
+          "ms": {
+            "n": 32,
+            "median": 0.4699999988079071,
+            "min": 0.4699999988079071,
+            "max": 0.4699999988079071,
+            "mean": 0.4699999988079071,
+            "stdev": 0.0
+          }
+        },
+        "gpu_dequant_ms": {
+          "valid": 320,
+          "invalid": 0,
+          "valid_fraction": 1.0,
+          "invalid_fraction": 0.0,
+          "ms": {
+            "n": 320,
+            "median": 0.009999999776482582,
+            "min": 0.009999999776482582,
+            "max": 0.009999999776482582,
+            "mean": 0.009999999776482582,
+            "stdev": 0.0
+          }
+        },
+        "gpu_sgemm_ms": {
+          "valid": 320,
+          "invalid": 0,
+          "valid_fraction": 1.0,
+          "invalid_fraction": 0.0,
+          "ms": {
+            "n": 320,
+            "median": 0.009999999776482582,
+            "min": 0.009999999776482582,
+            "max": 0.009999999776482582,
+            "mean": 0.009999999776482582,
+            "stdev": 0.0
+          }
+        }
+      },
+      "gpu_totals_ms": {
+        "gpu_dequant_total_ms": {
+          "n": 32,
+          "median": 0.09999999776482582,
+          "min": 0.09999999776482582,
+          "max": 0.09999999776482582,
+          "mean": 0.09999999776482582,
+          "stdev": 0.0
+        },
+        "gpu_sgemm_total_ms": {
+          "n": 32,
+          "median": 0.09999999776482582,
+          "min": 0.09999999776482582,
+          "max": 0.09999999776482582,
+          "mean": 0.09999999776482582,
+          "stdev": 0.0
+        },
+        "gpu_expert_total_ms": {
+          "n": 32,
+          "median": 0.19999999552965164,
+          "min": 0.19999999552965164,
+          "max": 0.19999999552965164,
+          "mean": 0.19999999552965164,
+          "stdev": 0.0
+        },
+        "gpu_classified_total_ms": {
+          "n": 32,
+          "median": 0.23999999463558197,
+          "min": 0.23999999463558197,
+          "max": 0.23999999463558197,
+          "mean": 0.23999999463558197,
+          "stdev": 0.0
+        },
+        "gpu_unclassified_ms": {
+          "n": 32,
+          "median": 0.23000000417232513,
+          "min": 0.23000000417232513,
+          "max": 0.23000000417232513,
+          "mean": 0.23000000417232513,
+          "stdev": 0.0
+        }
+      },
+      "cpu_ns": {
+        "cpu_id_submit_ns": {
+          "n": 32,
+          "median": 0.0,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "stdev": 0.0
+        },
+        "cpu_id_wait_ns": {
+          "n": 32,
+          "median": 0.0,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "stdev": 0.0
+        },
+        "cpu_group_ns": {
+          "n": 32,
+          "median": 0.0,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "stdev": 0.0
+        },
+        "cpu_map_submit_ns": {
+          "n": 32,
+          "median": 0.0,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "stdev": 0.0
+        },
+        "cpu_map_wait_ns": {
+          "n": 32,
+          "median": 0.0,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "stdev": 0.0
+        },
+        "cpu_pool_alloc_ns": {
+          "n": 32,
+          "median": 0.0,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "stdev": 0.0
+        },
+        "cpu_pool_release_ns": {
+          "n": 32,
+          "median": 0.0,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "stdev": 0.0
+        },
+        "cpu_blas_handle_ns": {
+          "n": 32,
+          "median": 0.0,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "stdev": 0.0
+        },
+        "cpu_end_wait_ns": {
+          "n": 32,
+          "median": 28.0,
+          "min": 27,
+          "max": 30,
+          "mean": 28.03125,
+          "stdev": 0.8224422717264602
+        },
+        "cpu_record_ns": {
+          "n": 32,
+          "median": 3373.0,
+          "min": 3332,
+          "max": 20542,
+          "mean": 4303.6875,
+          "stdev": 3679.071424198617
+        },
+        "cpu_wall_ns": {
+          "n": 32,
+          "median": 39284.5,
+          "min": 34941,
+          "max": 67276,
+          "mean": 41357.96875,
+          "stdev": 6402.770295005502
+        },
+        "cpu_collect_ns": {
+          "n": 32,
+          "median": 6883.0,
+          "min": 4679,
+          "max": 11985,
+          "mean": 7545.84375,
+          "stdev": 1646.3443003951356
+        },
+        "cpu_sgemm_total_ns": {
+          "n": 32,
+          "median": 100.0,
+          "min": 100,
+          "max": 100,
+          "mean": 100,
+          "stdev": 0.0
+        },
+        "cpu_other_ns": {
+          "n": 32,
+          "median": 35810.0,
+          "min": 31384,
+          "max": 50417,
+          "mean": 36926.25,
+          "stdev": 4053.7060542414206
+        },
+        "cpu_outer_remainder_ns": {
+          "n": 32,
+          "median": 908684.0,
+          "min": 873910,
+          "max": 924133,
+          "mean": 906061.8125,
+          "stdev": 9569.682606519202
+        }
+      }
+    }
+  }
+}

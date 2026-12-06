@@ -1,0 +1,8 @@
+source	case	direct_dot	status	exit_code	prompt_tokens	gen_tokens	pp_tok_s	pp_ms	tg_tok_s	tg_ms	graph_reallocs_same	min_free_ram_gib	max_commit_gib	max_pid_ded_gib	adlx_max_vram_mb	adlx_max_gpu_clk_mhz	adlx_max_temp_c	adlx_max_pwr_w	event_notes
+B1-2E-E_ref	32k_iq3	NA_iq3	OK	0	NA	NA	495.25	NA	24.88	NA	NA	NA	NA	NA	NA	NA	NA	NA	Old IQ3 control
+B1-2E-D_ref	32k	NA_h3n	OK	0	29557	NA	247.89	NA	10.74	NA	NA	NA	NA	NA	NA	NA	NA	NA	Prior FAST baseline
+B1-2E-D_ref	64k	NA_h3n	OK	0	61789	NA	235.61	NA	10.05	NA	NA	NA	NA	NA	NA	NA	NA	NA	Prior FAST baseline
+HIP-4C-4	32k-off	off	OK_THEN_HOLD_EVENT	0	29557	614	260.91	113282.45	10.75	56998.91	31	24.906	99.909	88.700	91233	2900	73.0	113.0	Prior HOLD (Security-SPP 16394+16384); adopted as 32k OFF ref
+HIP-4C-4-R1	32k-on	on	PASS	0	29557	539	260.62	113408.64	22.56	23846.09	31	24.899	99.909	88.700	91233	2899	72.0	114.0	app_allowed=2 (SPP 16384+16394), app_disallowed=0
+HIP-4C-4-R1	64k-on	on	OK_THEN_HOLD_EVENT	0	61789	598	234.83	263119.65	20.16	29607.70	63	24.129	101.604	89.656	92212	2898	84.0	120.0	app_allowed=2, app_disallowed=1 (SecurityCenter Id=15), sys_diff=3 (WU 71868/71869/71870 Defender KB2267602)
+HIP-4C-4-R2	64k-off	off	PASS	0	61789	534	236.64	261106.01	10.08	52860.40	63	24.532	100.649	88.940	92211	2900	80.0	120.0	app_allowed=2 (SPP 16394+16384), app_disallowed=0, sys_diff=0, sys_perf_disturbance=0, sys_disallowed=0

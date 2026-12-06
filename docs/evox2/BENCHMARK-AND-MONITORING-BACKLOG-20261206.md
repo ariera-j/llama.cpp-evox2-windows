@@ -1,0 +1,113 @@
+# 計測・監視・実機運用改善 BACKLOG（2026-12-06）
+
+本書は、HIP-I3 以降の `FAILURE-REGISTER`・`HANDOFF`・`AI-AGENT-EVALUATION`・`KNOWN-ISSUES`・`HIP-4` 原記録を横断し、後回しにした計測・監視・運用・搬送・ビルド・再現性の課題を棚卸しした BACKLOG である。  
+**本工程では整理・記録のみを行い、BACKLOG 項目の新規実装や既存ツールの機能修正は行わない。**
+
+- **状態定義**:
+  - `OPEN`: 未対応
+  - `PARTIALLY_RESOLVED`: 共通ツールまたは設計の一部のみ対応済み、制約あり
+  - `LOCAL_FIX_ONLY`: 個別実験ランチャー／一時スクリプトのみで回避・対応済み（**共通ツール未反映**）
+  - `RESOLVED`: 共通ツール・正本で解消かつ検証済み
+  - `NOT_VERIFIED`: 方針・候補のみ記録、実機検証未了
+- **優先度定義**:
+  - `P0`: 安全性・停止・回復に直結
+  - `P1`: 計測の正当性・長時間計測・再現性に直結
+  - `P2`: 承認頻度・開発効率・文書保守
+
+---
+
+## 0. 件数サマリ（全 42 件）
+
+| 分類 | 件数 | P0 | P1 | P2 | OPEN | PARTIALLY_RESOLVED | LOCAL_FIX_ONLY | RESOLVED | NOT_VERIFIED |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **6.1 安全性・メモリ (`MEM`)** | 6 | 3 | 3 | 0 | 4 | 2 | 0 | 0 | 0 |
+| **6.2 Windows イベント判定 (`EVT`)** | 9 | 1 | 7 | 1 | 2 | 2 | 4 | 0 | 1 |
+| **6.3 時計・GPU 計器 (`CLK`)** | 7 | 0 | 7 | 0 | 3 | 3 | 1 | 0 | 0 |
+| **6.4 プロセス・再開・障害復旧 (`OPS`)** | 7 | 2 | 5 | 0 | 2 | 4 | 0 | 0 | 1 |
+| **6.5 PowerShell・搬送・ビルド (`PSB`)** | 8 | 0 | 4 | 4 | 1 | 2 | 5 | 0 | 0 |
+| **6.6 エージェント運用・再現性 (`AGT`)** | 5 | 0 | 2 | 3 | 3 | 2 | 0 | 0 | 0 |
+| **合計** | **42** | **6** | **28** | **8** | **15** | **15** | **10** | **0** | **2** |
+
+---
+
+## 1. 安全性・メモリ（`MEM`）
+
+| 課題ID | 問題概要 | 発生工程 / RunId | 根拠文書・原記録 | 既に行った個別対応 | 状態 | 共通ツール反映 | 残存リスク | 改善候補 | 優先度 | 受入基準 | 依存 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `BL-MEM-01` | 計測実行中の空き物理 RAM 4 GiB 床による自動強制停止が未実装 | `B1-2E-E` (`560001919e54`) | `B12651-ROCMFP4-HIP-I3-B1-2-VALIDATION-20261205.md` §4 | 事後分析・UMA96GB 旧 IQ3 無人再計測停止 | `OPEN` | 未反映（`Monitor-Evox2RamDetail.ps1` / Matrix に停止機能なし） | ロード中の空き RAM 枯渇・OS フリーズ | 250ms/100ms RAM 監視による連続 N サンプル `< 4 GiB` 時の安全停止・`post` 監査連携 | `P0` | fault-injection テストで `< 4 GiB` 検知後に安全停止・PID 解放・ログ保全を確認 | — |
+| `BL-MEM-02` | 旧 IQ3 `UMA96GB / --load-mode none` ロード中に空き RAM `4.36 MiB`（`< 4 GiB` 79 サンプル）へ低下 | `B1-2E-E` (`560001919e54`) | `B12651-...-20261205.md` §4 (`ram-detail.csv`) | `UMA96GB/--load-mode none` での旧 IQ3 無人再計測を禁止 | `OPEN` | 未反映 | 同一条件の再実行で OOM / 応答不能 | 事前 `CPU model buffer` + `AvailRAM` 安全マージン検査、必要時 `mmap` / `UMA64GB` 強制 | `P0` | 事前検査で安全床逸脱見込みを拒否できること | `BL-MEM-01` |
+| `BL-MEM-03` | 同期 GPU 割当（例: `hipMalloc` 92.95 GB arena）中に監督監視による途中停止が間に合わない可能性 | `B1-2E-B2` (`19a0a5b28bab...`) | `B12651-...-20261205.md` §2.2 | `load-only` 限定契約で事前 Commit/RAM 確認を実施 | `OPEN` | 未反映 | 単発大口割当の途中で OS Commit 枯渇 | 事前 commit 余裕 (`>= 100 GiB` 等) の共通ゲート化と段階割当設計検討 | `P0` | precheck で必要 commit/VRAM 余裕不足を事前拒否し、単発割当の安全性境界を文書化 | `BL-MEM-04` |
+| `BL-MEM-04` | GPU 割当に伴う物理 RAM 増分・runtime 内部増分の上界が未確定（厳密 `model` 契約 `exit 3 / HOLD` 維持） | `B1-2E-A` / `B1-2E-B2` | `B12651-...-20261205.md` §1, §2.2 | `model-experiment` で `UINT64_MAX`/`null` 上界を暫定許可 | `PARTIALLY_RESOLVED` | 未反映（C3 監督の厳密 `model` は未解除） | 安全余裕の過大/過小評価 | 実測データ（arena + compute + host buffer）に基づく上界モデルの策定と C3 契約更新 | `P1` | `model` プロファイル（`exit 3` 解除）のオフライン/実機検証 PASS | — |
+| `BL-MEM-05` | HIP / DXGI / WDDM / ADLX / OS メモリ値の意味と計数重複（UMA での課金差）の統一解釈が未整備 | `B1-2C` / `B1-2D-B` / `B1-2E-B2` | `BENCHMARK-RULES.md` §6, `KNOWN-ISSUES.md` | 個別報告で各 API 出所を併記し単純合算を禁止 | `PARTIALLY_RESOLVED` | 部分対応（列分離のみ、共通集約解釈なし） | Dedicated/Shared/Commit/VRAM の誤読 | 共通メトリクス定義表とサマリ生成時の二重計上防止検査 | `P1` | `summary.csv` / `result.json` 各列の取得元と重複注意がツール出力・文書で一致 | — |
+| `BL-MEM-06` | `ram-detail` と通常監視・外部監督（`recovery_status()`）の終了後メモリ回復判定基準が未統一 | `B1-2E-B2` (`+589.0 MiB`) / `4C-4-R2` (`WithinTolerance`) | `B12651-...-20261205.md` §2.2, `HIP-4C-4-R2` | 独立リプレイと Matrix の双方を併記 | `OPEN` | 未反映（`128 MiB` 固定閾値と `WithinTolerance` が並存） | 同一実行で片方が PASS・他方が HOLD になる齟齬 | 回復待機窓・ページキャッシュ/共有メモリ考慮を含む共通回復判定仕様の統一 | `P1` | 共通回復モジュールが Matrix / 監督双方で同一判定を返すこと | `BL-MEM-05` |
+
+---
+
+## 2. Windows イベント判定（`EVT`）
+
+| 課題ID | 問題概要 | 発生工程 / RunId | 根拠文書・原記録 | 既に行った個別対応 | 状態 | 共通ツール反映 | 残存リスク | 改善候補 | 優先度 | 受入基準 | 依存 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `BL-EVT-01` | 安全性判定（重大異常・障害）と性能外乱判定（バックグラウンド更新等）が単一 HOLD に混在 | `HIP-4C-4-R1` (`64k-on`) / `4C-4-R2` | `HIP-4C-4-R2-REPORT.md`, `EVENT-GATE-REVISION.md` | `hip4c4_r2_phase_b.py` で `sys_perf_disturbance` を分離 | `LOCAL_FIX_ONLY` | **未反映**（共通 `Evox2` 監視に未統合） | 性能外乱がある run を清浄 PASS と誤認、または安全停止と混同 | 共通イベント判定に `safety_hold` / `perf_disturbance` / `allowed_info` の 3 層分類を導入 | `P1` | 3 層分類の単体・replay テストが共通モジュールで PASS | — |
+| `BL-EVT-02` | `Microsoft-Windows-Security-SPP` `Id=16384/16394` の日本語・英語・`re-start` 表記差による不要 HOLD | `HIP-4C-3` (Run 2) / `4C-4` (`32k-off`) | `HIP-4C-3-R1` / `HIP-4C-4-R1` `EVENT-GATE-REVISION.md` | `hip4c3_r1` / `hip4c4_r1` / `r2` ランチャーで EN/JA regex 追加 | `LOCAL_FIX_ONLY` | **未反映** | 標準 Matrix 経路での定期 SPP イベントによる中断再発 | `Level=4`・`RulesEngine` / `Offline downlevel migration` の厳密一致ルールを共通モジュール化 | `P1` | EN/JA/`re-start` 正常系と異常 `Level`/文言否定テストが共通 PS5.1 テストで PASS | `BL-EVT-01` |
+| `BL-EVT-03` | `Application / SecurityCenter / Id=15` (`SECURITY_PRODUCT_STATE_ON`) による不要 HOLD | `HIP-4C-4-R1` (`64k-on`, `RecordId 46838`) | `HIP-4C-4-R1` `FAILURE-REGISTER.md`, `4C-4-R2` | `hip4c4_r2_phase_b.py` で `Level=4` かつ `STATE_ON` 完全一致のみ許可 | `LOCAL_FIX_ONLY` | **未反映** | `STATE_OFF` 等の異常を見逃すリスク（文言緩和時） | 厳密完全一致ルールのみを共通 allowlist へ移植 | `P1` | `STATE_ON` 許可・`STATE_OFF`/`Level!=4` 拒否テスト通過 | `BL-EVT-01` |
+| `BL-EVT-04` | Windows Update / Defender 更新の開始・終了・成功の厳密な関連付け不足（R2 実装が同一窓内 `Id=19` を根拠に一般的な `44`/`43` も許容し得る問題） | `HIP-4C-4-R1` (`64k-on`, `71868-71870`) / `4C-4-R2` | `HIP-4C-4-R2` `test_phase_b_r2_event_gate.ps1` | R2 で `Id=19` (`KB2267602`) 共存時のみ `44`（汎用開始文言）・`43` を `sys_perf_disturbance` 分離 | `LOCAL_FIX_ONLY` | **未反映** | 同一観測窓に無関係な OS 更新の `44`/`43` が混入した場合に誤分類するリスク | 時系列順序（`44 -> 43 -> 19`）・同一パッケージ/バージョン相関・非 Defender 更新除外の厳密化 | `P1` | 混合更新（Defender + 別 KB `44/43`）を正しく `sys_disallowed` へ弾くテストの PASS | `BL-EVT-01` |
+| `BL-EVT-05` | `Microsoft-Windows-DistributedCOM` `Id=10016` (`Level=3` 警告) の gap / 事前警告扱いの共通基準が未確定 | `HIP-4C-4-R2` precheck (`RecordId 71871-71874`) | `HIP-4C-4-R2` `FAILURE-REGISTER.md` (`R2-F3`) | R2 precheck gap 監査のみ例外扱い（run 中ゲートは厳格維持） | `OPEN` | 未反映 | 無関係な過去 DCOM 10016 警告で実行前停止する不安定性 | gap 監査と run 中ゲートの分離仕様、CLSID/APPID 別または gap 専用警告扱いの基準策定 | `P2` | precheck と post-run で DCOM 10016 の扱いが明文化されテスト可能になること | — |
+| `BL-EVT-06` | イベント原記録・カーソル・gap 監査・集計報告の整合性チェック不足（`64k-on` の `sys_diff=3` 見落とし事例） | `HIP-4C-4-R1` (`64k-on`) | `HIP-4C-4-R2` 依頼文・`HIP-4C-4-R2-REPORT.md` §2 | R2 報告書にて `sys_diff=3` を訂正記録 | `OPEN` | 未反映（JSON 集計と人間要約の突合検査なし） | マニフェスト原JSONと報告サマリの件数齟齬 | `len(sys_diff)` / `len(app_diff)` の自動アサーションとレポート自動生成/検証スクリプト化 | `P1` | マニフェストから生成した要約値と報告文の自動突合チェックが 0 不一致 | — |
+| `BL-EVT-07` | `Windows Error Reporting (WER) Id=1001` による過去ダンプ再処理イベントの帰属判定 | `HIP-4C-3` / `HIP-I3` 調査経緯 | `KNOWN-ISSUES.md` / 運用知見 | 個別確認時にダンプ時刻・対象 EXE を照合して切り分け | `PARTIALLY_RESOLVED` | 未反映 | 過去クラッシュの再処理で現行計測が誤 HOLD する | WER 1001 本文のタイムスタンプ・対象モジュール名・P1/P2 ダンプ識別による帰属判定支援 | `P1` | 過去ダンプ再処理と実行中新規クラッシュを区別する単体テスト PASS | `BL-EVT-01` |
+| `BL-EVT-08` | 正常な OS 情報イベントによる不要停止の総点検（サービス停止ではなく判定ツール改善が基本方針） | `HIP-4C-3` / `4C-4` 全般 | 運用者方針（Defender / Windows Update 停止不可） | 逐次 allowlist 追加で対処 | `PARTIALLY_RESOLVED` | 未反映 | 新規定常イベント出現のたびにランチャー停止 | OS サービスは無効化せず、運用前手動更新確認（`BL-EVT-09`）＋判定ツール側のホワイトリスト体系化 | `P1` | 判定ツール改善＋運用手順のみで定常情報イベント誤停止率を低減 | `BL-EVT-01` |
+| `BL-EVT-09` | 計測セッション開始時（OS 起動後）に手動で Windows Update / Defender 更新確認を行う運用案の標準化 | `HIP-4C-4-R1` (`KB2267602` 自動更新競合) | 運用者方針 | 未実施（今回設定変更・実装禁止） | `NOT_VERIFIED` | 未反映（運用手順案のみ） | 長時間計測中の自動 Defender 更新による性能外乱 | RUNBOOK への事前手動更新チェック手順追記（※Windows 設定自体は変更しない） | `P0` | 手順化後、64k 計測中の自動更新発生が抑止されることを運用確認 | — |
+
+---
+
+## 3. 時計・GPU 計器（`CLK`）
+
+| 課題ID | 問題概要 | 発生工程 / RunId | 根拠文書・原記録 | 既に行った個別対応 | 状態 | 共通ツール反映 | 残存リスク | 改善候補 | 優先度 | 受入基準 | 依存 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `BL-CLK-01` | UTC 壁時計と `GetTickCount64` の乖離および時刻同期・補正イベント（`Kernel-General` / `Time-Service`）の根拠確認 | `R4-R4` / `B1-2E-B2` | `B12651-ROCMFP4-HIP-I3-C3-VALIDATION-20261204.md` | `R4-R4` 監査器で時刻補正対応（118 テスト） | `PARTIALLY_RESOLVED` | `audit` 側のみ対応、計測ラッパー側未統一 | 時刻補正発生時の区間時間誤差 | NTP/時刻補正イベントを監査証跡に自動記録し壁時計差分計算の異常フラグを付与 | `P1` | 時刻同期発生時の監査 replay が誤判定せず警告記録すること | — |
+| `BL-CLK-02` | ADLX tick ドメインの `66/68 ms` 契約不整合（`B-5` で `+2/-1` 行限定修正済み） | `R4A-5` / `B-5` | `B12651-...-C3-VALIDATION-20261204.md` | `B-5` で `hip_i3_live_adapter.py` を 68 ms へ限定修正 | `PARTIALLY_RESOLVED` | `hip-i3` 実験側で修正、汎用 ADLX 契約へ未展開 | 別条件下での数 ms 境界ズレ | ADLX/QPC/Wall 時計の契約を無条件緩和せず、ドメイン変換仕様を明文化・共通化 | `P1` | 時計契約テストが境界値を含め全 PASS | — |
+| `BL-CLK-03` | ADLX timestamp が `received_ms` より `+35 ms` 先となり `B1-2E-B2` postflight 111.5 秒後に `1 ms` 超過 HOLD | `B1-2E-B2` (`19a0a5b28bab...`, row 82) | `B12651-...-20261205.md` §2.2 | 事実記録・`FAIL/HOLD` 維持（単純緩和は不採用） | `OPEN` | 未反映 | 1 ms 揺らぎや不要長 postflight での誤 HOLD | 不要な postflight 窓の整理と時計ジッタの統計的診断記録（単純緩和は禁止） | `P1` | postflight 境界と時計ジッタの仕様決定および replay 検証 PASS | `BL-CLK-02` |
+| `BL-CLK-04` | `hipEventElapsedTime` が `hipSuccess` のまま負値を返す現象（WDDM/TheRock 10.0.0 極短区間） | `HIP-4B-4B` / `4B-4C` / `4B-4D` | `HIP-4B-4B-REPORT.md`, `HIP-4B-4D-REPORT.md` | `HIP-4B-4C` v2 で生 float32 保存・負値保全・`PARTIAL` 判定実装 | `LOCAL_FIX_ONLY` | **実験 `diagnostics/v2` のみ** | 他カーネル診断で負値を 0 丸め・誤集計する危険 | GPU イベント計器の共通規約として生値保存＋負値時の `PARTIAL` 扱いを標準化 | `P1` | 負値/NaN/Inf 注入テスト（`check_analysis.py`）が共通基準として維持されること | — |
+| `BL-CLK-05` | 診断計器 ON（48 event/op）による約 `+15%`（`+14.92%`〜`+15.58%`）の性能擾乱 | `HIP-4B-4B` / `4B-4D` | `HIP-4B-4D-REPORT.md` §1 | 計器 ON 結果を近似・順位専用と位置づけ、OFF 比較と厳密分離 | `PARTIALLY_RESOLVED` | 運用ルールで分離（自動警告なし） | 診断ビルド結果を通常速度と誤比較 | RGP 併用や粗粒度イベント（必要な区間のみ）の選択と、ログ/JSON への `diagnostics_overhead_warning` 明記 | `P1` | 診断出力 JSON に非計測性能比較禁止フラグが自動付与されること | — |
+| `BL-CLK-06` | ADLX 2 秒サンプリング間隔では短時間演算中（数秒未満）の GPU クロック・電力を捕捉できない | `HIP-4C-4` Phase A / `BENCHMARK-RULES.md` | `HIP-4C-4-REPORT.md`, `64k-off` `AdlxPowerClass=InsufficientSamples` | `BENCHMARK-RULES.md` で注記 | `OPEN` | 未反映 | 短時間 run の P-MODE 電力整合確認やクロック確認の欠落 | 短時間計測時用の高頻度 ADLX モード（例: 200-500 ms）または開始/終了 P-MODE WMI への明示的依存分離 | `P1` | 短時間 run でもクロック取得可否または `InsufficientSamples` の扱いが明確化されること | — |
+| `BL-CLK-07` | RAM (`250 ms`) / PDH (`Get-Counter`) / ADLX (`2000 ms`) の時計軸・鮮度・欠測（ゼロ埋め疑い）の統合仕様不足 | `B1-2E-D/E` / `4C-4-R2` (`ResourceMonitorStatus=Partial`) | `BENCHMARK-RULES.md` §5, `summary.csv` | `GetPerformanceInfo` 併用・状態列追加・`Partial` 表示 | `OPEN` | 部分対応（原因列・欠測自動監査が未統一） | `Partial` のまま見落とされる監視欠損 | `Partial` 発生時の必須ログ出力と時刻軸アライメント仕様の整備 | `P1` | 欠測・鮮度切れを実測 0 と混同しない自動検査が PASS | `BL-CLK-01` |
+
+---
+
+## 4. プロセス・再開・障害復旧（`OPS`）
+
+| 課題ID | 問題概要 | 発生工程 / RunId | 根拠文書・原記録 | 既に行った個別対応 | 状態 | 共通ツール反映 | 残存リスク | 改善候補 | 優先度 | 受入基準 | 依存 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `BL-OPS-01` | SSH 付随 `conhost.exe` の厳密識別・PID 再利用・Creation FILETIME・取得不能プロセスの扱い | `HIP-I3` / `B1-2D` | `B12651-...-C3-VALIDATION-20261204.md` | 個別監査で対象プロセス名限定列挙 | `PARTIALLY_RESOLVED` | 一部スクリプトのみ FILETIME 照合 | 監視誤停止や無関係 `conhost` 残留誤認 | PID + StartTimeUtc(FILETIME) + PPID による厳密プロセス同定を共通関数化 | `P1` | PID 再利用模擬テストで誤同定 0 件 | — |
+| `BL-OPS-02` | CIM (`Get-CimInstance`) 権限不足・タイムアウト（`HRESULT 0x40004`）への非 CIM 代替の完全化 | `4C-4-R2` (`summary.csv` `OsBootCimStatus`) | `4C-4-R2` `summary.csv` | `Kernel-General/12.StartTime` へのフォールバック実装済み | `PARTIALLY_RESOLVED` | Matrix でフォールバック稼働中 | CIM タイムアウトによる待機遅延 | CIM 非依存の Win32 API / EventLog 直読を既定経路化 | `P1` | CIM 障害時も遅延なく `OsUptime` 取得が完了すること | — |
+| `BL-OPS-03` | named event・監視プロセス残留の確認とクリーンアップ標準化 | `B1-2E-B2` / `D4-B` | `B12651-...-20261205.md` §2.2 | `OpenEventW` / 終了後プロセス残数 `0` 確認を個別実装 | `PARTIALLY_RESOLVED` | C3 監督のみ、標準 Matrix はプロセス名列挙のみ | 中断後の孤立監視・named event 残留 | 開始前・終了後の共通残留検査と安全クリーンアップ手順 | `P0` | 異常終了後の次回 precheck で残留を確実に検知・停止すること | `BL-OPS-01` |
+| `BL-OPS-04` | 通常シャットダウン後の再開、`BootType` 校正、boot 固有 GPU binding (`adapter-binding.json`) の更新手順 | `B1-2E-B1` / `R4-R4` | `AI-AGENT-EVALUATION-20261127.md` §33.2 (`B1-2E-B1`) | 再起動時に毎回手動で `ro_gpu_qual_probe` と新 boot 記録を再確定 | `PARTIALLY_RESOLVED` | 手動確認・個別スクリプト対応 | 再起動後の誤アダプタ選択や boot 不一致停止 | `Evox2` 共通 precheck での新 boot 検知・GPU 再適格化ワークフロー標準化 | `P1` | 再起動後に定型 1 コマンドで boot/GPU 再適格化が記録できること | — |
+| `BL-OPS-05` | 異常再起動・異常シャットダウン後の手動復旧方針（Windows 原因深追いを避け、バイナリ・メモリ・GPU・P-MODE・性能健全性を別途確認して再開） | `M005` / `R4-R4` | `KNOWN-ISSUES.md`, 運用者方針 | `R4-R4` 文書・運用者確認で個別実施 | `NOT_VERIFIED` | 文書化のみ（チェックリスト自動化なし） | 異常再起動後に不健全な状態（P-MODE 低下・VRAM クロック固定等）で再開する危険 | 復旧後健全性確認スクリプト（EXE/DLL pin, P-MODE MethodId=2, GPU probe, 短時間疎通）の整備 | `P0` | 異常再起動後のチェックリスト 1 回実行で健全/不健全を判定できること | `BL-OPS-04` |
+| `BL-OPS-06` | クライアント PC 側 Wi-Fi ルーター障害時の SSH 切断・再接続と通信切断時の重複実行防止 | `B1-2E-D` | `AI-AGENT-EVALUATION-20261127.md` §33.2 (`B1-2E-D`) | 切断後に既存 RunId を確認し重複実行せず回収のみ実施 | `OPEN` | 未反映（自動化なし、手動確認依存） | 切断時の二重起動・上書き・リソース競合 | ロックファイル／リモート状態確認付き冪等ランチャー・実行済み RunId 再利用 | `P1` | 切断模擬後に再接続して重複起動せず既存完了結果を回収できること | — |
+| `BL-OPS-07` | 完了済み run の再利用と正規 HOLD 記録の保全（上書き・混合の禁止） | `HIP-4C-3-R1` / `4C-4-R1` / `4C-4-R2` | `HIP-4C-4-R2` 依頼文・`HIP-4C-3-R1-REPORT.md` | 新しい `LogRoot`（`hip4c4-r2-64k-off` 等）を毎回手動指定して保全 | `OPEN` | 未反映（手動パス分離運用） | 既存 HOLD ログや R1 記録の上書き・統計混合 | 出力先ディレクトリの非上書きガードと `RunId` 単位の追記禁止制約 | `P1` | 既存ログディレクトリ指定時に上書きを拒否すること | — |
+
+---
+
+## 5. PowerShell・搬送・ビルド（`PSB`）
+
+| 課題ID | 問題概要 | 発生工程 / RunId | 根拠文書・原記録 | 既に行った個別対応 | 状態 | 共通ツール反映 | 残存リスク | 改善候補 | 優先度 | 受入基準 | 依存 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `BL-PSB-01` | PowerShell `ConvertTo-Json` による巨大オブジェクト後処理ハング | `B1-2E-C` (PID 9856) | `AI-AGENT-EVALUATION-20261127.md` §33.2 (`B1-2E-C`) | 以後の実験ランチャーでは小規模要約 JSON のみ出力 | `LOCAL_FIX_ONLY` | **未反映**（共通ラッパーにリスク残存） | 大規模結果で後処理ハング再発 | `-Depth` 制限・不要巨大配列の除外・Python `json` への後処理オフロード | `P1` | 巨大配列を含むオブジェクト変換でハングしない単体検証 PASS | — |
+| `BL-PSB-02` | `Start-Process -PassThru` の `ExitCode` 欠測および PowerShell 5.1 での `Process.Handle` 取得忘れ | `HIP-4B-2` / `HIP-4C-4-R1` | `HIP-4B-2` `FAILURE-REGISTER.md` | `hip4b2_build_and_cpu.ps1` 等で `$null = $p.Handle` を明示取得 | `LOCAL_FIX_ONLY` | **未反映**（一部既存スクリプト要監査） | 終了コード `$null` による誤判定 | 共通プロセス起動ヘルパーでの `.Handle` キャッシュ必須化 | `P1` | PS 5.1 で短時間終了プロセスの `ExitCode` が 100% 取得できること | — |
+| `BL-PSB-03` | UTF-8 BOM 欠落・二重 BOM、および予約変数 `$input` の誤使用 | `HIP-4C-3-R1` / `4C-4-R1` / `4C-4-R2` | `AGENT-RULES.md`, `test_phase_b_r2_event_gate.ps1` | 各 `.ps1` 先頭で単一 BOM・CRLF 正規化と `$input` 禁止検査を個別実施 | `LOCAL_FIX_ONLY` | **部分反映**（手作業・個別スクリプト中心） | 日本語含む PS 5.1 スクリプトの文字化け・パラメータバインド失敗 | pre-commit / 共通 CI での全 `.ps1` 単一 BOM + `$input` 検査強制 | `P2` | リポジトリ内全 `.ps1` が単一 BOM・`$input` 0 件で PASS | — |
+| `BL-PSB-04` | `powershell.exe` 標準出力の `cp932`/UTF-8 文字コード不整合（Shift-JIS `ソ` 等による JSON パース破壊） | `HIP-4C-4-R2` (`R2-F1`) | `HIP-4C-4-R2` `FAILURE-REGISTER.md` (`R2-F1`) | `hip4c4_r2_phase_b.py` で `[Console]::OutputEncoding = [System.Text.Encoding]::UTF8` を先頭付与 | `LOCAL_FIX_ONLY` | **未反映** | 日本語 Windows イベントメッセージを含む JSON 出力が Python 側で破損 | 共通 PS 呼び出しラッパーでの UTF-8 出力強制またはファイル経由 JSON 受け渡し | `P1` | 日本語 Windows イベント JSON の往復パーステストがエラー 0 で PASS | — |
+| `BL-PSB-05` | SSH 多重クォート・`-EncodedCommand` 問題、SCP 転送先のファイル/ディレクトリ取り違え、推移的 import 依存漏れ | `HIP-I3-C2-A` / `R4A-5` / `R4B-1` | `AGENT-RULES.md`, `AI-AGENT-EVALUATION-20261127.md` | `-File` 呼び出し優先・stage 一括転送化 | `PARTIALLY_RESOLVED` | `AGENT-RULES.md` 規定済み（スクリプト梱包は手動） | 依存モジュール欠落による実機再試行 | Python/PS 依存閉包チェック＋stage 一括転送パッケージ化 | `P2` | 転送前にローカルで依存閉包チェックが完了すること | — |
+| `BL-PSB-06` | 分離クローンの Git author 未設定・`.git` 後処理、および成功済み `Build-ROCm.ps1` / `build.ninja` / `HIP_DEVICE_LIB_PATH` 環境の再利用 | `B1-2A-R1` / `HIP-4B-2` / `HIP-I3-B1-2F` | `B12651-...-20261205.md` §1, §2.1 | `HIP-4B-2` / `4B-4D` で既存成功 SDK 環境・増分ビルドを再利用 | `PARTIALLY_RESOLVED` | `BUILD-INTEGRATION.md` / `RUNBOOK` に一部記載 | 新規ビルド時の環境変数不足再発 | 検証済み環境変数セット（`HIP_DEVICE_LIB_PATH` 等）の共通テンプレート化 | `P2` | preflight 検査で必須環境変数欠落をビルド前に検出できること | — |
+| `BL-PSB-07` | HIP API ABI / 動的シンボル / DLL 探索経路・runtime manifest (`274 pins` 等) と DLL 差分配置の整合 | `HIP-4B-4B` / `4C-2` / `4C-4` | `HIP-4B-4B-REPORT.md`, `HIP-4C-4` `RUNTIME-PINS.tsv` | 個別ランチャーで pin 突合・`Test-Evox2RuntimeArtifacts` 実行 | `LOCAL_FIX_ONLY` | 部分対応（手動更新） | 診断版・候補版 DLL 差し替え時の manifest 不整合 | 隔離ビルド・差し替え用マニフェスト自動更新ツール（別隔離領域専用） | `P1` | DLL 差し替え後の pin 検証が単一コマンドで完了すること | — |
+| `BL-PSB-08` | 一括転送・一括回収・原 `stdout`/`stderr` 保存の共通ラッパー化 | `HIP-4C-3-R1` 〜 `4C-4-R2` | `AGENT-RULES.md` §PowerShell コマンド承認ルール | 各 Python ランチャーで個別実装 | `OPEN` | 未反映 | 工程ごとに手動実装が繰り返される | 共通のステージ転送・実行・回収ヘルパー提供 | `P2` | 新規実験時に既存共通ヘルパーのみで 4–5 操作集約が達成できること | `BL-PSB-05` |
+
+---
+
+## 6. エージェント運用・再現性（`AGT`）
+
+| 課題ID | 問題概要 | 発生工程 / RunId | 根拠文書・原記録 | 既に行った個別対応 | 状態 | 共通ツール反映 | 残存リスク | 改善候補 | 優先度 | 受入基準 | 依存 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `BL-AGT-01` | 手動承認の工程開始・終了集約と、承認回数（運用者）・`BypassSandbox` 回数・操作グループ数・会話承認の集計単位不一致 | `HIP-4B-2` 〜 `4C-4-R2` | `AI-AGENT-EVALUATION-20261127.md` §31–34 | 各記録で単位を明記し推定補完を禁止 | `PARTIALLY_RESOLVED` | 文書規約のみ | 評価記録間の単純比較による誤解 | 記録テンプレートに「運用者手動承認 / BypassSandbox / 操作グループ / 会話承認」4 列を標準装備 | `P2` | 全エージェント評価表で 4 指標が区別して記録されること | `BL-PSB-08` |
+| `BL-AGT-02` | 補助修正・ローカル失敗・実機再試行・モデル再実行の区別と、同じ失敗（BOM/cp932/クォート等）の繰り返し防止 | `HIP-4B-2` 〜 `4C-4-R2` | `FAILURE-REGISTER.md` 各工程 | `FAILURE-REGISTER` へ事後分類記録 | `OPEN` | 未反映 | セッション跨ぎでの既知ミス再発 | セッション開始前プレフライト検査（BOM, `$input`, `py_compile`, encoding）の標準化 | `P2` | ローカル事前検査で PS/encoding ミスを転送前に 100% 捕捉すること | `BL-PSB-03` |
+| `BL-AGT-03` | 成功済みコマンド・スクリプトの再利用徹底（新規再実装によるバグ混入防止） | `HIP-4B-3` / `4C-3-R1` / `4C-4-R2` | `AI-AGENT-EVALUATION-20261127.md` | Hydrogen で成功済み経路をそのまま再利用し効率・成功率向上 | `PARTIALLY_RESOLVED` | 運用知見のみ | 類似ランチャーの乱立 | `tools/evox2/experiments/` 配下の再利用可能テンプレート整備 | `P2` | 新規計測準備時に既存成功スクリプトを複製・最小差分で運用できること | `BL-PSB-08` |
+| `BL-AGT-04` | 公開除外した実機原証跡（巨大ログ等）を要求する回帰テストと、公開リポジトリ単体で実行可能な fixture への整理 | `HIP-I3-B1-2F` / `HIP-4C-5` | 公開前検証要件（§10） | 依存欠測時は未実行記録とし条件緩和を禁止 | `OPEN` | 未反映 | 公開 repo 単体での CI / オフライン回帰カバレッジ低下 | 非公開原ログの最小サニタイズ済み fixture 抜粋を公開テストへ同梱 | `P1` | 公開リポジトリ単体で全オフライン回帰テストが SKIP なしで実行可能になること | — |
+| `BL-AGT-05` | ログ・SHA・入力・環境差分・再現手順の標準化（実験ディレクトリ間フォーマット統一） | `HIP-I3` / `HIP-4` | `SOURCE-MANIFEST.tsv` 各工程 | `SOURCE-MANIFEST.tsv` + `ARCHIVE-INVENTORY.tsv` を整備 | `OPEN` | 実験ごとに手作業生成 | 引き継ぎ時の手戻り | `SOURCE-MANIFEST` 生成・サニタイズ検査・`SHA256SUMS` 検証の共通 CLI 化 | `P1` | 単一チェックコマンドで実験ディレクトリの公開前検査が完了すること | `BL-AGT-04` |

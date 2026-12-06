@@ -1,0 +1,149 @@
+--- a/evox2-tg-a0.cpp
++++ b/evox2-tg-a0.cpp
+@@ -10,6 +10,7 @@
+ #include <cstring>
+ #include <filesystem>
+ #include <memory>
++#include <random>
+ #include <stdexcept>
+ #include <string_view>
+ #include <thread>
+@@ -20,6 +21,12 @@
+ constexpr int m = 2560;
+ constexpr int experts = 512;
+ constexpr int slots = 10;
++constexpr size_t id_offset = 7 * sizeof(int32_t);
++#ifdef EVOX2_TG_EDGE_COMPACT_ID
++constexpr size_t id_pitch = slots * sizeof(int32_t);
++#else
++constexpr size_t id_pitch = experts * sizeof(int32_t);
++#endif
+ constexpr int blocks_per_row = k / QK_ROCMFP4;
+ constexpr size_t row_bytes = blocks_per_row * sizeof(block_rocmfp4_fast);
+ constexpr size_t expert_bytes = m * row_bytes;
+@@ -46,11 +53,8 @@
+ }
+ 
+ indices select_experts(int step) {
+-    indices result;
+-    for (int slot = 0; slot < slots; ++slot) {
+-        result[slot] = (511 + 73 * (step * slots + slot)) % experts;
+-    }
+-    return result;
++    (void) step;
++    return {0, 511, 511, -1, 0, 37, 114, 7, 65, 1};
+ }
+ 
+ void pack_row(int expert, int r, block_rocmfp4_fast * packed) {
+@@ -64,17 +68,22 @@
+             const unsigned low = (j + phase) & 15u;
+             packed[b].qs[j] = uint8_t(low | ((15u - low) << 4));
+         }
+-        packed[b].e = uint8_t(48u + (hash >> 4) % 24u);
++        packed[b].e = uint8_t(r + b + expert);
++    }
++    if (expert == 511 && r == 0) {
++        packed[0].e = 56;
++        packed[0].qs[0] = 0x11;
+     }
+ }
+ 
+ activation make_activation() {
+-    activation x;
+-    for (int s = 0; s < slots; ++s) {
+-        for (int j = 0; j < k; ++j) {
+-            const int v = 1 + (j * 7 + s * 11) % 29;
+-            x[s * k + j] = float(j % 2 ? -v : v) / 13.0f;
+-        }
++    activation x{};
++    x[k - 1] = 1.0f;
++    x[k] = 1.0f;
++    x[k + 16] = -(1.0f - 0x1p-20f);
++    std::mt19937 rng(20261205);
++    for (size_t j = 2 * k; j < x.size(); ++j) {
++        x[j] = float(int(rng() % 65537) - 32768) * 0x1p-14f;
+     }
+     return x;
+ }
+@@ -100,7 +109,7 @@
+         w = ggml_new_tensor_3d(c, GGML_TYPE_Q4_0_ROCMFP4_FAST, k, m, experts);
+         x = ggml_new_tensor_3d(c, GGML_TYPE_F32, k, slots, 1);
+         id_root = ggml_new_tensor_2d(c, GGML_TYPE_I32, experts, 1);
+-        id = ggml_view_4d(c, id_root, slots, 1, 1, 1, id_root->nb[1], id_root->nb[2], id_root->nb[3], 0);
++        id = ggml_view_4d(c, id_root, slots, 1, 1, 1, id_pitch, id_pitch, id_pitch, id_offset);
+         dst = ggml_mul_mat_id(c, w, x, id);
+         graph = ggml_new_graph_custom(c, 8, false);
+         ggml_build_forward_expand(graph, dst);
+@@ -110,8 +119,8 @@
+         require(layout(x, GGML_TYPE_F32, {k, slots, 1, 1}, {4, 2560, 25600, 25600}) &&
+                 layout(dst, GGML_TYPE_F32, {m, slots, 1, 1}, {4, 10240, 102400, 102400}), "F32 layout");
+         require(layout(id_root, GGML_TYPE_I32, {experts, 1, 1, 1}, {4, 2048, 2048, 2048}) &&
+-                layout(id, GGML_TYPE_I32, {slots, 1, 1, 1}, {4, 2048, 2048, 2048}) &&
+-                id->view_src == id_root && id->view_offs == 0 &&
++                layout(id, GGML_TYPE_I32, {slots, 1, 1, 1}, {4, id_pitch, id_pitch, id_pitch}) &&
++                id->view_src == id_root && id->view_offs == id_offset &&
+                 ggml_nbytes(id_root) == 2048 && ggml_nbytes(id) == 40, "ID view layout");
+         require(ggml_graph_n_nodes(graph) == 2 && ggml_graph_node(graph, 0) == id &&
+                 id->op == GGML_OP_VIEW && ggml_graph_node(graph, 1) == dst &&
+@@ -127,8 +136,15 @@
+     double max_abs = 0, max_rel = 0, max_bound_fraction = 0, error_sq = 0, reference_sq = 0;
+     for (int s = 0; s < slots; ++s) {
+         for (int r = 0; r < m; ++r) {
+-            pack_row(selected[s], r, packed.data());
+-            rocmfp4_dequantize_row_q4_0_fast(packed.data(), decoded.data(), k);
++            if (selected[s] == -1) {
++                decoded.fill(0.0f);
++                if (actual) {
++                    require(actual[s*m + r] == 0.0f && !std::signbit(actual[s*m + r]), "skip must give +0");
++                }
++            } else {
++                pack_row(selected[s], r, packed.data());
++                rocmfp4_dequantize_row_q4_0_fast(packed.data(), decoded.data(), k);
++            }
+             double expected = 0, sum_abs = 0;
+             for (int j = 0; j < k; ++j) {
+                 const double product = double(decoded[j]) * x[s * k + j];
+@@ -142,6 +158,9 @@
+             }
+             const double value = actual[s * m + r];
+             const double error = std::abs(value - expected);
++            if (s == 0) {
++                require(error == 0, "one-hot must be exact");
++            }
+             if (!std::isfinite(value) || error > bound) {
+                 std::fprintf(stderr, "mismatch slot=%d expert=%d row=%d actual=%.9g expected=%.17g bound=%.9g\n",
+                              s, selected[s], r, value, expected, bound);
+@@ -188,7 +207,7 @@
+     for (auto * t : {f.w, f.x, f.id_root, f.id, f.dst}) {
+         require(t->buffer == buffer.get() && t->data, "tensor lacks expected device storage");
+     }
+-    require(ggml_backend_buffer_get_type(buffer.get()) == buft && f.id->data == f.id_root->data &&
++    require(ggml_backend_buffer_get_type(buffer.get()) == buft && f.id->data == static_cast<char *>(f.id_root->data) + id_offset &&
+             ggml_backend_dev_supports_op(dev, f.dst), "allocated FAST graph rejected");
+     std::printf("placement,name=%s,description=%s,buffer=%s,alignment=%zu,buffer_bytes=%zu,weight_alloc_bytes=%zu,context_capacity=%zu,context_used=%zu\n",
+                 ggml_backend_dev_name(dev), ggml_backend_dev_description(dev), ggml_backend_buft_name(buft),
+@@ -242,6 +261,10 @@
+     std::vector<float> result(slots * m);
+     ggml_backend_tensor_get(f.dst, result.data(), 0, ggml_nbytes(f.dst));
+     compare(x, selected, result.data(), rotate ? last_step : 0);
++    std::array<int32_t, experts> expected_ids = padded_ids;
++    std::copy(selected.begin(), selected.end(), expected_ids.begin() + id_offset / sizeof(int32_t));
++    ggml_backend_tensor_get(f.id_root, padded_ids.data(), 0, ggml_nbytes(f.id_root));
++    require(padded_ids == expected_ids, "ID parent padding changed");
+     if (!verify) {
+         const auto warm = elapsed.begin() + warmup_ops;
+         std::sort(warm, elapsed.end());
+@@ -259,11 +282,11 @@
+     std::setvbuf(stdout, nullptr, _IONBF, 0);
+     const std::string_view mode = argc > 1 ? argv[1] : "";
+     if (mode == "--help" && argc == 2) {
+-        std::puts("evox2-tg-a0 reference | {verify|fixed|rotate} <absolute path to verified ggml-hip.dll>");
++        std::puts("evox2-tg-edges reference | verify <absolute path to verified ggml-hip.dll>");
+         return 0;
+     }
+     const bool reference = mode == "reference" && argc == 2;
+-    const bool gpu = (mode == "verify" || mode == "fixed" || mode == "rotate") && argc == 3;
++    const bool gpu = (mode == "verify") && argc == 3;
+     if (!reference && !gpu) {
+         std::fputs("Invalid arguments. See --help.\n", stderr);
+         return 2;

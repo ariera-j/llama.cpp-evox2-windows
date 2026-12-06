@@ -1,0 +1,28 @@
+PASS decoder 256 scales x 16 codes x 2 nibble positions (8192 bits checked)
+PASS guard ID view offset 28        direct=1 legacy=1
+PASS guard TG-A0 offset zero        direct=1 legacy=1
+PASS guard compact ID pitch         direct=0 legacy=1
+PASS guard weight singleton stride  direct=0 legacy=1
+PASS guard padded activation        direct=0 legacy=0
+PASS guard ID span exceeds root     direct=0 legacy=0
+PASS guard unaligned ID offset      direct=0 legacy=0
+PASS guard root exceeds buffer      direct=0 legacy=0
+PASS guard host ID                  direct=0 legacy=1
+PASS guard host activation          direct=0 legacy=1
+PASS guard pinned host output       direct=0 legacy=1
+PASS guard split weight             direct=0 legacy=0
+PASS guard managed mode             direct=0 legacy=1
+PASS guard different buffer device  direct=0 legacy=1
+PASS guard two physical devices     direct=0 legacy=1
+PASS guard wave64                   direct=0 legacy=1
+PASS guard different architecture   direct=0 legacy=0
+PASS guard explicit src precision   direct=0 legacy=0
+PASS guard explicit F32 acc         direct=1 legacy=1
+PASS guard output aliases weights   direct=0 legacy=1
+PASS guard broadcast activation     direct=0 legacy=1
+PASS guard T=2 (PP)                 direct=0 legacy=1
+PASS opt-in value contract
+PASS TG-A0 verify/fixed (step 0) n=25600 max_abs=6.71744347e-05 nmse=5.25615935e-14 max_bound_fraction=0.000280594407
+PASS TG-A0 rotate (step 36) n=25600 max_abs=5.88865951e-05 nmse=5.20516711e-14 max_bound_fraction=0.000300880033
+PASS edge/offset/duplicate/invalid/one-hot/cancellation n=25600 max_abs=0.0048828125 nmse=3.05733562e-15 max_bound_fraction=0.000740712213
+PASS all skipped n=25600 max_abs=0 nmse=0 max_bound_fraction=0

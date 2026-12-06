@@ -827,3 +827,40 @@ C3-E（GitHub 保存）、B1-2A-R1〜B1-2D-B（診断互換修正・HIP API 実�
 10. `ConvertTo-Json` 巨大オブジェクト問題
 11. 承認集約
 12. 通信切断・resume
+
+---
+
+## 34. HIP-4A〜HIP-4C-4-R2 のエージェント評価記録（2026-12-05〜2026-12-06）
+
+HIP-4A（性能原因調査・見積り）から HIP-4C-4-R2（32k/64k OFF/ON 実モデル評価完走）までの 15 工程について、担当モデル、利用枠、手動承認回数、失敗・補助修正、役割分担の実績を記録する。[TG 直接 dot 検証記録](ROCMFP4-FAST-PLE16-HIP-TG-DIRECT-DOT-VALIDATION-20261206.md) · [BACKLOG](BENCHMARK-AND-MONITORING-BACKLOG-20261206.md)
+
+- **記録方針**: 運用者報告の手動承認回数、`BypassSandbox` / 操作グループ数、補助修正・ローカル失敗・実機再試行を区別し、原記録に存在しない利用枠・Context・所要時間は推定で補完せず `未確定` として扱う。
+
+### 34.1 工程別実績一覧
+
+| 工程 | 担当モデル | 主な作業内容 | 手動承認（運用者報告） | 操作記録 / 再試行 / 補助修正 |
+|---|---|---|---:|---|
+| **HIP-4A** | Codex (Sol High/Medium) | HIP 移植後 FAST 性能低下の静的分析・論理転送量試算 | 原記録参照（SSH 0） | ThinkPad ローカル静的解析・文書 ZIP 公開（実機操作 0） |
+| **HIP-4B-1** | Codex (Sol High/Medium) | TG-A0 単体ベンチ C++ 設計・CPU 参照器・OFFLINE 検証 | 原記録参照（SSH 0） | ThinkPad ローカル実装・CPU 検証（実機操作 0） |
+| **HIP-4B-2** | Gemini 4 Neon Medium | TG-A0 単体 EXE 分離ビルド・初回 GPU 数値検証 | 約 11 回 | 補助修正 1 回（PS 5.1 `.Handle` + Python CPU 参照）、GPU 試行 1 回 / 自動再試行 0 回 |
+| **HIP-4B-3** | Gemini 4 Hydrogen Medium | 既存 EXE による `fixed`/`rotate` 初回単体ベースライン計測 | 13 回 | 実機失敗 0 回、基準計測完了 |
+| **HIP-4B-4A** | Codex (Sol High/Medium) | HIP Event 診断計器 v1 パッチ・解析器・モック設計 | 原記録参照（SSH 0） | オフライン検証・独立レビュー PASS |
+| **HIP-4B-4B** | Gemini 4 Neon Medium | 診断版 HIP DLL 分離ビルド・計器 OFF/ON 比較 | 9 回 | 負値 `hipEventElapsedTime`・約 15% 擾乱を実機で特定 |
+| **HIP-4B-4C** | Codex (Sol High/Medium) | 診断計器 v2 修正（生 float32 保持・`PARTIAL`・ASan/UBSan モック） | 1 回 | 独立 ASan/UBSan + replay 検証 PASS |
+| **HIP-4B-4D** | Gemini 4 Neon Medium | 計器 v2 増分ビルド・6 run 直列再計測（SGEMM/dequant/D2H/H2D 内訳確定） | 6 回 | OFF 3 件 PASS / ON 3 件 `PARTIAL`、自動再試行 0 回 |
+| **HIP-4C-1** | Codex (Sol High/Medium) | TG 直接 dot wave32 限定カーネル実装・CPU 模擬テスト | 1 回 | 独立レビュー・追加 fixture 適用・CPU 模擬 PASS |
+| **HIP-4C-2** | Gemini 4 Neon Medium | 直接 dot 分離ビルド・数値/dispatch/fallback/OFF-ON 全 9 run | 6 回 | 全 9 run PASS（実モデル移行前の単体検証完了） |
+| **HIP-4C-3** | Gemini 4 Hydrogen Medium | 独立プロセス反復比較（初回） | 4 回 | Run 2 で `Security-SPP 16384`（GPU 終了 11.249 秒後）により正規 HOLD |
+| **HIP-4C-3-R1** | Gemini 4 Hydrogen Medium | SPP `16384/16394` 限定許可 + 12 独立プロセス反復計測 | 約 3 回 | 12/12 一発 PASS（補助修正 0 回、自動再試行 0 回） |
+| **HIP-4C-4** | Gemini 4 Hydrogen Medium | 実モデル Phase A (`ctx=2048`) + Phase B (`32k-off` 後に HOLD) | 17 回 | Phase A PASS (`24.98 tok/s`)、Phase B `32k-off` 後に SPP 2 件 HOLD（6 操作グループ集約） |
+| **HIP-4C-4-R1** | Gemini 4 Hydrogen Medium | Phase B イベント修正後 `32k-on` PASS / `64k-on` HOLD | 原記録参照（4 操作グループ） | 補助修正 0 回、自動再試行 0 回（`64k-on` で `SC15` + WU Defender 3 件） |
+| **HIP-4C-4-R2** | Gemini 4 Hydrogen Medium | `SecurityCenter Id=15`・相関 WU 分離 + `64k-off` 単発補完 | 7 回 | 補助修正 2 回（`run_ps_file` UTF-8 + `Id=44` 相関条件）・`gap` DCOM 10016 分離後 `64k-off` 一発 PASS |
+
+*(注: HIP-4A / 4B-1 / 4B-4A / 4C-4-R1 の承認回数や各工程の詳細コンテキスト・利用枠%・所要時間は原セッション外／一部未集計のため `原記録参照` または未確定とし、推測補完しない。)*
+
+### 34.2 役割分担の評価と今後の評価候補
+
+- **Codex Sol (High / Medium)**: 静的性能解析（`HIP-4A`）、C++ カーネル・診断計器設計と ASan/UBSan モック検証（`4B-1`, `4B-4A`, `4B-4C`, `4C-1`）など難度の高い設計・実装工程で高い一次品質を発揮した。
+- **Gemini 4 Neon Medium**: Windows 分離ビルド、PS 5.1 `.Handle` / ABI / 負値診断現象の切り分けなど実機ビルド・初期異常対応工程（`4B-2`, `4B-4B`, `4B-4D`, `4C-2`）を担い、実機異常の原因特定に貢献した。
+- **Gemini 4 Hydrogen Medium**: 成功済み計測経路の再利用・反復計測・実モデル補完（`4B-3`, `4C-3-R1`, `4C-4-R1`, `4C-4-R2`）において承認集約と安定完走に高い効率を示した（例: `4C-3-R1` は約 3 回承認で 12/12 一発 PASS）。
+- **Colab Qwen4（今後の独立評価候補）**: 文書調査・整理用途での Colab Qwen4 試行は今後の独立評価候補として位置づける（今回の HIP-4 実機検証・性能数値とは一切混合しない）。

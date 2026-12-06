@@ -1,0 +1,147 @@
+diff --git a/ggml/src/ggml-cuda/ggml-cuda.cu b/ggml/src/ggml-cuda/ggml-cuda.cu
+index d5fb35b66..ebbdd9ce9 100644
+--- a/ggml/src/ggml-cuda/ggml-cuda.cu
++++ b/ggml/src/ggml-cuda/ggml-cuda.cu
+@@ -28,6 +28,9 @@
+ #include "ggml-cuda/cpy.cuh"
+ #include "ggml-cuda/cross-entropy-loss.cuh"
+ #include "ggml-cuda/cumsum.cuh"
++#if defined(GGML_USE_HIP) && defined(_WIN32)
++#include "ggml-cuda/dequantize.cuh"
++#endif
+ #include "ggml-cuda/diag.cuh"
+ #include "ggml-cuda/fattn.cuh"
+ #include "ggml-cuda/fp8.cuh"
+@@ -2682,6 +2685,121 @@ static bool rocmfp4_fast_supported(const ggml_tensor * dst, int device, bool exe
+     }
+     return true;
+ }
++
++static constexpr int rocmfp4_fast_tg_k = 640;
++static constexpr int rocmfp4_fast_tg_rows = 2560;
++static constexpr int rocmfp4_fast_tg_experts = 512;
++static constexpr int rocmfp4_fast_tg_slots = 10;
++static constexpr int rocmfp4_fast_tg_wave = 32;
++static constexpr int rocmfp4_fast_tg_rows_per_block = 4;
++static constexpr int rocmfp4_fast_tg_blocks_per_row = rocmfp4_fast_tg_k / QK_ROCMFP4;
++static_assert(rocmfp4_fast_tg_rows % rocmfp4_fast_tg_rows_per_block == 0);
++static_assert(rocmfp4_fast_tg_blocks_per_row % 2 == 0 && QK_ROCMFP4 == rocmfp4_fast_tg_wave);
++
++static __global__ void rocmfp4_fast_tg_direct_dot(
++        const block_rocmfp4_fast * w, const float * x, const int32_t * ids, float * dst) {
++    const int slot = blockIdx.y;
++    const int row = blockIdx.x * rocmfp4_fast_tg_rows_per_block + threadIdx.y;
++    const int lane = threadIdx.x;
++    const int32_t expert = ids[slot]; // Token 0 of the ID view.
++    float * out = dst + slot * rocmfp4_fast_tg_rows + row;
++
++    if (expert < 0 || expert >= rocmfp4_fast_tg_experts) {
++        if (lane == 0) {
++            // The skip sentinel gives +0. Other invalid IDs poison the slot without reading weights.
++            *out = expert == -1 ? 0.0f : __uint_as_float(0x7fc00000u);
++        }
++        return;
++    }
++
++    const auto * weights = w + (expert * rocmfp4_fast_tg_rows + row) * rocmfp4_fast_tg_blocks_per_row;
++    const float * activation = x + slot * rocmfp4_fast_tg_k;
++    const int pair = lane % (QK_ROCMFP4 / 2);
++    float sum = 0.0f;
++#pragma unroll 2
++    for (int first = 0; first < rocmfp4_fast_tg_blocks_per_row; first += 2) {
++        const int block = first + lane / (QK_ROCMFP4 / 2);
++        float2 values;
++        dequantize_rocmfp4_fast(weights, block, pair, values);
++        const int k = block * QK_ROCMFP4 + pair;
++        sum = fmaf(values.x, activation[k], sum);
++        sum = fmaf(values.y, activation[k + QK_ROCMFP4 / 2], sum);
++    }
++    sum = warp_reduce_sum<rocmfp4_fast_tg_wave>(sum);
++    if (lane == 0) {
++        *out = sum;
++    }
++}
++
++static bool rocmfp4_fast_tg_direct_dot_supported(const ggml_tensor * dst, int device) {
++    const auto & info = ggml_cuda_info();
++    if (info.physical_device_count != 1 || ggml_cuda_unified_memory_enabled() ||
++            !rocmfp4_fast_supported(dst, device, true) || info.devices[device].warp_size != rocmfp4_fast_tg_wave) {
++        return false;
++    }
++    const auto * w = dst->src[0];
++    const auto * x = dst->src[1];
++    const auto * ids = dst->src[2];
++    constexpr size_t row_bytes = rocmfp4_fast_tg_blocks_per_row * sizeof(block_rocmfp4_fast);
++    constexpr size_t expert_bytes = rocmfp4_fast_tg_rows * row_bytes;
++    if (w->ne[0] != rocmfp4_fast_tg_k || w->ne[1] != rocmfp4_fast_tg_rows ||
++            w->ne[2] != rocmfp4_fast_tg_experts || w->nb[1] != row_bytes || w->nb[2] != expert_bytes ||
++            w->nb[3] != rocmfp4_fast_tg_experts * expert_bytes ||
++            dst->ne[1] != rocmfp4_fast_tg_slots || dst->ne[2] != 1 || x->ne[1] != rocmfp4_fast_tg_slots ||
++            ids->nb[1] != rocmfp4_fast_tg_experts * sizeof(int32_t) ||
++            ids->nb[2] != ids->nb[1] || ids->nb[3] != ids->nb[1]) {
++        return false;
++    }
++
++    const auto buft = ggml_backend_cuda_buffer_type(device);
++    for (const ggml_tensor * t : {w, x, ids, dst}) {
++        const auto buf = t->buffer;
++        if (buf->buft != buft || buf->iface.get_base != ggml_backend_cuda_buffer_get_base || !buf->context ||
++                static_cast<const ggml_backend_cuda_buffer_context *>(buf->context)->device != device) {
++            return false;
++        }
++    }
++
++    const uintptr_t out = uintptr_t(dst->data);
++    const size_t out_span = ggml_nbytes(dst);
++    for (const ggml_tensor * t : {w, x, ids}) {
++        const uintptr_t in = uintptr_t(t->data);
++        if (out <= in ? in - out < out_span : out - in < ggml_nbytes(t)) {
++            return false;
++        }
++    }
++    return true;
++}
++
++static bool rocmfp4_fast_tg_env_enabled(const char * name) {
++    const char * value = getenv(name);
++    return value && value[0] == '1' && value[1] == '\0';
++}
++
++static bool rocmfp4_fast_tg_try_direct_dot(ggml_backend_cuda_context & ctx, ggml_tensor * dst) {
++    static const bool enabled = rocmfp4_fast_tg_env_enabled("GGML_HIP_FAST_TG_DIRECT_DOT");
++    if (!enabled || !rocmfp4_fast_tg_direct_dot_supported(dst, ctx.device)) {
++        return false;
++    }
++
++    const dim3 blocks(rocmfp4_fast_tg_rows / rocmfp4_fast_tg_rows_per_block, rocmfp4_fast_tg_slots);
++    const dim3 threads(rocmfp4_fast_tg_wave, rocmfp4_fast_tg_rows_per_block);
++    rocmfp4_fast_tg_direct_dot<<<blocks, threads, 0, ctx.stream()>>>(
++        static_cast<const block_rocmfp4_fast *>(dst->src[0]->data),
++        static_cast<const float *>(dst->src[1]->data),
++        static_cast<const int32_t *>(dst->src[2]->data),
++        static_cast<float *>(dst->data));
++    CUDA_CHECK(cudaGetLastError());
++
++    static const bool log_dispatch = rocmfp4_fast_tg_env_enabled("GGML_HIP_FAST_TG_DIRECT_DOT_LOG");
++    if (log_dispatch) {
++        static std::once_flag logged;
++        std::call_once(logged, [] {
++            GGML_LOG_INFO("ggml_hip: FAST TG direct dot dispatched (K=640 M=2560 E=512 slots=10 T=1)\n");
++        });
++    }
++    return true;
++}
+ #endif
+ 
+ static void ggml_cuda_mul_mat(ggml_backend_cuda_context & ctx, const ggml_tensor * src0, const ggml_tensor * src1, ggml_tensor * dst) {
+@@ -3201,6 +3319,10 @@ static bool ggml_cuda_compute_forward(ggml_backend_cuda_context & ctx, struct gg
+         rocmfp4_fast_stage_host(ctx, dst);
+         return true;
+     }
++    if (dst->op == GGML_OP_MUL_MAT_ID && dst->src[0]->type == GGML_TYPE_Q4_0_ROCMFP4_FAST &&
++            rocmfp4_fast_tg_try_direct_dot(ctx, dst)) {
++        return true;
++    }
+ #endif
+     switch (dst->op) {
+         case GGML_OP_ARGMAX:
