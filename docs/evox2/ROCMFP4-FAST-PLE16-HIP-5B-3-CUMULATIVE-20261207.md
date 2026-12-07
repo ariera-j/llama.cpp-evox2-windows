@@ -2,18 +2,18 @@
 
 HIP-5B-3A から HIP-5B-3B-R9 までの累積成果、検証結果、失敗事例、Antigravity Opus による R3 独立調査、手動残留解消、R8 停止中の PowerShell 異常メモリ消費に関する証跡、および R9 独立 EXE の固定情報を保存する。
 
-- **保存基準日**: `2026-12-07`
-- **開始 main SHA**: `3a49cad66f5e74b0e0199a852da879e1cff8504e`
+- **保存基準日**: `2026-12-07`（`HIP-5B-3-SAVE` 基準 `3a49cad66f5e74b0e0199a852da879e1cff8504e`、続く `HIP-5B-3-R10-SAVE` 基準 `3f935bb03cc61185d324e652bee805c72b84543c` / Tree `2ff591759a3b48270097efaad5462db2c832f97c`）
 - **HIP-2/3 累積実装 SHA**: `ce6ce3646d7da98b028447b8f42697c78f26f897`
 - **固定製品ブランチ SHA**: `a650d641ee99198543697e1e3913c593059721f7`
-- **保存範囲**: 文書整理・ソース/スクリプト保存・整合性検証のみ。新規実装、実機試験、性能計測、監視基盤の追加改修は未実施。
+- **保存範囲**: 文書整理・ソース/スクリプト保存・整合性検証・GPU 観測設計の読み取り専用再評価のみ。新規ツール実装、実機試験、GPU 起動、性能計測は未実施。
 
 > **重要境界の明記**:
-> - R9 の PP-A0 独立 EXE は**ビルドおよび静的検査のみ PASS**であり、**実機実行適格化（live 実行・回復確認・GPU 数値・性能計測）は未完了**である。
-> - **HIP-5C は未実施**であり、**PP 高速化効果は未実証**である。
+> - R9 の PP-A0 独立 EXE は**ビルドおよび静的検査のみ PASS**であり、**PP-A0 独立 EXE は未起動（0 回）・実効 DLL と数値照合は未実施**である。
+> - R10A-R2 は GPU 観測を合成入力とした非 GPU 実機試験の **`PASS_LIMITED`**、R10B-R2 は単発 GPU probe PASS・B3-2 反復 HOLD の **総合 `HOLD`** であり、**HIP-5C 開始不可**・**PP 高速化効果は未実証**である。
+> - 保存する R10B-R2 最終 `candidate-source` は **PP-A0 用 connector への最終配線が未適用** であり、適格化済み実装ではない。
 > - **TG 直接 dot（`GGML_HIP_FAST_TG_DIRECT_DOT=1`）は引き続き既定 OFF**、**製品版（`a650d641ee99198543697e1e3913c593059721f7`）への統合は未実施**である。
-> - 過去の公式 `HOLD` 判定（3A/3A-R1, 3B, R1, R2, R3, R4, R5 B2, R7, R8 B6 等）は履歴として保全し、根拠なく変更しない。
-> - R8 停止中の PowerShell 異常メモリ消費（Application 47202 `RADAR_PRE_LEAK_64`）は**原因未確定**であり、次工程 `HIP-5B-3B-R10A` の安全確認対象とする。
+> - 過去の公式 `HOLD` 判定（3A/3A-R1, 3B, R1〜R8, R10A, R10A-R1, R10B, R10B-R1, R10B-R2 等）は履歴として保全し、根拠なく変更しない。
+> - R8 停止中の PowerShell 異常メモリ消費（Application 47202 `RADAR_PRE_LEAK_64`）は R8 の ABI 正規表現処理が有力な原因候補だが**根本原因は未確定**である（R9 および現行 live 候補から当該処理は除外済み）。
 
 ---
 
@@ -169,3 +169,76 @@ R5 報告書（[OPERATOR-RECOVERY.md](../../tools/evox2/experiments/hip-5/window
 - 3B〜R9 ビルド・回復・preflight スクリプト・履歴・Opus 調査: [tools/evox2/experiments/hip-5/windows-live-build/](../../tools/evox2/experiments/hip-5/windows-live-build/HIP-5B-3B-R9-REPORT.md)
 - R9 公式ビルドマニフェスト: [PP-A0-BUILD-MANIFEST.json](../../tools/evox2/experiments/hip-5/windows-live-build/PP-A0-BUILD-MANIFEST.json)
 - Antigravity Opus 独立調査報告: [REPORT.md](../../tools/evox2/experiments/hip-5/windows-live-build/history/antigravity-r3-investigation/REPORT.md)
+- R10A〜R10B-R2 報告書・差分・主要証跡・最終 candidate-source（未配線）: [tools/evox2/experiments/hip-5/r10-qualification/](../../tools/evox2/experiments/hip-5/r10-qualification/README.md)
+- GPU 観測設計の読み取り専用再評価: [ROCMFP4-FAST-PLE16-HIP-5B-3-R10-GPU-OBSERVATION-DESIGN-20261207.md](ROCMFP4-FAST-PLE16-HIP-5B-3-R10-GPU-OBSERVATION-DESIGN-20261207.md)
+
+---
+
+## 9. HIP-5B-3B-R10A 〜 R10B-R2 累積結果（2026-12-07 追記）
+
+### 9.1 一次証跡（共有 handover ZIP 6 件の照合結果）
+
+`/srv/evox2-handover` 上の R10 系レビュー ZIP 6 件をワークスペースへ複写し、外側 SHA-256、権限（mode `0640`）、内部 `MANIFEST.json`、および内部 `SHA256SUMS` の全収録項目を照合した（6/6 全件一致、不一致 0 件）。
+
+| 工程 | 原 ZIP ファイル名 | サイズ (B) | mode | SHA-256 | 収録項目 (`SHA256SUMS`) | 公式判定 |
+|---|---|---:|---|---|---:|---|
+| R10A | `HIP-5B-3B-R10A-REVIEW-20261207.zip` | 136,153 | 0640 | `b0b7def4b0297ff6993d1c700489189352c0cdabe7f4545620c9376ab6c5738d` | 108/108 OK | **HOLD** |
+| R10A-R1 | `HIP-5B-3B-R10A-R1-REVIEW-20261207.zip` | 137,588 | 0640 | `2a7802646561ad00d2207d41a72086281e5ef5dbd5065a6dcb81da84f8e410f6` | 77/77 OK | **HOLD** |
+| R10A-R2 | `HIP-5B-3B-R10A-R2-REVIEW-20261207.zip` | 212,622 | 0640 | `e46f1558c7bab6a3cf7b0a9f2ee1cd1f87b18d2691aae6bb8b88c703b49c2af7` | 308/308 OK | **PASS_LIMITED**（非 GPU） |
+| R10B | `HIP-5B-3B-R10B-REVIEW-20261207.zip` | 92,050 | 0640 | `3cd57850cb00307619431c89ef84cc3240e200aa51649754e78906ae0b9ca066` | 36/36 OK | **HOLD** |
+| R10B-R1 | `HIP-5B-3B-R10B-R1-REVIEW-20261207.zip` | 139,476 | 0640 | `fcaae7238e7974f6c82a427b1d84c09d37c346e79645ea57175b44665113328d` | 119/119 OK | **HOLD** |
+| R10B-R2 | `HIP-5B-3B-R10B-R2-REVIEW-20261207.zip` | 261,350 | 0640 | `886d65dc95914e659ddcce894221afe1d24d5562c472a355ef233acc11beb6fd` | 211/211 OK | **HOLD**（総合） |
+
+### 9.2 R10A 系（R10A / R10A-R1 / R10A-R2）の整理
+
+- **R8 異常消費の切り分け**: R8 `build-final.ps1` の ABI 正規表現処理（39 API × 最大 2 所有元での `Get-Content -Raw` 再読込と複数行 `\s+`/`\s*` 走査）が異常 CPU・メモリ消費の**有力な原因候補**であるが、**根本原因は未確定**。R9 ビルドおよび現行 live 候補から当該処理は除外されている。
+- **現 boot（System 72183, 2026-12-07 20:32:30.500 JST）のイベント監査と個別処置**:
+  - 現 boot の PowerShell RADAR は 0 件。代わりに `TiWorker.exe` の `RADAR_PRE_LEAK_64`（Application `47376`, 20:47:45.123 JST）を 1 件検出し、運用者の Windows Update 画面確認後に個別処置（過去警告）を承認・記録。
+  - `AppTermFailureEvent`（Application `47220`・`47274`・`47314`・`47401`、同一 `ReportId` `6261dfe5-2eff-488d-9c53-fd1358f38323`）は通常権限で `Report.wer` 読取り拒否となったため、運用者が管理者 PowerShell で対象ファイルを限定して読み取り専用確認を実施。内部 `EventTime` が `2026-05-28 22:48:36.0016884 JST`（現 boot より前）、対象が Windows Explorer の過去障害再掲であることを照合し個別処置。
+- **管理側メモリ監視・出力上限・入力長上限の追加**:
+  - 起動 PowerShell・connector・監督 Python・observer・PP 子の Private Bytes / Working Set / handle 監視（250 ms 目標、64 MiB 増加・1 秒欠測・system commit 512 MiB 増加で停止）、stdout/stderr 各 stream 1 MiB 保存上限、GPU host 入力 4,096 文字途中打ち切り上限、および PowerShell observer コールド起動時の限定条件（ready まで最大 750 ms かつ Private/WS 各 128 MiB 絶対上限）を実装・検証。
+- **Windows 実機非 GPU 4 試験（R10A-R2, `PASS_LIMITED`）**:
+  - ①無害 CPU 正常終了（PID 2872, 1,590 ms, exit 0, 回復 1,430 / 3,998 / 6,554 ms）、②合成メモリ異常（1 B 閾値で発火、元 handle 停止 46 ms, 回復 20,521 / 23,083 / 25,612 ms）、③出力超過（stderr 1,048,576 B で停止、元 handle 停止 13 ms, 回復 1,889 / 4,443 / 6,980 ms）、④監督遅延・欠測（5.5 秒遅延に対し複製 handle で PID/Creation FILETIME/親照合後に独立強制停止、回復 1,855 / 4,410 / 6,937 ms）の 4 試験を実施し、いずれも停止・残留不在・30 秒窓内 2.5 秒以上間隔の 3 点回復を確認。
+  - **制約**: GPU 観測は合成入力であり、GPU probe・PP-A0 EXE は各 0 回。判定は **`PASS_LIMITED`**（R10B 開始可）。
+
+### 9.3 R10B 系（R10B / R10B-R1 / R10B-R2）の整理
+
+- **P-MODE 取得経路**:
+  - 通常権限（`evox2-runner`）での ACPI-WMI Method 2 直接取得（`-DirectOnly`）は既知の `WmiOpenBlock` Win32 error 5（アクセス拒否）で HOLD（R10B-R1）。
+  - 既設 `\Evox2\PModeProbe` タスク経由の取得は単発・定常 2 回の計 3 点すべて PASS（`ProbeSucceeded=True`, `Transport=ScheduledTask`, `MethodId=2`, `Elevated=True`, `Mode=Performance`, `RawValue=1`、全体 715.7 / 444.1 / 448.7 ms、タスク要求〜受理 575.4 / 438.0 / 445.0 ms）。
+- **GPU メモリ観測（Get-Counter vs native PDH）**:
+  - `Get-Counter`（既定 1,153.2 ms、`-SampleInterval 2` で 1,995.4 ms）に対し、native PDH（`PpGpuPdh.cs`）は初回 3.442 ms・定常 0.117〜0.265 ms で取得でき、Dedicated `399,491,072 B`・Shared `55,787,520 B`・`CStatus 0` が完全一致。
+- **閾値分離と終了個体識別**:
+  - GPU worker 用予算（device `504,684,960 B` + host `202,461,096 B` = 保守的合計 charge `707,146,056 B`）と CPU 試験用閾値（64 MiB / 512 MiB）を分離。
+  - handle 閉鎖直後の `OpenProcess` 照合で、不存在・PID 再利用・同一 FILETIME の signal 済み終了オブジェクト・同一生存個体を区別（DXGI 列挙子と無害 sleep 子 1,000 ms 期限停止で実証）。
+- **現 boot（72183）の GPU binding と単発 GPU probe（PASS）**:
+  - DXGI LUID `luid_0x00000000_0x0000d853`、SetupAPI / WDDM PCI `197/0/0`、HIP `0000:c5:00.0`、`gfx1151`、D3D12 node 1、WDDM 物理 adapter 1 が一致。
+  - 単発 GPU probe は合成幅 **572 ms**、受理時 age **578 ms**。DXGI LOCAL 予算 `119,080,601,600 B`（使用 `158,273,536 B`）、HIP free `115,659,599,872 B`、実効モジュール集合が pin と一致。終了後 **3,116 / 6,217 / 9,332 ms** で回復 3 点成立（Dedicated `405,712,896 B` / Shared `66,650,112 B`、基準 +128 MiB 以内）。
+- **B3-2 限定反復（HOLD）**:
+  - 初回: 1 点目は合成幅 592 ms / age 598 ms。2 回目は probe exit 0・P-MODE 鮮度成功後にスケジューラが一瞬 `Running` かつ `0 instance` を返して停止（HOLD）。
+  - 修正後: `Ready` かつ `0 instance` 両方を最大 600 ms 待つ修正により、GPU なし再診断 3 点は age 871 / 541 / 557 ms で成立。
+  - 再試験: 初期 `gpu-host` フレームが host 内部 `capture -> end` **995 ms**（うち P-MODE 720.8 ms、Ready 確認 18.7 ms、PDH 3 ms、前後 boot/admission ~251 ms）となり、`gpu-host: unsolicited or delayed response` で拒否され GPU 起動 0 回で停止（HOLD）。発行・受信 QPC が未保存のため、1,000 ms 応答期限か `WRITE_AGE` 250 ms かの個別分岐は未確定。
+- **未完了事項と最終判定**:
+  - PP-A0 独立 EXE（`evox2-pp-a0.exe`）は未起動（0 回）、実効 DLL・数値照合は未実施。
+  - **R10B-R2 総合判定は `HOLD`、HIP-5C 開始不可**。R10B-R2 最終 `candidate-source` は `tools/evox2/experiments/hip-5/r10-qualification/candidate-source/` に保存したが、**PP-A0 用 connector（`connect.py`）へのタスク経路最終配線は未適用**である。
+
+### 9.4 次工程への引き継ぎ（固定入力・カーソル・順序）
+
+- **R9 固定 EXE（再利用対象）**:
+  - パス: `C:\llama-build\automation\d53r9c\runtime\evox2-pp-a0.exe`
+  - SHA-256: `7e8c7edd01d5311a84f617703a23bd56dcd2d6ef0a734baab6e897d25fc86758`（`147,456 B`）
+- **最新イベントカーソル（boot `72183`）**:
+  - `boot`: System `72183`（`2026-12-07 20:32:30.500 JST`, FILETIME `134411167505000000`）
+  - `System`: `72389` / `Application`: `47443`
+- **同 boot の処置済みイベント一覧**:
+  - Application `47376`: `TiWorker.exe` `RADAR_PRE_LEAK_64`（運用者確認後・個別処置済み）
+  - Application `47220` / `47274` / `47314` / `47401`: Windows Explorer 過去障害再掲（`EventTime` `2026-05-28 22:48:36 JST`、運用者 `Report.wer` 確認後・個別処置済み）
+  - Application `47439` / `47440` / `47441` / `47442` / `47443`: `Security-SPP` 16384 / 16394（`allowed_info` / 個別処置済み）
+  - System `72388` / `72389`: `IsolatedUserMode` Secure Trustlet 起動成功（Level 4, `STATUS_SUCCESS`、運用者確認後・個別処置済み）
+- **boot 変化時の制約**: 次回起動時に boot（`72183`）が変わった場合、同 boot 限定の承認・GPU binding・観測結果・イベントカーソルを無条件に流用しない。
+- **次工程の厳守順序**:
+  1. GPU 観測設計方針の運用者決定（[GPU 観測設計再評価](ROCMFP4-FAST-PLE16-HIP-5B-3-R10-GPU-OBSERVATION-DESIGN-20261207.md) 参照、推奨: 案 A、フォールバック: 案 B）
+  2. 必要な限定修正とオフライン／構文検証
+  3. B3-2 成立
+  4. `small-2-valid` による PP-A0 実機適格化（実効 DLL・数値・回復確認）
+  5. 別途承認後の HIP-5C

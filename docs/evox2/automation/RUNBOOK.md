@@ -101,7 +101,7 @@ GPU メモリ値は CLI 終了時の内訳で、ピーク値は未計測。ADLX 
 1. 実行前に System／Application の最新 EventRecordID、起動時刻、P-MODE、空き RAM、コミット、WDDM GPU Dedicated、既存プロセスを記録する。各 run で対象ワークロードと機器を照合する。
 2. 各 run の SSH 終了コード、`matrix-result.json` の `Complete` と1件の OK、子 `result.json`、bench のネイティブ PP/TG 行、残留プロセスを確認する。対象と全モニターが終了してから次へ進む。
 3. 開始時の基準に対する終了後の RAM・コミット・GPU メモリ、P-MODE を確認する。詳細監視の 128 MiB 判定と、計測を続行できるかの安全条件は別に扱う。作業3-4の空き16 GiB・コミット増加4 GiB・GPU Dedicated 増加4 GiB は当時の開始／終了ゲート。実行中の全サンプルが閾値内であったことを示さない。
-4. 前回の EventRecordID より新しいイベントを System／Application で確認する。Display/GPU ドライバ、WHEA、BugCheck、リソース枯渇などを対象にし、WER は実際の障害発生時刻を照合する。正常なチャネルでの `NoMatchingEventsFound` は0件。アクセス拒否、読取り失敗、カーソル巻き戻りは安全確認失敗として停止する。
+4. 前回の EventRecordID より新しいイベントを System／Application で確認する。Display/GPU ドライバ、WHEA、BugCheck、リソース枯渇などを対象にし、WER は実際の障害発生時刻を照合する。通常権限で `StorePath` 配下の `Report.wer` がアクセス拒否となる場合は、[既知の問題（WER 読み取り専用補完手順）](KNOWN-ISSUES.md#通常権限で取得できない-wer-情報の運用者による読み取り専用補完手順)に従い、運用者が対象ファイルを限定して読み取り専用で補完する。正常なチャネルでの `NoMatchingEventsFound` は0件。アクセス拒否、読取り失敗、カーソル巻き戻りは安全確認失敗として停止する。
 5. SSH 切断、異常終了、新規重大イベント、持続的な回復不良、P-MODE の変化があれば後続セルを送らず、ログを保存して報告する。自動再試行・再接続・再起動を行わない。1接続で送るのは1セルなので切断時に実機側が次のセルを起動することはない。
 
 - **旧 IQ3 物理 RAM 安全床の制約**: `B1-2E-E`（旧 IQ3 `UnslothOriginal` / `UMA96GB` / `--load-mode none`）では空き物理 RAM が最小 `4.36 MiB`・`4 GiB` 未満が `79` サンプルまで低下した。当該条件での旧 IQ3 無人再計測は禁止する。また標準計測ツールには実行中の 4 GiB 自動強制停止が未実装（`BL-MEM-01` / `BL-MEM-02` `OPEN`）である。[KNOWN-ISSUES](KNOWN-ISSUES.md) 参照。

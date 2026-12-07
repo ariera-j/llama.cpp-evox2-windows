@@ -1,0 +1,21 @@
+{
+  "task": "HIP-5B-3B-R10A-R1",
+  "date_jst": "2026-12-07",
+  "decision": "HOLD",
+  "r10b_start": false,
+  "github_main": "3f935bb03cc61185d324e652bee805c72b84543c",
+  "github_tree": "2ff591759a3b48270097efaad5462db2c832f97c",
+  "r10a_zip_sha256": "b0b7def4b0297ff6993d1c700489189352c0cdabe7f4545620c9376ab6c5738d",
+  "r10a_zip_input_size": 136153,
+  "r10a_zip_input_verified_members": 108,
+  "exe_bytes": 147456,
+  "exe_sha256": "7e8c7edd01d5311a84f617703a23bd56dcd2d6ef0a734baab6e897d25fc86758",
+  "boot_system_record": 72183,
+  "event_bounds_inclusive": {"System": [72160, 72385], "Application": [47209, 47399]},
+  "event_records": 417,
+  "application_47376": "operator_confirmed_single_event",
+  "unresolved_wer": {"records": [47220, 47274, 47314], "report_id": "6261dfe5-2eff-488d-9c53-fd1358f38323"},
+  "offline": {"connector_regression": 41, "targeted_limit_tests": 4, "normal_and_eof": "PASS", "windows_script_parse_only": "PASS"},
+  "windows": {"cpu_workload_trials": 0, "gpu_probe_launches": 0, "pp_a0_exe_launches": 0, "new_candidate_runtime_activated": false},
+  "patch": "changes/R10A-R1.patch"
+}

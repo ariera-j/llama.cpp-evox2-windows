@@ -2,7 +2,7 @@
 
 > **現行ステータス入口（2026-12-07）:** 4 軸別の最新状態・製品/実験分離・最小読解セットは **[STATUS.md](STATUS.md)** を参照。
 
-> **HIP-5B-3 累積保存（2026-12-07）:** HIP-5B-3A〜3B-R9 および Opus R3 独立調査を保存。R9 PP-A0 独立 EXE（`evox2-pp-a0.exe`）はビルド・静的検査のみ PASS（実機実行適格化未完了・HIP-5C 未実施・PP 高速化未実証）。R8 停止中の PowerShell 異常メモリ消費（Application 47202 `RADAR_PRE_LEAK_64`）は原因未確定で次工程 `R10A` の安全確認対象。 [HIP-5B-3 累積記録](ROCMFP4-FAST-PLE16-HIP-5B-3-CUMULATIVE-20261207.md)
+> **HIP-5B-3-R10 累積保存・GPU 観測設計再評価（2026-12-07）:** HIP-5B-3B-R10A〜R10B-R2 の累積成果と GPU 観測設計再評価を保存。R10A-R2 非 GPU 4 試験は `PASS_LIMITED`、R10B-R2 は単発 GPU probe PASS・B3-2 反復 HOLD の **総合 `HOLD`**（PP-A0 独立 EXE 起動 0 回・HIP-5C 開始不可・PP 高速化未実証）。R10B-R2 `candidate-source` は PP-A0 connector 未配線。 [HIP-5B-3 累積記録](ROCMFP4-FAST-PLE16-HIP-5B-3-CUMULATIVE-20261207.md) · [GPU 観測設計再評価](ROCMFP4-FAST-PLE16-HIP-5B-3-R10-GPU-OBSERVATION-DESIGN-20261207.md)
 
 > **HIP-5 PP 準備（2026-12-06）:** 静的分析・単体ベンチのオフライン検証と R1 の Windows 非GPU適格化を保存。250 ms presence 周期は HOLD、PP の GPU 性能改善は未実証。 [累積記録](ROCMFP4-FAST-PLE16-HIP-PP-PREPARATION-20261206.md)
 

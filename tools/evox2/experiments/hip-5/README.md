@@ -11,6 +11,7 @@
 | [windows-qualification](windows-qualification/HIP-5B-2B-REPORT.md) | 非GPU適格化、項目別判定、RAM 再解析と live 接続要件 |
 | [live-adapter](live-adapter/HIP-5B-3A-R1-REPORT.md) | **HIP-5B-3A / 3A-R1**：live 観測接続、run-root 排他ロック、mutex 同期とオフライン試験 |
 | [windows-live-build](windows-live-build/HIP-5B-3B-R9-REPORT.md) | **HIP-5B-3B〜R9**：Windows live 適格化経緯、Opus R3 独立調査、R9 独立 EXE ビルド・静的検査（EXE 本体は非同梱） |
+| [r10-qualification](r10-qualification/README.md) | **HIP-5B-3B-R10A〜R10B-R2**：R10 報告書・差分・主要証跡・R10B-R2 最終 `candidate-source`（PP-A0 connector 未配線・総合 HOLD） |
 
 ## 参照 SHA と適用関係
 

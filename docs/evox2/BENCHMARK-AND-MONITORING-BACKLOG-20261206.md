@@ -135,3 +135,15 @@
 - **R10A 安全確認対象（最優先）**: R8 停止中の PowerShell 異常メモリ消費（2026-12-06 22:42:46 JST、Application 47202 `RADAR_PRE_LEAK_64` / `powershell.exe`、原因未確定）の切り分けと、計測経路の安全確認。
 - **R9 独立 EXE 再利用**: `C:\llama-build\automation\d53r9c\runtime\evox2-pp-a0.exe`（SHA-256 `7e8c7edd01d5311a84f617703a23bd56dcd2d6ef0a734baab6e897d25fc86758`）のビルド・静的検査は PASS。実機適格化は `HIP-5B-3B-R10B`、初回 PP 計測は `HIP-5C-1` で実施。
 - **BACKLOG 移管（今回の計測に直接不要な作業）**: 汎用監視基盤の全面改修、CIM/WMI の恒久対策、計測ツールの共通化、今回の実行経路に無関係な追加機能、その他既存安全条件を維持したまま延期可能な作業。
+
+### 7.2 HIP-5B-3B-R10A〜R10B-R2 追記および BACKLOG 移管項目（2026-12-07）
+
+[HIP-5B-3 累積記録 §9](ROCMFP4-FAST-PLE16-HIP-5B-3-CUMULATIVE-20261207.md#9-hip-5b-3b-r10a--r10b-r2-累積結果2026-12-07-追記) および [GPU 観測設計再評価](ROCMFP4-FAST-PLE16-HIP-5B-3-R10-GPU-OBSERVATION-DESIGN-20261207.md) の保存に伴い、以下を整理する（本表の既存 42 件の件数・状態は変更せず、R10 で確認された移管項目を記録する）。
+
+- **R10A-R2〜R10B-R2 の到達点**: 管理側メモリ監視・1 MiB 出力上限・入力長上限・複製 handle 独立停止（非 GPU 4 試験 `PASS_LIMITED`）、native PDH（0.1–3 ms）、既設 PModeProbe タスク 3 点取得、単発 GPU probe（合成幅 572 ms、回復 3 点 9.332 s）を実証。残る直接阻害要因は B3-2 連続観測の 995 ms 応答期限拒否（総合 HOLD、HIP-5C 開始不可）。
+- **BACKLOG 移管項目（PP-A0 実機適格化・HIP-5C に直接不要な長期課題）**:
+  - 旧 R8 `build-final.ps1` の ABI 正規表現による異常 CPU・メモリ消費の根本原因再現および恒久修正（現行 R9・live 候補からは除外済み）。
+  - 汎用監視基盤の全面改修・計測ツールの共通化・CIM/WMI の恒久対策。
+  - 多重障害耐性（監督と connector の同時応答不能、複製 handle 生成前の監督消失に対する子プロセス隔離）。
+  - 短命 worker における実効 DLL 証跡欠測への恒久対策（承認付き診断モード等）。
+  - 保護タスク起動ジッタを構造的に分離する P-MODE / GPU メモリ独立観測経路（案 B、案 A で不成立時のフォールバックまたは長期改善）。

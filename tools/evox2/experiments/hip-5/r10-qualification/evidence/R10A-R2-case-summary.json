@@ -1,0 +1,494 @@
+{
+  "normal": {
+    "state": "pass",
+    "reason": null,
+    "worker_pid": 2872,
+    "worker_filetime": 134411222319800553,
+    "worker_wall_ms": 1590,
+    "stop_to_exit_ms": null,
+    "forced_via_duplicate": false,
+    "recovery_points_ms_from_exit": [
+      1430,
+      3998,
+      6554
+    ],
+    "stdout_bytes": 479,
+    "stderr_bytes": 31,
+    "memory": {
+      "connector": {
+        "samples": 41,
+        "private": [
+          16281600,
+          17854464
+        ],
+        "working_set": [
+          25874432,
+          26402816
+        ],
+        "handles": [
+          166,
+          174
+        ]
+      },
+      "launch_powershell": {
+        "samples": 41,
+        "private": [
+          94306304,
+          94339072
+        ],
+        "working_set": [
+          116133888,
+          116183040
+        ],
+        "handles": [
+          671,
+          672
+        ]
+      },
+      "event observer": {
+        "samples": 16,
+        "private": [
+          3788800,
+          71831552
+        ],
+        "working_set": [
+          10354688,
+          88629248
+        ],
+        "handles": [
+          158,
+          639
+        ]
+      },
+      "r1": {
+        "samples": 41,
+        "private": [
+          446464,
+          17625088
+        ],
+        "working_set": [
+          2711552,
+          26968064
+        ],
+        "handles": [
+          28,
+          135
+        ]
+      },
+      "presence": {
+        "samples": 42,
+        "private": [
+          495616,
+          104214528
+        ],
+        "working_set": [
+          2895872,
+          123334656
+        ],
+        "handles": [
+          30,
+          639
+        ]
+      },
+      "supervisor self": {
+        "samples": 40,
+        "private": [
+          17518592,
+          17625088
+        ],
+        "working_set": [
+          26677248,
+          26972160
+        ],
+        "handles": [
+          126,
+          134
+        ]
+      },
+      "worker self": {
+        "samples": 6,
+        "private": [
+          3813376,
+          9621504
+        ],
+        "working_set": [
+          8200192,
+          16388096
+        ],
+        "handles": [
+          72,
+          111
+        ]
+      }
+    }
+  },
+  "memory": {
+    "state": "hold",
+    "reason": "injected manager: memory growth limit exceeded",
+    "worker_pid": 4360,
+    "worker_filetime": 134411223709808824,
+    "worker_wall_ms": 61,
+    "stop_to_exit_ms": 46,
+    "forced_via_duplicate": false,
+    "recovery_points_ms_from_exit": [
+      20521,
+      23083,
+      25612
+    ],
+    "stdout_bytes": 0,
+    "stderr_bytes": 0,
+    "memory": {
+      "connector": {
+        "samples": 2,
+        "private": [
+          16310272,
+          16564224
+        ],
+        "working_set": [
+          26054656,
+          26284032
+        ],
+        "handles": [
+          166,
+          173
+        ]
+      },
+      "launch_powershell": {
+        "samples": 2,
+        "private": [
+          94339072,
+          94371840
+        ],
+        "working_set": [
+          115978240,
+          115998720
+        ],
+        "handles": [
+          683,
+          684
+        ]
+      },
+      "r1": {
+        "samples": 2,
+        "private": [
+          1753088,
+          17997824
+        ],
+        "working_set": [
+          3411968,
+          26845184
+        ],
+        "handles": [
+          49,
+          127
+        ]
+      },
+      "event observer": {
+        "samples": 2,
+        "private": [
+          25796608,
+          60477440
+        ],
+        "working_set": [
+          17903616,
+          87552000
+        ],
+        "handles": [
+          210,
+          606
+        ]
+      },
+      "presence": {
+        "samples": 4,
+        "private": [
+          487424,
+          71065600
+        ],
+        "working_set": [
+          2805760,
+          90058752
+        ],
+        "handles": [
+          28,
+          644
+        ]
+      },
+      "supervisor self": {
+        "samples": 2,
+        "private": [
+          17997824,
+          17997824
+        ],
+        "working_set": [
+          26836992,
+          26845184
+        ],
+        "handles": [
+          125,
+          125
+        ]
+      },
+      "worker self": {
+        "samples": 1,
+        "private": [
+          3670016,
+          3670016
+        ],
+        "working_set": [
+          7417856,
+          7417856
+        ],
+        "handles": [
+          72,
+          72
+        ]
+      }
+    }
+  },
+  "output": {
+    "state": "hold",
+    "reason": "R1 stop latch: worker stderr: output limit exceeded",
+    "worker_pid": 15692,
+    "worker_filetime": 134411223993133002,
+    "worker_wall_ms": 73,
+    "stop_to_exit_ms": 13,
+    "forced_via_duplicate": false,
+    "recovery_points_ms_from_exit": [
+      1889,
+      4443,
+      6980
+    ],
+    "stdout_bytes": 255,
+    "stderr_bytes": 1048576,
+    "memory": {
+      "connector": {
+        "samples": 2,
+        "private": [
+          16547840,
+          16662528
+        ],
+        "working_set": [
+          26157056,
+          26255360
+        ],
+        "handles": [
+          166,
+          173
+        ]
+      },
+      "launch_powershell": {
+        "samples": 2,
+        "private": [
+          94265344,
+          94298112
+        ],
+        "working_set": [
+          115896320,
+          115916800
+        ],
+        "handles": [
+          676,
+          677
+        ]
+      },
+      "r1": {
+        "samples": 2,
+        "private": [
+          454656,
+          17285120
+        ],
+        "working_set": [
+          2785280,
+          26603520
+        ],
+        "handles": [
+          29,
+          127
+        ]
+      },
+      "presence": {
+        "samples": 4,
+        "private": [
+          487424,
+          70975488
+        ],
+        "working_set": [
+          2875392,
+          89915392
+        ],
+        "handles": [
+          29,
+          636
+        ]
+      },
+      "event observer": {
+        "samples": 2,
+        "private": [
+          25796608,
+          70905856
+        ],
+        "working_set": [
+          16773120,
+          88281088
+        ],
+        "handles": [
+          200,
+          632
+        ]
+      },
+      "supervisor self": {
+        "samples": 2,
+        "private": [
+          17285120,
+          17285120
+        ],
+        "working_set": [
+          26595328,
+          26603520
+        ],
+        "handles": [
+          125,
+          126
+        ]
+      },
+      "worker self": {
+        "samples": 1,
+        "private": [
+          3735552,
+          3735552
+        ],
+        "working_set": [
+          7897088,
+          7897088
+        ],
+        "handles": [
+          72,
+          72
+        ]
+      }
+    }
+  },
+  "stall": {
+    "state": "hold",
+    "reason": "required producer stale",
+    "worker_pid": 3020,
+    "worker_filetime": 134411224575526840,
+    "worker_wall_ms": 5572,
+    "stop_to_exit_ms": null,
+    "forced_via_duplicate": true,
+    "recovery_points_ms_from_exit": [
+      1855,
+      4410,
+      6937
+    ],
+    "stdout_bytes": 253,
+    "stderr_bytes": 0,
+    "memory": {
+      "connector": {
+        "samples": 6,
+        "private": [
+          16695296,
+          16809984
+        ],
+        "working_set": [
+          25677824,
+          26066944
+        ],
+        "handles": [
+          166,
+          173
+        ]
+      },
+      "launch_powershell": {
+        "samples": 6,
+        "private": [
+          94220288,
+          94253056
+        ],
+        "working_set": [
+          115945472,
+          115965952
+        ],
+        "handles": [
+          680,
+          681
+        ]
+      },
+      "r1": {
+        "samples": 6,
+        "private": [
+          458752,
+          15736832
+        ],
+        "working_set": [
+          2813952,
+          24690688
+        ],
+        "handles": [
+          30,
+          135
+        ]
+      },
+      "event observer": {
+        "samples": 2,
+        "private": [
+          25845760,
+          71258112
+        ],
+        "working_set": [
+          18026496,
+          88924160
+        ],
+        "handles": [
+          213,
+          639
+        ]
+      },
+      "presence": {
+        "samples": 7,
+        "private": [
+          495616,
+          78630912
+        ],
+        "working_set": [
+          2805760,
+          97583104
+        ],
+        "handles": [
+          28,
+          641
+        ]
+      },
+      "supervisor self": {
+        "samples": 2,
+        "private": [
+          15626240,
+          15626240
+        ],
+        "working_set": [
+          24207360,
+          24285184
+        ],
+        "handles": [
+          125,
+          125
+        ]
+      },
+      "worker self": {
+        "samples": 1,
+        "private": [
+          3776512,
+          3776512
+        ],
+        "working_set": [
+          7991296,
+          7991296
+        ],
+        "handles": [
+          72,
+          72
+        ]
+      }
+    }
+  }
+}

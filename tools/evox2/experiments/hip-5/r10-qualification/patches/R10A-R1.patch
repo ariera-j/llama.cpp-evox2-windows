@@ -1,0 +1,811 @@
+--- /dev/null
++++ b/live/Invoke-PpConnection.ps1
+@@ -0,0 +1,27 @@
++﻿#requires -Version 5.1
++param(
++    [Parameter(Mandatory)][string]$Python,
++    [Parameter(Mandatory)][ValidatePattern('^[0-9a-fA-F]{64}$')][string]$PythonSha256,
++    [Parameter(Mandatory)][string]$Root,
++    [Parameter(Mandatory)][string]$Capsule,
++    [Parameter(Mandatory)][string]$Config,
++    [Parameter(Mandatory)][ValidatePattern('^[0-9a-fA-F]{64}$')][string]$ApprovalSha256,
++    [Parameter(Mandatory)][ValidatePattern('^[0-9a-fA-F]{64}$')][string]$ConnectionSha256
++)
++$ErrorActionPreference = 'Stop'
++[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
++$binary = Get-Item -LiteralPath $Python
++if ($binary.Name -ine 'python.exe' -or $binary.Attributes -band [IO.FileAttributes]::ReparsePoint -or
++    (Get-FileHash -LiteralPath $binary.FullName -Algorithm SHA256).Hash -ine $PythonSha256) {
++    throw 'Pinned Python identity mismatch'
++}
++$launcher = [Diagnostics.Process]::GetCurrentProcess()
++try {
++    $env:PP_A0_LAUNCH_PID = [string]$launcher.Id
++    $env:PP_A0_LAUNCH_FILETIME = [string]$launcher.StartTime.ToUniversalTime().ToFileTimeUtc()
++} finally {
++    $launcher.Dispose()
++}
++$connector = Join-Path $PSScriptRoot 'connect.py'
++& $binary.FullName -B $connector $Root $Capsule $Config --approval-sha256 $ApprovalSha256 --connection-sha256 $ConnectionSha256
++exit $LASTEXITCODE
+--- a/live/Read-PpGpuHost.ps1
++++ b/live/Read-PpGpuHost.ps1
+@@ -6,6 +6,18 @@
+ function Get-QpcMs {
+     [long][Math]::Floor(1000.0 * [Diagnostics.Stopwatch]::GetTimestamp() / [Diagnostics.Stopwatch]::Frequency)
+ }
++function Read-BoundedRequest {
++    $buffer = New-Object Text.StringBuilder
++    while (($character = [Console]::In.Read()) -ge 0 -and $character -ne 10) {
++        if ($buffer.Length -ge 4096) { throw 'Oversized request' }
++        $null = $buffer.Append([char]$character)
++    }
++    if ($character -eq -1) {
++        if ($buffer.Length -ne 0) { throw 'Truncated request' }
++        return $null
++    }
++    return $buffer.ToString()
++}
+ function Get-BootFileTime {
+     $startup = Get-Evox2OsStartup -NoCim
+     if ($startup.LastBootUpTimeSource -ne 'Kernel-General/12.StartTime' -or !$startup.LastBootUpTimeUtc) {
+@@ -17,8 +29,7 @@
+     Import-Module -Name (Join-Path $Standard 'Evox2.OsStartup.psm1') -ErrorAction Stop
+     Import-Module -Name (Join-Path $Standard 'Evox2.Common.psm1') -ErrorAction Stop
+     $lastRequest = 0
+-    while ($null -ne ($line = [Console]::ReadLine())) {
+-        if ($line.Length -gt 4096) { throw 'Oversized request' }
++    while ($null -ne ($line = Read-BoundedRequest)) {
+         $request = ConvertFrom-Json -InputObject $line
+         if ($request.id -ne ($lastRequest + 1)) { throw 'Unexpected request id' }
+         $lastRequest = $request.id
+--- a/live/connect.py
++++ b/live/connect.py
+@@ -15,6 +15,7 @@
+ 
+ import run_pp as r1
+ from supervisor import GAPS, RECOVERY, fresh, require
++from run_limits import MemoryLimit, WorkerStopHandle, windows_parent_metrics, windows_process_metrics
+ from events import EventAudit
+ from adapters import CORE, bracket, dll_inventory, filetime, gpu, module_evidence, presence, validate_binding
+ from transport import Child, Tail, close_owned
+@@ -23,6 +24,7 @@
+ class Connection:
+     def __init__(self, cursors, *, modules_required=True):
+         self.events = EventAudit(cursors)
++        self.stop_handle = None
+         self.done = False
+         self.started = False
+         self.images = not modules_required
+@@ -194,6 +196,7 @@
+         result = child.response(now, timeout)
+         if result is not None:
+             require(child.join(0) == 0, f"{role}: nonzero probe exit")
++            require(not (child.stdout_error or child.stderr.error), child.stdout_error or child.stderr.error)
+             del self.active[role]
+             with (self.log / "probe-exits.jsonl").open("a", encoding="utf-8") as file:
+                 file.write(json.dumps({"name": child.name, "pid": child.process.pid, "exit": 0,
+@@ -300,11 +303,18 @@
+         return rows
+ 
+ 
+-def drive(owner, sources, run_dir, cursors, *, qualify=False, wall_ms=60000):
++def drive(owner, sources, run_dir, cursors, *, qualify=False, wall_ms=60000, parent=None):
+     link = Connection(cursors, modules_required=not qualify)
+     journal = Tail(run_dir / "journal.jsonl")
+     observations = Tail(run_dir / "observer.raw.jsonl")
+     deadline = r1.tick() + 12000 + wall_ms + RECOVERY + 5000
++    own_memory = MemoryLimit(windows_process_metrics(-1), "connector") if os.name == "nt" else None
++    with (run_dir.parent / (run_dir.name + ".process-memory.jsonl")).open("x", encoding="utf-8") as memory_log:
++        return drive_loop(owner, sources, run_dir, link, journal, observations, deadline, qualify,
++                          own_memory, parent, memory_log)
++
++
++def drive_loop(owner, sources, run_dir, link, journal, observations, deadline, qualify, own_memory, parent, memory_log):
+     reason = None
+     reserved = False
+     try:
+@@ -312,9 +322,20 @@
+             now = r1.tick()
+             require(now < deadline, "connection deadline")
+             owner.healthy()
++            for role, guard in (("connector", own_memory), ("launch_powershell", parent)):
++                if guard is not None:
++                    def emit(capture, private, working_set, handles):
++                        memory_log.write(json.dumps(dict(role=role, capture=capture, private=private,
++                                                         working_set=working_set, handles=handles)) + "\n")
++                    guard.sample(r1.tick, emit=emit)
+             for row in journal.read():
+                 if row["event"] == "reserved":
+                     reserved = True
++                if row["event"] == "worker_handle" and os.name == "nt":
++                    require(link.stop_handle is None and link.identity and
++                            all(row[key] == link.identity[key] for key in ("pid", "ppid", "filetime")),
++                            "worker stop handle identity differs from bound worker")
++                    link.stop_handle = WorkerStopHandle(owner.process, row, r1.creation_filetime)
+                 if row["event"] == "worker_phase" and row["phase"] == "validate":
+                     sources.module_snapshot = row["tick"]
+                 if not link.done or row["event"] == "finish_deferred":
+@@ -345,6 +366,8 @@
+                 for child in getattr(sources, "children", ()):
+                     if child.failed.is_set() or child.process.poll() is not None:
+                         require((run_dir / "outcome.json").exists(), "producer exited before R1 outcome")
++                    else:
++                        child.healthy()
+             time.sleep(0.01)
+     except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
+         reason = str(error)
+@@ -380,7 +403,7 @@
+         self.path.unlink()
+ 
+ 
+-def run_connection(root, capsule, make_sources, start_supervisor):
++def run_connection(root, capsule, make_sources, start_supervisor, *, parent=None):
+     run_id = capsule["run_id"]
+     run_dir = root / run_id
+     log = root / (run_id + ".connection")
+@@ -393,22 +416,44 @@
+     reason = None
+     link = None
+     owner_end = None
++    fallback = None
+     try:
+         require(not os.path.lexists(admission), "R1 admission lock already held")
+         sources = make_sources(log)
+         sources.start()
+         owner = start_supervisor(log, lock.token)
+-        link, reason = drive(owner, sources, run_dir, capsule["event_cursors"], wall_ms=capsule["wall_ms"])
++        link, reason = drive(owner, sources, run_dir, capsule["event_cursors"],
++                             wall_ms=capsule["wall_ms"], parent=parent)
+     except (OSError, ValueError, KeyError, TypeError, RuntimeError) as error:
+         reason = str(error)
+     finally:
+         if owner:
+             owner.close_input()
+             try:
+-                code = owner.join(12)
++                code = owner.join(2 if reason and link and link.stop_handle is not None else 12)
+                 owner_end = {"released": True, "exit": code}
++                error = owner.stdout_error or owner.stderr.error
++                if error and reason is None:
++                    reason = error
+             except (OSError, ValueError, subprocess.TimeoutExpired) as error:
+                 owner_end = {"released": False, "error": str(error)}
++        if link and link.stop_handle is not None:
++            fallback = {"pid": link.stop_handle.pid}
++            try:
++                fallback["forced"] = link.stop_handle.stop_if_running()
++                fallback["worker_exit_confirmed"] = True
++                if fallback["forced"] and reason is None:
++                    reason = "worker remained live after supervisor stopped responding"
++            except OSError as error:
++                fallback["error"] = str(error)
++                if reason is None:
++                    reason = str(error)
++            finally:
++                try:
++                    link.stop_handle.close()
++                except OSError as error:
++                    if reason is None:
++                        reason = str(error)
+         cleanup = []
+         if sources is not None:
+             try:
+@@ -417,7 +462,7 @@
+                 if reason is None:
+                     reason = f"observer cleanup: {error}"
+     result = {"state": "hold", "reason": reason, "supervisor": owner_end, "producers": cleanup,
+-              "connection_owner": lock.record}
++              "connection_owner": lock.record, "worker_fallback": fallback}
+     try:
+         if (not reason and link and link.done and owner_end and
+                 owner_end.get("released") is True and owner_end.get("exit") == 0):
+@@ -425,6 +470,7 @@
+             require(outcome["process_released"] is True and outcome["state"] in ("pass", "perf_disturbance"),
+                     "R1 safety outcome or worker release unconfirmed")
+             require(bool(cleanup) and all(row["released"] is True and not row.get("forced") and row.get("exit") == 0
++                                          and not row.get("output_error")
+                                           for row in cleanup), "observer clean release unconfirmed")
+             require(not os.path.lexists(admission), "R1 admission lock still held")
+             lock.verify()
+@@ -455,7 +501,14 @@
+                       str(capsule_path), "--approval-sha256", capsule_hash, "--connection-token", token],
+                      log, "r1", control=True)
+ 
+-    result = run_connection(root, capsule, lambda log: WindowsSources(cfg, capsule, log), start_supervisor)
++    read_parent, close_parent = windows_parent_metrics(int(os.environ["PP_A0_LAUNCH_PID"]),
++                                                        int(os.environ["PP_A0_LAUNCH_FILETIME"]),
++                                                        r1.creation_filetime)
++    try:
++        result = run_connection(root, capsule, lambda log: WindowsSources(cfg, capsule, log), start_supervisor,
++                                parent=MemoryLimit(read_parent, "launch PowerShell"))
++    finally:
++        close_parent()
+     print(json.dumps(result))
+     return 0 if result["state"] in ("pass", "perf_disturbance") else 1
+ 
+--- a/live/transport.py
++++ b/live/transport.py
+@@ -6,7 +6,8 @@
+ import subprocess
+ import threading
+ 
+-from run_pp import MAX_FRAME, pp, tick
++from run_pp import MAX_FRAME, creation_filetime, pp, tick
++from run_limits import MemoryLimit, PipeLog, StreamLimit, windows_process_metrics
+ from supervisor import require
+ 
+ WRITE_AGE = 250
+@@ -30,10 +31,18 @@
+         self.pending = None
+         self.serial = 0
+         self.started = tick()
+-        with (logdir / (name + ".stderr")).open("xb") as stderr:
++        self.stdout_error = None
++        self.errfile = (logdir / (name + ".stderr")).open("xb", buffering=0)
++        try:
+             self.process = subprocess.Popen(argv, cwd=Path(argv[0]).parent,
+                                             stdin=subprocess.DEVNULL if oneshot else subprocess.PIPE,
+-                                            stdout=subprocess.PIPE, stderr=stderr, bufsize=0)
++                                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, bufsize=0)
++        except OSError:
++            self.errfile.close()
++            raise
++        self.stderr = PipeLog(self.process.stderr, self.errfile, f"{name} stderr")
++        self.memory = None
++        self.memory_log = logdir / (name + ".memory.jsonl")
+         self.reader = threading.Thread(target=self.read, args=(logdir / (name + ".stdout"),), daemon=True)
+         self.reader.start()
+         if not oneshot:
+@@ -47,11 +56,12 @@
+ 
+     def read(self, path):
+         try:
++            limit = StreamLimit(f"{self.name} stdout")
+             with path.open("xb", buffering=0) as raw:
+                 if self.oneshot:
+                     data = bytearray()
+                     while chunk := os.read(self.process.stdout.fileno(), 65536):
+-                        raw.write(chunk)
++                        limit.write(raw, chunk)
+                         data.extend(chunk)
+                         require(len(data) <= MAX_FRAME, "oversized probe output")
+                     require(data and data.endswith(b"\n"), "invalid probe output or EOF")
+@@ -59,8 +69,7 @@
+                     return
+                 pending = bytearray()
+                 while chunk := os.read(self.process.stdout.fileno(), 65536):
+-                    raw.write(chunk)
+-                    require(raw.tell() <= 64 * MAX_FRAME, "observer output limit")
++                    limit.write(raw, chunk)
+                     pending.extend(chunk)
+                     while (newline := pending.find(b"\n")) >= 0:
+                         require(newline < MAX_FRAME, "oversized response")
+@@ -73,6 +82,7 @@
+                 if not self.control:
+                     self.fail("producer pipe EOF")
+         except (OSError, ValueError, queue.Full) as error:
++            self.stdout_error = str(error) or "observer stdout protocol error"
+             self.fail(str(error) or "unsolicited or queued observer output")
+         finally:
+             self.process.stdout.close()
+@@ -94,6 +104,17 @@
+             self.fail(error)
+ 
+     def healthy(self):
++        self.stderr.check()
++        if os.name == "nt" and self.process.poll() is None:
++            handle = int(self.process._handle)
++            if self.memory is None:
++                self.memory = MemoryLimit(windows_process_metrics(handle), self.name)
++                self.filetime = creation_filetime(handle)
++            def record(capture, private, working_set, handles):
++                with self.memory_log.open("a", encoding="utf-8") as file:
++                    file.write(json.dumps(dict(pid=self.process.pid, filetime=self.filetime, capture=capture,
++                                               private=private, working_set=working_set, handles=handles)) + "\n")
++            self.memory.sample(tick, emit=record)
+         require(not self.failed.is_set(), self.error or self.name)
+         require(self.oneshot or self.process.poll() is None, f"{self.name}: producer exited")
+ 
+@@ -146,7 +167,11 @@
+         if self.thread:
+             self.close_input()
+             self.thread.join(timeout=1)
+-        require(not self.reader.is_alive() and (self.thread is None or not self.thread.is_alive()),
++        self.stderr.thread.join(timeout=1)
++        if not self.stderr.thread.is_alive():
++            self.errfile.close()
++        require(not self.reader.is_alive() and not self.stderr.thread.is_alive() and
++                (self.thread is None or not self.thread.is_alive()),
+                 f"{self.name}: pipe thread still alive")
+         return code
+ 
+@@ -180,4 +205,5 @@
+         child.process.terminate()
+         code = child.join(5)
+     return {"name": child.name, "pid": child.process.pid, "exit": code, "forced": forced,
+-            "released": child.process.poll() is not None}
++            "released": child.process.poll() is not None,
++            "output_error": child.stdout_error or child.stderr.error}
+--- /dev/null
++++ b/r1/run_limits.py
+@@ -0,0 +1,194 @@
++"""Resource limits for the PP-A0 controller and its own processes."""
++import os
++import threading
++
++
++STREAM_LIMIT = 1024 * 1024
++GROWTH_LIMIT = 64 * 1024 * 1024
++COMMIT_LIMIT = 512 * 1024 * 1024
++POLL_MS = 250
++MISSING_MS = 1000
++
++
++class StreamLimit:
++    def __init__(self, label):
++        self.label = label
++        self.remaining = STREAM_LIMIT
++
++    def write(self, target, chunk):
++        allowed = min(self.remaining, len(chunk))
++        if allowed and target.write(memoryview(chunk)[:allowed]) != allowed:
++            raise OSError(f"{self.label}: short log write")
++        self.remaining -= allowed
++        if allowed != len(chunk):
++            raise ValueError(f"{self.label}: output limit exceeded")
++
++
++class PipeLog:
++    def __init__(self, pipe, target, label):
++        self.error = None
++        self.thread = threading.Thread(target=self.drain, args=(pipe, target, label), daemon=True)
++        self.thread.start()
++
++    def drain(self, pipe, target, label):
++        limit = StreamLimit(label)
++        try:
++            with pipe:
++                while chunk := os.read(pipe.fileno(), 16384):
++                    limit.write(target, chunk)
++        except (OSError, ValueError) as error:
++            self.error = str(error)
++
++    def check(self):
++        if self.error:
++            raise ValueError(self.error)
++
++    def finish(self, timeout):
++        self.thread.join(timeout)
++        if self.thread.is_alive():
++            raise ValueError("pipe drain unconfirmed")
++        self.check()
++
++
++class MemoryLimit:
++    def __init__(self, read, label, limit=GROWTH_LIMIT):
++        self.read = read
++        self.label = label
++        self.limit = limit
++        self.baseline = None
++        self.last = None
++
++    def sample(self, tick, *, emit=None):
++        now = tick()
++        if self.last is not None:
++            if now - self.last >= MISSING_MS:
++                raise ValueError(f"{self.label}: resource sample missing")
++            if now - self.last < POLL_MS:
++                return
++        sample = self.read()
++        end = tick()
++        if end - now >= MISSING_MS or (self.last is not None and end - self.last >= MISSING_MS):
++            raise ValueError(f"{self.label}: resource sample late")
++        if self.baseline is None:
++            self.baseline = sample
++        self.last = end
++        if emit:
++            emit(end, *sample)
++        if any(value - base >= self.limit for value, base in zip(sample[:2], self.baseline[:2])):
++            raise ValueError(f"{self.label}: memory growth limit exceeded")
++
++
++def windows_process_metrics(handle):
++    import ctypes as ct
++    from ctypes import wintypes as w
++
++    class Counters(ct.Structure):
++        _fields_ = [("size", w.DWORD), ("faults", w.DWORD)] + [
++            (name, ct.c_size_t) for name in
++            ("peak_ws", "ws", "peak_pool", "pool", "peak_nonpaged", "nonpaged", "pagefile", "peak_pagefile", "private")
++        ]
++
++    memory = ct.WinDLL("psapi", use_last_error=True).GetProcessMemoryInfo
++    memory.argtypes = [w.HANDLE, ct.POINTER(Counters), w.DWORD]
++    memory.restype = w.BOOL
++    handles = ct.WinDLL("kernel32", use_last_error=True).GetProcessHandleCount
++    handles.argtypes = [w.HANDLE, ct.POINTER(w.DWORD)]
++    handles.restype = w.BOOL
++
++    def read():
++        c = Counters()
++        c.size = ct.sizeof(c)
++        h = w.DWORD()
++        if not memory(handle, ct.byref(c), c.size) or not handles(handle, ct.byref(h)):
++            raise ct.WinError(ct.get_last_error())
++        return c.private, c.ws, h.value
++
++    return read
++
++
++def windows_parent_metrics(expected_pid, expected_filetime, creation_filetime):
++    """Observe the exact PowerShell that started this connector."""
++    import ctypes as ct
++    from ctypes import wintypes as w
++
++    if expected_pid != os.getppid():
++        raise ValueError("launch PowerShell parent mismatch")
++    kernel = ct.WinDLL("kernel32", use_last_error=True)
++    kernel.OpenProcess.argtypes = [w.DWORD, w.BOOL, w.DWORD]
++    kernel.OpenProcess.restype = w.HANDLE
++    kernel.CloseHandle.argtypes = [w.HANDLE]
++    kernel.CloseHandle.restype = w.BOOL
++    handle = kernel.OpenProcess(0x1400 | 0x00100000, False, expected_pid)
++    if not handle:
++        raise ct.WinError(ct.get_last_error())
++    try:
++        if creation_filetime(handle) != expected_filetime:
++            raise ValueError("launch PowerShell creation time mismatch")
++        memory = windows_process_metrics(handle)
++        wait = kernel.WaitForSingleObject
++        wait.argtypes = [w.HANDLE, w.DWORD]
++        wait.restype = w.DWORD
++    except BaseException:
++        kernel.CloseHandle(handle)
++        raise
++
++    def read():
++        if wait(handle, 0) != 258:
++            raise ValueError("launch PowerShell exited or unreadable")
++        return memory()
++
++    def close():
++        if not kernel.CloseHandle(handle):
++            raise ct.WinError(ct.get_last_error())
++
++    return read, close
++
++
++class WorkerStopHandle:
++    """Duplicate only the live supervisor's original handle to its bound PP child."""
++    def __init__(self, owner, row, creation_filetime):
++        import ctypes as ct
++        from ctypes import wintypes as w
++
++        api = ct.WinDLL("kernel32", use_last_error=True)
++        api.DuplicateHandle.argtypes = [w.HANDLE, w.HANDLE, w.HANDLE, ct.POINTER(w.HANDLE),
++                                        w.DWORD, w.BOOL, w.DWORD]
++        api.DuplicateHandle.restype = w.BOOL
++        api.GetProcessId.argtypes = [w.HANDLE]
++        api.GetProcessId.restype = w.DWORD
++        api.WaitForSingleObject.argtypes = [w.HANDLE, w.DWORD]
++        api.WaitForSingleObject.restype = w.DWORD
++        api.TerminateProcess.argtypes = [w.HANDLE, w.UINT]
++        api.TerminateProcess.restype = w.BOOL
++        api.CloseHandle.argtypes = [w.HANDLE]
++        api.CloseHandle.restype = w.BOOL
++        if row["ppid"] != owner.pid:
++            raise ValueError("worker handle was not published by its owner")
++        handle = w.HANDLE()
++        # SYNCHRONIZE | PROCESS_QUERY_LIMITED_INFORMATION | PROCESS_TERMINATE
++        if not api.DuplicateHandle(int(owner._handle), row["handle"], -1, ct.byref(handle), 0x101001, False, 0):
++            raise ct.WinError(ct.get_last_error())
++        self.api, self.handle = api, handle
++        self.pid = row["pid"]
++        try:
++            if api.GetProcessId(handle) != self.pid or creation_filetime(handle) != row["filetime"]:
++                raise ValueError("duplicated worker handle identity mismatch")
++        except (OSError, ValueError):
++            self.close()
++            raise
++
++    def stop_if_running(self):
++        state = self.api.WaitForSingleObject(self.handle, 0)
++        if state == 0:
++            return False
++        if state != 258:
++            raise OSError("owned worker wait failed")
++        if not self.api.TerminateProcess(self.handle, 1) and self.api.WaitForSingleObject(self.handle, 0) != 0:
++            raise OSError("owned worker stop failed")
++        if self.api.WaitForSingleObject(self.handle, 3000) != 0:
++            raise OSError("fallback worker exit unconfirmed")
++        return True
++
++    def close(self):
++        if not self.api.CloseHandle(self.handle):
++            raise OSError("duplicated worker handle close failed")
+--- a/r1/run_pp.py
++++ b/r1/run_pp.py
+@@ -13,6 +13,7 @@
+ import threading
+ import time
+ 
++from run_limits import COMMIT_LIMIT, MemoryLimit, PipeLog, windows_process_metrics
+ from supervisor import Gate, Identity, EXIT_CONFIRM, GAPS, RECOVERY, require
+ 
+ sys.path.insert(0, str(Path(__file__).resolve().parent / "pp-a0"))
+@@ -199,6 +200,7 @@
+         self.capacity = capacity
+         self.published = self.applied = 0
+         self.closed = False
++        self.base_commit = None
+         self.overflow = None
+         self.thread = None
+ 
+@@ -208,6 +210,9 @@
+                 return False
+             try:
+                 frame = read()
++                if self.base_commit is None:
++                    self.base_commit = frame["commit"]
++                require(frame["commit"] - self.base_commit < COMMIT_LIMIT, "system commit growth limit exceeded")
+             except Exception as error:
+                 frame = {"kind": "monitor_stop", "source": "native_ram", "capture": tick(), "error": str(error)}
+             self.published += 1
+@@ -366,7 +371,11 @@
+     elif kind in GAPS:
+         gate.sample(now, kind, frame)
+     elif kind == "monitor_stop":
+-        gate.tick(now, monitor_alive=False)
++        detail = frame.get("error")
++        if isinstance(detail, str) and 0 < len(detail) <= 512:
++            gate.latch(now, detail, frame.get("capture"))
++        else:
++            gate.tick(now, monitor_alive=False)
+     elif kind == "presence":
+         context["presence"] = frame
+         if gate.state == "post" and frame["capture"] > gate.release_tick:
+@@ -442,6 +451,9 @@
+     work.parent.mkdir()
+     owned = process = None
+     stop_attempt = None
++    drains = []
++    exit_seen = None
++    worker_memory = None
+     context = {}
+     outcome = {"state": "hold"}
+     with (directory / "journal.jsonl").open("x", encoding="utf-8", buffering=1) as journal, (
+@@ -461,11 +473,16 @@
+         ram_stop = threading.Event()
+         threading.Thread(target=input_reader, args=(inbox,), daemon=True).start()
+         native_ram = None
+-        if not qualification:
++        own_memory = (MemoryLimit(windows_process_metrics(-1), "supervisor")
++                      if os.name == "nt" else None)
++        if not qualification or (os.name == "nt" and connection_token):
+             native_ram = NativeRam()
+             native_ram.thread = threading.Thread(target=ram_monitor, args=(native_ram, ram_stop), daemon=True)
+             native_ram.thread.start()
+         read_stdout = (directory / "worker.stdout").open("rb")
++        def emit_memory(role, pid, tick, private, working_set, handles):
++            emit("process_memory", role=role, pid=pid, tick=tick, private=private,
++                 working_set=working_set, handles=handles)
+         position = 0
+         begun = tick()
+         connected = True
+@@ -477,6 +494,10 @@
+                     raw = b""
+                 now = tick()
+                 try:
++                    if own_memory is not None:
++                        own_memory.sample(tick, emit=lambda *row: emit_memory("supervisor", os.getpid(), *row))
++                    for drain in drains:
++                        drain.check()
+                     if raw is None:
+                         connected = False
+                     if native_ram is not None and raw is not None:
+@@ -488,7 +509,7 @@
+                         require(len(raw) <= MAX_FRAME and raw.endswith(b"\n") and now - receipt < GAPS["ram"],
+                                 "oversized, truncated or delayed observer frame")
+                         frame = pp.parse_json(raw.decode("utf-8"))
+-                        require(qualification or frame["kind"] != "ram", "native RAM source cannot be substituted")
++                        require(native_ram is None or frame["kind"] != "ram", "native RAM source cannot be substituted")
+                         if frame["kind"] == "finish" and native_ram is not None:
+                             if gate.state != "hold":
+                                 native_ram.finish(gate, context, raw_log)
+@@ -509,10 +530,18 @@
+                         if gate.stop_tick is None:
+                             gate.started = now
+                             process = subprocess.Popen(argv, cwd=Path(argv[0]).parent, env=env,
+-                                                       stdin=subprocess.DEVNULL, stdout=stdout, stderr=stderr)
++                                                       stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
++                                                       stderr=subprocess.PIPE, bufsize=0)
++                            drains.append(PipeLog(process.stdout, stdout, "worker stdout"))
++                            drains.append(PipeLog(process.stderr, stderr, "worker stderr"))
+                             owned = OwnedProcess(process)
+                             gate.bind(owned.identity, tick())
++                            if os.name == "nt":
++                                worker_memory = MemoryLimit(windows_process_metrics(int(owned.handle)), "worker")
++                                emit("worker_handle", tick=tick(), handle=int(owned.handle), **vars(owned.identity))
+                     if owned and gate.state == "running":
++                        if worker_memory is not None and process.poll() is None:
++                            worker_memory.sample(tick, emit=lambda *row: emit_memory("worker", process.pid, *row))
+                         read_stdout.seek(position)
+                         for _ in range(128):
+                             line = read_stdout.readline(65537)
+@@ -523,7 +552,15 @@
+                             worker_output(gate, line.decode("utf-8", errors="replace").rstrip("\r\n"), capsule, tick())
+                         code = process.poll()
+                         if code is not None:
+-                            require(not line, "unconsumed or truncated worker stdout on exit")
++                            exit_seen = tick() if exit_seen is None else exit_seen
++                            require(tick() - exit_seen < 1000, "worker pipe drain timeout")
++                            if any(drain.thread.is_alive() for drain in drains):
++                                continue
++                            for drain in drains:
++                                drain.check()
++                            # Re-read after both writers reached EOF, even if they ended during this tick.
++                            if line or position != (directory / "worker.stdout").stat().st_size:
++                                continue
+                             gate.released(tick(), code)
+                     if gate.state == "audit":
+                         # Recovery evidence was closed by the finish frame.
+@@ -581,6 +618,12 @@
+                     process.wait(timeout=EXIT_CONFIRM / 1000)
+                 except (OSError, ValueError, subprocess.TimeoutExpired) as error:
+                     emit("release_unconfirmed", tick=tick(), reason=str(error))
++            for drain in drains:
++                try:
++                    drain.finish(0.25)
++                except ValueError as error:
++                    gate.latch(tick(), str(error))
++                    gate.state = "hold"
+             outcome.update(state=gate.state if gate.state in ("pass", "perf_disturbance") else "hold",
+                            reason=gate.stop_reason, process_released=gate.release_tick is not None)
+             exclusive_json(directory / "outcome.json", outcome)
+--- /dev/null
++++ b/tests/test_r10ar1_limits.py
+@@ -0,0 +1,143 @@
++"""Scoped R10A-R1 tests. All processes are local harmless Python fixtures."""
++import json
++import os
++from pathlib import Path
++import shutil
++import subprocess
++import sys
++import tempfile
++import time
++import unittest
++
++STAGE = Path(__file__).resolve().parents[1]
++sys.path[:0] = [str(STAGE / "live"), str(STAGE / "r1")]
++from qualify_driver import BINDING, CURSORS, synthetic
++from run_limits import COMMIT_LIMIT, STREAM_LIMIT, MemoryLimit
++from run_pp import NativeRam, digest, exclusive_json, tick
++from transport import Child, close_owned
++
++
++FLOOD = """import os
++for _ in range(66):
++    os.write(FD, b'x' * 16384)
++"""
++
++
++class RunLimits(unittest.TestCase):
++    def test_process_growth_and_missing_samples(self):
++        for index in (0, 1):
++            with self.subTest(index=index):
++                initial = (100, 200, 24)
++                raised = list(initial)
++                raised[index] += 4096
++                values = iter((initial, tuple(raised)))
++                guard = MemoryLimit(lambda: next(values), "observer", limit=4096)
++                guard.sample(lambda: 0)
++                with self.assertRaisesRegex(ValueError, "observer: memory growth limit"):
++                    guard.sample(lambda: 250)
++        guard = MemoryLimit(lambda: (100, 200, 24), "connector")
++        guard.sample(lambda: 0)
++        with self.assertRaisesRegex(ValueError, "connector: resource sample missing"):
++            guard.sample(lambda: 1000)
++
++    def test_native_commit_growth_publishes_stop(self):
++        reader = NativeRam()
++        for commit in (1000, 1000 + COMMIT_LIMIT):
++            reader.collect(lambda: {"kind": "ram", "commit": commit, "capture": tick()})
++        self.assertEqual(reader.pending[-1]["kind"], "monitor_stop")
++        self.assertIn("commit growth", reader.pending[-1]["error"])
++
++    def test_observer_both_streams_are_capped(self):
++        for fd, stream in ((1, "stdout"), (2, "stderr")):
++            with self.subTest(stream=stream), tempfile.TemporaryDirectory() as tmp:
++                logs = Path(tmp)
++                body = FLOOD.replace("FD", str(fd))
++                if fd == 2:
++                    body = "print('{}', flush=True)\n" + body
++                command = [sys.executable, "-B", "-c", body]
++                child = Child(command, logs, "fixture", oneshot=True)
++                result = close_owned(child, 3)
++                self.assertTrue(result["released"])
++                self.assertEqual((logs / f"fixture.{stream}").stat().st_size, STREAM_LIMIT)
++                self.assertIn(f"{stream}: output limit exceeded", result["output_error"])
++
++    def test_worker_output_stop_releases_owned_process(self):
++        with tempfile.TemporaryDirectory() as tmp:
++            base = Path(tmp)
++            code = base / "r1"
++            shutil.copytree(STAGE / "r1", code)
++            fixture = code / "qualification_worker.py"
++            original = fixture.read_text()
++            for fd, stream in ((1, "stdout"), (2, "stderr")):
++                with self.subTest(stream=stream):
++                    statement = f"os.write({fd}, b'x' * 1023 + b'\\n')"
++                    fixture.write_text(original.replace("time.sleep(int(delay) / 1000)", "\n            ".join((
++                        "try:", "    for _ in range(1056):", f"        {statement}", "except OSError:", "    pass",
++                        "time.sleep(int(delay) / 1000)"))))
++                    self.run_worker(base, code, fixture, stream)
++            fixture.write_text(original)
++            self.run_worker(base, code, fixture, "memory-injected")
++
++    def run_worker(self, base, code, fixture, stream):
++        root = base / stream
++        root.mkdir()
++        capsule = root / "capsule.json"
++        payload = dict(qualification="harmless-cpu-v1", worker_sha256=digest(fixture),
++                       run_id="case", process_index=1, delay_ms=8000,
++                       plan={"plan": {"memory": dict(device_required=2**30, host_required=2**30,
++                                                    arena=2**29, device_runtime_reserve=128,
++                                                    pool_reserve=64, blas_reserve=256)}},
++                       binding=BINDING, event_cursors=CURSORS, wall_ms=10000)
++        exclusive_json(capsule, payload)
++        cmd = [sys.executable, "-B", str(code / "run_pp.py"), "qualify", str(root), str(capsule),
++               "--approval-sha256", digest(capsule)]
++        journal = root / "case" / "journal.jsonl"
++        with subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL,
++                              stderr=subprocess.DEVNULL, text=True) as owner:
++            started = False
++            sent_fault = False
++            values = iter(((100, 100, 10), (101, 100, 10)))
++            memory = MemoryLimit(lambda: next(values), "test owner", 1)
++            memory.sample(lambda: 0)
++            deadline = time.monotonic() + 7
++            try:
++                while owner.poll() is None and time.monotonic() < deadline:
++                    if journal.exists():
++                        frames = synthetic(tick())
++                        if not started:
++                            frames.append({"kind": "start"})
++                            started = True
++                        if stream == "memory-injected" and not sent_fault and '"event": "worker_bound"' in journal.read_text():
++                            try:
++                                memory.sample(lambda: 250)
++                            except ValueError as error:
++                                frames.append({"kind": "monitor_stop", "source": "connection", "error": str(error)})
++                                sent_fault = True
++                        try:
++                            owner.stdin.write("".join(json.dumps(frame) + "\n" for frame in frames))
++                            owner.stdin.flush()
++                        except BrokenPipeError:
++                            break
++                    time.sleep(0.1)
++                self.assertEqual(owner.wait(timeout=2), 1)
++            finally:
++                if owner.poll() is None:
++                    owner.stdin.close()
++                    owner.wait(timeout=10)
++        result = json.loads((root / "case/outcome.json").read_text())
++        self.assertEqual(result["state"], "hold")
++        self.assertTrue(result["process_released"])
++        if stream == "memory-injected":
++            self.assertIn("test owner: memory growth limit exceeded", result["reason"])
++        else:
++            self.assertEqual((root / f"case/worker.{stream}").stat().st_size, STREAM_LIMIT)
++            self.assertIn(f"worker {stream}: output limit exceeded", result["reason"])
++        events = [json.loads(line) for line in journal.read_text().splitlines()]
++        self.assertTrue(any(row["event"] == "stop_requested" for row in events))
++        exit_row = next(row for row in events if row["event"] == "worker_exit")
++        self.assertFalse(Path(f"/proc/{exit_row['pid']}").exists())
++        self.assertTrue((root / "pp-a0-admission.lock").is_file())
++
++
++if __name__ == "__main__":
++    unittest.main()

@@ -1,0 +1,17 @@
+{
+  "task": "HIP-5B-3B-R10B-R2",
+  "decision": "HOLD",
+  "hip5c_start_available": false,
+  "github_main": "3f935bb03cc61185d324e652bee805c72b84543c",
+  "github_tree": "2ff591759a3b48270097efaad5462db2c832f97c",
+  "input_review_sha256": "fcaae7238e7974f6c82a427b1d84c09d37c346e79645ea57175b44665113328d",
+  "boot_system_record": 72183,
+  "final_event_cursors": {"System": 72389, "Application": 47443},
+  "standalone_pmode_task": "PASS",
+  "standalone_pmode_samples": 3,
+  "gpu_host_read_only": "PASS",
+  "single_gpu_probe": {"decision": "PASS", "runs": 1, "combined_span_ms": 572, "receipt_age_ms": 578, "recovery_ms": [3116, 6217, 9332]},
+  "b3_2": {"decision": "HOLD", "runs_by_attempt": [2, 0], "reason_by_attempt": ["Task completion transient", "Host admission consumed delivery budget"]},
+  "pp_a0_runs": 0,
+  "r9_exe_sha256": "7e8c7edd01d5311a84f617703a23bd56dcd2d6ef0a734baab6e897d25fc86758"
+}

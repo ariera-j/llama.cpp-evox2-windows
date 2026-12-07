@@ -1,0 +1,21 @@
+{
+  "task": "HIP-5B-3B-R10A-R2",
+  "decision": "PASS_LIMITED",
+  "r10b_start_available": true,
+  "r10b_started": false,
+  "hip5c_started": false,
+  "gpu_probe_runs": 0,
+  "pp_a0_runs": 0,
+  "github_main": "3f935bb03cc61185d324e652bee805c72b84543c",
+  "github_tree": "2ff591759a3b48270097efaad5462db2c832f97c",
+  "input_review_sha256": "2a7802646561ad00d2207d41a72086281e5ef5dbd5065a6dcb81da84f8e410f6",
+  "boot_system_record": 72183,
+  "r9_exe_sha256": "7e8c7edd01d5311a84f617703a23bd56dcd2d6ef0a734baab6e897d25fc86758",
+  "exe_bytes": 147456,
+  "historical_explorer": {"records": [47220,47274,47314,47401], "event_time_utc": "2026-05-28T13:48:36.0016884Z"},
+  "reused_tiworker_disposition": 47376,
+  "final_event_cursors": {"System": 72387, "Application": 47440},
+  "windows_cpu_result": "normal and expected memory/output/stall stops verified with 3-point recovery",
+  "result_details": "evidence/case-summary.json",
+  "credential_hygiene": "Ephemeral local admission tokens replaced by SHA-256 in exported logs. Unredacted versions retained in the local workspace."
+}

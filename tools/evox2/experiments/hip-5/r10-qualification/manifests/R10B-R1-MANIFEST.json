@@ -1,0 +1,21 @@
+{
+  "task": "HIP-5B-3B-R10B-R1",
+  "decision": "HOLD",
+  "hip5c_start_available": false,
+  "github_main": "3f935bb03cc61185d324e652bee805c72b84543c",
+  "github_tree": "2ff591759a3b48270097efaad5462db2c832f97c",
+  "r10b_review_sha256": "3cd57850cb00307619431c89ef84cc3240e200aa51649754e78906ae0b9ca066",
+  "r10ar2_review_sha256": "e46f1558c7bab6a3cf7b0a9f2ee1cd1f87b18d2691aae6bb8b88c703b49c2af7",
+  "r9_exe_sha256": "7e8c7edd01d5311a84f617703a23bd56dcd2d6ef0a734baab6e897d25fc86758",
+  "boot_system_record": 72183,
+  "final_event_cursors": {"System": 72387, "Application": 47442},
+  "pmode_direct": {"approved": true, "runs": 1, "decision": "HOLD", "open_win32_error": 5, "scheduled_task_runs": 0},
+  "pdh_only": {"decision": "PASS", "native_samples": 4},
+  "host_ready_and_eof": "PASS",
+  "harmless_owned_handle_deadline": "PASS",
+  "worker_and_commit_threshold_boundaries": "PASS",
+  "gpu_composite": "UNVERIFIED",
+  "gpu_probe_launches": 0,
+  "pp_a0_launches": 0,
+  "candidate_windows_diagnostic_stage": "C:/llama-build/automation/d53r10br1-71eb/candidate-source"
+}

@@ -1,0 +1,119 @@
+--- a/live/Read-PpGpuHost.ps1
++++ b/live/Read-PpGpuHost.ps1
+@@ -1,7 +1,8 @@
+ ﻿#requires -Version 5.1
+ param(
+     [Parameter(Mandatory=$true)][string]$Standard,
+-    [Parameter(Mandatory=$true)][string]$PdhSource
++    [Parameter(Mandatory=$true)][string]$PdhSource,
++    [Parameter(Mandatory=$true)][ValidateRange(1,64)][int]$PModeTaskLimit
+ )
+ $ErrorActionPreference = 'Stop'
+ $ProgressPreference = 'SilentlyContinue'
+@@ -21,23 +22,27 @@
+     }
+     return $buffer.ToString()
+ }
+-function Get-BootFileTime {
+-    $startup = Get-Evox2OsStartup -NoCim
+-    if ($startup.LastBootUpTimeSource -ne 'Kernel-General/12.StartTime' -or !$startup.LastBootUpTimeUtc) {
+-        throw 'Native boot identity unavailable'
+-    }
+-    [string]([DateTimeOffset]::Parse($startup.LastBootUpTimeUtc).UtcDateTime.ToFileTimeUtc())
++function Get-BootIdentity {
++    $event = Get-WinEvent -FilterHashtable @{
++        LogName='System'; ProviderName='Microsoft-Windows-Kernel-General'; Id=12
++    } -MaxEvents 1
++    $xml = [xml]$event.ToXml()
++    $start = @($xml.Event.EventData.Data | Where-Object Name -eq 'StartTime')
++    if ($start.Count -ne 1 -or !$start[0].'#text') { throw 'Native boot identity unavailable' }
++    $stamp = [DateTimeOffset]::Parse($start[0].'#text', [Globalization.CultureInfo]::InvariantCulture)
++    @{ record=$event.RecordId; filetime=[string]$stamp.UtcDateTime.ToFileTimeUtc() }
+ }
+ $query = $null
+ try {
+-    Import-Module -Name (Join-Path $Standard 'Evox2.OsStartup.psm1') -ErrorAction Stop
+     Import-Module -Name (Join-Path $Standard 'Evox2.Common.psm1') -ErrorAction Stop
++    . (Join-Path $PSScriptRoot 'PModeTaskObservation.ps1')
+     $initialStart = Get-QpcMs
+     Add-Type -Path $PdhSource
+     $openStart = Get-QpcMs
+     $query = [PpGpuPdh]::new()
+     $init = @{compile_ms=$openStart-$initialStart; open_ms=(Get-QpcMs)-$openStart}
+     $lastRequest = 0
++    $sampleCount = 0
+     while ($null -ne ($line = Read-BoundedRequest)) {
+         $request = ConvertFrom-Json -InputObject $line
+         if ($request.id -ne ($lastRequest + 1)) { throw 'Unexpected request id' }
+@@ -52,12 +57,15 @@
+         }
+         if ($request.op -ne 'sample') { throw 'Unexpected GPU host operation' }
+         $capture = Get-QpcMs
+-        $boot = Get-BootFileTime
+-        $mode = Get-Evox2PModeMetadata -DirectOnly
+-        if (!$mode.ProbeSucceeded -or $mode.Mode -ne 'Performance' -or $mode.MethodId -ne 2 -or
+-            $mode.Transport -ne 'Direct' -or $mode.CloseResult -ne 0) {
+-            throw 'Direct Method 2 did not confirm Performance'
++        $boot = Get-BootIdentity
++        if ($sampleCount -ge $PModeTaskLimit) { throw 'PModeProbe attempt limit reached' }
++        ++$sampleCount
++        $taskObservation = Read-PModeTaskObservation
++        if (!$taskObservation.ok) {
++            [Console]::Error.WriteLine((ConvertTo-Json -Compress -Depth 7 -InputObject $taskObservation))
++            throw 'PModeProbe did not provide a fresh elevated Performance observation and clean task exit'
+         }
++        $mode = $taskObservation.mode
+         $pdhStart = Get-QpcMs
+         $utcStart = [DateTime]::UtcNow
+         $samples = @($query.Read())
+@@ -74,10 +82,10 @@
+             }
+             @{ path=$_.path; status=$_.status; value=$_.value; utc=$sampleUtc.ToString('o'); counter_type=$_.counter_type }
+         })
+-        $bootEnd = Get-BootFileTime
++        $bootEnd = Get-BootIdentity
+         $frame = [ordered]@{ id=$lastRequest; kind='gpu_host'; capture=$capture; end=(Get-QpcMs);
+-            boot=$boot; boot_end=$bootEnd; segment='local'; pmode=$mode.Mode; counters=$counters;
+-            pdh_capture=$pdhStart; pdh_end=$pdhEnd; utc_start=$utcStart.ToString('o'); utc_end=$utcEnd.ToString('o') }
++            boot=$boot.filetime; boot_end=$bootEnd.filetime; boot_record=$boot.record; boot_end_record=$bootEnd.record; segment='local'; pmode=$mode.Mode; counters=$counters;
++            pmode_observation=$taskObservation; pdh_capture=$pdhStart; pdh_end=$pdhEnd; utc_start=$utcStart.ToString('o'); utc_end=$utcEnd.ToString('o') }
+         [Console]::WriteLine((ConvertTo-Json -Depth 5 -Compress -InputObject $frame))
+     }
+ } catch {
+--- a/standard/Evox2.Common.psm1
++++ b/standard/Evox2.Common.psm1
+@@ -778,6 +778,8 @@
+     }
+ 
+     $direct = Get-Evox2PModeDirectMetadata
++    $global:R10BR2Trace.direct_done = [Diagnostics.Stopwatch]::GetTimestamp()
++    $global:R10BR2Trace.direct_open_result = $direct.OpenResult
+     if ($direct.ProbeSucceeded -or $DirectOnly) {
+         return $direct
+     }
+@@ -805,8 +807,15 @@
+             throw "Scheduled task $TaskPath$TaskName was not found."
+         }
+ 
++        if ($task.State -ne 3 -or $task.GetInstances(0).Count -ne 0 -or $task.Definition.Settings.MultipleInstances -ne 2) {
++            throw 'PModeProbe is not idle with IgnoreNew'
++        }
+         $requestedAt = [DateTimeOffset]::UtcNow
+-        $null = $task.Run($null)
++        $global:R10BR2Trace.request_utc = $requestedAt.ToString('o')
++        $global:R10BR2Trace.request = [Diagnostics.Stopwatch]::GetTimestamp()
++        $instance = $task.Run($null)
++        $global:R10BR2Trace.run_return = [Diagnostics.Stopwatch]::GetTimestamp()
++        try { $global:R10BR2Trace.instance = $instance.InstanceGuid } catch {}
+ 
+         $wait = [Diagnostics.Stopwatch]::StartNew()
+         while ($wait.ElapsedMilliseconds -lt $TaskTimeoutMs) {
+@@ -840,6 +849,8 @@
+                 throw 'The elevated P-MODE result contains an invalid mode or raw value.'
+             }
+ 
++            $global:R10BR2Trace.fresh_file = [Diagnostics.Stopwatch]::GetTimestamp()
++            $global:R10BR2Trace.accepted_write_utc = $item.LastWriteTimeUtc.ToString('o')
+             return [PSCustomObject]@{
+                 ProbeSucceeded = $true
+                 Mode           = [string]$state.Mode

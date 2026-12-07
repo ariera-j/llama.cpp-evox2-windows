@@ -130,4 +130,17 @@ host配置制限付きROCM-002を採用した。旧D0でOriginalのjoined PLEが
 
 - **CIM タイムアウトおよびレジストリアクセス拒否（3B / 3B-R1）**: `evox2-runner` によるディスプレイクラス保護キー列挙のアクセス拒否、および `Win32_VideoController` / `Win32_Process` の CIM 3 秒タイムアウト（`HRESULT 0x40004`）が発生。R2 以降は非 CIM 経路（SetupAPI / DXGI / `GetPerformanceInfo` / ネイティブプロセス列挙）および SCP＋`-File` 実行へ移行した。
 - **R3 高精度 run の SSH タイムアウト（`ReadToEnd` 仮説）**: `[Console]::In.ReadToEnd()` を用いる平文 stdin 経路で stdout 0 B・65 秒タイムアウト（exit 124）が発生。Antigravity Opus 独立調査で EOF 待ち（H1）を最有力原因と特定し、R5 以降は SCP＋`-File` 経路へ移行した。
-- **R8 停止中の PowerShell 異常メモリ消費（Application 47202 `RADAR_PRE_LEAK_64`、原因未確定）**: 2026-12-06 22:42:46 JST に `Windows Error Reporting` EventID 1001（`RADAR_PRE_LEAK_64`, `powershell.exe`）が記録され、運用者がタスクマネージャで異常なメモリ使用状況を確認した（手動残留解消後に 13% へ低下、翌日 12-07 朝に Defender 更新を確認）。原イベント XML に対象 PID やメモリ消費量の数値はなく、R8 の PID 5404 との同一性や主因は未確定。次工程 `HIP-5B-3B-R10A` で切り分けと安全確認を実施する。[HIP-5B-3 累積記録](../ROCMFP4-FAST-PLE16-HIP-5B-3-CUMULATIVE-20261207.md)
+- **R8 停止中の PowerShell 異常メモリ消費（Application 47202 `RADAR_PRE_LEAK_64`、原因未確定）**: 2026-12-06 22:42:46 JST に `Windows Error Reporting` EventID 1001（`RADAR_PRE_LEAK_64`, `powershell.exe`）が記録され、運用者がタスクマネージャで異常なメモリ使用状況を確認した（手動残留解消後に 13% へ低下、翌日 12-07 朝に Defender 更新を確認）。R10A の静的調査により、R8 `build-final.ps1` の ABI 正規表現処理（39 API × 最大 2 所有元での `Get-Content -Raw` 再読込と複数行 `\s+`/`\s*` 走査）が有力な原因候補と整理されたが、**根本原因は未確定**（旧 R8 の再現調査は BACKLOG 管理）。R9 ビルドおよび現行 live 候補から当該処理は除外されている。
+- **R10A〜R10B-R2 で確認された制約（2026-12-07）**:
+  - **ACPI-WMI Method 2 の通常権限アクセス拒否**: `evox2-runner` での `Get-Evox2PModeMetadata -DirectOnly` は既知の `WmiOpenBlock` Win32 error 5 で失敗する（R10B-R1 確認）。既設 `\Evox2\PModeProbe` タスク経由の取得は正常（単発・定常 2 回 PASS）。
+  - **B3-2 連続 GPU 観測の時間制約**: `Get-Counter`（1,153 ms）は native PDH（0.1–3 ms）へ置換して値の一致を確認済みだが、R10B-R2 再試験で `gpu-host` 内部が 995 ms（うち P-MODE タスク 720.8 ms、Ready 確認 18.7 ms、PDH 3 ms、毎観測の boot/SHA-256/DACL 照合 ~251 ms）となり、応答期限拒否で HOLD（発行・受信 QPC 未保存のため個別分岐は未確定）。またタスク終了直後にスケジューラが一瞬 `Running` / `0 instance` を返す過渡状態を確認し、`Ready` かつ `0 instance` の両条件待ちへ修正した。設計比較は [GPU 観測設計再評価](../ROCMFP4-FAST-PLE16-HIP-5B-3-R10-GPU-OBSERVATION-DESIGN-20261207.md) を参照。
+  - **PowerShell observer のコールド起動メモリ増分**: Windows コールド起動時に約 3 MiB → 約 78 MiB へ増加し 64 MiB 上限に抵触したため、PS observer に限り ready まで最大 750 ms かつ Private/WS 各 128 MiB 絶対上限を適用し、ready 後の 64 MiB 増分上限を維持する。
+
+### 通常権限で取得できない WER 情報の運用者による読み取り専用補完手順
+
+`evox2-runner` の通常権限では、`Windows Error Reporting` EventID 1001 の原 XML に含まれる `StorePath` 配下の `Report.wer` 等がアクセス拒否となり、発生時刻や対象実行ファイルを直接照合できない場合がある（R10A-R1/R2 の `AppTermFailureEvent` 47220/47274/47314/47401 で実証）。この場合は以下を守って補完する。
+
+1. **エージェント側の限定特定**: まず通常権限のイベント監査で対象レコードの `EventRecordID`、`ReportId`、`StorePath`（および添付ファイル名）を特定し、確認が必要な 1 件の `Report.wer` パスだけを運用者へ提示する。
+2. **運用者による読み取り専用確認**: 運用者が管理者 PowerShell で**対象ファイルのみ**を読み取り専用で参照し、`IntegratorReportIdentifier`（原 XML の `ReportId` と照合）、`ReportIdentifier`（`StorePath` 末尾と照合）、`EventTime`（FILETIME）、対象実行ファイル名等の必要項目のみを抽出して提出する。
+3. **禁止事項**: WER フォルダの ACL 変更、`evox2-runner` への管理者権限付与、WER 設定・サービスの変更、ファイル削除は行わない。
+4. **帰属と処置の記録**: 提出された `EventTime` が現 boot より前の過去事象であり、`ReportId` / `StorePath` が一致する場合に限り、当該レコード群を個別処置として記録する。別件の未処置イベントへ包括適用しない。また、運用者提出値であることを明記し、エージェントによる独立ファイルハッシュ検証済みとは区別して記録する。

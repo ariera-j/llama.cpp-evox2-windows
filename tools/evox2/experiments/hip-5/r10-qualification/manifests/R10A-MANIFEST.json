@@ -1,0 +1,34 @@
+{
+  "task": "HIP-5B-3B-R10A",
+  "date_jst": "2026-12-07",
+  "decision": "HOLD",
+  "r10b_start": false,
+  "github_main": "3f935bb03cc61185d324e652bee805c72b84543c",
+  "github_tree": "2ff591759a3b48270097efaad5462db2c832f97c",
+  "windows_worktree_head": "a8b8a6ffd4e74f50de9d9a1704c47f38c3f959",
+  "windows_worktree_clean": true,
+  "boot_record_system": 72183,
+  "boot_utc": "2026-12-07T11:32:30.500Z",
+  "exe": {
+    "path": "C:\\llama-build\\automation\\d53r9c\\runtime\\evox2-pp-a0.exe",
+    "bytes": 147456,
+    "sha256": "7e8c7edd01d5311a84f617703a23bd56dcd2d6ef0a734baab6e897d25fc86758",
+    "archived_build_ms": 6070.7946,
+    "launched": false,
+    "rebuilt": false,
+    "redeployed": false
+  },
+  "inputs": {
+    "R8": "01d96e99b561813e295d8ed9989ecc79a5314a835cc638fe495e6949f5bc7b5d",
+    "R9": "7cbd80a962c169deb93614641630be70cfdadcbb0c7acc05d0e06643c4692371",
+    "SAVE": "949ef83f56ad49c91b7a816f1cc4f5edb80728654087de494e6d79c9fbfa5269"
+  },
+  "steps": {
+    "static_investigation": "old ABI path excluded from candidate live route; root cause unresolved",
+    "non_cim_preflight": "HOLD: event audit incomplete and post-boot TiWorker RADAR pending disposition",
+    "harmless_child_check": "SKIP",
+    "regression_and_fault_injections": "SKIP",
+    "gpu_launches": 0
+  },
+  "changes": "diagnostic scripts and evidence only; no execution/stop-path or product source changes"
+}

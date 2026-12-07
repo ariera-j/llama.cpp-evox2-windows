@@ -1,0 +1,119 @@
+--- a/live/connect.py
++++ b/live/connect.py
+@@ -403,7 +403,7 @@
+         self.path.unlink()
+ 
+ 
+-def run_connection(root, capsule, make_sources, start_supervisor, *, parent=None):
++def run_connection(root, capsule, make_sources, start_supervisor, *, parent=None, qualification=False):
+     run_id = capsule["run_id"]
+     run_dir = root / run_id
+     log = root / (run_id + ".connection")
+@@ -423,7 +423,7 @@
+         sources.start()
+         owner = start_supervisor(log, lock.token)
+         link, reason = drive(owner, sources, run_dir, capsule["event_cursors"],
+-                             wall_ms=capsule["wall_ms"], parent=parent)
++                             wall_ms=capsule["wall_ms"], parent=parent, qualify=qualification)
+     except (OSError, ValueError, KeyError, TypeError, RuntimeError) as error:
+         reason = str(error)
+     finally:
+@@ -442,6 +442,12 @@
+             try:
+                 fallback["forced"] = link.stop_handle.stop_if_running()
+                 fallback["worker_exit_confirmed"] = True
++                if fallback["forced"] and owner_end and not owner_end["released"]:
++                    try:
++                        code = owner.join(6)
++                        owner_end = {"released": True, "exit": code, "after_fallback": True}
++                    except (OSError, ValueError, subprocess.TimeoutExpired) as error:
++                        owner_end["after_fallback_error"] = str(error)
+                 if fallback["forced"] and reason is None:
+                     reason = "worker remained live after supervisor stopped responding"
+             except OSError as error:
+--- a/r1/run_limits.py
++++ b/r1/run_limits.py
+@@ -51,12 +51,18 @@
+ 
+ 
+ class MemoryLimit:
+-    def __init__(self, read, label, limit=GROWTH_LIMIT):
++    def __init__(self, read, label, limit=GROWTH_LIMIT, *, startup_ms=0):
+         self.read = read
+         self.label = label
+         self.limit = limit
+         self.baseline = None
+         self.last = None
++        self.startup_ms = startup_ms
++        self.power_shell_startup = startup_ms > 0
++        self.first = None
++
++    def ready(self):
++        self.startup_ms = 0
+ 
+     def sample(self, tick, *, emit=None):
+         now = tick()
+@@ -69,11 +75,18 @@
+         end = tick()
+         if end - now >= MISSING_MS or (self.last is not None and end - self.last >= MISSING_MS):
+             raise ValueError(f"{self.label}: resource sample late")
+-        if self.baseline is None:
++        if self.first is None:
++            self.first = end
++        cold = self.baseline is None and self.power_shell_startup
++        if self.baseline is None and end - self.first >= self.startup_ms:
+             self.baseline = sample
+         self.last = end
+         if emit:
+             emit(end, *sample)
++        if cold and max(sample[:2]) >= 128 * 1024 * 1024:
++            raise ValueError(f"{self.label}: PowerShell cold-start memory limit exceeded")
++        if self.baseline is None:
++            return
+         if any(value - base >= self.limit for value, base in zip(sample[:2], self.baseline[:2])):
+             raise ValueError(f"{self.label}: memory growth limit exceeded")
+ 
+--- a/live/transport.py
++++ b/live/transport.py
+@@ -31,6 +31,7 @@
+         self.pending = None
+         self.serial = 0
+         self.started = tick()
++        self.cold_powershell = Path(argv[0]).name.casefold() == "powershell.exe"
+         self.stdout_error = None
+         self.errfile = (logdir / (name + ".stderr")).open("xb", buffering=0)
+         try:
+@@ -108,7 +109,8 @@
+         if os.name == "nt" and self.process.poll() is None:
+             handle = int(self.process._handle)
+             if self.memory is None:
+-                self.memory = MemoryLimit(windows_process_metrics(handle), self.name)
++                self.memory = MemoryLimit(windows_process_metrics(handle), self.name,
++                                          startup_ms=750 if self.cold_powershell else 0)
+                 self.filetime = creation_filetime(handle)
+             def record(capture, private, working_set, handles):
+                 with self.memory_log.open("a", encoding="utf-8") as file:
+@@ -151,6 +153,8 @@
+         require(type(frame) is dict and (self.oneshot or frame["id"] == self.serial),
+                 f"{self.name}: wrong response id or shape")
+         self.pending = None
++        if self.memory is not None:
++            self.memory.ready()
+         return frame, received
+ 
+     def close_input(self):
+--- a/r1/qualification_worker.py
++++ b/r1/qualification_worker.py
+@@ -31,6 +31,12 @@
+     for phase in ("backend_setup", "device_alloc", "fixture_upload", "measure", "validate",
+                   "backend_teardown", "file_output", "complete"):
+         if phase == "measure":
++            if run_id == "output":
++                try:
++                    for _ in range(66):
++                        os.write(sys.stderr.fileno(), b"x" * 16384)
++                except OSError:
++                    pass
+             time.sleep(int(delay) / 1000)
+         print(f"PP-A0 phase={phase} utc_ms={time.time_ns() // 1000000}", flush=True)
+     print("harmless qualification stderr", file=sys.stderr, flush=True)

@@ -1,0 +1,26 @@
+{
+  "task": "HIP-5B-3B-R10B",
+  "decision": "HOLD",
+  "hip5c_start_available": false,
+  "gpu_probe_runs": 0,
+  "pp_a0_runs": 0,
+  "github_main": "3f935bb03cc61185d324e652bee805c72b84543c",
+  "github_tree": "2ff591759a3b48270097efaad5462db2c832f97c",
+  "r10a_r2_sha256": "e46f1558c7bab6a3cf7b0a9f2ee1cd1f87b18d2691aae6bb8b88c703b49c2af7",
+  "r10a_r1_sha256": "2a7802646561ad00d2207d41a72086281e5ef5dbd5065a6dcb81da84f8e410f6",
+  "r9_exe_sha256": "7e8c7edd01d5311a84f617703a23bd56dcd2d6ef0a734baab6e897d25fc86758",
+  "r9_exe_bytes": 147456,
+  "r9_runtime_pins_verified": 261,
+  "r2_remote_stage_source_files_verified": 17,
+  "boot_system_record": 72183,
+  "final_event_cursors": {"System": 72387, "Application": 47442},
+  "candidate": {"path": "candidate-source", "review_only": true, "deployed": false},
+  "gates": {
+    "preflight": "HOLD: fresh operator P-MODE and update confirmation missing",
+    "setupapi_and_uma": "PASS",
+    "current_boot_gpu_binding": "UNVERIFIED",
+    "gpu_budget_and_freshness": "UNVERIFIED",
+    "probe_process_release_and_recovery": "UNVERIFIED",
+    "effective_worker_dlls_and_numerics": "UNVERIFIED"
+  }
+}

@@ -1,0 +1,387 @@
+--- a/live/Read-PpGpuHost.ps1
++++ b/live/Read-PpGpuHost.ps1
+@@ -1,5 +1,8 @@
+ ﻿#requires -Version 5.1
+-param([Parameter(Mandatory=$true)][string]$Standard)
++param(
++    [Parameter(Mandatory=$true)][string]$Standard,
++    [Parameter(Mandatory=$true)][string]$PdhSource
++)
+ $ErrorActionPreference = 'Stop'
+ $ProgressPreference = 'SilentlyContinue'
+ [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)
+@@ -25,14 +28,24 @@
+     }
+     [string]([DateTimeOffset]::Parse($startup.LastBootUpTimeUtc).UtcDateTime.ToFileTimeUtc())
+ }
++$query = $null
+ try {
+     Import-Module -Name (Join-Path $Standard 'Evox2.OsStartup.psm1') -ErrorAction Stop
+     Import-Module -Name (Join-Path $Standard 'Evox2.Common.psm1') -ErrorAction Stop
++    $initialStart = Get-QpcMs
++    Add-Type -Path $PdhSource
++    $openStart = Get-QpcMs
++    $query = [PpGpuPdh]::new()
++    $init = @{compile_ms=$openStart-$initialStart; open_ms=(Get-QpcMs)-$openStart}
+     $lastRequest = 0
+     while ($null -ne ($line = Read-BoundedRequest)) {
+         $request = ConvertFrom-Json -InputObject $line
+         if ($request.id -ne ($lastRequest + 1)) { throw 'Unexpected request id' }
+         $lastRequest = $request.id
++        if ($request.op -eq 'ready' -and $lastRequest -eq 1) {
++            [Console]::WriteLine((ConvertTo-Json -Compress -InputObject @{id=$lastRequest;kind='ready';pdh_init=$init}))
++            continue
++        }
+         if ($request.op -eq 'shutdown') {
+             [Console]::WriteLine((ConvertTo-Json -Compress -InputObject @{id=$lastRequest;kind='closed'}))
+             exit 0
+@@ -40,12 +53,14 @@
+         if ($request.op -ne 'sample') { throw 'Unexpected GPU host operation' }
+         $capture = Get-QpcMs
+         $boot = Get-BootFileTime
+-        $mode = Get-Evox2PModeMetadata
+-        if (!$mode.ProbeSucceeded -or !$mode.Mode) { throw 'P-MODE unavailable' }
+-        $routes = @('\GPU Adapter Memory(*)\Dedicated Usage', '\GPU Adapter Memory(*)\Shared Usage')
++        $mode = Get-Evox2PModeMetadata -DirectOnly
++        if (!$mode.ProbeSucceeded -or $mode.Mode -ne 'Performance' -or $mode.MethodId -ne 2 -or
++            $mode.Transport -ne 'Direct' -or $mode.CloseResult -ne 0) {
++            throw 'Direct Method 2 did not confirm Performance'
++        }
+         $pdhStart = Get-QpcMs
+         $utcStart = [DateTime]::UtcNow
+-        $samples = @((Get-Counter -Counter $routes -ErrorAction Stop).CounterSamples)
++        $samples = @($query.Read())
+         $utcEnd = [DateTime]::UtcNow
+         $pdhEnd = Get-QpcMs
+         if ([Math]::Abs(($utcEnd - $utcStart).TotalMilliseconds - ($pdhEnd - $pdhStart)) -gt 100) {
+@@ -53,11 +68,11 @@
+         }
+         if ($samples.Count -eq 0 -or $samples.Count -gt 128) { throw 'Missing or oversize WDDM batch' }
+         $counters = @($samples | ForEach-Object {
+-            $sampleUtc = $_.Timestamp.ToUniversalTime()
++            $sampleUtc = [DateTimeOffset]::Parse($_.utc).UtcDateTime
+             if ($sampleUtc -lt $utcStart.AddMilliseconds(-100) -or $sampleUtc -gt $utcEnd.AddMilliseconds(100)) {
+                 throw 'PDH sample timestamp outside query bracket'
+             }
+-            @{ path=$_.Path; status=$_.Status; value=$_.CookedValue; utc=$sampleUtc.ToString('o') }
++            @{ path=$_.path; status=$_.status; value=$_.value; utc=$sampleUtc.ToString('o'); counter_type=$_.counter_type }
+         })
+         $bootEnd = Get-BootFileTime
+         $frame = [ordered]@{ id=$lastRequest; kind='gpu_host'; capture=$capture; end=(Get-QpcMs);
+@@ -68,4 +83,6 @@
+ } catch {
+     [Console]::Error.WriteLine($_.Exception.Message)
+     exit 1
++} finally {
++    if ($null -ne $query) { $query.Dispose() }
+ }
+--- a/live/connect.py
++++ b/live/connect.py
+@@ -127,8 +127,10 @@
+         self.gpu_captures = None
+         self.module_snapshot = None
+         self.goal = STAGE / "live"
++        self.pdh_source = self.goal / "PpGpuPdh.cs"
+         self.power = r1.exact_path(cfg["powershell"]["path"])
+         validate_binding(capsule["binding"], cfg["hardware"])
++        require(cfg.get("pmode_direct_only_approved") is True, "direct Method 2 approval missing")
+         self.runtime = dll_inventory(Path(capsule["executable"]).parent, r1.ROOT / "pp-a0/h3n-expected-runtime.tsv")
+         self.required = set(cfg["required_modules"])
+         require(CORE <= self.required <= self.runtime.keys(), "approved runtime closure incomplete")
+@@ -145,7 +147,7 @@
+             r1.pin_check(file, row["bytes"], row["sha256"])
+             pinned[file] = row["sha256"]
+         probe_dlls = {hip_dll, probe_dir / "amd_comgr.dll", probe_dir / "rocm_kpack.dll"}
+-        require(standard_modules | probe_dlls <= pinned.keys(), "GPU probe and module dependency pins incomplete")
++        require(standard_modules | probe_dlls | {self.pdh_source} <= pinned.keys(), "GPU probe and module dependency pins incomplete")
+         with (r1.ROOT / "pp-a0/h3n-expected-runtime.tsv").open(newline="", encoding="ascii") as file:
+             published = {row["relative_path"]: row["sha256"] for row in csv.DictReader(file, delimiter="\t")
+                          if row["category"] == "dll"}
+@@ -168,26 +170,62 @@
+         commands = {
+             "presence": ps(self.power, self.goal / "Observe-PpPresence.ps1"),
+             "modules": ps(self.power, self.goal / "Observe-PpPresence.ps1", "-Modules"),
+-            "gpu-host": ps(self.power, self.goal / "Read-PpGpuHost.ps1", "-Standard", str(self.standard)),
++            "gpu-host": ps(self.power, self.goal / "Read-PpGpuHost.ps1", "-Standard", str(self.standard),
++                           "-PdhSource", str(self.pdh_source)),
+         }
+         for role, argv in commands.items():
+-            child = Child(argv, self.log, role)
++            child = Child(argv, self.log, role, owned=(role == "gpu-host"))
+             self.active[role] = child
+             self.children.append(child)
+         self.active["presence"].request("configure", events=self.cfg["event_names"])
++        self.active["gpu-host"].request("ready")
++        waiting = {"presence", "gpu-host"}
+         deadline = r1.tick() + 5000
+         while r1.tick() < deadline:
+             for observer in self.active.values():
+                 observer.healthy()
+-            response = self.active["presence"].response(r1.tick(), 5000)
++            for role in sorted(waiting):
++                response = self.active[role].response(r1.tick(), 5000)
++                if response:
++                    require(response[0]["kind"] == "ready", f"{role} initialization rejected")
++                    waiting.remove(role)
++                    if role == "gpu-host":
++                        r1.exclusive_json(self.log / "pdh-init.json", response[0]["pdh_init"])
++            if not waiting:
++                break
++            time.sleep(0.01)
++        require(not waiting, "observer initialization timeout")
++        self.confirm_host_before_probe()
++
++    def confirm_host_before_probe(self):
++        host = self.active["gpu-host"]
++        host.request("sample")
++        while True:
++            now = r1.tick()
++            for observer in self.active.values():
++                observer.healthy()
++            response = host.response(now, 1000)
+             if response:
+-                require(response[0]["kind"] == "ready", "presence configuration rejected")
++                row, received = response
++                begin, end = bracket(row, received, 1000)
++                binding = self.capsule["binding"]
++                require(row["kind"] == "gpu_host" and row["boot"] == row["boot_end"] == binding["boot"] and
++                        row["pmode"] == binding["pmode"] and end - begin <= 1000,
++                        "GPU host admission sample differs from current boot or mode")
++                r1.exclusive_json(self.log / "gpu-host-admission.json", row)
+                 return
+             time.sleep(0.01)
+-        raise ValueError("presence initialization timeout")
++
++    def stop_probe(self):
++        child = self.active.get("gpu-probe")
++        if child is not None:
++            row = close_owned(child, 0)
++            del self.active["gpu-probe"]
++            r1.exclusive_json(self.log / "probe-stop.json", row)
++            require(row["released"], "GPU probe stop did not release the original process")
+ 
+     def one_shot(self, role, argv, now):
+-        child = Child(argv, self.log, f"{role}-{now}", oneshot=True)
++        child = Child(argv, self.log, f"{role}-{now}", oneshot=True, owned=(role == "gpu-probe"))
+         self.active[role] = child
+         return child
+ 
+@@ -195,12 +233,17 @@
+         child = self.active[role]
+         result = child.response(now, timeout)
+         if result is not None:
+-            require(child.join(0) == 0, f"{role}: nonzero probe exit")
+-            require(not (child.stdout_error or child.stderr.error), child.stdout_error or child.stderr.error)
++            if child.owner is not None:
++                identity = child.owner.identity
++                raw = result[0]
++                require(raw["pid"] == identity.pid and filetime(raw["creation_filetime"]) == identity.filetime,
++                        "probe self identity differs from the owned handle")
++            release = close_owned(child, 0)
+             del self.active[role]
+             with (self.log / "probe-exits.jsonl").open("a", encoding="utf-8") as file:
+-                file.write(json.dumps({"name": child.name, "pid": child.process.pid, "exit": 0,
+-                                       "released": True}) + "\n")
++                file.write(json.dumps(release) + "\n")
++            require(release["released"] and not release["forced"] and release["exit"] == 0 and
++                    not release["output_error"], f"{role}: exit, release or output unconfirmed")
+         return result
+ 
+     def poll(self, link, now):
+@@ -377,6 +420,11 @@
+             except (OSError, ValueError):
+                 pass
+         owner.close_input()
++        if isinstance(sources, WindowsSources):
++            try:
++                sources.stop_probe()
++            except (OSError, ValueError, subprocess.TimeoutExpired) as stop_error:
++                reason = f"{reason}; probe stop: {stop_error}"
+     return link, reason
+ 
+ 
+--- a/live/transport.py
++++ b/live/transport.py
+@@ -6,7 +6,7 @@
+ import subprocess
+ import threading
+ 
+-from run_pp import MAX_FRAME, creation_filetime, pp, tick
++from run_pp import MAX_FRAME, OwnedProcess, creation_filetime, pp, tick
+ from run_limits import MemoryLimit, PipeLog, StreamLimit, windows_process_metrics
+ from supervisor import require
+ 
+@@ -19,7 +19,7 @@
+ 
+ 
+ class Child:
+-    def __init__(self, argv, logdir, name, *, control=False, oneshot=False):
++    def __init__(self, argv, logdir, name, *, control=False, oneshot=False, owned=False):
+         self.name = name
+         self.oneshot = oneshot
+         self.control = control
+@@ -41,6 +41,20 @@
+         except OSError:
+             self.errfile.close()
+             raise
++        self.owner = None
++        if owned:
++            try:
++                self.owner = OwnedProcess(self.process)
++            except (OSError, ValueError):
++                # Popen still holds the exact handle even if metadata collection failed.
++                self.process.terminate()
++                self.process.wait(timeout=3)
++                for stream in (self.process.stdin, self.process.stdout, self.process.stderr, self.errfile):
++                    if stream is not None:
++                        stream.close()
++                if os.name == "nt":
++                    self.process._handle.Close()
++                raise
+         self.stderr = PipeLog(self.process.stderr, self.errfile, f"{name} stderr")
+         self.memory = None
+         self.memory_log = logdir / (name + ".memory.jsonl")
+@@ -206,8 +220,64 @@
+         code = child.join(timeout)
+     except subprocess.TimeoutExpired:
+         forced = True
+-        child.process.terminate()
+-        code = child.join(5)
+-    return {"name": child.name, "pid": child.process.pid, "exit": code, "forced": forced,
+-            "released": child.process.poll() is not None,
+-            "output_error": child.stdout_error or child.stderr.error}
++        if child.owner is None:
++            child.process.terminate()
++        else:
++            child.owner.stop()
++        code = child.join(3 if child.owner is not None else 5)
++    result = {"name": child.name, "pid": child.process.pid, "exit": code, "forced": forced,
++              "released": child.process.poll() is not None,
++              "output_error": child.stdout_error or child.stderr.error}
++    if child.owner is not None and os.name == "nt":
++        result["identity_release"] = release_windows_child(child, code)
++        result["released"] = result["identity_release"]["pid_state"] != "original_live"
++    return result
++
++
++def release_windows_child(child, code):
++    """Verify the original process object before closing it, then classify the PID."""
++    import ctypes as ct
++    from ctypes import wintypes as w
++
++    identity = child.owner.identity
++    api = ct.WinDLL("kernel32", use_last_error=True)
++    api.WaitForSingleObject.argtypes = [w.HANDLE, w.DWORD]
++    api.WaitForSingleObject.restype = w.DWORD
++    api.OpenProcess.argtypes = [w.DWORD, w.BOOL, w.DWORD]
++    api.OpenProcess.restype = w.HANDLE
++    api.CloseHandle.argtypes = [w.HANDLE]
++    api.CloseHandle.restype = w.BOOL
++    api.GetProcessId.argtypes = [w.HANDLE]
++    api.GetProcessId.restype = w.DWORD
++    api.GetExitCodeProcess.argtypes = [w.HANDLE, ct.POINTER(w.DWORD)]
++    api.GetExitCodeProcess.restype = w.BOOL
++    handle = child.process._handle
++    exit_code = w.DWORD()
++    wait = api.WaitForSingleObject(int(handle), 0)
++    require(wait == 0, f"original process not signaled: {wait}")
++    require(api.GetProcessId(int(handle)) == identity.pid and creation_filetime(int(handle)) == identity.filetime,
++            "original process identity differs from the owned handle")
++    require(api.GetExitCodeProcess(int(handle), ct.byref(exit_code)), "original process exit code unavailable")
++    require(exit_code.value == (code & 0xffffffff),
++            f"original process exit code differs: Win32={exit_code.value}, Popen={code}")
++    handle.Close()
++
++    reopened = api.OpenProcess(0x101000, False, identity.pid)
++    error = ct.get_last_error() if not reopened else 0
++    row = {**vars(identity), "signal": True, "exit": code, "handle_closed": True,
++           "pid_open_error": error}
++    if not reopened:
++        require(error == 87, f"PID query failed after release: {error}")
++        return {**row, "pid_state": "absent"}
++    try:
++        reopened_birth = creation_filetime(reopened)
++        state = api.WaitForSingleObject(reopened, 0)
++        require(state in (0, 258), "reopened process wait failed")
++        row.update(reopened_filetime=reopened_birth, reopened_signal=state == 0)
++        if reopened_birth != identity.filetime:
++            row["pid_state"] = "reused"
++        else:
++            row["pid_state"] = "exited_object" if state == 0 else "original_live"
++    finally:
++        require(api.CloseHandle(reopened), "PID verification handle close failed")
++    return row
+--- a/r1/run_limits.py
++++ b/r1/run_limits.py
+@@ -51,10 +51,11 @@
+ 
+ 
+ class MemoryLimit:
+-    def __init__(self, read, label, limit=GROWTH_LIMIT, *, startup_ms=0):
++    def __init__(self, read, label, limit=GROWTH_LIMIT, *, startup_ms=0, absolute_limit=None):
+         self.read = read
+         self.label = label
+         self.limit = limit
++        self.absolute_limit = absolute_limit
+         self.baseline = None
+         self.last = None
+         self.startup_ms = startup_ms
+@@ -85,9 +86,10 @@
+             emit(end, *sample)
+         if cold and max(sample[:2]) >= 128 * 1024 * 1024:
+             raise ValueError(f"{self.label}: PowerShell cold-start memory limit exceeded")
+-        if self.baseline is None:
+-            return
+-        if any(value - base >= self.limit for value, base in zip(sample[:2], self.baseline[:2])):
++        if self.absolute_limit is not None and max(sample[:2]) > self.absolute_limit:
++            raise ValueError(f"{self.label}: planned memory ceiling exceeded")
++        if self.baseline is not None and self.limit is not None and any(
++                value - base >= self.limit for value, base in zip(sample[:2], self.baseline[:2])):
+             raise ValueError(f"{self.label}: memory growth limit exceeded")
+ 
+ 
+--- a/r1/run_pp.py
++++ b/r1/run_pp.py
+@@ -194,7 +194,8 @@
+ 
+ class NativeRam:
+     """One producer. The same mutex covers API acquisition through publication and finish."""
+-    def __init__(self, capacity=8):
++    def __init__(self, capacity=8, *, commit_limit=COMMIT_LIMIT - 1):
++        self.commit_limit = commit_limit
+         self.lock = threading.Lock()
+         self.pending = deque()
+         self.capacity = capacity
+@@ -212,7 +213,7 @@
+                 frame = read()
+                 if self.base_commit is None:
+                     self.base_commit = frame["commit"]
+-                require(frame["commit"] - self.base_commit < COMMIT_LIMIT, "system commit growth limit exceeded")
++                require(frame["commit"] - self.base_commit <= self.commit_limit, "system commit growth limit exceeded")
+             except Exception as error:
+                 frame = {"kind": "monitor_stop", "source": "native_ram", "capture": tick(), "error": str(error)}
+             self.published += 1
+@@ -476,7 +477,7 @@
+         own_memory = (MemoryLimit(windows_process_metrics(-1), "supervisor")
+                       if os.name == "nt" else None)
+         if not qualification or (os.name == "nt" and connection_token):
+-            native_ram = NativeRam()
++            native_ram = NativeRam(commit_limit=COMMIT_LIMIT - 1 if qualification else gate.charge)
+             native_ram.thread = threading.Thread(target=ram_monitor, args=(native_ram, ram_stop), daemon=True)
+             native_ram.thread.start()
+         read_stdout = (directory / "worker.stdout").open("rb")
+@@ -537,7 +538,13 @@
+                             owned = OwnedProcess(process)
+                             gate.bind(owned.identity, tick())
+                             if os.name == "nt":
+-                                worker_memory = MemoryLimit(windows_process_metrics(int(owned.handle)), "worker")
++                                read_worker = windows_process_metrics(int(owned.handle))
++                                if qualification:
++                                    worker_memory = MemoryLimit(read_worker, "worker")
++                                else:
++                                    # Windows may charge the worker for both host and UMA device memory.
++                                    worker_memory = MemoryLimit(read_worker, "worker", limit=None,
++                                                                absolute_limit=gate.charge)
+                                 emit("worker_handle", tick=tick(), handle=int(owned.handle), **vars(owned.identity))
+                     if owned and gate.state == "running":
+                         if worker_memory is not None and process.poll() is None:
