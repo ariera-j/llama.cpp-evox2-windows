@@ -125,3 +125,9 @@ host配置制限付きROCM-002を採用した。旧D0でOriginalのjoined PLEが
   - Windows 定常イベント（`Security-SPP` 16384/16394、`SecurityCenter` 15、Windows Update Defender 更新）による不要 HOLD および性能外乱（`BL-EVT-01..05` `LOCAL_FIX_ONLY` / `OPEN`）。
   - PowerShell 5.1 における `ConvertTo-Json` 巨大オブジェクトハング（`BL-PSB-01`）、`Start-Process -PassThru` の `.Handle` 未取得による `ExitCode` 欠測（`BL-PSB-02`）、`cp932`/UTF-8 不整合による JSON 破損（`BL-PSB-04`）。
 - **詳細台帳・障害台帳への参照**: 全 42 件（`OPEN=15`, `PARTIALLY_RESOLVED=15`, `LOCAL_FIX_ONLY=10`, `RESOLVED=0`, `NOT_VERIFIED=2`）は [計測・監視・実機運用改善 BACKLOG](../BENCHMARK-AND-MONITORING-BACKLOG-20261206.md)、異常再起動・ハードフリーズ台帳は [EVOX2-UNEXPECTED-WINDOWS-RESTART-INCIDENT-LOG.md](../EVOX2-UNEXPECTED-WINDOWS-RESTART-INCIDENT-LOG.md) を参照する。
+
+## 2026-12-06〜12-07 HIP-5B-3 で確認された既知制約と未解決事項
+
+- **CIM タイムアウトおよびレジストリアクセス拒否（3B / 3B-R1）**: `evox2-runner` によるディスプレイクラス保護キー列挙のアクセス拒否、および `Win32_VideoController` / `Win32_Process` の CIM 3 秒タイムアウト（`HRESULT 0x40004`）が発生。R2 以降は非 CIM 経路（SetupAPI / DXGI / `GetPerformanceInfo` / ネイティブプロセス列挙）および SCP＋`-File` 実行へ移行した。
+- **R3 高精度 run の SSH タイムアウト（`ReadToEnd` 仮説）**: `[Console]::In.ReadToEnd()` を用いる平文 stdin 経路で stdout 0 B・65 秒タイムアウト（exit 124）が発生。Antigravity Opus 独立調査で EOF 待ち（H1）を最有力原因と特定し、R5 以降は SCP＋`-File` 経路へ移行した。
+- **R8 停止中の PowerShell 異常メモリ消費（Application 47202 `RADAR_PRE_LEAK_64`、原因未確定）**: 2026-12-06 22:42:46 JST に `Windows Error Reporting` EventID 1001（`RADAR_PRE_LEAK_64`, `powershell.exe`）が記録され、運用者がタスクマネージャで異常なメモリ使用状況を確認した（手動残留解消後に 13% へ低下、翌日 12-07 朝に Defender 更新を確認）。原イベント XML に対象 PID やメモリ消費量の数値はなく、R8 の PID 5404 との同一性や主因は未確定。次工程 `HIP-5B-3B-R10A` で切り分けと安全確認を実施する。[HIP-5B-3 累積記録](../ROCMFP4-FAST-PLE16-HIP-5B-3-CUMULATIVE-20261207.md)

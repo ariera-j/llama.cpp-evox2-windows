@@ -1,13 +1,13 @@
 # Evo-X2 optimization roadmap
 
-## 2026-12-06 現行ロードマップ（HIP-4C-5 完了後）
+## 2026-12-07 現行ロードマップ（HIP-5B-3-SAVE 完了後）
 
 > 全体の現在地と 4 軸分離は [STATUS.md](STATUS.md) を参照。
 
 - **製品ブランチ（`a650d641ee99198543697e1e3913c593059721f7`）**: 11/28 に `ROCM-002` 最終回帰（`b12709` 4/4 run PASS）を完了。HIP FP4 は未統合。
 - **HIP-2/3/I3/4 到達点（`ce6ce3646...`）**: `HIP-I3-B1-2` で実モデルロード・全テンソルの配置監査により想定配置（`ROCm0` 1,238、`CPU` 1、`CPU_Mapped` 0）を確認（`B1-2E-B2` 公式 `FAIL / HOLD` 維持）。`HIP-4C-1〜4C-4-R2` で TG 直接 dot（`GGML_HIP_FAST_TG_DIRECT_DOT=1`、**既定 OFF**）の単体 12 プロセス PASS、32k/64k 4 条件（`32k-on` `2.099x` PASS, `64k-off` PASS, `32k-off` HOLD, `64k-on` `2.000x` HOLD + Defender 更新外乱可能性）を観測。`HIP-4C-5` で成果保存と [BACKLOG（42件）](BENCHMARK-AND-MONITORING-BACKLOG-20261206.md) 整理を完了。
 - **次工程の優先項目**:
-  1. **PP-A0 の live 接続準備（HIP-5B-3A）**: 静的分析、オフライン単体ベンチ、Windows 非GPU適格化は保存済み。既存 presence・GPU 観測・runtime pin を R1 へ接続する準備を優先し、PP-A0 実測後に高速化候補の実装順を判断する。 [HIP-5 PP 準備](ROCMFP4-FAST-PLE16-HIP-PP-PREPARATION-20261206.md)
+  1. **HIP-5B-3B-R10A → R10B → HIP-5C-1**: R9 独立 EXE（`evox2-pp-a0.exe`, 147,456 B）のビルド・静的検査は PASS 済み（実機実行適格化未完了・HIP-5C 未実施・PP 高速化未実証）。まず `R10A` で R8 停止中の PowerShell 異常メモリ消費（Application 47202 `RADAR_PRE_LEAK_64`、原因未確定）の切り分けと計測経路の安全確認を行い、続いて `R10B` で R9 独立 EXE による最小限の実機適格化、`HIP-5C-1` で初回 PP 性能計測を実施する。 [HIP-5B-3 累積記録](ROCMFP4-FAST-PLE16-HIP-5B-3-CUMULATIVE-20261207.md) · [HIP-5 PP 準備](ROCMFP4-FAST-PLE16-HIP-PP-PREPARATION-20261206.md)
   2. **TG 直接 dot 残余検証 6 項目**: 全 48 層適用証明、長文品質/MH 回帰、128k/256k、既存量子化非干渉、OFF 等価性/累積回帰、製品統合・既定値判断。
   3. **BACKLOG 42 件（`OPEN=13`, `PARTIALLY_RESOLVED=15`, `LOCAL_FIX_ONLY=12`, `RESOLVED=0`, `NOT_VERIFIED=2`）**: 特に `P0` の 4 GiB RAM 床自動停止（`BL-MEM-01`/`02`）等の共通ツール統合。
   4. **HIP 完了後の Gemma 4 比較**: 条件付き方針（[PERFORMANCE-RESEARCH-LOG.md](PERFORMANCE-RESEARCH-LOG.md) §2026-11-30）に基づき、まず r6 と b12651 の MTP ON/OFF 計測比較を実施。

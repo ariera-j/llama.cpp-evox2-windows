@@ -1,6 +1,8 @@
 # Evo-X2 documentation index
 
-> **現行ステータス入口（2026-12-06）:** 4 軸別の最新状態・製品/実験分離・最小読解セットは **[STATUS.md](STATUS.md)** を参照。
+> **現行ステータス入口（2026-12-07）:** 4 軸別の最新状態・製品/実験分離・最小読解セットは **[STATUS.md](STATUS.md)** を参照。
+
+> **HIP-5B-3 累積保存（2026-12-07）:** HIP-5B-3A〜3B-R9 および Opus R3 独立調査を保存。R9 PP-A0 独立 EXE（`evox2-pp-a0.exe`）はビルド・静的検査のみ PASS（実機実行適格化未完了・HIP-5C 未実施・PP 高速化未実証）。R8 停止中の PowerShell 異常メモリ消費（Application 47202 `RADAR_PRE_LEAK_64`）は原因未確定で次工程 `R10A` の安全確認対象。 [HIP-5B-3 累積記録](ROCMFP4-FAST-PLE16-HIP-5B-3-CUMULATIVE-20261207.md)
 
 > **HIP-5 PP 準備（2026-12-06）:** 静的分析・単体ベンチのオフライン検証と R1 の Windows 非GPU適格化を保存。250 ms presence 周期は HOLD、PP の GPU 性能改善は未実証。 [累積記録](ROCMFP4-FAST-PLE16-HIP-PP-PREPARATION-20261206.md)
 
@@ -168,7 +170,7 @@ runtime/build facts rather than trusting lookup-key labels.
 - [CURRENT-REFRESH.json](CURRENT-REFRESH.json): frozen historical r6 bootstrap snapshot (`2026-10-25`)
 - [INTEGRATION-POLICY.md](INTEGRATION-POLICY.md): optional upstream intake, selective porting and integrated-snapshot policy
 - [INTEGRATED-RELEASES.md](INTEGRATED-RELEASES.md): integrated snapshot and release index (`evox2-integrated-2026-10-29` published; `b12651` active product branch unreleased)
-- [AI-AGENT-EVALUATION-20261127.md](AI-AGENT-EVALUATION-20261127.md): AI agent evaluation and failure/approval records (through HIP-5B-2B and DOC-AUDIT-1..5B)
+- [AI-AGENT-EVALUATION-20261127.md](AI-AGENT-EVALUATION-20261127.md): AI agent evaluation and failure/approval records (through HIP-5B-3B-R9 and Opus R3 investigation)
 - [EVOX2-UNEXPECTED-WINDOWS-RESTART-INCIDENT-LOG.md](EVOX2-UNEXPECTED-WINDOWS-RESTART-INCIDENT-LOG.md): ongoing unexpected Windows restart & manual-recovery hard-freeze ledger
 - [INCIDENT-20261126-M005.md](automation/INCIDENT-20261126-M005.md): 2026-11-26 M005 hard-freeze incident report
 - [ADRENALIN-UPDATE-COMPARISON-20261126.md](automation/ADRENALIN-UPDATE-COMPARISON-20261126.md): Adrenalin 26.8.1 -> 26.11.2 update comparison
@@ -211,6 +213,7 @@ runtime/build facts rather than trusting lookup-key labels.
 - [ROCM-002 (D0-5) final regression validation (2026-11-28)](B12651-ROCM002-FINAL-REGRESSION-20261128.md)
 - [HIP-4 TG direct-dot cumulative validation (HIP-4A..4C-4-R2, 2026-12-06)](ROCMFP4-FAST-PLE16-HIP-TG-DIRECT-DOT-VALIDATION-20261206.md)
 - [HIP-4 next PP investigation & docs audit handoff (2026-12-06)](ROCMFP4-FAST-PLE16-HIP-PERFORMANCE-NEXT-20261206.md)
+- [HIP-5B-3 cumulative record (HIP-5B-3A..3B-R9, Opus investigation, 2026-12-07)](ROCMFP4-FAST-PLE16-HIP-5B-3-CUMULATIVE-20261207.md)
 - [HIP-5 PP preparation and Windows non-GPU qualification (2026-12-06)](ROCMFP4-FAST-PLE16-HIP-PP-PREPARATION-20261206.md)
 - [Benchmark & monitoring BACKLOG (42 items, 2026-12-06)](BENCHMARK-AND-MONITORING-BACKLOG-20261206.md)
 - [HIP-I3-B1-2..B1-2E-E cumulative validation (2026-12-05)](B12651-ROCMFP4-HIP-I3-B1-2-VALIDATION-20261205.md)

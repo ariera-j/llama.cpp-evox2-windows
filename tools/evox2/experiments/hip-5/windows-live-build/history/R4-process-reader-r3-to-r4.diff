@@ -1,0 +1,130 @@
+--- R3/process-reader.py
++++ R4/process-reader.py
+@@ -1,5 +1,6 @@
+ """PP-A0 preflight classifier over the unchanged HIP-I3 native reader."""
+ from contextlib import ExitStack
++import base64
+ import hashlib
+ import json
+ import ntpath
+@@ -40,6 +41,33 @@
+ 
+ GATE_CLOCK = 'precise'
+ FIXTURE_ARGV = ['-B', '-c', 'import time; time.sleep(3)']
++BOOTSTRAP_TEMPLATE_SHA = '47153ed83247863256217ed312e27b43e7ec8bfbfbabd5fe7ddb19b836ca56de'
++
++EXPECTED_PS_FLAGS = ['-NoLogo', '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'RemoteSigned', '-EncodedCommand']
++
++
++def transport_identity(argv, pid, filetime, parent_pid, binding):
++    if binding is None or pid != parent_pid or filetime != binding['parent_filetime']:
++        return False
++    if len(argv) != 8 or argv[1:-1] != EXPECTED_PS_FLAGS:
++        return False
++    try:
++        code = base64.b64decode(argv[-1], validate=True).decode('utf-16-le')
++    except (ValueError, UnicodeError):
++        return False
++    expected_prefix = (f"$id='{binding['run_id']}'\n$want='{binding['body_sha']}'\n"
++                       f"$size={binding['body_bytes']}\n")
++    if code.count(expected_prefix) != 1:
++        return False
++    normalized = code.replace(expected_prefix, "$id='__RUN_ID__'\n$want='__BODY_SHA256__'\n$size=__BODY_BYTES__\n")
++    return hashlib.sha256(normalized.encode('utf-8')).hexdigest() == BOOTSTRAP_TEMPLATE_SHA
++
++
++def interpreter_residue(argv):
++    # A recognized prior transport/reader is residual even when its argv has no PP script path.
++    stripped = argv[1:]
++    return ('In.ReadToEnd()' in (argv[-1] if argv else '') or stripped == ['-B', '-']
++            or stripped == FIXTURE_ARGV)
+ 
+ 
+ def clocks(api):
+@@ -58,7 +86,7 @@
+         row['reasons'].append(name)
+ 
+ 
+-def scan(api, collector_pid, preflight_pid, original=None, *, gate_clock=GATE_CLOCK):
++def scan(api, collector_pid, preflight_pid, original=None, *, gate_clock=GATE_CLOCK, binding=None):
+     started = time.perf_counter_ns()
+     began = clocks(api)
+     before, total = api.snapshot()
+@@ -105,7 +133,7 @@
+                 if pid == collector_pid and parent == preflight_pid and argv[1:] == ['-B', '-']:
+                     kind = 'collector'
+                 elif (pid == preflight_pid and PureWindowsPath(image) == api.powershell
+-                      and '-NonInteractive' in argv and 'In.ReadToEnd()' in argv[-1]):
++                      and transport_identity(argv, pid, creation, preflight_pid, binding)):
+                     kind = 'preflight'
+                 elif original is not None and pid == original[0]:
+                     correct = (parent == collector_pid and PureWindowsPath(image) == PureWindowsPath(sys.executable)
+@@ -114,7 +142,7 @@
+                     kind = 'fixture'
+                 else:
+                     row['scripts'] = classify(argv)
+-                    kind = 'residual' if row['scripts'] else 'other'
++                    kind = 'residual' if row['scripts'] or interpreter_residue(argv) else 'other'
+                 if not row['reasons']:
+                     row['status'] = kind
+             except (OSError, ValueError) as exc:
+@@ -172,6 +200,25 @@
+ 
+ 
+ 
++def finish_fixture(result, child, original_handle, api):
++    wait_started = time.perf_counter_ns()
++    try:
++        try:
++            result['fixture_exit'] = child.wait(timeout=5)
++        except subprocess.TimeoutExpired:
++            result['fixture_timed_out'] = True
++            child.kill()
++            child.wait(timeout=2)
++            raise
++        handle = int(original_handle)
++        result['fixture_original_exit'] = dict(identity=api.ident(handle), alive=api.alive(handle),
++                                               observed_qpc_ns=time.perf_counter_ns())
++    finally:
++        result['fixture_wait_ns'] = time.perf_counter_ns() - wait_started
++        original_handle.Close()
++        result['fixture_original_closed'] = True
++
++
+ def main():
+     began = time.perf_counter_ns()
+     result = dict(source='HIP-I3 Native reader / PP-A0 identity', gate_clock=GATE_CLOCK, status='hold')
+@@ -194,7 +241,10 @@
+ 
+         api = MeasuredNative()
+         pid, parent = os.getpid(), os.getppid()
+-        result['baseline'] = scan(api, pid, parent)
++        binding = dict(parent_filetime=int(os.environ['PP_R4_PARENT_FILETIME']),
++                       run_id=os.environ['PP_R4_RUN_ID'], body_sha=os.environ['PP_R4_BODY_SHA256'],
++                       body_bytes=int(os.environ['PP_R4_BODY_BYTES']))
++        result['baseline'] = scan(api, pid, parent, binding=binding)
+         if assess(result['baseline']):
+             result['fixture_launch_begin'] = clocks(api)
+             child = subprocess.Popen([sys.executable, *FIXTURE_ARGV])
+@@ -214,18 +264,10 @@
+                     native_identity=native_identity, image=image, args_match=args_match, alive=alive,
+                     ok=original_ok, observed_qpc_ns=time.perf_counter_ns())
+                 if original_ok:
+-                    result['contrast'] = scan(api, pid, parent, ident)
++                    result['contrast'] = scan(api, pid, parent, ident, binding=binding)
+             finally:
+-                wait_started = time.perf_counter_ns()
+-                result['fixture_exit'] = child.wait(timeout=5)
+-                result['fixture_wait_ns'] = time.perf_counter_ns() - wait_started
+-                try:
+-                    result['fixture_original_exit'] = dict(identity=api.ident(handle), alive=api.alive(handle),
+-                                                           observed_qpc_ns=time.perf_counter_ns())
+-                finally:
+-                    original_handle.Close()
+-                    result['fixture_original_closed'] = True
+-            result['post'] = scan(api, pid, parent)
++                finish_fixture(result, child, original_handle, api)
++            result['post'] = scan(api, pid, parent, binding=binding)
+             child_absent = all(row['pid'] != child.pid for row in result['post']['rows'])
+             result['fixture_absent_post'] = child_absent
+             if (result.get('fixture_original', {}).get('ok') and result.get('contrast')

@@ -932,3 +932,23 @@ R1 は 2A と同一セッションでコンテキスト表示の増分は 25K。
 | HIP-5B-2B | Windows 非GPU 14 PASS / 0 FAIL / 1 HOLD / 5 SKIP。初回 preflight は stdout 欠落、次は Import-Module 拒否。規定のプロセス限定実行で読取確認。stage 比較の `./` 正規化を再実行。B2 post の外側 wrapper は未設定の `LASTEXITCODE` で exit 1、保存 JSON と別の読取りで照合し子は再実行せず。回収 ZIP の Windows 区切り警告は別隔離先で検査付き Python 読取りに切替。 [コマンド](../../tools/evox2/experiments/hip-5/windows-qualification/COMMANDS.md) |
 
 [累積検証記録](ROCMFP4-FAST-PLE16-HIP-PP-PREPARATION-20261206.md)
+
+## 37. HIP-5B-3A〜HIP-5B-3B-R9 および R3 独立調査の評価記録（2026-12-06〜12-07）
+
+| 工程 | 判定 | SSH / SCP | 手動承認・確認（一次証跡確認分） | 備考・未確認項目 |
+|---|---|---:|---|---|
+| HIP-5B-3A | Windows live HOLD | 0 / 0 | 未記載（未確認） | オフライン R1 76 PASS / 1 SKIP、接続 19 PASS。モデル表示・コンテキスト使用量は未記載 |
+| HIP-5B-3A-R1 | Windows live HOLD | 0 / 0 | 共有配置のみ sandbox 承認 | 接続 41 PASS、補助 12 PASS |
+| HIP-5B-3B | HOLD (B1) | 2 / 0 | 実機操作・GPU 反復承認 0 | レジストリ列挙アクセス拒否 |
+| HIP-5B-3B-R1 | HOLD (B1) | 1 / 0 | 共有配置 1（実機操作 0） | CIM タイムアウト 2 件・起動時エラー 1 件 |
+| HIP-5B-3B-R2 | HOLD (B1a-2) | 1 / 0 | 共有配置 1 | 非 CIM GPU/UMA 確認成功 |
+| HIP-5B-3B-R3 | HOLD (B1a-2) | 2 / 0 | 共有配置 1 | 低精度時計再現 + 高精度 run SSH 65 秒タイムアウト |
+| Antigravity Opus 調査 | 完了 | 0 / 0 | 共有 ZIP `cp` 承認 2（うち 1 キャンセル・1 承認） | Claude Opus 5.5 Medium。`ReadToEnd` EOF 待ちを最有力原因と判断 |
+| HIP-5B-3B-R4 | HOLD (R4-D) | 2 / 0 | 共有配置 1 | オフライン 19 PASS。回復照会 stdout 0 B |
+| HIP-5B-3B-R5 | B1 PASS / B2 HOLD | 8 / 6 | 共有配置 1 | 運用者手動残留解消後、SCP＋`-File` 確立。B2 250 ms 目標超過 |
+| HIP-5B-3B-R6 | B2 限定 PASS / B3-1 PASS | 14 / 6 | 共有配置 1（Windows 操作 0） | R5 フレーム再評価 + B3-1 単発 GPU 読取り PASS |
+| HIP-5B-3B-R7 | HOLD (B3-2) | 7 / 4 | 共有配置 1 | handle 閉鎖直後 PID 不在チェック `absent=false` |
+| HIP-5B-3B-R8 | 回復 PASS / B6 HOLD | 16 / 10 | 共有配置 1（Windows 操作 0） | B5 静的 ABI 照合完了、B6 SSH 230 秒タイムアウト |
+| HIP-5B-3B-R9 | 独立 EXE ビルド・静的検査 PASS | 15 / 11 | イベント処置運用者確認 1・共有配置 1（Windows 操作 0） | ビルド 6,070.79 ms、147,456 B。実機実行適格化は未実施 |
+
+詳細は [HIP-5B-3 累積記録](ROCMFP4-FAST-PLE16-HIP-5B-3-CUMULATIVE-20261207.md) を参照。

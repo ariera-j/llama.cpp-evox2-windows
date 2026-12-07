@@ -9,6 +9,8 @@
 | [history/2a](history/2a/README.md) | 初期実装の HOLD 履歴、回復誤 PASS の再現用ソース |
 | [supervisor-r1](supervisor-r1/HIP-5B-2A-R1-REPORT.md) | **現行採用候補 R1**。監督ソース、差分、合成回帰、無害な子の試験 |
 | [windows-qualification](windows-qualification/HIP-5B-2B-REPORT.md) | 非GPU適格化、項目別判定、RAM 再解析と live 接続要件 |
+| [live-adapter](live-adapter/HIP-5B-3A-R1-REPORT.md) | **HIP-5B-3A / 3A-R1**：live 観測接続、run-root 排他ロック、mutex 同期とオフライン試験 |
+| [windows-live-build](windows-live-build/HIP-5B-3B-R9-REPORT.md) | **HIP-5B-3B〜R9**：Windows live 適格化経緯、Opus R3 独立調査、R9 独立 EXE ビルド・静的検査（EXE 本体は非同梱） |
 
 ## 参照 SHA と適用関係
 

@@ -1,0 +1,22 @@
+{
+  "libs": {
+    "ggml.lib": [
+      {
+        "path": "C:\\llama-build\\automation\\w68\\build-h3n\\ggml\\src\\Release\\ggml.lib",
+        "size": 4928,
+        "sha256": "0a80f9d99adc124ae8c8e0ba6da2c33d571dc25d5ba0c7f7ab34c94d599764d7"
+      }
+    ],
+    "ggml-base.lib": [
+      {
+        "path": "C:\\llama-build\\automation\\w68\\build-h3n\\ggml\\src\\Release\\ggml-base.lib",
+        "size": 164648,
+        "sha256": "97191f5be920ee100f14152a60dfb2a5fea4b34114e135add92abc21649dbf60"
+      }
+    ]
+  },
+  "build_manifest": {
+    "size": 109795,
+    "sha256": "259ec11f5b4be34218b6737a2b14f7a71dd2f83f5d04d66f79e42cda88478824"
+  }
+}

@@ -127,3 +127,11 @@
 | `BL-EVT-01` / `02` / `03` / `04` / `06` | 合成 replay の SPP/SC15・Defender 三分類と相関、終端 cursor 監査。Windows の System/Application 原 XML 取得と区間 delta 0 件 | JA SPP、実 Defender 相関・取得拒否、連続観測と共通 classifier/監査への統合 |
 | `BL-PSB-02` / `03` / `07` | PS5.1 parser、単一 BOM、予約変数、owned child の終了、stage 12 ファイル照合。runtime pin の合成検査 | 共通ツールへの展開、PP-A0 Windows EXE/import/ABI と h3n runtime 固定、実効 DLL/module 観測 |
 | `BL-AGT-02` | 5 工程の失敗・再試行と承認を追記。 [評価記録](AI-AGENT-EVALUATION-20261127.md#36-hip-5ahip-5b-2b-のエージェント評価2026-12-06) | 共通チェックの自動化は未着手 |
+
+### 7.1 HIP-5B-3A〜3B-R9 追記および BACKLOG 移管項目（2026-12-07）
+
+[HIP-5B-3 累積記録](ROCMFP4-FAST-PLE16-HIP-5B-3-CUMULATIVE-20261207.md) の保存に伴い、以下を整理する。
+
+- **R10A 安全確認対象（最優先）**: R8 停止中の PowerShell 異常メモリ消費（2026-12-06 22:42:46 JST、Application 47202 `RADAR_PRE_LEAK_64` / `powershell.exe`、原因未確定）の切り分けと、計測経路の安全確認。
+- **R9 独立 EXE 再利用**: `C:\llama-build\automation\d53r9c\runtime\evox2-pp-a0.exe`（SHA-256 `7e8c7edd01d5311a84f617703a23bd56dcd2d6ef0a734baab6e897d25fc86758`）のビルド・静的検査は PASS。実機適格化は `HIP-5B-3B-R10B`、初回 PP 計測は `HIP-5C-1` で実施。
+- **BACKLOG 移管（今回の計測に直接不要な作業）**: 汎用監視基盤の全面改修、CIM/WMI の恒久対策、計測ツールの共通化、今回の実行経路に無関係な追加機能、その他既存安全条件を維持したまま延期可能な作業。

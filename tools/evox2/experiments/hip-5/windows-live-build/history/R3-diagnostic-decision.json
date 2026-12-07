@@ -1,0 +1,833 @@
+{
+  "source": "HIP-I3 Native reader / PP-A0 identity",
+  "gate_clock": "coarse",
+  "status": "hold",
+  "baseline": {
+    "total": 170,
+    "recheck_total": 170,
+    "stable": true,
+    "clock_order_ok": true,
+    "gate_clock": "coarse",
+    "begin": {
+      "coarse": 134410286729360402,
+      "precise": 134410286729371013,
+      "precise_before": 134410286729370920,
+      "qpc_start_ns": 34330106420400,
+      "qpc_end_ns": 34330106444200
+    },
+    "snapshot_end": {
+      "coarse": 134410286729360402,
+      "precise": 134410286729424923,
+      "precise_before": 134410286729424880,
+      "qpc_start_ns": 34330111828100,
+      "qpc_end_ns": 34330111835000
+    },
+    "recheck_begin": {
+      "coarse": 134410286729360402,
+      "precise": 134410286729430425,
+      "precise_before": 134410286729430404,
+      "qpc_start_ns": 34330112381500,
+      "qpc_end_ns": 34330112385000
+    },
+    "recheck_end": {
+      "coarse": 134410286729360402,
+      "precise": 134410286729463674,
+      "precise_before": 134410286729463653,
+      "qpc_start_ns": 34330115706500,
+      "qpc_end_ns": 34330115709900
+    },
+    "scan_duration_ns": 9317700,
+    "rows": [
+      {
+        "pid": 7284,
+        "ppid": 4064,
+        "image": "powershell.exe",
+        "status": "preflight",
+        "checks": {
+          "pid_mismatch": {
+            "expected": 7284,
+            "measured": 7284,
+            "ok": true,
+            "observed_qpc_ns": 34330111873500
+          },
+          "invalid_creation_filetime": {
+            "expected": "positive FILETIME",
+            "measured": 134410286718281875,
+            "ok": true,
+            "observed_qpc_ns": 34330111874900
+          },
+          "creation_after_snapshot_begin": {
+            "expected": 134410286729360402,
+            "measured": 134410286718281875,
+            "ok": true,
+            "observed_qpc_ns": 34330111875800
+          },
+          "native_pid_mismatch": {
+            "expected": 7284,
+            "measured": 7284,
+            "ok": true,
+            "observed_qpc_ns": 34330111882200
+          },
+          "parent_mismatch": {
+            "expected": 4064,
+            "measured": 4064,
+            "ok": true,
+            "observed_qpc_ns": 34330111882600
+          },
+          "process_exited": {
+            "expected": true,
+            "measured": true,
+            "ok": true,
+            "observed_qpc_ns": 34330111885500
+          },
+          "image_mismatch": {
+            "expected": "powershell.exe",
+            "measured": "powershell.exe",
+            "ok": true,
+            "observed_qpc_ns": 34330111964100
+          },
+          "snapshot_mismatch": {
+            "expected": [
+              4064,
+              "powershell.exe"
+            ],
+            "measured": [
+              4064,
+              "powershell.exe"
+            ],
+            "ok": true,
+            "observed_qpc_ns": 34330115712100
+          },
+          "process_exited_on_recheck": {
+            "expected": true,
+            "measured": true,
+            "ok": true,
+            "observed_qpc_ns": 34330115714200
+          },
+          "recheck_pid_mismatch": {
+            "expected": 7284,
+            "measured": 7284,
+            "ok": true,
+            "observed_qpc_ns": 34330115720000
+          },
+          "creation_filetime_mismatch": {
+            "expected": 134410286718281875,
+            "measured": 134410286718281875,
+            "ok": true,
+            "observed_qpc_ns": 34330115720300
+          }
+        },
+        "reasons": [],
+        "creation_filetime": 134410286718281875,
+        "creation_minus_begin_100ns": {
+          "coarse": -11078527,
+          "precise": -11089138
+        },
+        "path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe"
+      },
+      {
+        "pid": 14976,
+        "ppid": 7284,
+        "image": "python.exe",
+        "status": "collector",
+        "checks": {
+          "pid_mismatch": {
+            "expected": 14976,
+            "measured": 14976,
+            "ok": true,
+            "observed_qpc_ns": 34330112304900
+          },
+          "invalid_creation_filetime": {
+            "expected": "positive FILETIME",
+            "measured": 134410286727889058,
+            "ok": true,
+            "observed_qpc_ns": 34330112305600
+          },
+          "creation_after_snapshot_begin": {
+            "expected": 134410286729360402,
+            "measured": 134410286727889058,
+            "ok": true,
+            "observed_qpc_ns": 34330112306000
+          },
+          "native_pid_mismatch": {
+            "expected": 14976,
+            "measured": 14976,
+            "ok": true,
+            "observed_qpc_ns": 34330112310700
+          },
+          "parent_mismatch": {
+            "expected": 7284,
+            "measured": 7284,
+            "ok": true,
+            "observed_qpc_ns": 34330112311000
+          },
+          "process_exited": {
+            "expected": true,
+            "measured": true,
+            "ok": true,
+            "observed_qpc_ns": 34330112312800
+          },
+          "image_mismatch": {
+            "expected": "python.exe",
+            "measured": "python.exe",
+            "ok": true,
+            "observed_qpc_ns": 34330112346000
+          },
+          "snapshot_mismatch": {
+            "expected": [
+              7284,
+              "python.exe"
+            ],
+            "measured": [
+              7284,
+              "python.exe"
+            ],
+            "ok": true,
+            "observed_qpc_ns": 34330115721700
+          },
+          "process_exited_on_recheck": {
+            "expected": true,
+            "measured": true,
+            "ok": true,
+            "observed_qpc_ns": 34330115723200
+          },
+          "recheck_pid_mismatch": {
+            "expected": 14976,
+            "measured": 14976,
+            "ok": true,
+            "observed_qpc_ns": 34330115726700
+          },
+          "creation_filetime_mismatch": {
+            "expected": 134410286727889058,
+            "measured": 134410286727889058,
+            "ok": true,
+            "observed_qpc_ns": 34330115727000
+          }
+        },
+        "reasons": [],
+        "creation_filetime": 134410286727889058,
+        "creation_minus_begin_100ns": {
+          "coarse": -1471344,
+          "precise": -1481955
+        },
+        "path": "C:\\Python314\\python.exe"
+      }
+    ],
+    "recheck_snapshot": [
+      [
+        7284,
+        4064,
+        "powershell.exe"
+      ],
+      [
+        14976,
+        7284,
+        "python.exe"
+      ]
+    ]
+  },
+  "fixture_launch_begin": {
+    "coarse": 134410286729360402,
+    "precise": 134410286729464164,
+    "precise_before": 134410286729464143,
+    "qpc_start_ns": 34330115755800,
+    "qpc_end_ns": 34330115758800
+  },
+  "fixture_popen_return": {
+    "coarse": 134410286729360402,
+    "precise": 134410286729503558,
+    "precise_before": 134410286729503519,
+    "qpc_start_ns": 34330119690100,
+    "qpc_end_ns": 34330119698300
+  },
+  "fixture_original": {
+    "expected_pid": 10160,
+    "expected_parent": 14976,
+    "identity": [
+      10160,
+      134410286729467317
+    ],
+    "native_identity": [
+      10160,
+      14976
+    ],
+    "image": "C:\\Python314\\python.exe",
+    "args_match": true,
+    "alive": true,
+    "ok": true,
+    "observed_qpc_ns": 34330119816800
+  },
+  "contrast": {
+    "total": 171,
+    "recheck_total": 171,
+    "stable": true,
+    "clock_order_ok": true,
+    "gate_clock": "coarse",
+    "begin": {
+      "coarse": 134410286729360402,
+      "precise": 134410286729504798,
+      "precise_before": 134410286729504780,
+      "qpc_start_ns": 34330119819200,
+      "qpc_end_ns": 34330119822300
+    },
+    "snapshot_end": {
+      "coarse": 134410286729520813,
+      "precise": 134410286729538702,
+      "precise_before": 134410286729538673,
+      "qpc_start_ns": 34330123207700,
+      "qpc_end_ns": 34330123212700
+    },
+    "recheck_begin": {
+      "coarse": 134410286729520813,
+      "precise": 134410286729541198,
+      "precise_before": 134410286729541180,
+      "qpc_start_ns": 34330123459300,
+      "qpc_end_ns": 34330123462200
+    },
+    "recheck_end": {
+      "coarse": 134410286729520813,
+      "precise": 134410286729577822,
+      "precise_before": 134410286729577805,
+      "qpc_start_ns": 34330127121700,
+      "qpc_end_ns": 34330127124700
+    },
+    "scan_duration_ns": 7336700,
+    "rows": [
+      {
+        "pid": 7284,
+        "ppid": 4064,
+        "image": "powershell.exe",
+        "status": "preflight",
+        "checks": {
+          "pid_mismatch": {
+            "expected": 7284,
+            "measured": 7284,
+            "ok": true,
+            "observed_qpc_ns": 34330123237000
+          },
+          "invalid_creation_filetime": {
+            "expected": "positive FILETIME",
+            "measured": 134410286718281875,
+            "ok": true,
+            "observed_qpc_ns": 34330123237700
+          },
+          "creation_after_snapshot_begin": {
+            "expected": 134410286729360402,
+            "measured": 134410286718281875,
+            "ok": true,
+            "observed_qpc_ns": 34330123238200
+          },
+          "native_pid_mismatch": {
+            "expected": 7284,
+            "measured": 7284,
+            "ok": true,
+            "observed_qpc_ns": 34330123242200
+          },
+          "parent_mismatch": {
+            "expected": 4064,
+            "measured": 4064,
+            "ok": true,
+            "observed_qpc_ns": 34330123242500
+          },
+          "process_exited": {
+            "expected": true,
+            "measured": true,
+            "ok": true,
+            "observed_qpc_ns": 34330123244400
+          },
+          "image_mismatch": {
+            "expected": "powershell.exe",
+            "measured": "powershell.exe",
+            "ok": true,
+            "observed_qpc_ns": 34330123303300
+          },
+          "snapshot_mismatch": {
+            "expected": [
+              4064,
+              "powershell.exe"
+            ],
+            "measured": [
+              4064,
+              "powershell.exe"
+            ],
+            "ok": true,
+            "observed_qpc_ns": 34330127126200
+          },
+          "process_exited_on_recheck": {
+            "expected": true,
+            "measured": true,
+            "ok": true,
+            "observed_qpc_ns": 34330127128200
+          },
+          "recheck_pid_mismatch": {
+            "expected": 7284,
+            "measured": 7284,
+            "ok": true,
+            "observed_qpc_ns": 34330127133600
+          },
+          "creation_filetime_mismatch": {
+            "expected": 134410286718281875,
+            "measured": 134410286718281875,
+            "ok": true,
+            "observed_qpc_ns": 34330127134100
+          }
+        },
+        "reasons": [],
+        "creation_filetime": 134410286718281875,
+        "creation_minus_begin_100ns": {
+          "coarse": -11078527,
+          "precise": -11222923
+        },
+        "path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe"
+      },
+      {
+        "pid": 10160,
+        "ppid": 14976,
+        "image": "python.exe",
+        "status": "hold",
+        "checks": {
+          "pid_mismatch": {
+            "expected": 10160,
+            "measured": 10160,
+            "ok": true,
+            "observed_qpc_ns": 34330123355200
+          },
+          "invalid_creation_filetime": {
+            "expected": "positive FILETIME",
+            "measured": 134410286729467317,
+            "ok": true,
+            "observed_qpc_ns": 34330123355600
+          },
+          "creation_after_snapshot_begin": {
+            "expected": 134410286729360402,
+            "measured": 134410286729467317,
+            "ok": false,
+            "observed_qpc_ns": 34330123356100
+          },
+          "native_pid_mismatch": {
+            "expected": 10160,
+            "measured": 10160,
+            "ok": true,
+            "observed_qpc_ns": 34330123360000
+          },
+          "parent_mismatch": {
+            "expected": 14976,
+            "measured": 14976,
+            "ok": true,
+            "observed_qpc_ns": 34330123360200
+          },
+          "process_exited": {
+            "expected": true,
+            "measured": true,
+            "ok": true,
+            "observed_qpc_ns": 34330123361600
+          },
+          "original_pid_mismatch": {
+            "expected": 10160,
+            "measured": 10160,
+            "ok": true,
+            "observed_qpc_ns": 34330123362600
+          },
+          "original_creation_mismatch": {
+            "expected": 134410286729467317,
+            "measured": 134410286729467317,
+            "ok": true,
+            "observed_qpc_ns": 34330123363100
+          },
+          "image_mismatch": {
+            "expected": "python.exe",
+            "measured": "python.exe",
+            "ok": true,
+            "observed_qpc_ns": 34330123386500
+          },
+          "fixture_signature_mismatch": {
+            "expected": true,
+            "measured": true,
+            "ok": true,
+            "observed_qpc_ns": 34330123414500
+          },
+          "snapshot_mismatch": {
+            "expected": [
+              14976,
+              "python.exe"
+            ],
+            "measured": [
+              14976,
+              "python.exe"
+            ],
+            "ok": true,
+            "observed_qpc_ns": 34330127135200
+          },
+          "process_exited_on_recheck": {
+            "expected": true,
+            "measured": true,
+            "ok": true,
+            "observed_qpc_ns": 34330127136800
+          },
+          "recheck_pid_mismatch": {
+            "expected": 10160,
+            "measured": 10160,
+            "ok": true,
+            "observed_qpc_ns": 34330127139600
+          },
+          "creation_filetime_mismatch": {
+            "expected": 134410286729467317,
+            "measured": 134410286729467317,
+            "ok": true,
+            "observed_qpc_ns": 34330127139800
+          }
+        },
+        "reasons": [
+          "creation_after_snapshot_begin"
+        ],
+        "creation_filetime": 134410286729467317,
+        "creation_minus_begin_100ns": {
+          "coarse": 106915,
+          "precise": -37481
+        },
+        "path": "C:\\Python314\\python.exe"
+      },
+      {
+        "pid": 14976,
+        "ppid": 7284,
+        "image": "python.exe",
+        "status": "collector",
+        "checks": {
+          "pid_mismatch": {
+            "expected": 14976,
+            "measured": 14976,
+            "ok": true,
+            "observed_qpc_ns": 34330123423500
+          },
+          "invalid_creation_filetime": {
+            "expected": "positive FILETIME",
+            "measured": 134410286727889058,
+            "ok": true,
+            "observed_qpc_ns": 34330123423900
+          },
+          "creation_after_snapshot_begin": {
+            "expected": 134410286729360402,
+            "measured": 134410286727889058,
+            "ok": true,
+            "observed_qpc_ns": 34330123424200
+          },
+          "native_pid_mismatch": {
+            "expected": 14976,
+            "measured": 14976,
+            "ok": true,
+            "observed_qpc_ns": 34330123426600
+          },
+          "parent_mismatch": {
+            "expected": 7284,
+            "measured": 7284,
+            "ok": true,
+            "observed_qpc_ns": 34330123426900
+          },
+          "process_exited": {
+            "expected": true,
+            "measured": true,
+            "ok": true,
+            "observed_qpc_ns": 34330123428300
+          },
+          "image_mismatch": {
+            "expected": "python.exe",
+            "measured": "python.exe",
+            "ok": true,
+            "observed_qpc_ns": 34330123448000
+          },
+          "snapshot_mismatch": {
+            "expected": [
+              7284,
+              "python.exe"
+            ],
+            "measured": [
+              7284,
+              "python.exe"
+            ],
+            "ok": true,
+            "observed_qpc_ns": 34330127140600
+          },
+          "process_exited_on_recheck": {
+            "expected": true,
+            "measured": true,
+            "ok": true,
+            "observed_qpc_ns": 34330127141900
+          },
+          "recheck_pid_mismatch": {
+            "expected": 14976,
+            "measured": 14976,
+            "ok": true,
+            "observed_qpc_ns": 34330127144400
+          },
+          "creation_filetime_mismatch": {
+            "expected": 134410286727889058,
+            "measured": 134410286727889058,
+            "ok": true,
+            "observed_qpc_ns": 34330127144700
+          }
+        },
+        "reasons": [],
+        "creation_filetime": 134410286727889058,
+        "creation_minus_begin_100ns": {
+          "coarse": -1471344,
+          "precise": -1615740
+        },
+        "path": "C:\\Python314\\python.exe"
+      }
+    ],
+    "recheck_snapshot": [
+      [
+        7284,
+        4064,
+        "powershell.exe"
+      ],
+      [
+        10160,
+        14976,
+        "python.exe"
+      ],
+      [
+        14976,
+        7284,
+        "python.exe"
+      ]
+    ]
+  },
+  "fixture_exit": 0,
+  "fixture_wait_ns": 3013382700,
+  "fixture_original_exit": {
+    "identity": [
+      10160,
+      134410286729467317
+    ],
+    "alive": false,
+    "observed_qpc_ns": 34333140626400
+  },
+  "fixture_original_closed": true,
+  "post": {
+    "total": 170,
+    "recheck_total": 170,
+    "stable": true,
+    "clock_order_ok": true,
+    "gate_clock": "coarse",
+    "begin": {
+      "coarse": 134410286759652055,
+      "precise": 134410286759715097,
+      "precise_before": 134410286759715013,
+      "qpc_start_ns": 34333140837600,
+      "qpc_end_ns": 34333140853000
+    },
+    "snapshot_end": {
+      "coarse": 134410286759749018,
+      "precise": 134410286759763641,
+      "precise_before": 134410286759763617,
+      "qpc_start_ns": 34333145702900,
+      "qpc_end_ns": 34333145706600
+    },
+    "recheck_begin": {
+      "coarse": 134410286759749018,
+      "precise": 134410286759766188,
+      "precise_before": 134410286759766172,
+      "qpc_start_ns": 34333145958600,
+      "qpc_end_ns": 34333145961200
+    },
+    "recheck_end": {
+      "coarse": 134410286759789071,
+      "precise": 134410286759793869,
+      "precise_before": 134410286759793853,
+      "qpc_start_ns": 34333148726600,
+      "qpc_end_ns": 34333148729400
+    },
+    "scan_duration_ns": 7919000,
+    "rows": [
+      {
+        "pid": 7284,
+        "ppid": 4064,
+        "image": "powershell.exe",
+        "status": "preflight",
+        "checks": {
+          "pid_mismatch": {
+            "expected": 7284,
+            "measured": 7284,
+            "ok": true,
+            "observed_qpc_ns": 34333145738700
+          },
+          "invalid_creation_filetime": {
+            "expected": "positive FILETIME",
+            "measured": 134410286718281875,
+            "ok": true,
+            "observed_qpc_ns": 34333145740000
+          },
+          "creation_after_snapshot_begin": {
+            "expected": 134410286759652055,
+            "measured": 134410286718281875,
+            "ok": true,
+            "observed_qpc_ns": 34333145740700
+          },
+          "native_pid_mismatch": {
+            "expected": 7284,
+            "measured": 7284,
+            "ok": true,
+            "observed_qpc_ns": 34333145747700
+          },
+          "parent_mismatch": {
+            "expected": 4064,
+            "measured": 4064,
+            "ok": true,
+            "observed_qpc_ns": 34333145748000
+          },
+          "process_exited": {
+            "expected": true,
+            "measured": true,
+            "ok": true,
+            "observed_qpc_ns": 34333145749800
+          },
+          "image_mismatch": {
+            "expected": "powershell.exe",
+            "measured": "powershell.exe",
+            "ok": true,
+            "observed_qpc_ns": 34333145825100
+          },
+          "snapshot_mismatch": {
+            "expected": [
+              4064,
+              "powershell.exe"
+            ],
+            "measured": [
+              4064,
+              "powershell.exe"
+            ],
+            "ok": true,
+            "observed_qpc_ns": 34333148731200
+          },
+          "process_exited_on_recheck": {
+            "expected": true,
+            "measured": true,
+            "ok": true,
+            "observed_qpc_ns": 34333148732900
+          },
+          "recheck_pid_mismatch": {
+            "expected": 7284,
+            "measured": 7284,
+            "ok": true,
+            "observed_qpc_ns": 34333148738000
+          },
+          "creation_filetime_mismatch": {
+            "expected": 134410286718281875,
+            "measured": 134410286718281875,
+            "ok": true,
+            "observed_qpc_ns": 34333148738400
+          }
+        },
+        "reasons": [],
+        "creation_filetime": 134410286718281875,
+        "creation_minus_begin_100ns": {
+          "coarse": -41370180,
+          "precise": -41433222
+        },
+        "path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe"
+      },
+      {
+        "pid": 14976,
+        "ppid": 7284,
+        "image": "python.exe",
+        "status": "collector",
+        "checks": {
+          "pid_mismatch": {
+            "expected": 14976,
+            "measured": 14976,
+            "ok": true,
+            "observed_qpc_ns": 34333145912500
+          },
+          "invalid_creation_filetime": {
+            "expected": "positive FILETIME",
+            "measured": 134410286727889058,
+            "ok": true,
+            "observed_qpc_ns": 34333145912900
+          },
+          "creation_after_snapshot_begin": {
+            "expected": 134410286759652055,
+            "measured": 134410286727889058,
+            "ok": true,
+            "observed_qpc_ns": 34333145913300
+          },
+          "native_pid_mismatch": {
+            "expected": 14976,
+            "measured": 14976,
+            "ok": true,
+            "observed_qpc_ns": 34333145916100
+          },
+          "parent_mismatch": {
+            "expected": 7284,
+            "measured": 7284,
+            "ok": true,
+            "observed_qpc_ns": 34333145916300
+          },
+          "process_exited": {
+            "expected": true,
+            "measured": true,
+            "ok": true,
+            "observed_qpc_ns": 34333145917600
+          },
+          "image_mismatch": {
+            "expected": "python.exe",
+            "measured": "python.exe",
+            "ok": true,
+            "observed_qpc_ns": 34333145942400
+          },
+          "snapshot_mismatch": {
+            "expected": [
+              7284,
+              "python.exe"
+            ],
+            "measured": [
+              7284,
+              "python.exe"
+            ],
+            "ok": true,
+            "observed_qpc_ns": 34333148739300
+          },
+          "process_exited_on_recheck": {
+            "expected": true,
+            "measured": true,
+            "ok": true,
+            "observed_qpc_ns": 34333148740400
+          },
+          "recheck_pid_mismatch": {
+            "expected": 14976,
+            "measured": 14976,
+            "ok": true,
+            "observed_qpc_ns": 34333148743600
+          },
+          "creation_filetime_mismatch": {
+            "expected": 134410286727889058,
+            "measured": 134410286727889058,
+            "ok": true,
+            "observed_qpc_ns": 34333148743900
+          }
+        },
+        "reasons": [],
+        "creation_filetime": 134410286727889058,
+        "creation_minus_begin_100ns": {
+          "coarse": -31762997,
+          "precise": -31826039
+        },
+        "path": "C:\\Python314\\python.exe"
+      }
+    ],
+    "recheck_snapshot": [
+      [
+        7284,
+        4064,
+        "powershell.exe"
+      ],
+      [
+        14976,
+        7284,
+        "python.exe"
+      ]
+    ]
+  },
+  "fixture_absent_post": true,
+  "elapsed_ms": 3145
+}

@@ -1,0 +1,17 @@
+{
+  "channel": "Application",
+  "record_id": 47202,
+  "provider": "Windows Error Reporting",
+  "event_id": 1001,
+  "level": 4,
+  "time_utc": "2026-12-06T13:42:46.6469934Z",
+  "fault_type": "RADAR_PRE_LEAK_64",
+  "reported_image": "powershell.exe",
+  "reported_target_pid": null,
+  "report_id": "bacc7dbf-ba61-4761-92e8-e1bb862a9dcf",
+  "r8_build_overlap": true,
+  "existing_classification": "safety_hold",
+  "raw": "Recovery/event-raw.json",
+  "operator_disposition": "confirmed R8 history for R9 build",
+  "reviewed_application_through": 47208
+}

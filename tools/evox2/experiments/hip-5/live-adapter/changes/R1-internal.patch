@@ -1,0 +1,355 @@
+--- a/r1/run_pp.py
++++ b/r1/run_pp.py
+@@ -1,6 +1,7 @@
+ """Single-run launcher and read-only recovery. See SUPERVISOR-DESIGN.md for observer protocol."""
+ import argparse
+ import csv
++from collections import deque
+ import hashlib
+ import json
+ import os
+@@ -12,7 +13,7 @@
+ import threading
+ import time
+ 
+-from supervisor import Gate, Identity, EXIT_CONFIRM, GAPS, require
++from supervisor import Gate, Identity, EXIT_CONFIRM, GAPS, RECOVERY, require
+ 
+ sys.path.insert(0, str(Path(__file__).resolve().parent / "pp-a0"))
+ import pp_a0_io as pp
+@@ -22,6 +23,8 @@
+ MARKER = re.compile(r"PP-A0 start run_id=(\S+) process_index=(\d+) pid=(\d+) creation_filetime=(\d+) utc_ms=(\d+)")
+ PHASE = re.compile(r"PP-A0 phase=([a-z_]+) utc_ms=(\d+)")
+ MAX_FRAME = 2**20
++CONNECTION_LOCK = "pp-a0-connection.lock"
++RAM_FENCE_MS = 100
+ ENV_REQUIRED = {"GGML_CUDA_DISABLE_GRAPHS": "1"}
+ RUNTIME_ENV = ("PATH", "HIP_PATH", "ROCM_PATH", "HIP_DEVICE_LIB_PATH",
+                "ROCBLAS_TENSILE_LIBPATH", "HIPBLASLT_TENSILE_LIBPATH")
+@@ -109,16 +112,49 @@
+     return argv, work
+ 
+ 
+-def reserve(root, run_id):
++def check_connection(root, run_id, token):
++    path = root / CONNECTION_LOCK
++    if token is None:
++        require(not os.path.lexists(path), "connection lock already held")
++        return
++    owner = pp.read_json(path)
++    require(owner["run_id"] == run_id and owner["token"] == token and owner["pid"] == os.getppid(),
++            "connection lock has a different owner")
++
++
++def reserve(root, run_id, connection_token=None):
+     require(type(run_id) is str and RUN_ID.fullmatch(run_id), "invalid run ID")
++    check_connection(root, run_id, connection_token)
+     directory = root / run_id
+     directory.mkdir()
+     try:
+         exclusive_json(root / "pp-a0-admission.lock", {"run_id": run_id})
+-    except OSError:
++        check_connection(root, run_id, connection_token)
++    except (OSError, ValueError, KeyError, TypeError):
+         exclusive_json(directory / "outcome.json", {"state": "hold", "reason": "admission lock unavailable"})
+         raise
+     return directory
++
++
++def creation_filetime(handle):
++    import ctypes as ct
++    from ctypes import wintypes as w
++
++    kernel = ct.WinDLL("kernel32", use_last_error=True)
++    fn = kernel.GetProcessTimes
++    fn.argtypes = [w.HANDLE] + [ct.POINTER(w.FILETIME)] * 4
++    fn.restype = w.BOOL
++    stamp = [w.FILETIME() for _ in range(4)]
++    require(fn(handle, *(ct.byref(x) for x in stamp)), "GetProcessTimes failed")
++    return (stamp[0].dwHighDateTime << 32) | stamp[0].dwLowDateTime
++
++
++def current_process_birth():
++    if os.name == "nt":
++        # GetCurrentProcess is the pseudo-handle -1.
++        return {"creation_filetime": creation_filetime(-1)}
++    stat = Path("/proc/self/stat").read_text().rsplit(")", 1)[1].split()
++    return {"start_ticks": int(stat[19]), "boot_id": Path("/proc/sys/kernel/random/boot_id").read_text().strip()}
+ 
+ 
+ class OwnedProcess:
+@@ -139,19 +175,14 @@
+         class Basic(ct.Structure):
+             _fields_ = [("reserved1", ct.c_void_p), ("peb", ct.c_void_p), ("reserved2", ct.c_void_p * 2),
+                         ("pid", ct.c_size_t), ("ppid", ct.c_size_t)]
+-        kernel = ct.WinDLL("kernel32", use_last_error=True)
+-        fn = kernel.GetProcessTimes
+-        fn.argtypes = [w.HANDLE] + [ct.POINTER(w.FILETIME)] * 4
+-        fn.restype = w.BOOL
+-        stamp = [w.FILETIME() for _ in range(4)]
+-        require(fn(int(self.handle), *(ct.byref(x) for x in stamp)), "GetProcessTimes failed")
++        birth = creation_filetime(int(self.handle))
+         query = ct.WinDLL("ntdll").NtQueryInformationProcess
+         query.argtypes = [w.HANDLE, w.ULONG, ct.c_void_p, w.ULONG, ct.c_void_p]
+         query.restype = ct.c_long
+         basic = Basic()
+         require(query(int(self.handle), 0, ct.byref(basic), ct.sizeof(basic), None) == 0 and
+                 basic.pid == self.process.pid, "owned process parent query failed")
+-        return Identity(basic.pid, (stamp[0].dwHighDateTime << 32) | stamp[0].dwLowDateTime, basic.ppid)
++        return Identity(basic.pid, birth, basic.ppid)
+ 
+     def stop(self):
+         if self.process.poll() is None:
+@@ -160,6 +191,111 @@
+             self.process.terminate()
+ 
+ 
++class NativeRam:
++    """One producer. The same mutex covers API acquisition through publication and finish."""
++    def __init__(self, capacity=8):
++        self.lock = threading.Lock()
++        self.pending = deque()
++        self.capacity = capacity
++        self.published = self.applied = 0
++        self.closed = False
++        self.overflow = None
++        self.thread = None
++
++    def collect(self, read):
++        with self.lock:
++            if self.closed:
++                return False
++            try:
++                frame = read()
++            except Exception as error:
++                frame = {"kind": "monitor_stop", "source": "native_ram", "capture": tick(), "error": str(error)}
++            self.published += 1
++            frame["sequence"] = self.published
++            if len(self.pending) >= self.capacity:
++                # Preserve the last acquired frame even though publication could not continue.
++                self.overflow = frame
++                return False
++            self.pending.append(frame)
++            return frame["kind"] == "ram"
++
++    def take(self):
++        if not self.lock.acquire(blocking=False):
++            return None
++        try:
++            frames = tuple(self.pending)
++            self.pending.clear()
++            overflow, self.overflow = self.overflow, None
++            high_water = self.published
++            alive = self.thread is not None and self.thread.is_alive()
++        finally:
++            self.lock.release()
++        return frames, overflow, high_water, alive
++
++    def apply(self, gate, context, raw_log, frames, overflow, high_water):
++        if overflow is not None:
++            frames += (overflow,)
++        for frame in frames:
++            raw_log.write((json.dumps(frame) + "\n").encode("utf-8"))
++        for frame in frames:
++            require(type(frame["sequence"]) is int and frame["sequence"] == self.applied + 1,
++                    "native RAM sequence gap or duplicate")
++            self.applied += 1
++            if gate.state != "hold":
++                apply_frame(gate, frame, tick(), context)
++        require(self.applied == high_water, "native RAM sequence high-water mismatch")
++        require(overflow is None, "native RAM queue full")
++
++    def poll(self, gate, context, raw_log):
++        batch = self.take()
++        if batch is not None:
++            frames, overflow, high_water, alive = batch
++            self.apply(gate, context, raw_log, frames, overflow, high_water)
++            require(alive, "native RAM producer stopped")
++
++    def record_shutdown(self, raw_log):
++        batch = self.take()
++        if batch is not None:
++            frames, overflow, _, _ = batch
++            if overflow is not None:
++                frames += (overflow,)
++            for frame in frames:
++                raw_log.write((json.dumps({**frame, "after_stop": True}) + "\n").encode("utf-8"))
++
++    def check_alive(self):
++        require(self.thread is not None and self.thread.is_alive(), "native RAM producer stopped")
++
++    def finish(self, gate, context, raw_log):
++        require(gate.state == "post", "premature finish")
++        remaining = RECOVERY - (tick() - gate.release_tick)
++        gate.tick(tick())
++        if gate.state == "hold":
++            return
++        require(self.lock.acquire(timeout=max(0, min(RAM_FENCE_MS, remaining)) / 1000),
++                "native RAM finish synchronization timeout")
++        try:
++            # No acquisition can begin between this high-water and the closing decision.
++            frames = tuple(self.pending)
++            self.pending.clear()
++            self.apply(gate, context, raw_log, frames, self.overflow, self.published)
++            now = tick()
++            gate.tick(now)
++            if gate.state == "hold":
++                return
++            self.check_alive()
++            stamp = None if gate.presence is None else gate.presence["capture"]
++            if gate.recovered < 3 or stamp is None or stamp < max(gate.last.values()):
++                gate.emit("finish_deferred", tick=now, streak=gate.recovered, ram_capture=gate.last["ram"],
++                          ram_sequence=self.applied)
++                return
++            # Linearization point. From here onward the producer cannot start another acquisition.
++            self.closed = True
++        finally:
++            self.lock.release()
++        gate.emit("native_ram_closed", tick=now, sequence=self.applied, capture=gate.last["ram"])
++        gate.close_recovery(tick())
++
++
+ def ram_monitor(inbox, stop):
+     # Same GetPerformanceInfo page counters as Monitor-Evox2RamDetail.ps1.
+     import ctypes as ct
+@@ -170,25 +306,36 @@
+             (name, ct.c_size_t) for name in ("commit", "limit", "peak", "physical", "available",
+                                             "cache", "kernel", "paged", "nonpaged", "page")
+         ] + [(name, w.DWORD) for name in ("handles", "processes", "threads")]
++    call = None
++
++    def read():
++        nonlocal call
++        if call is None:
++            call = ct.WinDLL("psapi", use_last_error=True).GetPerformanceInfo
++            call.argtypes = [ct.POINTER(Performance), w.DWORD]
++            call.restype = w.BOOL
++        info = Performance()
++        info.cb = ct.sizeof(info)
++        require(call(ct.byref(info), info.cb) and info.page > 0, "GetPerformanceInfo failed")
++        return {"kind": "ram", "capture": tick(), "available": info.available * info.page,
++                "commit": info.commit * info.page, "limit": info.limit * info.page}
++
++    if isinstance(inbox, NativeRam):
++        while not stop.is_set() and inbox.collect(read):
++            stop.wait(0.25)
++        return
++
+     try:
+-        call = ct.WinDLL("psapi", use_last_error=True).GetPerformanceInfo
+-        call.argtypes = [ct.POINTER(Performance), w.DWORD]
+-        call.restype = w.BOOL
+         while not stop.is_set():
+-            info = Performance()
+-            info.cb = ct.sizeof(info)
+-            require(call(ct.byref(info), info.cb) and info.page > 0, "GetPerformanceInfo failed")
+-            capture = tick()
+-            frame = {"kind": "ram", "capture": capture, "available": info.available * info.page,
+-                     "commit": info.commit * info.page, "limit": info.limit * info.page}
+-            inbox.put((capture, frame), timeout=0.25)
++            frame = read()
++            inbox.put((frame["capture"], frame), timeout=0.25)
+             stop.wait(0.25)
+     except (OSError, ValueError, AttributeError, queue.Full) as error:
+         try:
+             inbox.put((tick(), {"kind": "monitor_stop", "source": "native_ram", "error": str(error)}),
+                       timeout=0.25)
+         except queue.Full:
+-            pass  # The next tick rejects the expired native RAM sample.
++            pass
+ 
+ 
+ def input_reader(inbox):
+@@ -270,7 +417,7 @@
+     return result["status"] == "PASS"
+ 
+ 
+-def live(capsule, root, *, qualification=False):
++def live(capsule, root, *, qualification=False, connection_token=None):
+     if qualification:
+         require(capsule["qualification"] == "harmless-cpu-v1" and capsule["process_index"] == 1,
+                 "invalid harmless qualification capsule")
+@@ -285,7 +432,7 @@
+     else:
+         require(os.name == "nt", "live PP-A0 requires Windows")
+         run_id = capsule["run_id"]
+-    directory = reserve(root, run_id)
++    directory = reserve(root, run_id, connection_token)
+     if not qualification:
+         try:
+             argv, work = approved(capsule, root)
+@@ -313,8 +460,11 @@
+         inbox = queue.Queue(maxsize=128)
+         ram_stop = threading.Event()
+         threading.Thread(target=input_reader, args=(inbox,), daemon=True).start()
+-        if os.name == "nt" and not qualification:
+-            threading.Thread(target=ram_monitor, args=(inbox, ram_stop), daemon=True).start()
++        native_ram = None
++        if not qualification:
++            native_ram = NativeRam()
++            native_ram.thread = threading.Thread(target=ram_monitor, args=(native_ram, ram_stop), daemon=True)
++            native_ram.thread.start()
+         read_stdout = (directory / "worker.stdout").open("rb")
+         position = 0
+         begun = tick()
+@@ -329,17 +479,21 @@
+                 try:
+                     if raw is None:
+                         connected = False
++                    if native_ram is not None and raw is not None:
++                        native_ram.poll(gate, context, raw_log)
++                    now = tick()
+                     gate.tick(now, connected=connected)
+-                    if isinstance(raw, dict):
+-                        raw_log.write((json.dumps(raw) + "\n").encode("utf-8"))
+-                        apply_frame(gate, raw, now, context)
+-                    elif raw:
++                    if raw:
+                         raw_log.write(raw)
+                         require(len(raw) <= MAX_FRAME and raw.endswith(b"\n") and now - receipt < GAPS["ram"],
+                                 "oversized, truncated or delayed observer frame")
+                         frame = pp.parse_json(raw.decode("utf-8"))
+                         require(qualification or frame["kind"] != "ram", "native RAM source cannot be substituted")
+-                        apply_frame(gate, frame, now, context)
++                        if frame["kind"] == "finish" and native_ram is not None:
++                            if gate.state != "hold":
++                                native_ram.finish(gate, context, raw_log)
++                        else:
++                            apply_frame(gate, frame, now, context)
+                     if gate.state == "pre" and now - begun >= 10000:
+                         gate.latch(now, "preflight timeout")
+                     if context.get("start") and not process and gate.stop_tick is None:
+@@ -410,6 +564,16 @@
+                         break
+         finally:
+             ram_stop.set()
++            if native_ram is not None:
++                native_ram.thread.join(timeout=RAM_FENCE_MS / 1000)
++                if native_ram.thread.is_alive():
++                    gate.latch(tick(), "native RAM producer release unconfirmed")
++                    gate.state = "hold"
++                elif not native_ram.closed:
++                    try:
++                        native_ram.record_shutdown(raw_log)
++                    except OSError as error:
++                        gate.latch(tick(), str(error))
+             read_stdout.close()
+             if owned and process.poll() is None and stop_attempt is None:
+                 try:
+@@ -431,6 +595,7 @@
+     parser.add_argument("root", type=Path)
+     parser.add_argument("target")
+     parser.add_argument("--approval-sha256")
++    parser.add_argument("--connection-token")
+     args = parser.parse_args()
+     try:
+         root = exact_path(args.root)
+@@ -449,7 +614,7 @@
+             approved(capsule, root)
+             print("Capsule and pins verified")
+             return 0
+-        result = live(capsule, root, qualification=args.command == "qualify")
++        result = live(capsule, root, qualification=args.command == "qualify", connection_token=args.connection_token)
+         print(json.dumps(result))
+         return 0 if result["state"] in ("pass", "perf_disturbance") else 1
+     except (OSError, ValueError, KeyError, TypeError) as error:
