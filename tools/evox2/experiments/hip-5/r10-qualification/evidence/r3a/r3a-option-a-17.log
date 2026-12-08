@@ -1,0 +1,23 @@
+test_diagnostic_and_connector_use_same_gpu_host_script (__main__.TestConnectorWiringAndShutdownAudit.test_diagnostic_and_connector_use_same_gpu_host_script) ... ok
+test_pmode_task_limit_bounds (__main__.TestConnectorWiringAndShutdownAudit.test_pmode_task_limit_bounds) ... ok
+test_shutdown_audit_pass_fail_and_forced_stop_in_run_connection (__main__.TestConnectorWiringAndShutdownAudit.test_shutdown_audit_pass_fail_and_forced_stop_in_run_connection) ... ok
+test_windows_sources_wiring_and_pin_enforcement (__main__.TestConnectorWiringAndShutdownAudit.test_windows_sources_wiring_and_pin_enforcement) ... ok
+test_offline_pmode_option_a_state_machine_fault_matrix (__main__.TestPowerShellStaticAndOfflineModel.test_offline_pmode_option_a_state_machine_fault_matrix)
+Mirror PModeTaskObservation.ps1 + Read-PpGpuHost.ps1 Option A rules across all Section 9 faults. ... ok
+test_ps1_bom_no_dollar_input_and_ps51_syntax_guards (__main__.TestPowerShellStaticAndOfflineModel.test_ps1_bom_no_dollar_input_and_ps51_syntax_guards) ... ok
+test_required_option_a_symbols_present_in_ps_sources (__main__.TestPowerShellStaticAndOfflineModel.test_required_option_a_symbols_present_in_ps_sources) ... ok
+test_cpu_gpu_memory_limit_cold_start_separation (__main__.TestSafetyInvariantsAndUnchangedContracts.test_cpu_gpu_memory_limit_cold_start_separation) ... ok
+test_safety_thresholds_preserved (__main__.TestSafetyInvariantsAndUnchangedContracts.test_safety_thresholds_preserved) ... ok
+test_supervisor_and_adapters_unchanged_from_r10b_r2 (__main__.TestSafetyInvariantsAndUnchangedContracts.test_supervisor_and_adapters_unchanged_from_r10b_r2) ... ok
+test_clock_regression_records_clock_regression (__main__.TestTransportQpcDiagnostics.test_clock_regression_records_clock_regression) ... ok
+test_diagnostic_ring_buffer_and_disk_output_are_bounded (__main__.TestTransportQpcDiagnostics.test_diagnostic_ring_buffer_and_disk_output_are_bounded) ... ok
+test_normal_response_records_qpc_diagnostics_and_jsonl (__main__.TestTransportQpcDiagnostics.test_normal_response_records_qpc_diagnostics_and_jsonl) ... ok
+test_response_timeout_boundary_exact (__main__.TestTransportQpcDiagnostics.test_response_timeout_boundary_exact) ... ok
+test_simultaneous_timeout_and_queue_delay_both_recorded (__main__.TestTransportQpcDiagnostics.test_simultaneous_timeout_and_queue_delay_both_recorded) ... ok
+test_unsolicited_response_records_issued_missing (__main__.TestTransportQpcDiagnostics.test_unsolicited_response_records_issued_missing) ... ok
+test_write_age_boundary_exact (__main__.TestTransportQpcDiagnostics.test_write_age_boundary_exact) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 23.856s
+
+OK
