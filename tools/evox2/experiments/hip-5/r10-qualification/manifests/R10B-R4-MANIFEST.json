@@ -1,0 +1,15 @@
+{
+  "task": "HIP-5B-3B-R10B-R4",
+  "verdict": "HOLD",
+  "phase": "pre-launch checkpoint",
+  "main": "36183c2d5f2a368735282699fd9947bc354f57f4",
+  "tree": "a578136729691cd46feee96705f27ceb93dd08f5",
+  "r3b_input": "1ba5615a2d3670e7889cb30f2c778960d29af692207ae5471f38f84ad301bf21",
+  "boot_record": 72414,
+  "boot_filetime": "134411983495000000",
+  "capsule_check_exit": 0,
+  "approved_for_compute": false,
+  "pp_a0_launches": 0,
+  "hip_probe_launches": 0,
+  "hip_5c_started": false
+}

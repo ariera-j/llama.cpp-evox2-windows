@@ -1,0 +1,9 @@
+{
+  "PATH": "C:\\llama-build\\automation\\d53r9c\\runtime;C:\\windows\\system32;C:\\windows",
+  "HIP_PATH": "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel",
+  "ROCM_PATH": "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel",
+  "HIP_DEVICE_LIB_PATH": "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel\\lib\\llvm\\amdgcn\\bitcode",
+  "ROCBLAS_TENSILE_LIBPATH": "C:\\llama-build\\automation\\d53r9c\\runtime\\rocblas\\library\\gfx1151",
+  "HIPBLASLT_TENSILE_LIBPATH": "C:\\llama-build\\automation\\d53r9c\\runtime\\hipblaslt\\library",
+  "GGML_CUDA_DISABLE_GRAPHS": "1"
+}

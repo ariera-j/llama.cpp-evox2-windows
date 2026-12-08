@@ -2,7 +2,7 @@
 param(
     [Parameter(Mandatory=$true)][string]$Standard,
     [Parameter(Mandatory=$true)][string]$PdhSource,
-    [Parameter(Mandatory=$true)][ValidateRange(1,64)][int]$PModeTaskLimit
+    [Parameter(Mandatory=$true)][ValidateRange(1,96)][int]$PModeTaskLimit
 )
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
@@ -22,17 +22,10 @@ function Read-BoundedRequest {
     }
     return $buffer.ToString()
 }
-function Get-BootIdentity {
-    $event = Get-WinEvent -FilterHashtable @{
-        LogName='System'; ProviderName='Microsoft-Windows-Kernel-General'; Id=12
-    } -MaxEvents 1
-    $xml = [xml]$event.ToXml()
-    $start = @($xml.Event.EventData.Data | Where-Object Name -eq 'StartTime')
-    if ($start.Count -ne 1 -or !$start[0].'#text') { throw 'Native boot identity unavailable' }
-    $stamp = [DateTimeOffset]::Parse($start[0].'#text', [Globalization.CultureInfo]::InvariantCulture)
-    @{ record=$event.RecordId; filetime=[string]$stamp.UtcDateTime.ToFileTimeUtc() }
-}
 $query = $null
+$startupAudit = $null
+$startupBoot = $null
+$shutdownAudited = $false
 try {
     Import-Module -Name (Join-Path $Standard 'Evox2.Common.psm1') -ErrorAction Stop
     . (Join-Path $PSScriptRoot 'PModeTaskObservation.ps1')
@@ -48,18 +41,31 @@ try {
         if ($request.id -ne ($lastRequest + 1)) { throw 'Unexpected request id' }
         $lastRequest = $request.id
         if ($request.op -eq 'ready' -and $lastRequest -eq 1) {
-            [Console]::WriteLine((ConvertTo-Json -Compress -InputObject @{id=$lastRequest;kind='ready';pdh_init=$init}))
+            $auditStart = Get-QpcMs
+            $startupAudit = Initialize-PModeHostAudit
+            $startupBoot = $startupAudit.boot
+            $startupAudit.audit_ms = (Get-QpcMs) - $auditStart
+            [Console]::WriteLine((ConvertTo-Json -Depth 6 -Compress -InputObject ([ordered]@{
+                id=$lastRequest; kind='ready'; pdh_init=$init; startup_audit=$startupAudit
+            })))
             continue
         }
         if ($request.op -eq 'shutdown') {
-            [Console]::WriteLine((ConvertTo-Json -Compress -InputObject @{id=$lastRequest;kind='closed'}))
+            if ($null -eq $startupAudit) { throw 'GPU host shutdown requested before ready audit' }
+            $shutdownStart = Get-QpcMs
+            $shutdownAudit = Assert-PModeShutdownAudit
+            $shutdownAudit.audit_ms = (Get-QpcMs) - $shutdownStart
+            $shutdownAudited = $true
+            [Console]::WriteLine((ConvertTo-Json -Depth 6 -Compress -InputObject ([ordered]@{
+                id=$lastRequest; kind='closed'; shutdown_audit=$shutdownAudit
+            })))
             exit 0
         }
         if ($request.op -ne 'sample') { throw 'Unexpected GPU host operation' }
-        $capture = Get-QpcMs
-        $boot = Get-BootIdentity
+        if ($null -eq $startupAudit -or $null -eq $startupBoot) { throw 'GPU host sample requested before ready audit' }
         if ($sampleCount -ge $PModeTaskLimit) { throw 'PModeProbe attempt limit reached' }
         ++$sampleCount
+        $capture = Get-QpcMs
         $taskObservation = Read-PModeTaskObservation
         if (!$taskObservation.ok) {
             [Console]::Error.WriteLine((ConvertTo-Json -Compress -Depth 7 -InputObject $taskObservation))
@@ -82,11 +88,15 @@ try {
             }
             @{ path=$_.path; status=$_.status; value=$_.value; utc=$sampleUtc.ToString('o'); counter_type=$_.counter_type }
         })
-        $bootEnd = Get-BootIdentity
         $frame = [ordered]@{ id=$lastRequest; kind='gpu_host'; capture=$capture; end=(Get-QpcMs);
-            boot=$boot.filetime; boot_end=$bootEnd.filetime; boot_record=$boot.record; boot_end_record=$bootEnd.record; segment='local'; pmode=$mode.Mode; counters=$counters;
-            pmode_observation=$taskObservation; pdh_capture=$pdhStart; pdh_end=$pdhEnd; utc_start=$utcStart.ToString('o'); utc_end=$utcEnd.ToString('o') }
-        [Console]::WriteLine((ConvertTo-Json -Depth 5 -Compress -InputObject $frame))
+            boot=$startupBoot.filetime; boot_end=$startupBoot.filetime; boot_record=$startupBoot.record; boot_end_record=$startupBoot.record;
+            segment='local'; pmode=$mode.Mode; counters=$counters;
+            pmode_observation=$taskObservation; pdh_capture=$pdhStart; pdh_end=$pdhEnd;
+            utc_start=$utcStart.ToString('o'); utc_end=$utcEnd.ToString('o') }
+        [Console]::WriteLine((ConvertTo-Json -Depth 6 -Compress -InputObject $frame))
+    }
+    if (!$shutdownAudited) {
+        throw 'GPU host closed on EOF without completed shutdown audit'
     }
 } catch {
     [Console]::Error.WriteLine($_.Exception.Message)

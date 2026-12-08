@@ -746,6 +746,8 @@ function Get-Evox2PModeMetadata {
     param(
         [switch]$DirectOnly,
 
+        [switch]$ScheduledTaskOnly,
+
         [switch]$Disabled,
 
         [string]$TaskName = 'PModeProbe',
@@ -757,6 +759,10 @@ function Get-Evox2PModeMetadata {
         [ValidateRange(500, 30000)]
         [int]$TaskTimeoutMs = 5000
     )
+
+    if ($DirectOnly -and $ScheduledTaskOnly) {
+        throw 'DirectOnly and ScheduledTaskOnly cannot both be specified.'
+    }
 
     if ($Disabled) {
         return [PSCustomObject]@{
@@ -777,11 +783,21 @@ function Get-Evox2PModeMetadata {
         }
     }
 
-    $direct = Get-Evox2PModeDirectMetadata
-    $global:R10BR2Trace.direct_done = [Diagnostics.Stopwatch]::GetTimestamp()
-    $global:R10BR2Trace.direct_open_result = $direct.OpenResult
-    if ($direct.ProbeSucceeded -or $DirectOnly) {
-        return $direct
+    $direct = $null
+    if ($ScheduledTaskOnly) {
+        if ($null -ne $global:R10BR2Trace) {
+            $global:R10BR2Trace.direct_skipped = $true
+        }
+    } else {
+        $direct = Get-Evox2PModeDirectMetadata
+        if ($null -ne $global:R10BR2Trace) {
+            $global:R10BR2Trace.direct_skipped = $false
+            $global:R10BR2Trace.direct_done = [Diagnostics.Stopwatch]::GetTimestamp()
+            $global:R10BR2Trace.direct_open_result = $direct.OpenResult
+        }
+        if ($direct.ProbeSucceeded -or $DirectOnly) {
+            return $direct
+        }
     }
 
     if ([string]::IsNullOrWhiteSpace($StatePath)) {
@@ -873,20 +889,21 @@ function Get-Evox2PModeMetadata {
         if ($stateError) { $message += ". Last state error: $stateError" }
         throw $message
     } catch {
+        $directErrorPrefix = if ($null -ne $direct) { "Direct probe failed: $($direct.Error) " } else { '' }
         return [PSCustomObject]@{
             ProbeSucceeded = $false
             Mode           = 'Unknown'
             RawValue       = $null
             Source         = 'IP3-WMI-method2'
-            Transport      = 'ScheduledTaskFallbackFailed'
+            Transport      = if ($ScheduledTaskOnly) { 'ScheduledTaskFailed' } else { 'ScheduledTaskFallbackFailed' }
             InstanceName   = 'ACPI\PNP0C14\IP3POWERSWITCH_0'
             MethodId       = 2
-            OpenResult     = $direct.OpenResult
-            ExecuteResult  = $direct.ExecuteResult
-            CloseResult    = $direct.CloseResult
-            OutputSize     = $direct.OutputSize
-            Elevated       = $direct.Elevated
-            Error          = "Direct probe failed: $($direct.Error) Scheduled-task fallback failed: $($_.Exception.Message)"
+            OpenResult     = if ($null -ne $direct) { $direct.OpenResult } else { $null }
+            ExecuteResult  = if ($null -ne $direct) { $direct.ExecuteResult } else { $null }
+            CloseResult    = if ($null -ne $direct) { $direct.CloseResult } else { $null }
+            OutputSize     = if ($null -ne $direct) { $direct.OutputSize } else { $null }
+            Elevated       = if ($null -ne $direct) { $direct.Elevated } else { Test-Evox2IsAdministrator }
+            Error          = "${directErrorPrefix}Scheduled-task probe failed: $($_.Exception.Message)"
             CapturedAt     = (Get-Date).ToString('o')
         }
     }

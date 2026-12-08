@@ -1,0 +1,10 @@
+--- a/candidate-source/live/PModeTaskObservation.ps1
++++ b/candidate-source/live/PModeTaskObservation.ps1
+@@ -101,6 +101,7 @@
+ }
+ 
+ function Invoke-PModeDirectInitialCheck {
++    $global:R10BR2Trace = [ordered]@{}
+     $qpcStart = [Diagnostics.Stopwatch]::GetTimestamp()
+     $direct = Get-Evox2PModeMetadata -DirectOnly
+     $qpcEnd = [Diagnostics.Stopwatch]::GetTimestamp()

@@ -1,0 +1,66 @@
+diff -ruN a/candidate-source/diagnostic/host-task.py b/candidate-source/diagnostic/host-task.py
+--- a/candidate-source/diagnostic/host-task.py	2026-12-08 23:18:56.721595653 +0900
++++ b/candidate-source/diagnostic/host-task.py	2026-12-08 23:18:56.891544470 +0900
+@@ -70,8 +70,8 @@
+         record = {"issued": issued, "received": received, "host_ms": end - begin,
+                   "total_age_ms": received - min(issued, begin), "frame": row}
+         records.append(record)
+-        require(row["kind"] == "gpu_host" and row["boot"] == row["boot_end"] and
+-                row["boot_record"] == row["boot_end_record"] == 72183 and
++        require(row["kind"] == "gpu_host" and row["boot"] == row["boot_end"] == "134411983495000000" and
++                row["boot_record"] == row["boot_end_record"] == 72414 and
+                 row["pmode"] == "Performance" and fresh(received, begin, GAPS["gpu"]),
+                 "inconsistent or stale GPU host frame")
+         luid = sys.argv[1]
+diff -ruN a/candidate-source/diagnostic/single-probe.py b/candidate-source/diagnostic/single-probe.py
+--- a/candidate-source/diagnostic/single-probe.py	2026-12-08 23:18:56.722187646 +0900
++++ b/candidate-source/diagnostic/single-probe.py	2026-12-08 23:18:56.889567355 +0900
+@@ -16,8 +16,8 @@
+ from supervisor import GAPS, GIB, fresh
+ from transport import Child, close_owned, require, tick
+ 
+-luid = "luid_0x00000000_0x0000d853"
+-boot = "134411167505000000"
++luid = "luid_0x00000000_0x0000d836"
++boot = "134411983495000000"
+ bdf = "0000:c5:00.0"
+ binding = {"adapter": luid, "boot": boot, "pmode": "Performance", "segment": "local"}
+ source = json.loads(Path(__file__).with_name("b3-pins.json").read_text(encoding="utf-8"))
+@@ -25,7 +25,7 @@
+ for pin in probe_pins + source["wddm"]:
+     pin_check(Path(pin["path"]), pin["size"], pin["sha256"])
+ exe, hip = [r["path"] for r in probe_pins[:2]]
+-hardware = {"luid": [0, 0xd853], "bdf": bdf, "probe_hip_path": hip}
++hardware = {"luid": [0, 0xd836], "bdf": bdf, "probe_hip_path": hip}
+ mode = sys.argv[1:]
+ require(mode in (["--binding-only"], ["--launch"], ["--repeat"]), "unsupported diagnostic mode")
+ repeat = mode == ["--repeat"]
+@@ -99,7 +99,7 @@
+ def validate_host(frame, received):
+     a, b = adapters.bracket(frame, received, 1000)
+     require(frame["kind"] == "gpu_host" and frame["boot"] == frame["boot_end"] == boot and
+-            frame["boot_record"] == frame["boot_end_record"] == 72183 and
++            frame["boot_record"] == frame["boot_end_record"] == 72414 and
+             frame["pmode"] == "Performance", "fresh host boot or P-MODE mismatch")
+     counters = {}
+     for row in frame["counters"]:
+@@ -176,7 +176,7 @@
+             require(tick() - first_start < 10000 and (not repeat or presence_last is not None),
+                     "repetition deadline or presence not ready")
+             start = tick()
+-            probe = Child([exe, "0", str(0xd853), bdf], log, f"probe-{index+1}", oneshot=True, owned=True)
++            probe = Child([exe, "0", str(0xd836), bdf], log, f"probe-{index+1}", oneshot=True, owned=True)
+             state["gpu_launches"] += 1
+             host.request("sample")
+             raw, probe_receive = wait_for(probe, 3000, other=host)
+diff -ruN a/candidate-source/live/PModeTaskObservation.ps1 b/candidate-source/live/PModeTaskObservation.ps1
+--- a/candidate-source/live/PModeTaskObservation.ps1	2026-12-08 23:18:56.723178613 +0900
++++ b/candidate-source/live/PModeTaskObservation.ps1	2026-12-08 23:18:56.897112971 +0900
+@@ -101,6 +101,7 @@
+ }
+ 
+ function Invoke-PModeDirectInitialCheck {
++    $global:R10BR2Trace = [ordered]@{}
+     $qpcStart = [Diagnostics.Stopwatch]::GetTimestamp()
+     $direct = Get-Evox2PModeMetadata -DirectOnly
+     $qpcEnd = [Diagnostics.Stopwatch]::GetTimestamp()

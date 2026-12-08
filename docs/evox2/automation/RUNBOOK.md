@@ -154,3 +154,7 @@ GPU メモリ値は CLI 終了時の内訳で、ピーク値は未計測。ADLX 
 - エンコードが不可避の場合は、エンコード前の全文・目的・対象・実行範囲を事前に提示し、実際のエンコード済みバイト列との一致を確認する（独立レビュー・ハッシュ固定済みの監督ツール内部処理を除く）。
 - 承認回数削減のために認証・ACL・sandbox・恒久許可リストを変更せず、操作集約時も個別コマンドの終了コード、停止条件、ログ回収を省略しない。
 - **PowerShell 5.1 実装上の注意（BACKLOG `LOCAL_FIX_ONLY`）**: 日本語イベント等を含む標準出力の `cp932`/UTF-8 文字化けを防ぐため `[Console]::OutputEncoding = [System.Text.Encoding]::UTF8` を明示する（`BL-PSB-04`）。`Start-Process -PassThru` では短時間終了プロセスの `ExitCode` 欠測を防ぐため `$null = $p.Handle` を取得する（`BL-PSB-02`）。巨大オブジェクトへの `ConvertTo-Json` によるハングを避ける（`BL-PSB-01`）。詳細は [BACKLOG](../BENCHMARK-AND-MONITORING-BACKLOG-20261206.md) を参照。
+
+## 共有 handover 配置時の確認手順（2026-12-08 追記）
+
+`/srv/evox2-handover/` へレビュー ZIP 等を配置する際は、ファイルモード `0640` だけでなく所有グループが `evox2-handover` になっていることも配置後に `stat -c '%a %U %G %s %n'` 等で確認する（`R3A` 配置時にモード `0640` かつ所有グループ `antigravity` となり他エージェントから読取り不能となった事象の再発防止）。権限不足で期待所有グループにできない場合は、独断で `0644` 変更や `sudo`・ACL 変更を行わず、事実を報告する。過去の共有ファイルのモード・グループ・ACL も独断で変更しない。

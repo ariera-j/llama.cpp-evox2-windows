@@ -1,0 +1,50 @@
+{
+  "task": "HIP-5B-3B-R10B-R3B",
+  "verdict": "PASS",
+  "date": "2026-12-08",
+  "main": "36183c2d5f2a368735282699fd9947bc354f57f4",
+  "tree": "a578136729691cd46feee96705f27ceb93dd08f5",
+  "r3a_zip": {
+    "bytes": 135848,
+    "mode_observed": "0644",
+    "sha256": "dc54fe0cfd1ab614367dd77af20913761bd11249476f28fb3ad2ea1bf95d96cb",
+    "internal_checks": 37
+  },
+  "r9_exe": {
+    "bytes": 147456,
+    "sha256": "7e8c7edd01d5311a84f617703a23bd56dcd2d6ef0a734baab6e897d25fc86758"
+  },
+  "windows_run_root": "C:\\llama-build\\automation\\d53r10br3b-c01\\retry-ready",
+  "boot": {
+    "record": 72414,
+    "filetime": "134411983495000000",
+    "luid": "luid_0x00000000_0x0000d836",
+    "pci_bdf": "0000:c5:00.0",
+    "gfx": "gfx1151"
+  },
+  "evidence": {
+    "gpu_launches": 3,
+    "b3_runs": 1,
+    "observation_width_ms": [
+      590,
+      516,
+      459
+    ],
+    "recovery_ms": [
+      2968,
+      5943,
+      8983
+    ],
+    "final_cursors": {
+      "System": 72605,
+      "Application": 47628
+    }
+  },
+  "r4_started": false,
+  "pp_a0_launches": 0,
+  "changed_from_r3a": {
+    "candidate-source/diagnostic/host-task.py": "ea76e0e5c725026fb6c571224ca60ee932ebf6a3fb6a96d70ef704676264c234",
+    "candidate-source/diagnostic/single-probe.py": "ae4fd6511ef6a49c7148fe3c2c46a9639c75a94924d6e332ec769b46a30c50aa",
+    "candidate-source/live/PModeTaskObservation.ps1": "80e31155b2ae8e510f19795a7281d4fd5ff5927be7532d12e70567f2e554f678"
+  }
+}

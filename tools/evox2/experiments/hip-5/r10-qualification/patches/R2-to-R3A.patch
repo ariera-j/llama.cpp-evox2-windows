@@ -1,0 +1,948 @@
+diff -ruN rules-main/tools/evox2/experiments/hip-5/r10-qualification/candidate-source/diagnostic/host-ready.py work/hip-5b-3b-r10b-r3a-20261208/candidate-source/diagnostic/host-ready.py
+--- rules-main/tools/evox2/experiments/hip-5/r10-qualification/candidate-source/diagnostic/host-ready.py	2026-12-08 19:29:45.225663471 +0900
++++ work/hip-5b-3b-r10b-r3a-20261208/candidate-source/diagnostic/host-ready.py	2026-12-08 20:23:27.683503218 +0900
+@@ -1,4 +1,4 @@
+-"""Exercise the GPU host's ready/EOF path with no sample or Method 2 request."""
++"""Exercise the GPU host's ready/shutdown audit path with no sample request."""
+ import json
+ from pathlib import Path
+ import sys
+@@ -15,22 +15,37 @@
+ power = r"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe"
+ args = [power, "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "RemoteSigned",
+         "-File", str(stage / "live" / "Read-PpGpuHost.ps1"), "-Standard", str(stage / "standard"),
+-        "-PdhSource", str(stage / "live" / "PpGpuPdh.cs")]
++        "-PdhSource", str(stage / "live" / "PpGpuPdh.cs"), "-PModeTaskLimit", "1"]
+ guard = MemoryLimit(windows_process_metrics(-1), "ready-test supervisor")
+ child = Child(args, log, "gpu-host", owned=True)
++record = None
++closed = None
+ try:
+     child.request("ready")
+     while True:
+         now = tick()
+         guard.sample(tick)
+-        result = child.response(now, 2000)
++        result = child.response(now, 5000)
+         if result:
+             record, _ = result
+-            require(record["kind"] == "ready", "wrong initialization response")
++            require(record["kind"] == "ready" and (record.get("startup_audit") or {}).get("ok") is True,
++                    "wrong initialization response")
++            break
++        time.sleep(0.01)
++    child.request("shutdown")
++    while True:
++        now = tick()
++        guard.sample(tick)
++        result = child.response(now, 2000, allow_exit=True)
++        if result:
++            closed, _ = result
++            require(closed["kind"] == "closed" and (closed.get("shutdown_audit") or {}).get("ok") is True,
++                    "wrong shutdown audit response")
+             break
+         time.sleep(0.01)
+ finally:
+     release = close_owned(child, 1)
+-print(json.dumps({"ready": record, "end": release}))
++    release["qpc_diagnostics"] = child.diagnostic_summary()
++print(json.dumps({"ready": record, "closed": closed, "end": release}))
+ require(release["released"] and not release["forced"] and release["exit"] == 0 and
+-        not release["output_error"], "GPU host EOF release unconfirmed")
++        not release["output_error"], "GPU host shutdown release unconfirmed")
+diff -ruN rules-main/tools/evox2/experiments/hip-5/r10-qualification/candidate-source/diagnostic/host-task.py work/hip-5b-3b-r10b-r3a-20261208/candidate-source/diagnostic/host-task.py
+--- rules-main/tools/evox2/experiments/hip-5/r10-qualification/candidate-source/diagnostic/host-task.py	2026-12-08 19:29:45.225663471 +0900
++++ work/hip-5b-3b-r10b-r3a-20261208/candidate-source/diagnostic/host-task.py	2026-12-08 20:23:27.659502975 +0900
+@@ -26,14 +26,20 @@
+     guard.sample(tick, emit=lambda *row: memory.append(row))
+     child.healthy()
+ 
+-def request(op, deadline):
+-    checkpoint()
++def request(op, deadline, *, allow_exit=False):
++    if not allow_exit:
++        checkpoint()
++    else:
++        guard.sample(tick, emit=lambda *row: memory.append(row))
+     issued = tick()
+     child.request(op)
+     while True:
+         now = tick()
+-        checkpoint()
+-        result = child.response(now, deadline)
++        if not allow_exit:
++            checkpoint()
++        else:
++            guard.sample(tick, emit=lambda *row: memory.append(row))
++        result = child.response(now, deadline, allow_exit=allow_exit)
+         if result:
+             record, received = result
+             return record, issued, received
+@@ -41,9 +47,17 @@
+ 
+ records = []
+ error = None
++shutdown_audit = None
++shutdown_audit_ok = False
+ try:
+-    ready, _, _ = request("ready", 2000)
++    ready, _, _ = request("ready", 5000)
+     require(ready["kind"] == "ready", "wrong GPU host initialization response")
++    startup_audit = ready.get("startup_audit")
++    require(type(startup_audit) is dict and startup_audit.get("ok") is True and
++            (startup_audit.get("direct_probe_check") or {}).get("checked") is True and
++            (startup_audit.get("direct_probe_check") or {}).get("probe_succeeded") is False and
++            (startup_audit.get("direct_probe_check") or {}).get("open_result") == 5,
++            "GPU host startup audit failed")
+     for index in range(3):
+         if index:
+             until = issued + 1400
+@@ -68,11 +82,19 @@
+                 all(c["status"] == 0 and type(c["value"]) is int and c["value"] >= 0 for c in matches),
+                 "missing or ambiguous bound PDH usage")
+         require(record["total_age_ms"] <= 1000, "host-only bracket already exceeds 1000 ms")
++    closed, _, _ = request("shutdown", 2000, allow_exit=True)
++    shutdown_audit = closed.get("shutdown_audit")
++    require(closed.get("kind") == "closed" and type(shutdown_audit) is dict and
++            shutdown_audit.get("ok") is True and shutdown_audit.get("matched_startup") is True,
++            "GPU host shutdown audit failed")
++    shutdown_audit_ok = True
+ except (OSError, ValueError) as exc:
+     error = str(exc)
+ finally:
+-    release = close_owned(child, 0 if error and "timeout" in error else 0.1)
++    release = close_owned(child, 0 if error and "timeout" in error else 1)
++    release["qpc_diagnostics"] = child.diagnostic_summary()
+ print(json.dumps({"ready": locals().get("ready"), "records": records,
++                  "shutdown_audit": shutdown_audit, "shutdown_audit_ok": shutdown_audit_ok,
+                   "error": error, "release": release, "supervisor_memory": memory}))
+-raise SystemExit(0 if not error and len(records) == 3 and release["released"] and
++raise SystemExit(0 if not error and len(records) == 3 and shutdown_audit_ok and release["released"] and
+                  not release["forced"] and release["exit"] == 0 else 23)
+diff -ruN rules-main/tools/evox2/experiments/hip-5/r10-qualification/candidate-source/diagnostic/single-probe.py work/hip-5b-3b-r10b-r3a-20261208/candidate-source/diagnostic/single-probe.py
+--- rules-main/tools/evox2/experiments/hip-5/r10-qualification/candidate-source/diagnostic/single-probe.py	2026-12-08 19:29:45.225663471 +0900
++++ work/hip-5b-3b-r10b-r3a-20261208/candidate-source/diagnostic/single-probe.py	2026-12-08 20:23:27.581502186 +0900
+@@ -74,13 +74,13 @@
+             presence.request("sample")
+             presence_due = now + 250
+ 
+-def wait_for(child, deadline, *, other=None, floor=4 * GIB):
++def wait_for(child, deadline, *, other=None, floor=4 * GIB, allow_exit=False):
+     while True:
+         now = tick()
+         check(floor)
+         if other:
+             other.healthy()
+-        response = child.response(now, deadline)
++        response = child.response(now, deadline, allow_exit=allow_exit)
+         if response:
+             return response
+         time.sleep(0.01)
+@@ -143,8 +143,16 @@
+     if mode != ["--binding-only"]:
+         host = Child(args, log, "gpu-host", owned=True)
+         host.request("ready")
+-        ready, _ = wait_for(host, 2000, floor=16 * GIB)
++        ready, _ = wait_for(host, 5000, floor=16 * GIB)
+         require(ready["kind"] == "ready", "wrong GPU host response")
++        startup_audit = ready.get("startup_audit")
++        require(type(startup_audit) is dict and startup_audit.get("ok") is True and
++                (startup_audit.get("boot") or {}).get("filetime") == boot and
++                (startup_audit.get("direct_probe_check") or {}).get("checked") is True and
++                (startup_audit.get("direct_probe_check") or {}).get("probe_succeeded") is False and
++                (startup_audit.get("direct_probe_check") or {}).get("open_result") == 5,
++                "GPU host startup audit failed or mismatched")
++        state["host_startup_audit"] = startup_audit
+         host.request("sample")
+         baseline, received = wait_for(host, 1000, floor=16 * GIB)
+         base = validate_host(baseline, received)
+@@ -239,7 +247,29 @@
+     for name, child in (("probe", probe), ("host", host), ("presence", presence)):
+         if child:
+             try:
++                if name == "host":
++                    shutdown_ok = False
++                    if (child.process.poll() is None and not child.failed.is_set() and
++                            child.pending is None and child.received.empty()):
++                        try:
++                            child.request("shutdown")
++                            closed, _ = wait_for(child, 2000, floor=4 * GIB, allow_exit=True)
++                            audit = closed.get("shutdown_audit")
++                            require(closed.get("kind") == "closed" and type(audit) is dict and
++                                    audit.get("ok") is True and audit.get("matched_startup") is True and
++                                    (audit.get("boot") or {}).get("filetime") == boot,
++                                    "GPU host shutdown audit failed or mismatched")
++                            state["host_shutdown_audit"] = audit
++                            shutdown_ok = True
++                        except (OSError, KeyError, ValueError, RuntimeError) as exc:
++                            state["host_shutdown_audit_error"] = str(exc)
++                    else:
++                        state["host_shutdown_audit_error"] = "gpu-host unavailable for shutdown audit"
++                    state["host_shutdown_audit_ok"] = shutdown_ok
++                    if not shutdown_ok:
++                        state.update(state="hold")
+                 release = close_owned(child, 0 if name == "probe" else 1)
++                release["qpc_diagnostics"] = child.diagnostic_summary()
+                 state[name + "_cleanup"] = release
+                 if (not release["released"] or release["forced"] or release["exit"] != 0 or
+                         release["output_error"]):
+diff -ruN rules-main/tools/evox2/experiments/hip-5/r10-qualification/candidate-source/live/PModeTaskObservation.ps1 work/hip-5b-3b-r10b-r3a-20261208/candidate-source/live/PModeTaskObservation.ps1
+--- rules-main/tools/evox2/experiments/hip-5/r10-qualification/candidate-source/live/PModeTaskObservation.ps1	2026-12-08 19:29:45.227143989 +0900
++++ work/hip-5b-3b-r10b-r3a-20261208/candidate-source/live/PModeTaskObservation.ps1	2026-12-08 20:18:55.727753301 +0900
+@@ -1,31 +1,52 @@
+ ﻿$scheduler = New-Object -ComObject Schedule.Service
+ $scheduler.Connect()
+ $task = $scheduler.GetFolder('\Evox2').GetTask('PModeProbe')
+-$identity = [Security.Principal.WindowsIdentity]::GetCurrent()
+ $statePath = 'C:\ProgramData\Evox2\PMode\state.json'
+ $reader = 'C:\Program Files\Evox2\PModeProbe\pmode\Read-Evox2PMode.ps1'
+ $library = 'C:\Program Files\Evox2\PModeProbe\lib\Evox2.Common.psm1'
++$script:PModeFixedAudit = $null
++$script:PModeDirectChecked = $false
++
++function Get-BootIdentity {
++    $event = Get-WinEvent -FilterHashtable @{
++        LogName='System'; ProviderName='Microsoft-Windows-Kernel-General'; Id=12
++    } -MaxEvents 1
++    $xml = [xml]$event.ToXml()
++    $start = @($xml.Event.EventData.Data | Where-Object Name -eq 'StartTime')
++    if ($start.Count -ne 1 -or !$start[0].'#text') { throw 'Native boot identity unavailable' }
++    $stamp = [DateTimeOffset]::Parse($start[0].'#text', [Globalization.CultureInfo]::InvariantCulture)
++    [ordered]@{ record=$event.RecordId; filetime=[string]$stamp.UtcDateTime.ToFileTimeUtc() }
++}
++
+ function Get-TaskState {
+-    @{
++    [ordered]@{
+         state = $task.State
+         instances = $task.GetInstances(0).Count
+         last_run = $task.LastRunTime.ToString('o')
+         last_result = $task.LastTaskResult
+     }
+ }
++
+ function Get-CheckedFile([string]$Path, [long]$Maximum) {
+     $item = Get-Item -LiteralPath $Path
+-    if ($item.PSIsContainer -or $item.Length -gt $Maximum -or $item.Attributes -band [IO.FileAttributes]::ReparsePoint) {
++    if ($item.PSIsContainer -or $item.Length -gt $Maximum -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+         throw "Unexpected file size or attributes: $Path"
+     }
+     $item
+ }
+-function Get-PModeAdmission {
+-    $definition = $task.Definition
++
++function Get-PModeFixedAudit {
++    $freshTask = $scheduler.GetFolder('\Evox2').GetTask('PModeProbe')
++    $definition = $freshTask.Definition
+     $action = $definition.Actions.Item(1)
+     $expect = '-NoProfile -NonInteractive -ExecutionPolicy Bypass -File "' + $reader + '" -OutputPath "' + $statePath + '"'
+-    $before = Get-TaskState
+-    if ($task.Path -ine '\Evox2\PModeProbe' -or !$task.Enabled -or $before.state -ne 3 -or
++    $before = [ordered]@{
++        state = $freshTask.State
++        instances = $freshTask.GetInstances(0).Count
++        last_run = $freshTask.LastRunTime.ToString('o')
++        last_result = $freshTask.LastTaskResult
++    }
++    if ($freshTask.Path -ine '\Evox2\PModeProbe' -or !$freshTask.Enabled -or $before.state -ne 3 -or
+         $before.instances -ne 0 -or $definition.Settings.MultipleInstances -ne 2 -or
+         $definition.Triggers.Count -ne 0 -or $definition.Actions.Count -ne 1 -or
+         $action.Type -ne 0 -or $action.Path -ine 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe' -or
+@@ -34,44 +55,152 @@
+         $definition.Principal.RunLevel -ne 1) {
+         throw 'PModeProbe task configuration or idle state differs from expected'
+     }
+-    $admin = [Security.Principal.WindowsPrincipal]::new($identity)
++    $currentIdentity = [Security.Principal.WindowsIdentity]::GetCurrent()
++    $admin = [Security.Principal.WindowsPrincipal]::new($currentIdentity)
+     if ($admin.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+         throw 'PModeProbe caller unexpectedly elevated'
+     }
+-    $pins = @{}
+-    foreach ($file in @{ $reader='b1084489b21c1925febd459e0dff2a2fee622182c7af699727f098d85db2d031'; $library='7c960bebff3607b065c0ff08d4f0f0dbd801ac3b453089c76e7c619e257593b9' }.GetEnumerator()) {
++    $pins = [ordered]@{}
++    $expectedPins = [ordered]@{
++        $reader  = 'b1084489b21c1925febd459e0dff2a2fee622182c7af699727f098d85db2d031'
++        $library = '7c960bebff3607b065c0ff08d4f0f0dbd801ac3b453089c76e7c619e257593b9'
++    }
++    foreach ($file in $expectedPins.GetEnumerator()) {
+         $null = Get-CheckedFile $file.Key 65536
+         $digest = (Get-FileHash -LiteralPath $file.Key -Algorithm SHA256).Hash.ToLowerInvariant()
+         if ($digest -cne $file.Value) { throw "Protected reader pin differs: $($file.Key)" }
+         $pins[$file.Key] = $digest
+     }
+-    $dacl = [Security.AccessControl.RawSecurityDescriptor]::new($task.GetSecurityDescriptor(4))
++    $dacl = [Security.AccessControl.RawSecurityDescriptor]::new($freshTask.GetSecurityDescriptor(4))
+     $runner = @($dacl.DiscretionaryAcl | Where-Object {
+-        $_.SecurityIdentifier -eq $identity.User -and $_.AceQualifier -eq 'AccessAllowed'
++        $_.SecurityIdentifier -eq $currentIdentity.User -and $_.AceQualifier -eq 'AccessAllowed'
+     })
+-    if ($runner.Count -ne 1 -or $runner[0].AccessMask -ne 0x1200a9) { throw 'PModeProbe runner ACE differs from reviewed mask' }
++    if ($runner.Count -ne 1 -or $runner[0].AccessMask -ne 0x1200a9) {
++        throw 'PModeProbe runner ACE differs from reviewed mask'
++    }
+     $oldFile = Get-CheckedFile $statePath 8192
+-    @{
++    $boot = Get-BootIdentity
++    [ordered]@{
++        ok = $true
++        audited_utc = [DateTimeOffset]::UtcNow.ToString('o')
+         task = $before
+-        task_path = $task.Path
+-        caller = $identity.Name
++        task_path = $freshTask.Path
++        caller = $currentIdentity.Name
++        caller_sid = $currentIdentity.User.Value
+         runner_ace = ('0x{0:x}' -f $runner[0].AccessMask)
+         task_user = $definition.Principal.UserId
+         logon_type = $definition.Principal.LogonType
+         run_level = $definition.Principal.RunLevel
+         multiple_instances = $definition.Settings.MultipleInstances
+-        task_action = @{path=$action.Path; arguments=$action.Arguments}
++        triggers_count = $definition.Triggers.Count
++        task_action = [ordered]@{ path=$action.Path; arguments=$action.Arguments }
+         protected_pins = $pins
++        state_checked = $oldFile.LastWriteTimeUtc.ToString('o')
++        boot = $boot
++    }
++}
++
++function Invoke-PModeDirectInitialCheck {
++    $qpcStart = [Diagnostics.Stopwatch]::GetTimestamp()
++    $direct = Get-Evox2PModeMetadata -DirectOnly
++    $qpcEnd = [Diagnostics.Stopwatch]::GetTimestamp()
++    $elapsed = ($qpcEnd - $qpcStart) * 1000.0 / [Diagnostics.Stopwatch]::Frequency
++    $expectedFailure = ($direct.ProbeSucceeded -is [bool] -and !$direct.ProbeSucceeded) -and
++                       ($direct.Transport -ceq 'Direct') -and
++                       ($direct.MethodId -eq 2) -and
++                       ($direct.Elevated -is [bool] -and !$direct.Elevated) -and
++                       ($direct.OpenResult -eq 5)
++    if (!$expectedFailure) {
++        $detail = ConvertTo-Json -Compress -Depth 4 -InputObject $direct
++        throw "Unexpected initial direct ACPI-WMI result (expected non-elevated WmiOpenBlock error 5): $detail"
++    }
++    [ordered]@{
++        checked = $true
++        probe_succeeded = $false
++        transport = $direct.Transport
++        method_id = $direct.MethodId
++        elevated = $direct.Elevated
++        open_result = $direct.OpenResult
++        error = $direct.Error
++        elapsed_ms = $elapsed
++    }
++}
++
++function Initialize-PModeHostAudit {
++    $fixed = Get-PModeFixedAudit
++    $directCheck = Invoke-PModeDirectInitialCheck
++    $script:PModeFixedAudit = $fixed
++    $script:PModeDirectChecked = $true
++    [ordered]@{
++        ok = $true
++        fixed = $fixed
++        boot = $fixed.boot
++        direct_probe_check = $directCheck
++        residual_risk = 'Fixed task/file/DACL/boot audit runs at host startup and shutdown; transient modification and restoration during the run is not detected.'
++    }
++}
++
++function Assert-PModeShutdownAudit {
++    if ($null -eq $script:PModeFixedAudit -or !$script:PModeDirectChecked) {
++        throw 'PModeProbe shutdown audit requested without completed startup audit'
++    }
++    $current = Get-PModeFixedAudit
++    $start = $script:PModeFixedAudit
++    $mismatches = New-Object System.Collections.ArrayList
++    if ($current.task_path -ine $start.task_path) { $null = $mismatches.Add('task_path') }
++    if ($current.caller -cne $start.caller -or $current.caller_sid -cne $start.caller_sid) { $null = $mismatches.Add('caller') }
++    if ($current.runner_ace -cne $start.runner_ace) { $null = $mismatches.Add('runner_ace') }
++    if ($current.task_user -ine $start.task_user) { $null = $mismatches.Add('task_user') }
++    if ($current.logon_type -ne $start.logon_type) { $null = $mismatches.Add('logon_type') }
++    if ($current.run_level -ne $start.run_level) { $null = $mismatches.Add('run_level') }
++    if ($current.multiple_instances -ne $start.multiple_instances) { $null = $mismatches.Add('multiple_instances') }
++    if ($current.task_action.path -ine $start.task_action.path -or $current.task_action.arguments -cne $start.task_action.arguments) {
++        $null = $mismatches.Add('task_action')
++    }
++    foreach ($key in @($reader, $library)) {
++        if ($current.protected_pins[$key] -cne $start.protected_pins[$key]) {
++            $null = $mismatches.Add("protected_pin:$key")
++        }
++    }
++    if ($current.boot.record -ne $start.boot.record -or $current.boot.filetime -cne $start.boot.filetime) {
++        $null = $mismatches.Add('boot_identity')
++    }
++    if ($mismatches.Count -gt 0) {
++        throw ("PModeProbe shutdown audit mismatch: " + ($mismatches -join ', '))
++    }
++    [ordered]@{
++        ok = $true
++        matched_startup = $true
++        audited_utc = $current.audited_utc
++        boot = $current.boot
++        task = $current.task
++        runner_ace = $current.runner_ace
++        protected_pins = $current.protected_pins
++    }
++}
++
++function Get-PModeDynamicPreCheck {
++    if ($null -eq $script:PModeFixedAudit -or !$script:PModeDirectChecked) {
++        throw 'PModeProbe dynamic observation requires completed startup fixed audit and initial direct check'
++    }
++    $before = Get-TaskState
++    if ($before.state -ne 3 -or $before.instances -ne 0) {
++        throw "PModeProbe task not Ready/idle before sample: state=$($before.state) instances=$($before.instances)"
++    }
++    $oldFile = Get-CheckedFile $statePath 8192
++    [ordered]@{
++        task = $before
+         state_before = $oldFile.LastWriteTimeUtc.ToString('o')
++        state_before_size = $oldFile.Length
+     }
+ }
+ 
+ function Read-PModeTaskObservation {
+-    $admission = Get-PModeAdmission
++    $pre = Get-PModeDynamicPreCheck
+     $global:R10BR2Trace = [ordered]@{}
+     $utcStart = [DateTimeOffset]::UtcNow
+     $qpcStart = [Diagnostics.Stopwatch]::GetTimestamp()
+-    $mode = Get-Evox2PModeMetadata -TaskTimeoutMs 5000
++    $mode = Get-Evox2PModeMetadata -ScheduledTaskOnly -TaskTimeoutMs 5000
+     $qpcEnd = [Diagnostics.Stopwatch]::GetTimestamp()
+     $utcEnd = [DateTimeOffset]::UtcNow
+     $trace = $global:R10BR2Trace
+@@ -83,29 +212,31 @@
+     }
+     $file = Get-CheckedFile $statePath 8192
+     $frequency = [Diagnostics.Stopwatch]::Frequency
+-    $elapsed = ($qpcEnd-$qpcStart)*1000.0/$frequency
++    $elapsed = ($qpcEnd - $qpcStart) * 1000.0 / $frequency
+     $captureOk = $false
+     $writeOk = $false
++    $directSkipped = $trace.Contains('direct_skipped') -and ($trace.direct_skipped -eq $true)
+     if ($mode.ProbeSucceeded -and $trace.Contains('fresh_file')) {
+         $captured = [DateTimeOffset]::ParseExact($mode.CapturedAt, 'o', [Globalization.CultureInfo]::InvariantCulture)
+         $requested = [DateTimeOffset]::Parse($trace.request_utc)
+         $captureOk = $captured -ge $requested -and $captured -le $utcEnd
+         $writeOk = $file.LastWriteTimeUtc.ToString('o') -ceq $trace.accepted_write_utc -and
+-                   $file.LastWriteTimeUtc -gt [DateTimeOffset]::Parse($admission.state_before).UtcDateTime -and
++                   $file.LastWriteTimeUtc -gt [DateTimeOffset]::Parse($pre.state_before).UtcDateTime -and
+                    $file.LastWriteTimeUtc -ge $captured.UtcDateTime -and $file.LastWriteTimeUtc -le $utcEnd.UtcDateTime
+     }
+-    $ok = $mode.ProbeSucceeded -and $mode.Transport -eq 'ScheduledTask' -and $mode.MethodId -eq 2 -and
+-          $mode.Elevated -and $mode.Mode -eq 'Performance' -and $mode.RawValue -eq 1 -and
++    $ok = $directSkipped -and
++          $mode.ProbeSucceeded -and $mode.Transport -ceq 'ScheduledTask' -and $mode.MethodId -eq 2 -and
++          ($mode.Elevated -is [bool] -and $mode.Elevated) -and $mode.Mode -ceq 'Performance' -and $mode.RawValue -eq 1 -and
+           $mode.OpenResult -eq 0 -and $mode.ExecuteResult -eq 0 -and $mode.CloseResult -eq 0 -and
+-          $captureOk -and $writeOk -and [Math]::Abs(($utcEnd-$utcStart).TotalMilliseconds-$elapsed) -le 100 -and
++          $captureOk -and $writeOk -and [Math]::Abs(($utcEnd - $utcStart).TotalMilliseconds - $elapsed) -le 100 -and
+           $after.state -eq 3 -and $after.instances -eq 0 -and $after.last_result -eq 0 -and
+-          [DateTime]::Parse($after.last_run) -gt [DateTime]::Parse($admission.task.last_run)
+-    @{
+-        ok=[bool]$ok; timings=$trace; mode=$mode; total_ms=$elapsed
++          [DateTime]::Parse($after.last_run) -gt [DateTime]::Parse($pre.task.last_run)
++    [ordered]@{
++        ok=[bool]$ok; direct_skipped=[bool]$directSkipped; timings=$trace; mode=$mode; total_ms=$elapsed
+         utc_start=$utcStart.ToString('o'); utc_end=$utcEnd.ToString('o')
+         qpc_start=$qpcStart; qpc_end=$qpcEnd; frequency=$frequency
+-        task_before=$admission.task; task_after=$after; task_ready_ms=$postWait.Elapsed.TotalMilliseconds
+-        state_before=$admission.state_before; state_after=$file.LastWriteTimeUtc.ToString('o')
++        task_before=$pre.task; task_after=$after; task_ready_ms=$postWait.Elapsed.TotalMilliseconds
++        state_before=$pre.state_before; state_after=$file.LastWriteTimeUtc.ToString('o')
+         capture_ok=$captureOk; write_ok=$writeOk
+     }
+ }
+diff -ruN rules-main/tools/evox2/experiments/hip-5/r10-qualification/candidate-source/live/Read-PpGpuHost.ps1 work/hip-5b-3b-r10b-r3a-20261208/candidate-source/live/Read-PpGpuHost.ps1
+--- rules-main/tools/evox2/experiments/hip-5/r10-qualification/candidate-source/live/Read-PpGpuHost.ps1	2026-12-08 19:29:45.227143989 +0900
++++ work/hip-5b-3b-r10b-r3a-20261208/candidate-source/live/Read-PpGpuHost.ps1	2026-12-08 20:18:55.743753463 +0900
+@@ -2,7 +2,7 @@
+ param(
+     [Parameter(Mandatory=$true)][string]$Standard,
+     [Parameter(Mandatory=$true)][string]$PdhSource,
+-    [Parameter(Mandatory=$true)][ValidateRange(1,64)][int]$PModeTaskLimit
++    [Parameter(Mandatory=$true)][ValidateRange(1,96)][int]$PModeTaskLimit
+ )
+ $ErrorActionPreference = 'Stop'
+ $ProgressPreference = 'SilentlyContinue'
+@@ -22,17 +22,10 @@
+     }
+     return $buffer.ToString()
+ }
+-function Get-BootIdentity {
+-    $event = Get-WinEvent -FilterHashtable @{
+-        LogName='System'; ProviderName='Microsoft-Windows-Kernel-General'; Id=12
+-    } -MaxEvents 1
+-    $xml = [xml]$event.ToXml()
+-    $start = @($xml.Event.EventData.Data | Where-Object Name -eq 'StartTime')
+-    if ($start.Count -ne 1 -or !$start[0].'#text') { throw 'Native boot identity unavailable' }
+-    $stamp = [DateTimeOffset]::Parse($start[0].'#text', [Globalization.CultureInfo]::InvariantCulture)
+-    @{ record=$event.RecordId; filetime=[string]$stamp.UtcDateTime.ToFileTimeUtc() }
+-}
+ $query = $null
++$startupAudit = $null
++$startupBoot = $null
++$shutdownAudited = $false
+ try {
+     Import-Module -Name (Join-Path $Standard 'Evox2.Common.psm1') -ErrorAction Stop
+     . (Join-Path $PSScriptRoot 'PModeTaskObservation.ps1')
+@@ -48,18 +41,31 @@
+         if ($request.id -ne ($lastRequest + 1)) { throw 'Unexpected request id' }
+         $lastRequest = $request.id
+         if ($request.op -eq 'ready' -and $lastRequest -eq 1) {
+-            [Console]::WriteLine((ConvertTo-Json -Compress -InputObject @{id=$lastRequest;kind='ready';pdh_init=$init}))
++            $auditStart = Get-QpcMs
++            $startupAudit = Initialize-PModeHostAudit
++            $startupBoot = $startupAudit.boot
++            $startupAudit.audit_ms = (Get-QpcMs) - $auditStart
++            [Console]::WriteLine((ConvertTo-Json -Depth 6 -Compress -InputObject ([ordered]@{
++                id=$lastRequest; kind='ready'; pdh_init=$init; startup_audit=$startupAudit
++            })))
+             continue
+         }
+         if ($request.op -eq 'shutdown') {
+-            [Console]::WriteLine((ConvertTo-Json -Compress -InputObject @{id=$lastRequest;kind='closed'}))
++            if ($null -eq $startupAudit) { throw 'GPU host shutdown requested before ready audit' }
++            $shutdownStart = Get-QpcMs
++            $shutdownAudit = Assert-PModeShutdownAudit
++            $shutdownAudit.audit_ms = (Get-QpcMs) - $shutdownStart
++            $shutdownAudited = $true
++            [Console]::WriteLine((ConvertTo-Json -Depth 6 -Compress -InputObject ([ordered]@{
++                id=$lastRequest; kind='closed'; shutdown_audit=$shutdownAudit
++            })))
+             exit 0
+         }
+         if ($request.op -ne 'sample') { throw 'Unexpected GPU host operation' }
+-        $capture = Get-QpcMs
+-        $boot = Get-BootIdentity
++        if ($null -eq $startupAudit -or $null -eq $startupBoot) { throw 'GPU host sample requested before ready audit' }
+         if ($sampleCount -ge $PModeTaskLimit) { throw 'PModeProbe attempt limit reached' }
+         ++$sampleCount
++        $capture = Get-QpcMs
+         $taskObservation = Read-PModeTaskObservation
+         if (!$taskObservation.ok) {
+             [Console]::Error.WriteLine((ConvertTo-Json -Compress -Depth 7 -InputObject $taskObservation))
+@@ -82,11 +88,15 @@
+             }
+             @{ path=$_.path; status=$_.status; value=$_.value; utc=$sampleUtc.ToString('o'); counter_type=$_.counter_type }
+         })
+-        $bootEnd = Get-BootIdentity
+         $frame = [ordered]@{ id=$lastRequest; kind='gpu_host'; capture=$capture; end=(Get-QpcMs);
+-            boot=$boot.filetime; boot_end=$bootEnd.filetime; boot_record=$boot.record; boot_end_record=$bootEnd.record; segment='local'; pmode=$mode.Mode; counters=$counters;
+-            pmode_observation=$taskObservation; pdh_capture=$pdhStart; pdh_end=$pdhEnd; utc_start=$utcStart.ToString('o'); utc_end=$utcEnd.ToString('o') }
+-        [Console]::WriteLine((ConvertTo-Json -Depth 5 -Compress -InputObject $frame))
++            boot=$startupBoot.filetime; boot_end=$startupBoot.filetime; boot_record=$startupBoot.record; boot_end_record=$startupBoot.record;
++            segment='local'; pmode=$mode.Mode; counters=$counters;
++            pmode_observation=$taskObservation; pdh_capture=$pdhStart; pdh_end=$pdhEnd;
++            utc_start=$utcStart.ToString('o'); utc_end=$utcEnd.ToString('o') }
++        [Console]::WriteLine((ConvertTo-Json -Depth 6 -Compress -InputObject $frame))
++    }
++    if (!$shutdownAudited) {
++        throw 'GPU host closed on EOF without completed shutdown audit'
+     }
+ } catch {
+     [Console]::Error.WriteLine($_.Exception.Message)
+diff -ruN rules-main/tools/evox2/experiments/hip-5/r10-qualification/candidate-source/live/connect.py work/hip-5b-3b-r10b-r3a-20261208/candidate-source/live/connect.py
+--- rules-main/tools/evox2/experiments/hip-5/r10-qualification/candidate-source/live/connect.py	2026-12-08 19:29:45.228144014 +0900
++++ work/hip-5b-3b-r10b-r3a-20261208/candidate-source/live/connect.py	2026-12-08 20:23:27.532501691 +0900
+@@ -3,6 +3,7 @@
+ import csv
+ import hashlib
+ import json
++import math
+ import os
+ from pathlib import Path
+ import subprocess
+@@ -20,6 +21,13 @@
+ from adapters import CORE, bracket, dll_inventory, filetime, gpu, module_evidence, presence, validate_binding
+ from transport import Child, Tail, close_owned
+ 
++GPU_POLL_INTERVAL_MS = 1400
++MAX_PMODE_TASK_LIMIT = 96
++
++
++def required_pmode_task_limit(wall_ms):
++    return 1 + math.ceil((wall_ms + RECOVERY + 12000) / GPU_POLL_INTERVAL_MS)
++
+ 
+ class Connection:
+     def __init__(self, cursors, *, modules_required=True):
+@@ -113,7 +121,8 @@
+ 
+ 
+ def ps(power, filename, *args):
+-    return [str(power), "-NoLogo", "-NoProfile", "-NonInteractive", "-File", str(filename), *args]
++    return [str(power), "-NoLogo", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "RemoteSigned",
++            "-File", str(filename), *args]
+ 
+ 
+ class WindowsSources:
+@@ -126,11 +135,22 @@
+         self.last_presence = None
+         self.gpu_captures = None
+         self.module_snapshot = None
++        self.startup_audit = None
++        self.shutdown_audit = None
++        self.shutdown_audit_ok = False
++        self.shutdown_audit_error = None
+         self.goal = STAGE / "live"
+         self.pdh_source = self.goal / "PpGpuPdh.cs"
++        self.pmode_helper = self.goal / "PModeTaskObservation.ps1"
++        self.gpu_host_script = self.goal / "Read-PpGpuHost.ps1"
++        self.presence_script = self.goal / "Observe-PpPresence.ps1"
+         self.power = r1.exact_path(cfg["powershell"]["path"])
+         validate_binding(capsule["binding"], cfg["hardware"])
+-        require(cfg.get("pmode_direct_only_approved") is True, "direct Method 2 approval missing")
++        require(cfg.get("pmode_task_option_a_approved") is True, "P-MODE scheduled task Option A approval missing")
++        self.pmode_task_limit = cfg.get("pmode_task_limit")
++        min_limit = required_pmode_task_limit(capsule["wall_ms"])
++        require(type(self.pmode_task_limit) is int and min_limit <= self.pmode_task_limit <= MAX_PMODE_TASK_LIMIT,
++                f"invalid or insufficient PModeTaskLimit (need {min_limit}..{MAX_PMODE_TASK_LIMIT})")
+         self.runtime = dll_inventory(Path(capsule["executable"]).parent, r1.ROOT / "pp-a0/h3n-expected-runtime.tsv")
+         self.required = set(cfg["required_modules"])
+         require(CORE <= self.required <= self.runtime.keys(), "approved runtime closure incomplete")
+@@ -147,7 +167,9 @@
+             r1.pin_check(file, row["bytes"], row["sha256"])
+             pinned[file] = row["sha256"]
+         probe_dlls = {hip_dll, probe_dir / "amd_comgr.dll", probe_dir / "rocm_kpack.dll"}
+-        require(standard_modules | probe_dlls | {self.pdh_source} <= pinned.keys(), "GPU probe and module dependency pins incomplete")
++        host_scripts = {self.pdh_source, self.pmode_helper, self.gpu_host_script, self.presence_script}
++        require(standard_modules | probe_dlls | host_scripts <= pinned.keys(),
++                "GPU probe and module dependency pins incomplete")
+         with (r1.ROOT / "pp-a0/h3n-expected-runtime.tsv").open(newline="", encoding="ascii") as file:
+             published = {row["relative_path"]: row["sha256"] for row in csv.DictReader(file, delimiter="\t")
+                          if row["category"] == "dll"}
+@@ -168,10 +190,11 @@
+     def start(self):
+         # Create all persistent observers before arming R1. Failures retain the connection log.
+         commands = {
+-            "presence": ps(self.power, self.goal / "Observe-PpPresence.ps1"),
+-            "modules": ps(self.power, self.goal / "Observe-PpPresence.ps1", "-Modules"),
+-            "gpu-host": ps(self.power, self.goal / "Read-PpGpuHost.ps1", "-Standard", str(self.standard),
+-                           "-PdhSource", str(self.pdh_source)),
++            "presence": ps(self.power, self.presence_script),
++            "modules": ps(self.power, self.presence_script, "-Modules"),
++            "gpu-host": ps(self.power, self.gpu_host_script, "-Standard", str(self.standard),
++                           "-PdhSource", str(self.pdh_source),
++                           "-PModeTaskLimit", str(self.pmode_task_limit)),
+         }
+         for role, argv in commands.items():
+             child = Child(argv, self.log, role, owned=(role == "gpu-host"))
+@@ -190,7 +213,19 @@
+                     require(response[0]["kind"] == "ready", f"{role} initialization rejected")
+                     waiting.remove(role)
+                     if role == "gpu-host":
++                        startup_audit = response[0].get("startup_audit")
++                        require(type(startup_audit) is dict and startup_audit.get("ok") is True,
++                                "GPU host startup audit failed")
++                        boot = startup_audit.get("boot") or {}
++                        direct = startup_audit.get("direct_probe_check") or {}
++                        require(boot.get("filetime") == self.capsule["binding"]["boot"],
++                                "GPU host startup boot identity mismatch")
++                        require(direct.get("checked") is True and direct.get("probe_succeeded") is False and
++                                direct.get("open_result") == 5,
++                                "GPU host initial direct WMI check unexpected")
++                        self.startup_audit = startup_audit
+                         r1.exclusive_json(self.log / "pdh-init.json", response[0]["pdh_init"])
++                        r1.exclusive_json(self.log / "gpu-host-startup-audit.json", startup_audit)
+             if not waiting:
+                 break
+             time.sleep(0.01)
+@@ -335,13 +370,54 @@
+         with (self.log / "presence-timing.jsonl").open("a", encoding="utf-8") as file:
+             file.write(json.dumps(row) + "\n")
+ 
++    def shutdown_gpu_host(self, child, timeout=2000):
++        self.shutdown_audit_ok = False
++        self.shutdown_audit_error = None
++        if (child.process.poll() is not None or child.failed.is_set() or
++                child.pending is not None or not child.received.empty()):
++            self.shutdown_audit_error = "gpu-host unavailable for shutdown audit"
++            return
++        try:
++            child.request("shutdown")
++            deadline = r1.tick() + timeout
++            while r1.tick() < deadline:
++                response = child.response(r1.tick(), timeout, allow_exit=True)
++                if response:
++                    frame, _ = response
++                    require(frame.get("kind") == "closed", "unexpected GPU host shutdown response")
++                    audit = frame.get("shutdown_audit")
++                    require(type(audit) is dict and audit.get("ok") is True and
++                            audit.get("matched_startup") is True,
++                            "GPU host shutdown audit rejected")
++                    boot = audit.get("boot") or {}
++                    require(boot.get("filetime") == self.capsule["binding"]["boot"],
++                            "GPU host shutdown boot identity mismatch")
++                    self.shutdown_audit = audit
++                    self.shutdown_audit_ok = True
++                    r1.exclusive_json(self.log / "gpu-host-shutdown-audit.json", audit)
++                    return
++                time.sleep(0.01)
++            self.shutdown_audit_error = "gpu-host shutdown audit timeout"
++        except (OSError, ValueError, KeyError, TypeError) as error:
++            self.shutdown_audit_error = str(error)
++
+     def close(self):
+         rows = []
+         for child in [*self.children, *(x for x in self.active.values() if x.oneshot)]:
+             try:
++                if child.name == "gpu-host":
++                    self.shutdown_gpu_host(child)
+                 row = close_owned(child, 1)
++                row["qpc_diagnostics"] = child.diagnostic_summary()
++                if child.name == "gpu-host":
++                    row["shutdown_audit_ok"] = self.shutdown_audit_ok
++                    if self.shutdown_audit_error is not None:
++                        row["shutdown_audit_error"] = self.shutdown_audit_error
+             except (OSError, ValueError, subprocess.TimeoutExpired) as error:
+                 row = {"name": child.name, "pid": child.process.pid, "released": False, "error": str(error)}
++                if child.name == "gpu-host":
++                    row["shutdown_audit_ok"] = False
++                    row["shutdown_audit_error"] = self.shutdown_audit_error or str(error)
+             rows.append(row)
+         return rows
+ 
+@@ -525,7 +601,8 @@
+                     "R1 safety outcome or worker release unconfirmed")
+             require(bool(cleanup) and all(row["released"] is True and not row.get("forced") and row.get("exit") == 0
+                                           and not row.get("output_error")
+-                                          for row in cleanup), "observer clean release unconfirmed")
++                                          and (row.get("name") != "gpu-host" or row.get("shutdown_audit_ok") is True)
++                                          for row in cleanup), "observer clean release or shutdown audit unconfirmed")
+             require(not os.path.lexists(admission), "R1 admission lock still held")
+             lock.verify()
+             result["state"] = outcome["state"]
+diff -ruN rules-main/tools/evox2/experiments/hip-5/r10-qualification/candidate-source/live/transport.py work/hip-5b-3b-r10b-r3a-20261208/candidate-source/live/transport.py
+--- rules-main/tools/evox2/experiments/hip-5/r10-qualification/candidate-source/live/transport.py	2026-12-08 19:29:45.228144014 +0900
++++ work/hip-5b-3b-r10b-r3a-20261208/candidate-source/live/transport.py	2026-12-08 20:23:27.496501327 +0900
+@@ -1,4 +1,5 @@
+ """Bounded local pipes. Blocking reads and writes stay off the control loop."""
++from collections import deque
+ import json
+ import os
+ from pathlib import Path
+@@ -12,6 +13,8 @@
+ 
+ WRITE_AGE = 250
+ MAX_REQUEST = 4096
++MAX_DIAGNOSTICS = 256
++MAX_DIAGNOSTIC_BYTES = 256 * 1024
+ 
+ 
+ def wire(frame):
+@@ -29,8 +32,16 @@
+         self.error = None
+         self.thread = None
+         self.pending = None
++        self.pending_op = None
+         self.serial = 0
+         self.started = tick()
++        self.diagnostics = deque(maxlen=MAX_DIAGNOSTICS)
++        self.diagnostics_recorded = 0
++        self.diagnostics_dropped = 0
++        self.diagnostics_rejected = 0
++        self.diagnostic_log = logdir / (name + ".qpc.jsonl")
++        self.diagnostic_bytes = 0
++        self.diagnostic_truncated = False
+         self.cold_powershell = Path(argv[0]).name.casefold() == "powershell.exe"
+         self.stdout_error = None
+         self.errfile = (logdir / (name + ".stderr")).open("xb", buffering=0)
+@@ -143,30 +154,108 @@
+         except queue.Full as error:
+             raise ValueError(f"{self.name}: outbound queue full") from error
+ 
++    def _record_diagnostic(self, *, issued, received, now, caller_now, timeout, violations,
++                           request_id=None, op=None):
++        entry = {
++            "observer": self.name,
++            "request_id": (None if self.oneshot else self.serial) if request_id is None else request_id,
++            "op": ("oneshot" if self.oneshot else self.pending_op) if op is None else op,
++            "issued": issued,
++            "received": received,
++            "now": now,
++            "caller_now": caller_now,
++            "timeout": timeout,
++            "received_minus_issued": None if (issued is None or received is None) else received - issued,
++            "now_minus_received": None if received is None else now - received,
++            "write_age": WRITE_AGE,
++            "ok": len(violations) == 0,
++            "violations": list(violations),
++        }
++        if len(self.diagnostics) == MAX_DIAGNOSTICS:
++            self.diagnostics_dropped += 1
++        self.diagnostics.append(entry)
++        self.diagnostics_recorded += 1
++        if violations:
++            self.diagnostics_rejected += 1
++        if not self.diagnostic_truncated:
++            line = (json.dumps(entry, ensure_ascii=True, allow_nan=False) + "\n").encode("utf-8")
++            if self.diagnostic_bytes + len(line) <= MAX_DIAGNOSTIC_BYTES:
++                try:
++                    with self.diagnostic_log.open("ab") as file:
++                        file.write(line)
++                    self.diagnostic_bytes += len(line)
++                except OSError:
++                    self.diagnostic_truncated = True
++            else:
++                self.diagnostic_truncated = True
++        return entry
++
++    def diagnostic_summary(self):
++        return {
++            "recorded": self.diagnostics_recorded,
++            "dropped": self.diagnostics_dropped,
++            "rejected": self.diagnostics_rejected,
++            "truncated": self.diagnostic_truncated,
++            "last": self.diagnostics[-1] if self.diagnostics else None,
++        }
++
+     def request(self, op, **data):
+         require(self.pending is None and self.received.empty(), f"{self.name}: unexpected response")
+         self.serial += 1
+         self.pending = tick()
++        self.pending_op = op
+         self.send(dict(id=self.serial, op=op, **data))
+ 
+-    def response(self, now, timeout):
+-        self.healthy()
++    def response(self, now, timeout, *, allow_exit=False):
++        if allow_exit:
++            self.stderr.check()
++            require(self.stdout_error is None, f"{self.name}: {self.stdout_error}")
++            if self.failed.is_set() and self.error != f"{self.name}: producer pipe EOF":
++                require(False, self.error or self.name)
++        else:
++            self.healthy()
+         issued = self.started if self.oneshot else self.pending
+         if self.received.empty():
+-            require(issued is None or now - issued < timeout, f"{self.name}: response timeout")
+-            return None
++            if allow_exit and self.process.poll() is not None:
++                self.reader.join(timeout=0.2)
++                if self.received.empty():
++                    require(False, f"{self.name}: exited without closed response (exit={self.process.returncode})")
++            if self.received.empty():
++                if issued is not None and now - issued >= timeout:
++                    self._record_diagnostic(issued=issued, received=None, now=now, caller_now=now,
++                                            timeout=timeout, violations=["response_timeout"])
++                    require(False, f"{self.name}: response timeout")
++                return None
+         if self.oneshot and self.process.poll() is None:
+-            require(now - issued < timeout, f"{self.name}: exit timeout")
++            if now - issued >= timeout:
++                self._record_diagnostic(issued=issued, received=None, now=now, caller_now=now,
++                                        timeout=timeout, violations=["exit_timeout"])
++                require(False, f"{self.name}: exit timeout")
+             return None
+         received, raw = self.received.get_nowait()
+-        require(issued is not None and issued <= received and received - issued < timeout and
+-                tick() - received < WRITE_AGE, f"{self.name}: unsolicited or delayed response")
++        check_now = tick()
++        violations = []
++        if issued is None:
++            violations.append("issued_missing")
++        else:
++            if received < issued:
++                violations.append("clock_regression")
++            if received - issued >= timeout:
++                violations.append("response_timeout")
++        if check_now - received >= WRITE_AGE:
++            violations.append("queue_delay")
++        self._record_diagnostic(issued=issued, received=received, now=check_now, caller_now=now,
++                                timeout=timeout, violations=violations)
++        require(not violations,
++                f"{self.name}: unsolicited or delayed response ({','.join(violations)}; "
++                f"issued={issued}, received={received}, now={check_now}, timeout={timeout}, write_age={WRITE_AGE})")
+         if self.oneshot:
+             require(self.process.returncode == 0, f"{self.name}: probe EXIT {self.process.returncode}")
+         frame = pp.parse_json(raw.decode("utf-8"))
+         require(type(frame) is dict and (self.oneshot or frame["id"] == self.serial),
+                 f"{self.name}: wrong response id or shape")
+         self.pending = None
++        self.pending_op = None
+         if self.memory is not None:
+             self.memory.ready()
+         return frame, received
+diff -ruN rules-main/tools/evox2/experiments/hip-5/r10-qualification/candidate-source/standard/Evox2.Common.psm1 work/hip-5b-3b-r10b-r3a-20261208/candidate-source/standard/Evox2.Common.psm1
+--- rules-main/tools/evox2/experiments/hip-5/r10-qualification/candidate-source/standard/Evox2.Common.psm1	2026-12-08 19:29:45.235144190 +0900
++++ work/hip-5b-3b-r10b-r3a-20261208/candidate-source/standard/Evox2.Common.psm1	2026-12-08 20:18:04.836238705 +0900
+@@ -746,6 +746,8 @@
+     param(
+         [switch]$DirectOnly,
+ 
++        [switch]$ScheduledTaskOnly,
++
+         [switch]$Disabled,
+ 
+         [string]$TaskName = 'PModeProbe',
+@@ -758,6 +760,10 @@
+         [int]$TaskTimeoutMs = 5000
+     )
+ 
++    if ($DirectOnly -and $ScheduledTaskOnly) {
++        throw 'DirectOnly and ScheduledTaskOnly cannot both be specified.'
++    }
++
+     if ($Disabled) {
+         return [PSCustomObject]@{
+             ProbeSucceeded = $false
+@@ -777,11 +783,21 @@
+         }
+     }
+ 
+-    $direct = Get-Evox2PModeDirectMetadata
+-    $global:R10BR2Trace.direct_done = [Diagnostics.Stopwatch]::GetTimestamp()
+-    $global:R10BR2Trace.direct_open_result = $direct.OpenResult
+-    if ($direct.ProbeSucceeded -or $DirectOnly) {
+-        return $direct
++    $direct = $null
++    if ($ScheduledTaskOnly) {
++        if ($null -ne $global:R10BR2Trace) {
++            $global:R10BR2Trace.direct_skipped = $true
++        }
++    } else {
++        $direct = Get-Evox2PModeDirectMetadata
++        if ($null -ne $global:R10BR2Trace) {
++            $global:R10BR2Trace.direct_skipped = $false
++            $global:R10BR2Trace.direct_done = [Diagnostics.Stopwatch]::GetTimestamp()
++            $global:R10BR2Trace.direct_open_result = $direct.OpenResult
++        }
++        if ($direct.ProbeSucceeded -or $DirectOnly) {
++            return $direct
++        }
+     }
+ 
+     if ([string]::IsNullOrWhiteSpace($StatePath)) {
+@@ -873,20 +889,21 @@
+         if ($stateError) { $message += ". Last state error: $stateError" }
+         throw $message
+     } catch {
++        $directErrorPrefix = if ($null -ne $direct) { "Direct probe failed: $($direct.Error) " } else { '' }
+         return [PSCustomObject]@{
+             ProbeSucceeded = $false
+             Mode           = 'Unknown'
+             RawValue       = $null
+             Source         = 'IP3-WMI-method2'
+-            Transport      = 'ScheduledTaskFallbackFailed'
++            Transport      = if ($ScheduledTaskOnly) { 'ScheduledTaskFailed' } else { 'ScheduledTaskFallbackFailed' }
+             InstanceName   = 'ACPI\PNP0C14\IP3POWERSWITCH_0'
+             MethodId       = 2
+-            OpenResult     = $direct.OpenResult
+-            ExecuteResult  = $direct.ExecuteResult
+-            CloseResult    = $direct.CloseResult
+-            OutputSize     = $direct.OutputSize
+-            Elevated       = $direct.Elevated
+-            Error          = "Direct probe failed: $($direct.Error) Scheduled-task fallback failed: $($_.Exception.Message)"
++            OpenResult     = if ($null -ne $direct) { $direct.OpenResult } else { $null }
++            ExecuteResult  = if ($null -ne $direct) { $direct.ExecuteResult } else { $null }
++            CloseResult    = if ($null -ne $direct) { $direct.CloseResult } else { $null }
++            OutputSize     = if ($null -ne $direct) { $direct.OutputSize } else { $null }
++            Elevated       = if ($null -ne $direct) { $direct.Elevated } else { Test-Evox2IsAdministrator }
++            Error          = "${directErrorPrefix}Scheduled-task probe failed: $($_.Exception.Message)"
+             CapturedAt     = (Get-Date).ToString('o')
+         }
+     }

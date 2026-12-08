@@ -113,3 +113,11 @@ R10B-R2 の B3-2 再試験では、GPU probe 起動前の初期 `gpu-host` フ�
    - 保護済みファイル 2 本の SHA-256 照合、タスク定義・DACL 確認、および `Get-BootIdentity` の実行を「毎観測」から「起動時（`ready`）および終了時監査」へ移すこと（毎観測では `Ready`/0 インスタンス・`CapturedAt`・`state.json` 更新・`Performance` 照合を維持）。
    - 通常権限（`evox2-runner`）での直接 ACPI-WMI Method 2 試行を初回確認のみとし、定常観測では直接既設 `\Evox2\PModeProbe` COM 起動を行うこと（タスク本体・保護ファイル・ACL は一切変更しない）。
 3. **既存 boot 制約の確認**: 次回起動時に boot（現 `72183`）が変わっている場合は、同 boot 限定の承認・GPU binding・イベントカーソルを無条件に流用せず、現 boot の preflight・GPU binding から再確認する。
+
+---
+
+## 6. 2026-12-08 R3A / R3B 実施後の到達点（HIP-5B-3-R11-SAVE 追記）
+
+- **案 A の採用と B3-2 Windows 実機 PASS**: R3A で案 A の限定実装（オフライン 58/58 PASS）を行い、R3B（boot `72414`）で B3-2 連続 3 点（GPU 合成幅 590/516/459 ms、鮮度 604/527/462 ms、回復 2.968/5.943/8.983 s、QPC 違反 0 件）が Windows 実機 PASS となった。
+- **案 B への移行判断**: 案 A で連続観測が成立したため、GPU 観測と P-MODE を分離する旧案 B への移行は現時点で不要。
+- **R4 の HOLD**: ただし後続の R4（PP-A0 起動前確認）は制御 EOF 回復・SSH 切断・短命 worker 実効 DLL 採取の課題により総合 HOLD（PP-A0 起動 0 回）。詳細は [HIP-5B-3 累積記録 §10](ROCMFP4-FAST-PLE16-HIP-5B-3-CUMULATIVE-20261207.md#10-hip-5b-3b-r10b-r3ar4-および限定設計調査-4-件の累積成果2026-12-08-追記) を参照。

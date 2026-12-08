@@ -1,0 +1,61 @@
+{
+  "task": "HIP-5B-3B-R10B-R3A",
+  "date": "2026-12-08",
+  "verdict": "PASS_OFFLINE_ONLY",
+  "windows_live_qualified": false,
+  "base_main_sha": "36183c2d5f2a368735282699fd9947bc354f57f4",
+  "base_tree_sha": "a578136729691cd46feee96705f27ceb93dd08f5",
+  "reference_archives": {
+    "HIP-5B-3-R10-SAVE-REVIEW-20261207.zip": {
+      "bytes": 357784,
+      "sha256": "471c9d351d530cc98d831252f9ed96949aba28e1d9d9bdbfd8e46f33fc7046ef",
+      "sha256sums_entries": 71
+    },
+    "HIP-5B-3B-R10B-R2-REVIEW-20261207.zip": {
+      "bytes": 261350,
+      "sha256": "886d65dc95914e659ddcce894221afe1d24d5562c472a355ef233acc11beb6fd",
+      "sha256sums_entries": 211
+    }
+  },
+  "modified_candidate_files": [
+    "diagnostic/host-ready.py",
+    "diagnostic/host-task.py",
+    "diagnostic/single-probe.py",
+    "live/PModeTaskObservation.ps1",
+    "live/Read-PpGpuHost.ps1",
+    "live/connect.py",
+    "live/transport.py",
+    "standard/Evox2.Common.psm1"
+  ],
+  "unchanged_safety_core": [
+    "r1/supervisor.py",
+    "live/adapters.py",
+    "r1/run_pp.py",
+    "r1/events.py",
+    "r1/run_limits.py",
+    "live/PpGpuPdh.cs"
+  ],
+  "offline_tests": {
+    "existing_regression": {
+      "passed": 41,
+      "total": 41
+    },
+    "r3a_option_a_new": {
+      "passed": 17,
+      "total": 17
+    },
+    "total_passed": 58,
+    "total_tests": 58
+  },
+  "r9_exe_fixed": {
+    "path": "C:\\llama-build\\automation\\d53r9c\\runtime\\evox2-pp-a0.exe",
+    "bytes": 147456,
+    "sha256": "7e8c7edd01d5311a84f617703a23bd56dcd2d6ef0a734baab6e897d25fc86758"
+  },
+  "previous_boot": 72183,
+  "previous_event_cursors": {
+    "System": 72389,
+    "Application": 47443
+  },
+  "file_count_excluding_sha256sums": 37
+}

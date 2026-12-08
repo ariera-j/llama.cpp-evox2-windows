@@ -242,3 +242,64 @@ R5 報告書（[OPERATOR-RECOVERY.md](../../tools/evox2/experiments/hip-5/window
   3. B3-2 成立
   4. `small-2-valid` による PP-A0 実機適格化（実効 DLL・数値・回復確認）
   5. 別途承認後の HIP-5C
+
+---
+
+## 10. HIP-5B-3B-R10B-R3A〜R4 および限定設計調査 4 件の累積成果（2026-12-08 追記）
+
+2026-12-08 に実施した `R3A`、`R3B`、`R4`、および R4 後の限定設計調査 4 件（`R4-AUDIT`、`DLL-DESIGN`、`RECOVERY-DESIGN`、`INTERNAL-CENSUS-DESIGN`）の累積成果を保存する（基準 `main`: `36183c2d5f2a368735282699fd9947bc354f57f4` / Tree: `a578136729691cd46feee96705f27ceb93dd08f5`）。
+
+### 10.1 一次証跡（共有 handover 原本照合結果）
+
+`/srv/evox2-handover` 上の前回チェックポイント 1 件および本日分 7 件（ZIP 6 件 + Markdown 1 件）をワークスペースに複写し、外側 SHA-256、サイズ、CRC、内部 `SHA256SUMS`（本日 ZIP 6 件の計 332 件全一致）、実測モード、所有グループを独立照合した。設計調査 ZIP 3 件には `MANIFEST.json` が存在しないが、実際の収録形式に従って検証し一致を確認した。
+
+| 対象 | ファイル名 | サイズ (B) | mode / group | SHA-256 | 収録照合 | 判定 |
+|---|---|---:|---|---|---|---|
+| R10-SAVE *(前回)* | `HIP-5B-3-R10-SAVE-REVIEW-20261207.zip` | 357,784 | `0640` / `evox2-handover` | `471c9d351d530cc98d831252f9ed96949aba28e1d9d9bdbfd8e46f33fc7046ef` | 71/71 OK (`MANIFEST.json` あり) | PASS（重複コミット不要） |
+| R3A | `HIP-5B-3B-R10B-R3A-REVIEW-20261208.zip` | 135,848 | `0644` / `antigravity` *(注1)* | `dc54fe0cfd1ab614367dd77af20913761bd11249476f28fb3ad2ea1bf95d96cb` | 37/37 OK (`MANIFEST.json` あり) | **PASS**（オフライン） |
+| R3B | `HIP-5B-3B-R10B-R3B-REVIEW-20261208.zip` | 392,241 | `0640` / `evox2-handover` | `1ba5615a2d3670e7889cb30f2c778960d29af692207ae5471f38f84ad301bf21` | 212/212 OK (`MANIFEST.json` あり) | **PASS**（Windows 実機 B3-2） |
+| R4 | `HIP-5B-3B-R10B-R4-REVIEW-20261208.zip` | 188,297 | `0640` / `evox2-handover` | `ad0a7ca9c24b11c8994d224ff6074b8cc674b46fd52ea4707823e8d010ceef71` | 72/72 OK (`MANIFEST.json` あり) | **HOLD**（PP-A0 起動 0 回） |
+| R4-AUDIT | `HIP-5B-3B-R10B-R4-AUDIT-REPORT-20261208.md` | 23,010 | `0640` / `evox2-handover` | `24140c870fdff5e1efe5301775bfdb43c4688ed0c1f69e4a30290ab17c602ac3` | 原本一致 | 調査完了 |
+| DLL-DESIGN | `HIP-5B-3B-R10B-R4-DLL-DESIGN-20261208.zip` | 11,855 | `0640` / `evox2-handover` | `bfde6f25cb76da78fc36fcbbaee2cd31116f8f6539ffe7a16ae11f9b80307946` | 5/5 OK (`MANIFEST.json` なし) | 調査完了（17 件） |
+| RECOVERY-DESIGN | `HIP-5B-3B-R10B-R4-RECOVERY-DESIGN-20261208.zip` | 16,486 | `0640` / `evox2-handover` | `eb12d36fab450bb286a177a68a69ef21961d7af42c01ac328dd3b373e1428512` | 5/5 OK (`MANIFEST.json` なし) | 調査完了（15 件） |
+| INTERNAL-CENSUS-DESIGN | `HIP-5B-3B-R10B-R4-INTERNAL-CENSUS-DESIGN-20261208.zip` | 8,288 | `0640` / `evox2-handover` | `87d571771f384f954feb7078c92562541b8e9cc7f2a663c64527a9d9d002ee13` | 1/1 OK (`MANIFEST.json` なし) | 調査完了 |
+
+*(注1)* R3A ZIP は Neon 配置時にモード `0640`・所有グループ `antigravity`（期待 `evox2-handover`）であったため `pochi` から読取りできず、運用者が手動で `0644` へ変更した（ZIP 内 SHA-256 は一致）。
+
+### 10.2 R3A（案 A 限定実装・オフライン PASS）
+
+- Antigravity Neon Medium により候補 27 ファイル中 8 ファイルを変更（`supervisor.py`、`adapters.py` は無変更）。
+- 固定情報監査（GPU host 起動時・終了時）と毎観測の動的確認を分離し、通常権限の直接 ACPI-WMI Method 2 を初回確認のみに限定、定常時は `-ScheduledTaskOnly` を使用、毎 GPU 観測での新鮮な P-MODE 取得を維持。
+- `transport.py` の有界 QPC 診断記録、PP-A0 connector（`connect.py`）への配線、終了時監査不成立時の成功拒否を実装。
+- 既存回帰 41 件（うち 1 件は一時テストステージ上の互換シム）+ 新規 17 件 = **58/58 PASS**（Linux オフライン環境・一部模擬状態機械であり Windows 実機適格化 PASS とは区別）。
+
+### 10.3 R3B（案 A Windows 実機適格化 PASS）
+
+- 現 boot `72414`（FILETIME `134411983495000000`、LUID `luid_0x00000000_0x0000d836`）で **B3-2 連続 3 点 PASS**。
+- Windows PowerShell 5.1 構文・BOM・`$input` 検査 `12/12 PASS`。StrictMode 下の未初期化トレース変数 `$global:R10BR2Trace` を実機で発見し初期化 1 行を追加。boot/LUID 等の試験期待値を現 boot に更新。
+- 起動時監査、初回 WMI error 5、定常 `ScheduledTaskOnly`、終了時監査を実機確認。
+  - **GPU なし 3 点**: P-MODE タスク要求→新規結果 `576.4 / 439.6 / 436.4 ms`、host 内部 `639 / 487 / 508 ms`、要求→受信 `643 / 489 / 509 ms`、受信後滞留 `6 / 9 / 8 ms`。
+  - **B3-2 実 GPU 3 点**: GPU 合成幅 `590 / 516 / 459 ms`、GPU 鮮度 `604 / 527 / 462 ms`、host 応答/滞留 `562/10`, `514/10`, `455/2 ms`、QPC 違反 `0 件`、DXGI/WDDM/SetupAPI/HIP binding 成立、実効 probe モジュール 7 点一致、所有 handle 解放・残留 0、回復 3 点 `2.968 / 5.943 / 8.983 秒`（GPU メモリ基準比最大増分 4 MiB）、試験前後新規イベント 0 件。
+  - **管理プロセス監視**: GPU host Private/WS ピーク `110.06 / 133.20 MiB`、presence `93.47 / 112.28 MiB`（Python 監督の時系列は未取得）。複製 handle 独立停止は R10A-R2 の無害 CPU 証跡を再利用。実 GPU 強制停止・複製前の監督消失・多重障害は未実証。
+- 案 A で連続観測が成立したため、旧案 B への移行は現時点で不要。
+- **WER / イベント処置**: 現 boot の WER 再掲 117 レコード（39 組）を前 boot の `ReportId`・`StorePath`・事象種別と個別照合し運用者承認を取得。Application `47474`（LiveKernelEvent 141）は管理者 PS 読取り 2 回でメタデータ未取得（2 回目でサイズ `37,392 B` のみ確認、原発生 FILETIME 未取得）。
+
+### 10.4 R4（PP-A0 起動前確認・総合 HOLD）
+
+- **総合 `HOLD`（PP-A0 起動 0 回・HIP-5C 開始不可）**。Windows 正式 `run_pp.py check` は終了コード 0、R9 固定 EXE・runtime 261 件・R3B 最終候補を照合し、同 boot の R3B B3-2 証跡を再利用、`small-2-valid` の正式 argv/fixture 指紋/allocation plan と未承認 capsule / 起動不可 config ドラフトを保存。
+- **直接の HOLD 理由**: ①現行制御 EOF 経路で worker 停止後に回復観測 0 点で HOLD へ遷移、②実 SSH 切断後も Windows 側だけで停止・回復・証跡保存を完了できる構成が未実証、③短命 worker の実効 DLL 採取と必要閉包照合が未適格化。R4 で新たに確認された System `72606` / `72607` / `72608` は次回実行前の個別処置対象。
+
+### 10.5 限定設計調査 4 件の保存と次工程方針
+
+詳細は [design-investigations/README.md](../../tools/evox2/experiments/hip-5/r10-qualification/design-investigations/README.md) を参照。
+
+- **R4-AUDIT**: 正式規則と R4 追加要件の区別、外側 SSH 切断/制御 EOF/connector・supervisor・observer 消失の整理、単発監督・有界 postflight 候補、DLL 観測窓と最小再開試験計画を保存。
+- **DLL-DESIGN**: 現行 connector を用いたオフライン試験 17 件（終了 0）と将来設計との差 9 件（受理すべきでない証跡の受理 7 件、採取済み完備応答と worker 退出記録の競合拒否 2 件）を整理・保存。
+- **RECOVERY-DESIGN**: オフライン試験 15 件（終了 0）と将来設計との差 1 件（制御 EOF 後に観測源が利用可能でも 0 点 HOLD に遷移する点）を整理・保存。
+- **INTERNAL-CENSUS-DESIGN**: R9 後継 EXE（別隔離 stage に作成予定、R9 固定 EXE は変更・上書きしない）の `gpu.cpp` `measure()`（CPU 照合直後・teardown 直前）でのプロセス内 DLL 採取・ACK なし方式を設計・保存（未実装・未ビルド）。
+- **次工程方針**: 切断対策は「SSH 経由自動起動＋Windows 側単発監督・観測・停止・回復・証跡保存（SSH 切断は有界な制御失効として停止ラッチ通知、異常時 HOLD・lock 保全、自動再接続/再実行なし）」を第一候補、DLL 採取は「後継 EXE による内部 DLL 採取・ACK なし」を第一候補とする。
+- **再開時の固定情報（現 boot `72414`）**:
+  - R9 固定 EXE: `C:\llama-build\automation\d53r9c\runtime\evox2-pp-a0.exe`（`147,456 B`, SHA-256 `7e8c7edd01d5311a84f617703a23bd56dcd2d6ef0a734baab6e897d25fc86758`, 未起動）
+  - boot: `72414` / FILETIME `134411983495000000` / LUID `luid_0x00000000_0x0000d836` / PCI `0000:c5:00.0` / Radeon 8060S `1002:1586` / `gfx1151` / UMA `96 GiB`
+  - 最新確定イベントカーソル（R4 `events.jsonl` / `preflight.json`）: `System` `72608` / `Application` `47630`（boot 変化時は無条件流用禁止）
+  - `small-2-valid`: seed 1, T=2, E=32, 1 op, device `504,684,960 B`, host `202,461,096 B`, 全 51,200 点照合

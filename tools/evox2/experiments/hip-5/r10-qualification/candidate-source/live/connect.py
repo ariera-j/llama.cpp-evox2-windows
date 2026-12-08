@@ -3,6 +3,7 @@ import argparse
 import csv
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import subprocess
@@ -19,6 +20,13 @@ from run_limits import MemoryLimit, WorkerStopHandle, windows_parent_metrics, wi
 from events import EventAudit
 from adapters import CORE, bracket, dll_inventory, filetime, gpu, module_evidence, presence, validate_binding
 from transport import Child, Tail, close_owned
+
+GPU_POLL_INTERVAL_MS = 1400
+MAX_PMODE_TASK_LIMIT = 96
+
+
+def required_pmode_task_limit(wall_ms):
+    return 1 + math.ceil((wall_ms + RECOVERY + 12000) / GPU_POLL_INTERVAL_MS)
 
 
 class Connection:
@@ -113,7 +121,8 @@ def load_approved(path, expected):
 
 
 def ps(power, filename, *args):
-    return [str(power), "-NoLogo", "-NoProfile", "-NonInteractive", "-File", str(filename), *args]
+    return [str(power), "-NoLogo", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "RemoteSigned",
+            "-File", str(filename), *args]
 
 
 class WindowsSources:
@@ -126,11 +135,22 @@ class WindowsSources:
         self.last_presence = None
         self.gpu_captures = None
         self.module_snapshot = None
+        self.startup_audit = None
+        self.shutdown_audit = None
+        self.shutdown_audit_ok = False
+        self.shutdown_audit_error = None
         self.goal = STAGE / "live"
         self.pdh_source = self.goal / "PpGpuPdh.cs"
+        self.pmode_helper = self.goal / "PModeTaskObservation.ps1"
+        self.gpu_host_script = self.goal / "Read-PpGpuHost.ps1"
+        self.presence_script = self.goal / "Observe-PpPresence.ps1"
         self.power = r1.exact_path(cfg["powershell"]["path"])
         validate_binding(capsule["binding"], cfg["hardware"])
-        require(cfg.get("pmode_direct_only_approved") is True, "direct Method 2 approval missing")
+        require(cfg.get("pmode_task_option_a_approved") is True, "P-MODE scheduled task Option A approval missing")
+        self.pmode_task_limit = cfg.get("pmode_task_limit")
+        min_limit = required_pmode_task_limit(capsule["wall_ms"])
+        require(type(self.pmode_task_limit) is int and min_limit <= self.pmode_task_limit <= MAX_PMODE_TASK_LIMIT,
+                f"invalid or insufficient PModeTaskLimit (need {min_limit}..{MAX_PMODE_TASK_LIMIT})")
         self.runtime = dll_inventory(Path(capsule["executable"]).parent, r1.ROOT / "pp-a0/h3n-expected-runtime.tsv")
         self.required = set(cfg["required_modules"])
         require(CORE <= self.required <= self.runtime.keys(), "approved runtime closure incomplete")
@@ -147,7 +167,9 @@ class WindowsSources:
             r1.pin_check(file, row["bytes"], row["sha256"])
             pinned[file] = row["sha256"]
         probe_dlls = {hip_dll, probe_dir / "amd_comgr.dll", probe_dir / "rocm_kpack.dll"}
-        require(standard_modules | probe_dlls | {self.pdh_source} <= pinned.keys(), "GPU probe and module dependency pins incomplete")
+        host_scripts = {self.pdh_source, self.pmode_helper, self.gpu_host_script, self.presence_script}
+        require(standard_modules | probe_dlls | host_scripts <= pinned.keys(),
+                "GPU probe and module dependency pins incomplete")
         with (r1.ROOT / "pp-a0/h3n-expected-runtime.tsv").open(newline="", encoding="ascii") as file:
             published = {row["relative_path"]: row["sha256"] for row in csv.DictReader(file, delimiter="\t")
                          if row["category"] == "dll"}
@@ -168,10 +190,11 @@ class WindowsSources:
     def start(self):
         # Create all persistent observers before arming R1. Failures retain the connection log.
         commands = {
-            "presence": ps(self.power, self.goal / "Observe-PpPresence.ps1"),
-            "modules": ps(self.power, self.goal / "Observe-PpPresence.ps1", "-Modules"),
-            "gpu-host": ps(self.power, self.goal / "Read-PpGpuHost.ps1", "-Standard", str(self.standard),
-                           "-PdhSource", str(self.pdh_source)),
+            "presence": ps(self.power, self.presence_script),
+            "modules": ps(self.power, self.presence_script, "-Modules"),
+            "gpu-host": ps(self.power, self.gpu_host_script, "-Standard", str(self.standard),
+                           "-PdhSource", str(self.pdh_source),
+                           "-PModeTaskLimit", str(self.pmode_task_limit)),
         }
         for role, argv in commands.items():
             child = Child(argv, self.log, role, owned=(role == "gpu-host"))
@@ -190,7 +213,19 @@ class WindowsSources:
                     require(response[0]["kind"] == "ready", f"{role} initialization rejected")
                     waiting.remove(role)
                     if role == "gpu-host":
+                        startup_audit = response[0].get("startup_audit")
+                        require(type(startup_audit) is dict and startup_audit.get("ok") is True,
+                                "GPU host startup audit failed")
+                        boot = startup_audit.get("boot") or {}
+                        direct = startup_audit.get("direct_probe_check") or {}
+                        require(boot.get("filetime") == self.capsule["binding"]["boot"],
+                                "GPU host startup boot identity mismatch")
+                        require(direct.get("checked") is True and direct.get("probe_succeeded") is False and
+                                direct.get("open_result") == 5,
+                                "GPU host initial direct WMI check unexpected")
+                        self.startup_audit = startup_audit
                         r1.exclusive_json(self.log / "pdh-init.json", response[0]["pdh_init"])
+                        r1.exclusive_json(self.log / "gpu-host-startup-audit.json", startup_audit)
             if not waiting:
                 break
             time.sleep(0.01)
@@ -335,13 +370,54 @@ class WindowsSources:
         with (self.log / "presence-timing.jsonl").open("a", encoding="utf-8") as file:
             file.write(json.dumps(row) + "\n")
 
+    def shutdown_gpu_host(self, child, timeout=2000):
+        self.shutdown_audit_ok = False
+        self.shutdown_audit_error = None
+        if (child.process.poll() is not None or child.failed.is_set() or
+                child.pending is not None or not child.received.empty()):
+            self.shutdown_audit_error = "gpu-host unavailable for shutdown audit"
+            return
+        try:
+            child.request("shutdown")
+            deadline = r1.tick() + timeout
+            while r1.tick() < deadline:
+                response = child.response(r1.tick(), timeout, allow_exit=True)
+                if response:
+                    frame, _ = response
+                    require(frame.get("kind") == "closed", "unexpected GPU host shutdown response")
+                    audit = frame.get("shutdown_audit")
+                    require(type(audit) is dict and audit.get("ok") is True and
+                            audit.get("matched_startup") is True,
+                            "GPU host shutdown audit rejected")
+                    boot = audit.get("boot") or {}
+                    require(boot.get("filetime") == self.capsule["binding"]["boot"],
+                            "GPU host shutdown boot identity mismatch")
+                    self.shutdown_audit = audit
+                    self.shutdown_audit_ok = True
+                    r1.exclusive_json(self.log / "gpu-host-shutdown-audit.json", audit)
+                    return
+                time.sleep(0.01)
+            self.shutdown_audit_error = "gpu-host shutdown audit timeout"
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            self.shutdown_audit_error = str(error)
+
     def close(self):
         rows = []
         for child in [*self.children, *(x for x in self.active.values() if x.oneshot)]:
             try:
+                if child.name == "gpu-host":
+                    self.shutdown_gpu_host(child)
                 row = close_owned(child, 1)
+                row["qpc_diagnostics"] = child.diagnostic_summary()
+                if child.name == "gpu-host":
+                    row["shutdown_audit_ok"] = self.shutdown_audit_ok
+                    if self.shutdown_audit_error is not None:
+                        row["shutdown_audit_error"] = self.shutdown_audit_error
             except (OSError, ValueError, subprocess.TimeoutExpired) as error:
                 row = {"name": child.name, "pid": child.process.pid, "released": False, "error": str(error)}
+                if child.name == "gpu-host":
+                    row["shutdown_audit_ok"] = False
+                    row["shutdown_audit_error"] = self.shutdown_audit_error or str(error)
             rows.append(row)
         return rows
 
@@ -525,7 +601,8 @@ def run_connection(root, capsule, make_sources, start_supervisor, *, parent=None
                     "R1 safety outcome or worker release unconfirmed")
             require(bool(cleanup) and all(row["released"] is True and not row.get("forced") and row.get("exit") == 0
                                           and not row.get("output_error")
-                                          for row in cleanup), "observer clean release unconfirmed")
+                                          and (row.get("name") != "gpu-host" or row.get("shutdown_audit_ok") is True)
+                                          for row in cleanup), "observer clean release or shutdown audit unconfirmed")
             require(not os.path.lexists(admission), "R1 admission lock still held")
             lock.verify()
             result["state"] = outcome["state"]

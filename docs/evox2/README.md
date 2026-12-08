@@ -1,6 +1,8 @@
 # Evo-X2 documentation index
 
-> **現行ステータス入口（2026-12-07）:** 4 軸別の最新状態・製品/実験分離・最小読解セットは **[STATUS.md](STATUS.md)** を参照。
+> **現行ステータス入口（2026-12-08）:** 4 軸別の最新状態・製品/実験分離・最小読解セットは **[STATUS.md](STATUS.md)** を参照。
+
+> **HIP-5B-3-R11-SAVE 累積保存（2026-12-08）:** `R3A`（案 A オフライン 58/58 PASS）、`R3B`（案 A B3-2 Windows 実機 PASS、現 boot `72414`、旧案 B 移行不要）、`R4`（PP-A0 起動前確認・**総合 `HOLD`**、PP-A0 演算起動 0 回・HIP-5C 未実施・PP 高速化未実証）、および R4 後の限定設計調査 4 件（`R4-AUDIT` / `DLL-DESIGN` / `RECOVERY-DESIGN` / `INTERNAL-CENSUS-DESIGN`、オフライン試験 32 件）を保存。内部 DLL 採取と SSH 切断対策は設計段階、TG 直接 dot は既定 OFF、製品統合未実施。 [HIP-5B-3 累積記録](ROCMFP4-FAST-PLE16-HIP-5B-3-CUMULATIVE-20261207.md#10-hip-5b-3b-r10b-r3ar4-および限定設計調査-4-件の累積成果2026-12-08-追記) · [r10-qualification](../../tools/evox2/experiments/hip-5/r10-qualification/README.md) · [設計調査 4 件](../../tools/evox2/experiments/hip-5/r10-qualification/design-investigations/README.md)
 
 > **HIP-5B-3-R10 累積保存・GPU 観測設計再評価（2026-12-07）:** HIP-5B-3B-R10A〜R10B-R2 の累積成果と GPU 観測設計再評価を保存。R10A-R2 非 GPU 4 試験は `PASS_LIMITED`、R10B-R2 は単発 GPU probe PASS・B3-2 反復 HOLD の **総合 `HOLD`**（PP-A0 独立 EXE 起動 0 回・HIP-5C 開始不可・PP 高速化未実証）。R10B-R2 `candidate-source` は PP-A0 connector 未配線。 [HIP-5B-3 累積記録](ROCMFP4-FAST-PLE16-HIP-5B-3-CUMULATIVE-20261207.md) · [GPU 観測設計再評価](ROCMFP4-FAST-PLE16-HIP-5B-3-R10-GPU-OBSERVATION-DESIGN-20261207.md)
 

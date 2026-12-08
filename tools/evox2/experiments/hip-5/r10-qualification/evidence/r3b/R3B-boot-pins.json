@@ -1,0 +1,17 @@
+{
+  "boot_record": 72414,
+  "boot_filetime": "134411983495000000",
+  "luid": "luid_0x00000000_0x0000d836",
+  "luid_high": 0,
+  "luid_low": 55350,
+  "changes": {
+    "candidate-source/diagnostic/host-task.py": {
+      "original": "bb8f4d493f1ca639aa54adbe8fcea5341900c831f153585165c0a24c519b5053",
+      "current": "ea76e0e5c725026fb6c571224ca60ee932ebf6a3fb6a96d70ef704676264c234"
+    },
+    "candidate-source/diagnostic/single-probe.py": {
+      "original": "ecc5aaae0dc985938ad7450bc4e15ca8a604b34d8d5e841cc0d9dba394f9e35f",
+      "current": "ae4fd6511ef6a49c7148fe3c2c46a9639c75a94924d6e332ec769b46a30c50aa"
+    }
+  }
+}

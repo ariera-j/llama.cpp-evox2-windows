@@ -144,3 +144,15 @@ host配置制限付きROCM-002を採用した。旧D0でOriginalのjoined PLEが
 2. **運用者による読み取り専用確認**: 運用者が管理者 PowerShell で**対象ファイルのみ**を読み取り専用で参照し、`IntegratorReportIdentifier`（原 XML の `ReportId` と照合）、`ReportIdentifier`（`StorePath` 末尾と照合）、`EventTime`（FILETIME）、対象実行ファイル名等の必要項目のみを抽出して提出する。
 3. **禁止事項**: WER フォルダの ACL 変更、`evox2-runner` への管理者権限付与、WER 設定・サービスの変更、ファイル削除は行わない。
 4. **帰属と処置の記録**: 提出された `EventTime` が現 boot より前の過去事象であり、`ReportId` / `StorePath` が一致する場合に限り、当該レコード群を個別処置として記録する。別件の未処置イベントへ包括適用しない。また、運用者提出値であることを明記し、エージェントによる独立ファイルハッシュ検証済みとは区別して記録する。
+
+## 2026-12-08 HIP-5B-3B-R10B-R3A〜R4 および限定設計調査で確認された制約
+
+- **R3A 共有 ZIP の所有グループ問題**: R3A レビュー ZIP 配置時のモードは `0640` だったが所有グループが `antigravity`（期待 `evox2-handover`）であり、`pochi` から読取り不能だったため運用者が手動で `0644` へ変更した（ZIP 内 SHA-256 は一致）。モード設定の不備ではなく共有先所有グループ確認の不足として記録し、今後の配置では `0640` と所有グループ `evox2-handover` の両方を確認する（[RUNBOOK.md](RUNBOOK.md#共有-handover-配置時の確認手順2026-12-08-追記)）。
+- **現 boot（72414）の WER 117 レコード・Application 47474・System 72606〜72608**:
+  - R3B で現 boot の WER 再掲 117 レコード（LiveKernelEvent 33 組、BlueScreen 5 組、Explorer 1 組の計 39 組）を前 boot（Application `47400–47438`）の `ReportId`・`StorePath`・種別と個別照合し、運用者の個別処置承認を取得した（117 件の新規 GPU 障害と誤記しない）。
+  - LiveKernelEvent 141 の Application `47474` について管理者 PowerShell で読取りを 2 回実施したが対象メタデータは取得できず、2 回目ではファイルサイズ `37,392 B` のみ確認（**原発生 FILETIME は未取得**）。過去レポート一致による個別処置と原発生時刻・原因の確定を区別する。
+  - R4 で新たに確認された System `72606`（BITS start type 変更）、`72607`（Amcache hive access history）、`72608`（BITS start type 変更）は次回実行前の個別処置対象である。
+- **R4 HOLD の直接要因と次工程設計**:
+  - 現行の制御 EOF 経路では worker 停止後に回復観測 0 点で HOLD へ遷移する（`RECOVERY-DESIGN` で 15 件中 1 件の設計差として確認）。
+  - 実際の SSH 切断後も Windows 側だけで停止・回復・証跡保存を完了できる構成は未実証（次工程では SSH 経由自動起動＋Windows 側単発監督＋有界な制御失効通知を第一候補とする）。
+  - 短命 worker の実効 DLL 採取と閉包照合（CRT/OpenMP 含む）が未適格化（`DLL-DESIGN` で 17 件中 9 件の設計差を確認）。次工程では R9 後継 EXE でのプロセス内 DLL 採取・ACK なし（`INTERNAL-CENSUS-DESIGN`）を第一候補とする（現時点では設計のみで未実装・未ビルド）。

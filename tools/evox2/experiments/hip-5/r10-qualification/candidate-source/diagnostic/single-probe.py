@@ -16,8 +16,8 @@ from run_pp import ram_monitor, pin_check
 from supervisor import GAPS, GIB, fresh
 from transport import Child, close_owned, require, tick
 
-luid = "luid_0x00000000_0x0000d853"
-boot = "134411167505000000"
+luid = "luid_0x00000000_0x0000d836"
+boot = "134411983495000000"
 bdf = "0000:c5:00.0"
 binding = {"adapter": luid, "boot": boot, "pmode": "Performance", "segment": "local"}
 source = json.loads(Path(__file__).with_name("b3-pins.json").read_text(encoding="utf-8"))
@@ -25,7 +25,7 @@ probe_pins = [r["stage"] for r in source["phase1"]]
 for pin in probe_pins + source["wddm"]:
     pin_check(Path(pin["path"]), pin["size"], pin["sha256"])
 exe, hip = [r["path"] for r in probe_pins[:2]]
-hardware = {"luid": [0, 0xd853], "bdf": bdf, "probe_hip_path": hip}
+hardware = {"luid": [0, 0xd836], "bdf": bdf, "probe_hip_path": hip}
 mode = sys.argv[1:]
 require(mode in (["--binding-only"], ["--launch"], ["--repeat"]), "unsupported diagnostic mode")
 repeat = mode == ["--repeat"]
@@ -74,13 +74,13 @@ def check(floor):
             presence.request("sample")
             presence_due = now + 250
 
-def wait_for(child, deadline, *, other=None, floor=4 * GIB):
+def wait_for(child, deadline, *, other=None, floor=4 * GIB, allow_exit=False):
     while True:
         now = tick()
         check(floor)
         if other:
             other.healthy()
-        response = child.response(now, deadline)
+        response = child.response(now, deadline, allow_exit=allow_exit)
         if response:
             return response
         time.sleep(0.01)
@@ -99,7 +99,7 @@ def owned_read(argv, role):
 def validate_host(frame, received):
     a, b = adapters.bracket(frame, received, 1000)
     require(frame["kind"] == "gpu_host" and frame["boot"] == frame["boot_end"] == boot and
-            frame["boot_record"] == frame["boot_end_record"] == 72183 and
+            frame["boot_record"] == frame["boot_end_record"] == 72414 and
             frame["pmode"] == "Performance", "fresh host boot or P-MODE mismatch")
     counters = {}
     for row in frame["counters"]:
@@ -143,8 +143,16 @@ try:
     if mode != ["--binding-only"]:
         host = Child(args, log, "gpu-host", owned=True)
         host.request("ready")
-        ready, _ = wait_for(host, 2000, floor=16 * GIB)
+        ready, _ = wait_for(host, 5000, floor=16 * GIB)
         require(ready["kind"] == "ready", "wrong GPU host response")
+        startup_audit = ready.get("startup_audit")
+        require(type(startup_audit) is dict and startup_audit.get("ok") is True and
+                (startup_audit.get("boot") or {}).get("filetime") == boot and
+                (startup_audit.get("direct_probe_check") or {}).get("checked") is True and
+                (startup_audit.get("direct_probe_check") or {}).get("probe_succeeded") is False and
+                (startup_audit.get("direct_probe_check") or {}).get("open_result") == 5,
+                "GPU host startup audit failed or mismatched")
+        state["host_startup_audit"] = startup_audit
         host.request("sample")
         baseline, received = wait_for(host, 1000, floor=16 * GIB)
         base = validate_host(baseline, received)
@@ -168,7 +176,7 @@ try:
             require(tick() - first_start < 10000 and (not repeat or presence_last is not None),
                     "repetition deadline or presence not ready")
             start = tick()
-            probe = Child([exe, "0", str(0xd853), bdf], log, f"probe-{index+1}", oneshot=True, owned=True)
+            probe = Child([exe, "0", str(0xd836), bdf], log, f"probe-{index+1}", oneshot=True, owned=True)
             state["gpu_launches"] += 1
             host.request("sample")
             raw, probe_receive = wait_for(probe, 3000, other=host)
@@ -239,7 +247,29 @@ finally:
     for name, child in (("probe", probe), ("host", host), ("presence", presence)):
         if child:
             try:
+                if name == "host":
+                    shutdown_ok = False
+                    if (child.process.poll() is None and not child.failed.is_set() and
+                            child.pending is None and child.received.empty()):
+                        try:
+                            child.request("shutdown")
+                            closed, _ = wait_for(child, 2000, floor=4 * GIB, allow_exit=True)
+                            audit = closed.get("shutdown_audit")
+                            require(closed.get("kind") == "closed" and type(audit) is dict and
+                                    audit.get("ok") is True and audit.get("matched_startup") is True and
+                                    (audit.get("boot") or {}).get("filetime") == boot,
+                                    "GPU host shutdown audit failed or mismatched")
+                            state["host_shutdown_audit"] = audit
+                            shutdown_ok = True
+                        except (OSError, KeyError, ValueError, RuntimeError) as exc:
+                            state["host_shutdown_audit_error"] = str(exc)
+                    else:
+                        state["host_shutdown_audit_error"] = "gpu-host unavailable for shutdown audit"
+                    state["host_shutdown_audit_ok"] = shutdown_ok
+                    if not shutdown_ok:
+                        state.update(state="hold")
                 release = close_owned(child, 0 if name == "probe" else 1)
+                release["qpc_diagnostics"] = child.diagnostic_summary()
                 state[name + "_cleanup"] = release
                 if (not release["released"] or release["forced"] or release["exit"] != 0 or
                         release["output_error"]):

@@ -1,4 +1,5 @@
 """Bounded local pipes. Blocking reads and writes stay off the control loop."""
+from collections import deque
 import json
 import os
 from pathlib import Path
@@ -12,6 +13,8 @@ from supervisor import require
 
 WRITE_AGE = 250
 MAX_REQUEST = 4096
+MAX_DIAGNOSTICS = 256
+MAX_DIAGNOSTIC_BYTES = 256 * 1024
 
 
 def wire(frame):
@@ -29,8 +32,16 @@ class Child:
         self.error = None
         self.thread = None
         self.pending = None
+        self.pending_op = None
         self.serial = 0
         self.started = tick()
+        self.diagnostics = deque(maxlen=MAX_DIAGNOSTICS)
+        self.diagnostics_recorded = 0
+        self.diagnostics_dropped = 0
+        self.diagnostics_rejected = 0
+        self.diagnostic_log = logdir / (name + ".qpc.jsonl")
+        self.diagnostic_bytes = 0
+        self.diagnostic_truncated = False
         self.cold_powershell = Path(argv[0]).name.casefold() == "powershell.exe"
         self.stdout_error = None
         self.errfile = (logdir / (name + ".stderr")).open("xb", buffering=0)
@@ -143,30 +154,108 @@ class Child:
         except queue.Full as error:
             raise ValueError(f"{self.name}: outbound queue full") from error
 
+    def _record_diagnostic(self, *, issued, received, now, caller_now, timeout, violations,
+                           request_id=None, op=None):
+        entry = {
+            "observer": self.name,
+            "request_id": (None if self.oneshot else self.serial) if request_id is None else request_id,
+            "op": ("oneshot" if self.oneshot else self.pending_op) if op is None else op,
+            "issued": issued,
+            "received": received,
+            "now": now,
+            "caller_now": caller_now,
+            "timeout": timeout,
+            "received_minus_issued": None if (issued is None or received is None) else received - issued,
+            "now_minus_received": None if received is None else now - received,
+            "write_age": WRITE_AGE,
+            "ok": len(violations) == 0,
+            "violations": list(violations),
+        }
+        if len(self.diagnostics) == MAX_DIAGNOSTICS:
+            self.diagnostics_dropped += 1
+        self.diagnostics.append(entry)
+        self.diagnostics_recorded += 1
+        if violations:
+            self.diagnostics_rejected += 1
+        if not self.diagnostic_truncated:
+            line = (json.dumps(entry, ensure_ascii=True, allow_nan=False) + "\n").encode("utf-8")
+            if self.diagnostic_bytes + len(line) <= MAX_DIAGNOSTIC_BYTES:
+                try:
+                    with self.diagnostic_log.open("ab") as file:
+                        file.write(line)
+                    self.diagnostic_bytes += len(line)
+                except OSError:
+                    self.diagnostic_truncated = True
+            else:
+                self.diagnostic_truncated = True
+        return entry
+
+    def diagnostic_summary(self):
+        return {
+            "recorded": self.diagnostics_recorded,
+            "dropped": self.diagnostics_dropped,
+            "rejected": self.diagnostics_rejected,
+            "truncated": self.diagnostic_truncated,
+            "last": self.diagnostics[-1] if self.diagnostics else None,
+        }
+
     def request(self, op, **data):
         require(self.pending is None and self.received.empty(), f"{self.name}: unexpected response")
         self.serial += 1
         self.pending = tick()
+        self.pending_op = op
         self.send(dict(id=self.serial, op=op, **data))
 
-    def response(self, now, timeout):
-        self.healthy()
+    def response(self, now, timeout, *, allow_exit=False):
+        if allow_exit:
+            self.stderr.check()
+            require(self.stdout_error is None, f"{self.name}: {self.stdout_error}")
+            if self.failed.is_set() and self.error != f"{self.name}: producer pipe EOF":
+                require(False, self.error or self.name)
+        else:
+            self.healthy()
         issued = self.started if self.oneshot else self.pending
         if self.received.empty():
-            require(issued is None or now - issued < timeout, f"{self.name}: response timeout")
-            return None
+            if allow_exit and self.process.poll() is not None:
+                self.reader.join(timeout=0.2)
+                if self.received.empty():
+                    require(False, f"{self.name}: exited without closed response (exit={self.process.returncode})")
+            if self.received.empty():
+                if issued is not None and now - issued >= timeout:
+                    self._record_diagnostic(issued=issued, received=None, now=now, caller_now=now,
+                                            timeout=timeout, violations=["response_timeout"])
+                    require(False, f"{self.name}: response timeout")
+                return None
         if self.oneshot and self.process.poll() is None:
-            require(now - issued < timeout, f"{self.name}: exit timeout")
+            if now - issued >= timeout:
+                self._record_diagnostic(issued=issued, received=None, now=now, caller_now=now,
+                                        timeout=timeout, violations=["exit_timeout"])
+                require(False, f"{self.name}: exit timeout")
             return None
         received, raw = self.received.get_nowait()
-        require(issued is not None and issued <= received and received - issued < timeout and
-                tick() - received < WRITE_AGE, f"{self.name}: unsolicited or delayed response")
+        check_now = tick()
+        violations = []
+        if issued is None:
+            violations.append("issued_missing")
+        else:
+            if received < issued:
+                violations.append("clock_regression")
+            if received - issued >= timeout:
+                violations.append("response_timeout")
+        if check_now - received >= WRITE_AGE:
+            violations.append("queue_delay")
+        self._record_diagnostic(issued=issued, received=received, now=check_now, caller_now=now,
+                                timeout=timeout, violations=violations)
+        require(not violations,
+                f"{self.name}: unsolicited or delayed response ({','.join(violations)}; "
+                f"issued={issued}, received={received}, now={check_now}, timeout={timeout}, write_age={WRITE_AGE})")
         if self.oneshot:
             require(self.process.returncode == 0, f"{self.name}: probe EXIT {self.process.returncode}")
         frame = pp.parse_json(raw.decode("utf-8"))
         require(type(frame) is dict and (self.oneshot or frame["id"] == self.serial),
                 f"{self.name}: wrong response id or shape")
         self.pending = None
+        self.pending_op = None
         if self.memory is not None:
             self.memory.ready()
         return frame, received
