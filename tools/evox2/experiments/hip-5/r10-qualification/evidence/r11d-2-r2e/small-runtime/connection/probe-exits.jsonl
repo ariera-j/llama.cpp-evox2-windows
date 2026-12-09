@@ -1,0 +1,4 @@
+{"name": "gpu-probe-6294205", "pid": 3652, "exit": 0, "forced": false, "released": true, "output_error": null, "identity_release": {"pid": 3652, "filetime": 134413065125655912, "ppid": 13036, "signal": true, "exit": 0, "handle_closed": true, "pid_open_error": 0, "reopened_filetime": 134413065125655912, "reopened_signal": true, "pid_state": "exited_object"}}
+{"name": "events-6294205", "pid": 13280, "exit": 0, "forced": false, "released": true, "output_error": null}
+{"name": "gpu-probe-6295612", "pid": 10616, "exit": 0, "forced": false, "released": true, "output_error": null, "identity_release": {"pid": 10616, "filetime": 134413065139723863, "ppid": 13036, "signal": true, "exit": 0, "handle_closed": true, "pid_open_error": 0, "reopened_filetime": 134413065139723863, "reopened_signal": true, "pid_state": "exited_object"}}
+{"name": "events-6295612", "pid": 13200, "exit": 0, "forced": false, "released": true, "output_error": null}

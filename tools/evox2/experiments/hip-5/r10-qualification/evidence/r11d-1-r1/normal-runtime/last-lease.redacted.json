@@ -1,0 +1,8 @@
+{
+  "issued_tick": 7869718,
+  "seq": 11,
+  "run_id": "r11d-normal-final",
+  "kind": "renew",
+  "generation": "gen-r11d1r1-normal-01",
+  "schema": "pp-a0-external-lease-v1"
+}

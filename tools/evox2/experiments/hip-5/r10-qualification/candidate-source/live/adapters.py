@@ -1,5 +1,6 @@
 """Convert approved native observations into PP-A0 R1 frames."""
 import csv
+from datetime import datetime, timezone
 from pathlib import Path, PureWindowsPath
 import re
 
@@ -7,10 +8,27 @@ from supervisor import GAPS, GIB, fresh, require, uint
 
 # Conservative PP-A0 pairing limit. Windows qualification must demonstrate it.
 GPU_SPAN = 1000
+# Plan B: independent bounded P-MODE observation span (ms).
+PMODE_SPAN = 2500
 MAX_BYTES = 256 * GIB
+ISO_100NS = re.compile(
+    r"^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.(\d{1,9}))?(Z|[+-]\d{2}:\d{2})$"
+)
 CORE = {"ggml.dll", "ggml-base.dll", "ggml-hip.dll", "amdhip64_7.dll", "hipblas.dll", "rocblas.dll"}
 MODULE_FAMILY = re.compile(r"^(?:ggml(?:[-_].*)?|amdhip.*|amd_comgr.*|(?:lib)?hipblas.*|"
                            r"rocblas.*|rocsolver.*|rocm_kpack.*|origami)\.dll$", re.I)
+
+
+def iso_ticks_100ns(value, label="timestamp"):
+    require(type(value) is str and bool(value), f"invalid {label}")
+    match = ISO_100NS.fullmatch(value)
+    require(match is not None, f"invalid ISO-8601 {label}")
+    base, frac, tz = match.groups()
+    tz_norm = "+00:00" if tz == "Z" else tz
+    dt = datetime.fromisoformat(base + tz_norm).astimezone(timezone.utc)
+    epoch_sec = int(dt.timestamp())
+    sub = int((frac or "").ljust(7, "0")[:7])
+    return epoch_sec * 10_000_000 + sub
 
 
 def bracket(record, now, gap):
@@ -54,8 +72,7 @@ def gpu(probe, host, binding, hardware, now, *, previous=None):
     require(host["kind"] == "gpu_host" and
             (previous is None or first > previous[0] and host_first > previous[1]), "GPU source timestamp regression")
     require(max(last, host_last) - min(first, host_first) <= GPU_SPAN, "GPU source skew")
-    require(host["boot"] == host["boot_end"] == binding["boot"] and
-            host["pmode"] == binding["pmode"], "GPU boot or P-MODE mismatch")
+    require(host["boot"] == host["boot_end"] == binding["boot"], "GPU boot mismatch")
     raw = probe["raw"]
     dxgi, hip = raw["dxgi"], raw["hip"]
     local = dxgi["local_after"]
@@ -85,8 +102,56 @@ def gpu(probe, host, binding, hardware, now, *, previous=None):
     budget, usage, free, total = local["budget"], local["current_usage"], hip["mem_free"], hip["mem_total"]
     require(all(uint(v) and v <= MAX_BYTES for v in (budget, usage, free, total)) and
             0 <= usage < budget and 0 < free <= total, "invalid or exhausted GPU budget")
-    return {"kind": "gpu", "capture": min(first, host_first), **binding,
+    return {"kind": "gpu", "capture": min(first, host_first),
+            "boot": binding["boot"], "adapter": binding["adapter"], "segment": binding["segment"],
             "budget": budget, "usage": usage, "hip_free": free, **counters}
+
+
+def pmode(record, binding, now, *, previous=None, previous_state_write=None, previous_captured_at=None,
+          span_limit=PMODE_SPAN):
+    require(binding.get("pmode") == "Performance" and filetime(binding["boot"]) > 0,
+            "unqualified P-MODE boot binding")
+    start, end = bracket(record, now, GAPS["pmode"])
+    require(end - start <= span_limit, "P-MODE observation span exceeded")
+    require(record.get("kind") == "pmode_observation", "invalid P-MODE observation frame")
+    require(previous is None or start > previous, "P-MODE source timestamp regression")
+    require(record.get("boot") == record.get("boot_end") == binding["boot"], "P-MODE boot mismatch")
+    require(record.get("pmode") == binding["pmode"] == "Performance", "P-MODE state mismatch")
+    obs = record.get("pmode_observation")
+    require(type(obs) is dict and obs.get("ok") is True and obs.get("direct_skipped") is True and
+            obs.get("capture_ok") is True and obs.get("write_ok") is True,
+            "P-MODE task observation unconfirmed")
+    mode = obs.get("mode")
+    require(type(mode) is dict and mode.get("ProbeSucceeded") is True and
+            mode.get("Transport") == "ScheduledTask" and mode.get("MethodId") == 2 and
+            mode.get("Elevated") is True and mode.get("Mode") == "Performance" and
+            mode.get("RawValue") == 1 and mode.get("OpenResult") == 0 and
+            mode.get("ExecuteResult") == 0 and mode.get("CloseResult") == 0,
+            "P-MODE metadata invalid or not Performance")
+    task_after = obs.get("task_after")
+    require(type(task_after) is dict and task_after.get("state") == 3 and
+            task_after.get("instances") == 0 and task_after.get("last_result") == 0,
+            "P-MODE task not Ready/idle with result 0")
+    captured_ticks = iso_ticks_100ns(mode.get("CapturedAt"), "P-MODE CapturedAt")
+    before_ticks = iso_ticks_100ns(obs.get("state_before"), "P-MODE state_before")
+    after_ticks = iso_ticks_100ns(obs.get("state_after"), "P-MODE state_after")
+    require(after_ticks > before_ticks and after_ticks >= captured_ticks,
+            "P-MODE state.json timestamp not fresh")
+    if previous_state_write is not None:
+        require(after_ticks > iso_ticks_100ns(previous_state_write, "previous state_write"),
+                "P-MODE state.json repeated or regressed")
+    if previous_captured_at is not None:
+        require(captured_ticks > iso_ticks_100ns(previous_captured_at, "previous CapturedAt"),
+                "P-MODE CapturedAt repeated or regressed")
+    return {
+        "kind": "pmode",
+        "capture": start,
+        "end": end,
+        "boot": binding["boot"],
+        "pmode": "Performance",
+        "captured_at": mode["CapturedAt"],
+        "state_write_utc": obs["state_after"],
+    }
 
 
 def dll_inventory(runtime, inventory):

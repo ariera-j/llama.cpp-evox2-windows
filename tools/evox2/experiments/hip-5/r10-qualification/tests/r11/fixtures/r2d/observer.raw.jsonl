@@ -1,0 +1,8 @@
+{"kind": "ram", "capture": 5475911, "available": 27500302336, "commit": 8410476544, "limit": 137060225024, "sequence": 1}
+{"kind": "ram", "capture": 5476156, "available": 27473342464, "commit": 8475734016, "limit": 137060225024, "sequence": 2}
+{"kind": "ram", "capture": 5476409, "available": 27475701760, "commit": 8480071680, "limit": 137060225024, "sequence": 3}
+{"kind": "ram", "capture": 5476661, "available": 27466506240, "commit": 8489230336, "limit": 137060225024, "sequence": 4}
+{"kind": "ram", "capture": 5476914, "available": 27493806080, "commit": 8426819584, "limit": 137060225024, "sequence": 5}
+{"kind": "presence", "capture": 5476989, "competitors": [], "named_events": []}
+{"kind": "ram", "capture": 5477166, "available": 27449356288, "commit": 8720920576, "limit": 137060225024, "sequence": 6}
+{"kind": "monitor_stop", "source": "connection", "error": "invalid Creation FILETIME"}

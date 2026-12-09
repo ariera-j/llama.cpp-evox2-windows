@@ -1,0 +1,328 @@
+diff -ruN rules-main/tools/evox2/experiments/hip-5/windows-live-build/r9-stage/pp-source/gpu.cpp work/hip-5b-3b-r11b-20261209/pp-source/gpu.cpp
+--- rules-main/tools/evox2/experiments/hip-5/windows-live-build/r9-stage/pp-source/gpu.cpp	2026-12-07 21:19:00.669630404 +0900
++++ work/hip-5b-3b-r11b-20261209/pp-source/gpu.cpp	2026-12-09 20:18:40.797133728 +0900
+@@ -10,11 +10,14 @@
+ 
+ #define WIN32_LEAN_AND_MEAN
+ #define NOMINMAX
++#define PSAPI_VERSION 2
+ #include <windows.h>
+ #include <bcrypt.h>
++#include <psapi.h>
+ 
+ #include <algorithm>
+ #include <cstdlib>
++#include <cwchar>
+ #include <fstream>
+ #include <iomanip>
+ #include <iostream>
+@@ -99,10 +102,84 @@
+     return (uint64_t(create.dwHighDateTime) << 32) | create.dwLowDateTime;
+ }
+ 
++static uint64_t qpc_frequency() {
++    LARGE_INTEGER freq{};
++    require(QueryPerformanceFrequency(&freq) != 0 && freq.QuadPart > 0, "QPC frequency unavailable");
++    return uint64_t(freq.QuadPart);
++}
++
++static uint64_t qpc_now() {
++    LARGE_INTEGER counter{};
++    require(QueryPerformanceCounter(&counter) != 0 && counter.QuadPart > 0, "QPC counter unavailable");
++    return uint64_t(counter.QuadPart);
++}
++
++static std::string wide_to_utf8(const wchar_t * data, DWORD length) {
++    require(length > 0 && length < census_max_utf16_units, "module UTF-16 path length out of bounds");
++    require(std::wmemchr(data, L'\0', size_t(length)) == nullptr, "embedded NUL in module path");
++    const int needed = WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, data, int(length), nullptr, 0, nullptr, nullptr);
++    require(needed > 0, "invalid UTF-16 in module path");
++    std::string utf8(size_t(needed), '\0');
++    const int written = WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, data, int(length), utf8.data(), needed, nullptr, nullptr);
++    require(written == needed, "UTF-8 conversion length mismatch");
++    return utf8;
++}
++
++static module_census capture_module_census(uint64_t validate_qpc) {
++    const auto cap_begin = clock::now();
++    const uint64_t freq = qpc_frequency();
++    const uint64_t begin_qpc = qpc_now();
++    const HANDLE self = GetCurrentProcess();
++
++    std::array<HMODULE, census_max_modules> handles1{};
++    DWORD needed1 = 0;
++    require(K32EnumProcessModules(self, handles1.data(), DWORD(handles1.size() * sizeof(HMODULE)), &needed1) != 0,
++            "K32EnumProcessModules pass 1 failed");
++    require(needed1 > 0 && (needed1 % sizeof(HMODULE)) == 0, "invalid module enumeration byte size");
++    const size_t count1 = needed1 / sizeof(HMODULE);
++    require(count1 > 0 && count1 <= census_max_modules, "module count exceeds 512 limit");
++
++    module_census census;
++    census.modules.reserve(count1);
++    std::vector<wchar_t> wide(census_max_utf16_units);
++    for (size_t i = 0; i < count1; ++i) {
++        require(handles1[i] != nullptr, "null module handle");
++        const DWORD len = GetModuleFileNameW(handles1[i], wide.data(), DWORD(wide.size()));
++        require(len > 0 && len < wide.size(), "GetModuleFileNameW failed or truncated");
++        census.modules.push_back(wide_to_utf8(wide.data(), len));
++    }
++
++    // Second pass verifies the loaded handle set did not change during path resolution. Never merge sets.
++    std::array<HMODULE, census_max_modules> handles2{};
++    DWORD needed2 = 0;
++    require(K32EnumProcessModules(self, handles2.data(), DWORD(handles2.size() * sizeof(HMODULE)), &needed2) != 0,
++            "K32EnumProcessModules pass 2 failed");
++    require(needed2 == needed1, "module handle set size changed during census");
++    std::vector<HMODULE> sorted1(handles1.begin(), handles1.begin() + count1);
++    std::vector<HMODULE> sorted2(handles2.begin(), handles2.begin() + count1);
++    std::sort(sorted1.begin(), sorted1.end());
++    std::sort(sorted2.begin(), sorted2.end());
++    require(std::adjacent_find(sorted1.begin(), sorted1.end()) == sorted1.end(), "duplicate module handle");
++    require(sorted1 == sorted2, "module handle set changed during census");
++
++    census.captured = true;
++    census.qpc_freq = freq;
++    census.validate_qpc = validate_qpc;
++    census.capture_begin_qpc = begin_qpc;
++    census.capture_end_qpc = qpc_now();
++    census.capture_ms = ms(cap_begin);
++    census.enumeration_passes = census_enumeration_passes;
++    return census;
++}
++
+ static void marker(const char * phase_name) {
+     std::cout << "PP-A0 phase=" << phase_name << " utc_ms=" << utc_ms() << std::endl;
+ }
+ 
++static void marker_qpc(const char * phase_name, uint64_t qpc) {
++    std::cout << "PP-A0 phase=" << phase_name << " utc_ms=" << utc_ms() << " qpc=" << qpc << std::endl;
++}
++
+ static void check_tensor(const ggml_tensor * actual, const tensor & expected, const ggml_tensor * root) {
+     require(actual && int(actual->type) == expected.type &&
+             size_t(ggml_blck_size(actual->type)) == expected.block &&
+@@ -251,7 +328,8 @@
+         out.ops.push_back(compute(backend.get(), g));
+     }
+ 
+-    marker("validate");
++    const uint64_t validate_qpc = qpc_now();
++    marker_qpc("validate", validate_qpc);
+     if (!p.cfg.verify) {
+         const auto prep = clock::now();
+         ggml_backend_tensor_memset(g.y, 0xff, 0, p.y.span());
+@@ -266,7 +344,11 @@
+     const auto ref = clock::now();
+     out.check = compare(p.cfg, out.routes.back(), x, actual);
+     out.reference_ms = ms(ref);
+-    marker("backend_teardown");
++    out.census = capture_module_census(validate_qpc);
++    const uint64_t teardown_qpc = qpc_now();
++    out.census.teardown_qpc = teardown_qpc;
++    validate_module_census(out.census);
++    marker_qpc("backend_teardown", teardown_qpc);
+     return out;
+ }
+ 
+@@ -282,6 +364,7 @@
+     const auto run = measure(p, library);
+ 
+     marker("file_output");
++    write_module_census(run.census, output, run_id, process_index, pid, filetime);
+     write_report(p, run, output, run_id, process_index, pid, filetime, main_begin);
+     marker(run.check.passed() ? "complete" : "numeric_fail");
+     return run.check.passed();
+diff -ruN rules-main/tools/evox2/experiments/hip-5/windows-live-build/r9-stage/pp-source/report.cpp work/hip-5b-3b-r11b-20261209/pp-source/report.cpp
+--- rules-main/tools/evox2/experiments/hip-5/windows-live-build/r9-stage/pp-source/report.cpp	2026-12-07 21:19:00.670111687 +0900
++++ work/hip-5b-3b-r11b-20261209/pp-source/report.cpp	2026-12-09 20:18:40.778133481 +0900
+@@ -1,12 +1,140 @@
+ #include "report.h"
+ 
+ #include <algorithm>
++#include <cmath>
+ #include <fstream>
+ #include <iomanip>
++#include <sstream>
++#include <string_view>
+ 
+ namespace pp {
+ namespace fs = std::filesystem;
+ 
++static size_t validate_utf8_and_count_utf16(std::string_view text) {
++    require(!text.empty(), "empty module path");
++    size_t utf16_units = 0;
++    size_t i = 0;
++    while (i < text.size()) {
++        const unsigned char c0 = static_cast<unsigned char>(text[i]);
++        uint32_t cp = 0;
++        size_t width = 0;
++        if (c0 < 0x80) {
++            require(c0 >= 0x20 && c0 != 0x7f, "control character in module path");
++            cp = c0;
++            width = 1;
++        } else if ((c0 & 0xe0) == 0xc0) {
++            width = 2;
++            require(i + width <= text.size(), "truncated UTF-8 in module path");
++            const unsigned char c1 = static_cast<unsigned char>(text[i + 1]);
++            require((c1 & 0xc0) == 0x80, "invalid UTF-8 continuation byte");
++            cp = ((uint32_t(c0 & 0x1f) << 6) | uint32_t(c1 & 0x3f));
++            require(cp >= 0x80, "overlong UTF-8 in module path");
++        } else if ((c0 & 0xf0) == 0xe0) {
++            width = 3;
++            require(i + width <= text.size(), "truncated UTF-8 in module path");
++            const unsigned char c1 = static_cast<unsigned char>(text[i + 1]);
++            const unsigned char c2 = static_cast<unsigned char>(text[i + 2]);
++            require((c1 & 0xc0) == 0x80 && (c2 & 0xc0) == 0x80, "invalid UTF-8 continuation byte");
++            cp = ((uint32_t(c0 & 0x0f) << 12) | (uint32_t(c1 & 0x3f) << 6) | uint32_t(c2 & 0x3f));
++            require(cp >= 0x800 && !(cp >= 0xd800 && cp <= 0xdfff), "overlong or surrogate UTF-8 in module path");
++        } else if ((c0 & 0xf8) == 0xf0) {
++            width = 4;
++            require(i + width <= text.size(), "truncated UTF-8 in module path");
++            const unsigned char c1 = static_cast<unsigned char>(text[i + 1]);
++            const unsigned char c2 = static_cast<unsigned char>(text[i + 2]);
++            const unsigned char c3 = static_cast<unsigned char>(text[i + 3]);
++            require((c1 & 0xc0) == 0x80 && (c2 & 0xc0) == 0x80 && (c3 & 0xc0) == 0x80,
++                    "invalid UTF-8 continuation byte");
++            cp = ((uint32_t(c0 & 0x07) << 18) | (uint32_t(c1 & 0x3f) << 12) |
++                  (uint32_t(c2 & 0x3f) << 6) | uint32_t(c3 & 0x3f));
++            require(cp >= 0x10000 && cp <= 0x10ffff, "invalid UTF-8 code point");
++        } else {
++            require(false, "invalid UTF-8 lead byte");
++        }
++        utf16_units += (cp > 0xffff) ? 2 : 1;
++        require(utf16_units < census_max_utf16_units, "module path exceeds UTF-16 limit");
++        i += width;
++    }
++    return utf16_units;
++}
++
++static void write_json_string(std::ostream & out, std::string_view text) {
++    out << '"';
++    for (const char ch : text) {
++        if (ch == '"' || ch == '\\') {
++            out << '\\' << ch;
++        } else {
++            out << ch;
++        }
++    }
++    out << '"';
++}
++
++void validate_module_census(const module_census & census) {
++    require(census.captured, "module census not captured");
++    require(census.qpc_freq > 0, "invalid QPC frequency");
++    require(census.validate_qpc > 0 && census.validate_qpc < census.capture_begin_qpc &&
++            census.capture_begin_qpc <= census.capture_end_qpc &&
++            census.capture_end_qpc < census.teardown_qpc, "invalid module census QPC order");
++    require(census.capture_ms >= 0.0 && std::isfinite(census.capture_ms), "invalid module census capture_ms");
++    require(census.enumeration_passes == census_enumeration_passes, "invalid module census enumeration passes");
++    require(!census.modules.empty() && census.modules.size() <= census_max_modules,
++            "module census count out of bounds");
++    for (const auto & path : census.modules) {
++        validate_utf8_and_count_utf16(path);
++    }
++}
++
++std::string serialize_module_census(const module_census & census, const std::string & run_id,
++                                    unsigned process_index, unsigned pid, uint64_t filetime) {
++    validate_module_census(census);
++    require(!run_id.empty() && run_id.size() <= 80 &&
++            run_id.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-") ==
++                std::string::npos, "invalid census run_id");
++    require(process_index >= 1 && pid >= 1 && filetime > 0, "invalid census worker identity");
++    std::ostringstream out;
++    out << std::setprecision(17)
++        << "{\"schema\":\"pp-a0-module-census-v1\",\"run_id\":\"" << run_id
++        << "\",\"process_index\":" << process_index
++        << ",\"pid\":" << pid
++        << ",\"creation_filetime\":\"" << filetime
++        << "\",\"qpc_frequency_hz\":\"" << census.qpc_freq
++        << "\",\"validate_qpc\":\"" << census.validate_qpc
++        << "\",\"capture_begin_qpc\":\"" << census.capture_begin_qpc
++        << "\",\"capture_end_qpc\":\"" << census.capture_end_qpc
++        << "\",\"teardown_qpc\":\"" << census.teardown_qpc
++        << "\",\"capture_ms\":" << census.capture_ms
++        << ",\"enumeration_passes\":" << census.enumeration_passes
++        << ",\"module_count\":" << census.modules.size()
++        << ",\"modules\":[";
++    for (size_t i = 0; i < census.modules.size(); ++i) {
++        if (i != 0) {
++            out << ',';
++        }
++        write_json_string(out, census.modules[i]);
++    }
++    out << "]}\n";
++    const std::string payload = out.str();
++    require(payload.size() <= census_max_json_bytes, "module census JSON exceeds 256 KiB limit");
++    return payload;
++}
++
++void write_module_census(const module_census & census, const fs::path & output,
++                         const std::string & run_id, unsigned process_index, unsigned pid, uint64_t filetime) {
++    const std::string payload = serialize_module_census(census, run_id, process_index, pid, filetime);
++    const fs::path tmp = output / "module-census.json.tmp";
++    const fs::path target = output / "module-census.json";
++    require(!fs::exists(tmp) && !fs::exists(target), "module census file already exists");
++    {
++        std::ofstream out(tmp, std::ios::binary);
++        out.exceptions(std::ios::failbit | std::ios::badbit);
++        out.write(payload.data(), std::streamsize(payload.size()));
++        out.flush();
++        out.close();
++    }
++    fs::rename(tmp, target);
++}
++
+ static void write_position(std::ostream & out, const schedule & route, size_t index) {
+     const auto n = index / m;
+     out << "{\"token\":" << n / slots << ",\"slot\":" << n % slots << ",\"row\":" << index % m
+diff -ruN rules-main/tools/evox2/experiments/hip-5/windows-live-build/r9-stage/pp-source/report.h work/hip-5b-3b-r11b-20261209/pp-source/report.h
+--- rules-main/tools/evox2/experiments/hip-5/windows-live-build/r9-stage/pp-source/report.h	2026-12-07 21:19:00.670111687 +0900
++++ work/hip-5b-3b-r11b-20261209/pp-source/report.h	2026-12-09 20:18:40.769133365 +0900
+@@ -4,6 +4,11 @@
+ #include <filesystem>
+ 
+ namespace pp {
++constexpr size_t census_max_modules = 512;
++constexpr size_t census_max_utf16_units = 32768;
++constexpr size_t census_max_json_bytes = 256 * 1024;
++constexpr unsigned census_enumeration_passes = 2;
++
+ struct placement {
+     size_t alignment, arena;
+     std::array<size_t, 4> offsets;
+@@ -14,6 +19,18 @@
+     double wall_ms;
+ };
+ 
++struct module_census {
++    bool captured = false;
++    uint64_t qpc_freq = 0;
++    uint64_t validate_qpc = 0;
++    uint64_t capture_begin_qpc = 0;
++    uint64_t capture_end_qpc = 0;
++    uint64_t teardown_qpc = 0;
++    double capture_ms = 0;
++    unsigned enumeration_passes = 0;
++    std::vector<std::string> modules;
++};
++
+ struct measurement {
+     double setup_ms = 0, generation_ms = 0, upload_ms = 0, validation_prep_ms = 0, readback_ms = 0, reference_ms = 0;
+     placement storage{};
+@@ -22,8 +39,15 @@
+     std::vector<op_time> ops;
+     op_time validation{};
+     numeric check;
++    module_census census;
+ };
+ 
++void validate_module_census(const module_census & census);
++std::string serialize_module_census(const module_census & census, const std::string & run_id,
++                                    unsigned process_index, unsigned pid, uint64_t filetime);
++void write_module_census(const module_census & census, const std::filesystem::path & output,
++                         const std::string & run_id, unsigned process_index, unsigned pid, uint64_t filetime);
++
+ void write_report(const plan & p, const measurement & run, const std::filesystem::path & output,
+                   const std::string & run_id, unsigned process_index, unsigned pid, uint64_t filetime,
+                   clock::time_point main_begin);

@@ -156,3 +156,9 @@ host配置制限付きROCM-002を採用した。旧D0でOriginalのjoined PLEが
   - 現行の制御 EOF 経路では worker 停止後に回復観測 0 点で HOLD へ遷移する（`RECOVERY-DESIGN` で 15 件中 1 件の設計差として確認）。
   - 実際の SSH 切断後も Windows 側だけで停止・回復・証跡保存を完了できる構成は未実証（次工程では SSH 経由自動起動＋Windows 側単発監督＋有界な制御失効通知を第一候補とする）。
   - 短命 worker の実効 DLL 採取と閉包照合（CRT/OpenMP 含む）が未適格化（`DLL-DESIGN` で 17 件中 9 件の設計差を確認）。次工程では R9 後継 EXE でのプロセス内 DLL 採取・ACK なし（`INTERNAL-CENSUS-DESIGN`）を第一候補とする（現時点では設計のみで未実装・未ビルド）。
+
+## 2026-12-09〜12-10 HIP-5B-3B-R11A〜R11D-2-R2E で確認された制約・環境変化
+
+- **同期 P-MODE 取得の 1,000 ms 抵触（R11D-2 / R11D-2-R1）**: 案 A の既存高速化処理を維持した状態で `\Evox2\PModeProbe` タスク応答が `1,047.3044 ms`（R11D-2, GPU host 合成幅 `1,139 ms`）および `1,037.3035 ms`（R11D-2-R1, 合成幅 `1,125 ms`）へ延び、GPU の `1,000 ms` 条件に抵触（native PDH は両方 `4 ms`、GPU なしでも再現）。R2A 以降は **案 B（GPU/P-MODE 独立観測）** へ移行した。
+- **R2E 正式 `small-2-valid` の WER 再掲 39 件による HOLD**: worker 退出後の回復中に Application `48293`–`48319`（WER 27 件、最終取得 `48293`–`48331` の 39 件）を既存ルールが `safety_hold`（`unqualified event`）と分類し HOLD。39 件すべてが R3B 保存表の旧 Application `47400`–`47438` と `ReportId`、`StorePath`、事象種別、P1 で一致（`LiveKernelEvent` 33、`BlueScreen` 5、`AppTermFailureEvent` 1、新規 System 差分 0）。原発生 FILETIME 全件再取得・新 RecordID 個別処置は未実施のため R2E HOLD は不変。
+- **Windows Update（2026-12-09）および RAMMap 環境変化**: `KB5135566` / `KB5137299` 適用で OS build `26300.10075` → `26300.10248` へ更新。初回再起動後にアイドル時メモリ使用率が通常 `16–17%` から `25–26%`（使用中 `8.2 GB`、WebView2 5 プロセス計約 `78 MB` 等）へ増加し、R2A 作業中の追加再起動で `18%` へ低下。RAMMap `Active` 列の減少約 `2.285 GiB`（`8,270,320 → 5,874,468 KiB`）の約 `97.7%` は `Metafile`（`1,438,468 → 265,704`）、`Paged Pool`（`995,032 → 336,640`）、`Nonpaged Pool`（`1,375,388 → 865,388`）の減少による。Update 後処理残留の可能性はあるが因果関係未確定、追加再起動後も P-MODE 取得は約 1 秒を要しており、メモリ増加と P-MODE 遅延の同一原因根拠は不足（R8 PowerShell 異常消費とは別の観測事象）。詳細は [R11〜R2E 累積記録 §4](../ROCMFP4-FAST-PLE16-HIP-5B-3-R11-R2E-CUMULATIVE-20261210.md#4-windows-updaterammap-環境変化運用者報告) を参照。

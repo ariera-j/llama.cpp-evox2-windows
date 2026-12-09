@@ -1,0 +1,42 @@
+{
+  "events-6295612": {
+    "samples": 4,
+    "max_gap_ms": 255
+  },
+  "r1": {
+    "samples": 31,
+    "max_gap_ms": 267
+  },
+  "gpu-probe-6294205": {
+    "samples": 1,
+    "max_gap_ms": null
+  },
+  "gpu-probe-6295612": {
+    "samples": 1,
+    "max_gap_ms": null
+  },
+  "presence": {
+    "samples": 41,
+    "max_gap_ms": 260
+  },
+  "pmode": {
+    "samples": 41,
+    "max_gap_ms": 261
+  },
+  "events-6294205": {
+    "samples": 4,
+    "max_gap_ms": 270
+  },
+  "gpu-host": {
+    "samples": 41,
+    "max_gap_ms": 261
+  },
+  "r1-supervisor": {
+    "samples": 13,
+    "max_gap_ms": 268
+  },
+  "connector": {
+    "samples": 31,
+    "max_gap_ms": 266
+  }
+}

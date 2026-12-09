@@ -1,0 +1,56 @@
+diff -ruN input/r1/candidate-source/live/Invoke-PpConnection.ps1 review/candidate-source/live/Invoke-PpConnection.ps1
+--- input/r1/candidate-source/live/Invoke-PpConnection.ps1	2026-12-09 21:30:02.000000000 +0900
++++ review/candidate-source/live/Invoke-PpConnection.ps1	2026-12-09 21:53:33.192044612 +0900
+@@ -87,7 +87,7 @@
+     $jsonText = (ConvertTo-Json -InputObject $PayloadObj -Depth 4 -Compress) + "`n"
+     [IO.File]::WriteAllText($tmpPath, $jsonText, $utf8NoBom)
+     if (Test-Path -LiteralPath $targetPath) {
+-        [IO.File]::Replace($tmpPath, $targetPath, $null)
++        [IO.File]::Replace($tmpPath, $targetPath, [NullString]::Value)
+     } else {
+         [IO.File]::Move($tmpPath, $targetPath)
+     }
+@@ -163,7 +163,14 @@
+ }
+ 
+ public sealed class Evox2BoundedStdinReader {
+-    private readonly Stream _stream;
++    [DllImport("kernel32.dll", SetLastError = true)]
++    private static extern IntPtr GetStdHandle(int standardHandle);
++
++    [DllImport("kernel32.dll", SetLastError = true)]
++    private static extern bool ReadFile(IntPtr handle, [Out] byte[] buffer, uint bytesToRead,
++                                        out uint bytesRead, IntPtr overlapped);
++
++    private readonly IntPtr _stdin;
+     private readonly int _maxLineBytes;
+     private readonly int _maxBufferedLines;
+     private readonly ConcurrentQueue<string> _lines = new ConcurrentQueue<string>();
+@@ -173,7 +180,10 @@
+     private volatile string _error;
+ 
+     public Evox2BoundedStdinReader(int maxLineBytes, int maxBufferedLines) {
+-        _stream = Console.OpenStandardInput();
++        _stdin = GetStdHandle(-10);
++        if (_stdin == IntPtr.Zero || _stdin == new IntPtr(-1)) {
++            throw new IOException("Standard input handle unavailable");
++        }
+         _maxLineBytes = maxLineBytes;
+         _maxBufferedLines = maxBufferedLines;
+         Thread worker = new Thread(ReadLoop);
+@@ -187,7 +197,14 @@
+         int len = 0;
+         try {
+             while (true) {
+-                int n = _stream.Read(one, 0, 1);
++                uint n;
++                if (!ReadFile(_stdin, one, 1, out n, IntPtr.Zero)) {
++                    int error = Marshal.GetLastWin32Error();
++                    if (error != 109 && error != 232) {
++                        throw new IOException("ReadFile on standard input failed: " + error);
++                    }
++                    n = 0;
++                }
+                 if (n <= 0) {
+                     _eof = true;
+                     _signal.Set();

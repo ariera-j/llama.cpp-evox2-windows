@@ -1,0 +1,47 @@
+{
+  "id": "HIP-5B-3B-R11D-2-R2A",
+  "date": "2026-12-09",
+  "mode": "offline_only",
+  "offline_verdict": "PASS",
+  "windows_verified": false,
+  "operator_approval_required_before_live": true,
+  "base_main_sha": "a111fd7d32ad23ac30c894899e129a31c4744535",
+  "base_main_tree": "76b7231717e4db91ef59f39fce01cf3a322cc2ae",
+  "base_candidate_zip": {
+    "name": "HIP-5B-3B-R11D-1-R1-REVIEW-20261209.zip",
+    "sha256": "350b2a9ac219835351cb3a300d3a5a239d3c809ebcc97bdccd4085b1ac58bd64"
+  },
+  "latest_evidence_zip": {
+    "name": "HIP-5B-3B-R11D-2-R1-REVIEW-20261209.zip",
+    "sha256": "c19aa3e878a4411e92908af75b2096bf1e29cc44988d755801f3bc200997e49b"
+  },
+  "plan_b_contract": {
+    "gpu_span_ms": 1000,
+    "gpu_freshness_ms": 4500,
+    "write_age_ms": 250,
+    "pmode_poll_interval_ms": 1400,
+    "pmode_response_timeout_ms": 2500,
+    "pmode_span_ms": 2500,
+    "pmode_freshness_ms": 4500,
+    "pmode_worst_case_detection_ms": 4525,
+    "approval_key": "pmode_task_option_b_approved"
+  },
+  "changed_files": [
+    "candidate-source/live/Read-PpPModeObserver.ps1",
+    "candidate-source/live/PModeTaskObservation.ps1",
+    "candidate-source/live/Read-PpGpuHost.ps1",
+    "candidate-source/live/adapters.py",
+    "candidate-source/live/connect.py",
+    "candidate-source/r1/supervisor.py",
+    "candidate-source/diagnostic/host-ready.py",
+    "candidate-source/diagnostic/host-task.py",
+    "candidate-source/diagnostic/single-probe.py"
+  ],
+  "tests": {
+    "plan_b_new": "16/16 PASS",
+    "r11d1r1_terminal_22": "21/22 PASS (1 expected old-fixture diff: test_20)",
+    "r11d1r1_terminal_12": "12/12 PASS",
+    "internal_census_43": "41/43 PASS (2 expected old-fixture diffs)"
+  },
+  "file_count_excluding_sha256sums": 39
+}

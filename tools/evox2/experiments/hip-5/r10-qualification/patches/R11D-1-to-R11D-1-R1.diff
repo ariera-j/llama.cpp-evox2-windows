@@ -1,0 +1,318 @@
+diff -ru baseline/candidate-source/live/Invoke-PpConnection.ps1 review/candidate-source/live/Invoke-PpConnection.ps1
+--- baseline/candidate-source/live/Invoke-PpConnection.ps1	2026-12-09 22:19:24.025681366 +0900
++++ review/candidate-source/live/Invoke-PpConnection.ps1	2026-12-09 22:23:24.326459412 +0900
+@@ -422,9 +422,7 @@
+ 
+ $breakawaySucceeded = $false
+ $breakawayError = 0
+-$connDirPath = Join-Path $Root ($runId + '.connection')
+-$outcomePath = Join-Path $connDirPath 'outcome.json'
+-$lockHoldPath = Join-Path $connDirPath 'lock-release-hold.json'
++$recover = Join-Path (Split-Path -Parent $PSScriptRoot) 'r1\run_pp.py'
+ $connHandle = [IntPtr]::Zero
+ $connExited = $false
+ $connExitCode = [uint32]1
+@@ -550,14 +548,9 @@
+     }
+ }
+ 
+-if (Test-Path -LiteralPath $lockHoldPath) {
+-    $holdText = [IO.File]::ReadAllText($lockHoldPath, $utf8NoBom)
+-    [Console]::WriteLine($holdText.Trim())
+-    exit 1
+-}
+-if (Test-Path -LiteralPath $outcomePath) {
+-    $outcomeText = [IO.File]::ReadAllText($outcomePath, $utf8NoBom)
+-    [Console]::WriteLine($outcomeText.Trim())
++$outcomeText = & $binary.FullName '-B' $recover 'recover' $Root $runId
++if ($LASTEXITCODE -eq 0 -and $outcomeText) {
++    [Console]::WriteLine([string]$outcomeText)
+     $outcomeObj = ConvertFrom-Json -InputObject $outcomeText
+     if ($connExited -and $connExitCode -eq 0 -and
+         ($outcomeObj.state -ceq 'pass' -or $outcomeObj.state -ceq 'perf_disturbance')) {
+diff -ru baseline/candidate-source/live/connect.py review/candidate-source/live/connect.py
+--- baseline/candidate-source/live/connect.py	2026-12-09 22:19:24.025216491 +0900
++++ review/candidate-source/live/connect.py	2026-12-09 22:23:10.425276106 +0900
+@@ -603,7 +603,7 @@
+ 
+ 
+ def publish_exclusive_file(staging, target):
+-    """Single terminal commit point: publish an already fsynced file without overwriting."""
++    """Publish an already fsynced file without overwriting."""
+     if os.name == "nt":
+         os.rename(staging, target)
+     else:
+@@ -712,6 +712,7 @@
+     admission_identity = None
+     admission_record = None
+     staging = log / "outcome.staging.json"
++    confirmation_staging = log / "terminal-confirmation.staging.json"
+     try:
+         external_lost = (link is not None and getattr(link, "external_stop_reason", None) is not None) or (
+             external_lease is not None and external_lease.controller.revoked
+@@ -755,38 +756,76 @@
+                 except OSError as error:
+                     raise ValueError(f"external lease summary write: {error}") from error
+                 summary_written = True
+-            commit_result = {
++            candidate = {
+                 **result,
+-                "state": outcome["candidate_state"],
++                "run_id": run_id,
++                "state": outcome["state"],
+                 "r1_candidate_state": outcome["state"],
+-                "terminal_commit_point": "connector_outcome_publish",
++                "authority": "connector_candidate",
+             }
+-            r1.exclusive_json(staging, commit_result)
++            r1.exclusive_json(staging, candidate)
++            _, identity = r1.read_terminal_document(staging)
++            attempt = {"lease": None}
++            result["terminal_attempt"] = attempt
+             if external_lease is not None:
+                 lease_ok, lease_reason = external_lease.poll(r1.tick())
+-                if not lease_ok:
+-                    try:
+-                        staging.unlink()
+-                    except OSError:
+-                        pass
+-                    raise ValueError(lease_reason)
+-            publish_exclusive_file(staging, log / "outcome.json")
+-            result = commit_result
++                require(lease_ok, lease_reason)
++                controller = external_lease.controller
++                require(controller.run_id == run_id, "terminal lease run ID mismatch")
++                attempt["lease"] = {
++                    "run_id": controller.run_id,
++                    "generation": controller.generation,
++                    "seq": controller.last_seq,
++                    "issued_tick": controller.last_renew_tick,
++                    "deadline_tick": controller.deadline_tick,
++                }
++                deadline = controller.deadline_tick
++            start = r1.tick()
++            attempt["publish_start_tick"] = start
++            if external_lease is not None:
++                require(start < deadline, "fixed external lease expired before candidate publication")
++            publish_exclusive_file(staging, log / r1.CONNECTOR_CANDIDATE)
++            end = r1.tick()
++            attempt["publish_end_tick"] = end
++            require(start <= end, "terminal publication clock regressed")
++            if external_lease is not None:
++                require(end < deadline, "fixed external lease expired during candidate publication")
++                external_lease.confirm_no_revoke(end)
++                checked = r1.tick()
++                attempt["revoke_checked_tick"] = checked
++                require(end <= checked < deadline, "fixed external lease expired or clock regressed during revoke check")
++            else:
++                attempt["revoke_checked_tick"] = end
++            require(verify_admission_lock(admission, run_id, lock.token) == (admission_identity, admission_record),
++                    "R1 admission lock changed during candidate publication")
++            lock.verify()
++            proof = {
++                **attempt,
++                "schema": r1.TERMINAL_CONFIRMATION_SCHEMA,
++                "run_id": run_id,
++                "state": outcome["candidate_state"],
++                "candidate": identity,
++            }
++            require(r1.read_terminal_document(log / r1.CONNECTOR_CANDIDATE)[1] == identity,
++                    "connector candidate changed during publication")
++            r1.exclusive_json(confirmation_staging, proof)
++            publish_exclusive_file(confirmation_staging, log / r1.TERMINAL_CONFIRMATION)
++            result = r1.confirmed_connector_candidate(log, run_id)
+             committed = True
+-    except (OSError, ValueError, KeyError, TypeError) as error:
+-        if os.path.lexists(staging) and not committed:
++    except (OSError, ValueError, KeyError, TypeError, RecursionError) as error:
++        for pending in (staging, confirmation_staging):
+             try:
+-                staging.unlink()
++                pending.unlink()
+             except OSError:
+                 pass
+         result["state"] = "hold"
+         result["reason"] = str(error)
+ 
+     if not committed:
+-        if external_lease is not None and not summary_written:
++        if external_lease is not None:
+             lease_summary = external_lease.controller.summary()
+             result["external_lease"] = lease_summary
+-            if not os.path.lexists(log / "external-lease-summary.json"):
++            if not summary_written and not os.path.lexists(log / "external-lease-summary.json"):
+                 try:
+                     r1.exclusive_json(log / "external-lease-summary.json", lease_summary)
+                 except OSError as error:
+@@ -829,7 +868,7 @@
+             "lock_cleanup": lock_cleanup,
+         }
+         r1.exclusive_json(log / "lock-release-hold.json", result)
+-    return result
++    return r1.interpret_run_outcome(root, run_id)
+ 
+ 
+ def execute(root, capsule_path, capsule_hash, cfg, *, external_lease_dir=None, control_generation=None,
+diff -ru baseline/candidate-source/live/external_lease.py review/candidate-source/live/external_lease.py
+--- baseline/candidate-source/live/external_lease.py	2026-12-09 22:19:24.025976096 +0900
++++ review/candidate-source/live/external_lease.py	2026-12-09 22:22:42.181903676 +0900
+@@ -231,6 +231,20 @@
+         finally:
+             kernel.CloseHandle(handle)
+ 
++    def confirm_no_revoke(self, now):
++        """Check for revocation at publication without accepting a renewal."""
++        require(not self.controller.revoked, self.controller.revoke_reason)
++        try:
++            _, frame = self._read_bounded_json(self.revoke_path)
++        except FileNotFoundError:
++            require(self.dir.is_dir(), "external lease directory unavailable")
++            return
++        reason = frame.get("reason")
++        if not (type(reason) is str and 0 < len(reason) <= 256):
++            reason = "external control EOF"
++        self.controller.revoke(reason, now, frame=frame)
++        raise ValueError(reason)
++
+     def poll(self, now):
+         self.controller.check(now)
+         if not self._revoke_seen and os.path.lexists(self.revoke_path):
+diff -ru baseline/candidate-source/r1/run_pp.py review/candidate-source/r1/run_pp.py
+--- baseline/candidate-source/r1/run_pp.py	2026-12-09 22:19:24.022952805 +0900
++++ review/candidate-source/r1/run_pp.py	2026-12-09 22:26:26.420329116 +0900
+@@ -28,6 +28,9 @@
+ MAX_FRAME = 2**20
+ ADMISSION_LOCK = "pp-a0-admission.lock"
+ CONNECTION_LOCK = "pp-a0-connection.lock"
++CONNECTOR_CANDIDATE = "outcome.candidate.json"
++TERMINAL_CONFIRMATION = "terminal-confirmation.json"
++TERMINAL_CONFIRMATION_SCHEMA = "pp-a0-terminal-confirmation-v1"
+ FINAL_PASS_STATES = ("pass", "perf_disturbance")
+ R1_CANDIDATE_STATES = ("candidate_pass", "candidate_perf_disturbance")
+ RAM_FENCE_MS = 100
+@@ -1187,6 +1190,50 @@
+         return None, str(error)
+ 
+ 
++def read_terminal_document(path):
++    check_no_reparse(path)
++    with path.open("rb") as file:
++        status = os.fstat(file.fileno())
++        require(stat.S_ISREG(status.st_mode), f"terminal document not a regular file: {path.name}")
++        data = file.read(MAX_FRAME + 1)
++    require(0 < len(data) <= MAX_FRAME, f"terminal document size out of bounds: {path.name}")
++    doc = pp.parse_json(data.decode("utf-8"))
++    require(type(doc) is dict, f"non-object terminal document: {path.name}")
++    return doc, {"sha256": hashlib.sha256(data).hexdigest(), "device": str(status.st_dev), "inode": str(status.st_ino)}
++
++
++def confirmed_connector_candidate(conn_dir, run_id):
++    candidate, identity = read_terminal_document(conn_dir / CONNECTOR_CANDIDATE)
++    proof, _ = read_terminal_document(conn_dir / TERMINAL_CONFIRMATION)
++    state = proof["state"]
++    require(proof["schema"] == TERMINAL_CONFIRMATION_SCHEMA and proof["run_id"] == candidate["run_id"] == run_id
++            and proof["candidate"] == identity and state in FINAL_PASS_STATES
++            and candidate["state"] == candidate["r1_candidate_state"] == f"candidate_{state}"
++            and candidate["connection_owner"]["run_id"] == run_id
++            and candidate["authority"] == "connector_candidate",
++            "terminal confirmation does not match connector candidate")
++    start, end, checked = (proof[key] for key in ("publish_start_tick", "publish_end_tick", "revoke_checked_tick"))
++    require(all(type(t) is int for t in (start, end, checked)) and 0 <= start <= end <= checked,
++            "invalid terminal publication timestamps")
++    lease = proof["lease"]
++    summary = candidate.get("external_lease")
++    if summary is None:
++        require(lease is None, "unexpected terminal lease")
++    else:
++        issued, seq, deadline = (lease[key] for key in ("issued_tick", "seq", "deadline_tick"))
++        require(lease["run_id"] == summary["run_id"] == run_id and lease["generation"] == summary["generation"]
++                and all(type(t) is int for t in (issued, seq, deadline)) and summary["last_seq"] <= seq
++                and summary["last_renew_tick"] <= issued <= start and checked < deadline
++                and deadline == issued + summary["expiry_ms"], "invalid terminal lease or deadline exceeded")
++    return {
++        **candidate,
++        "state": state,
++        "authority": "connector_outcome",
++        "terminal_commit_point": "terminal_confirmation_publish",
++        "terminal_confirmation": proof,
++    }
++
++
+ def interpret_run_outcome(root, run_id):
+     """Read-only authoritative outcome interpretation shared by recover, connector, and launcher."""
+     require(type(run_id) is str and RUN_ID.fullmatch(run_id), "invalid run ID")
+@@ -1245,17 +1292,7 @@
+             "locks": locks,
+             "r1_outcome": r1_outcome,
+         }
+-    if conn_outcome is None:
+-        return {
+-            "state": "hold",
+-            "reason": "connector outcome missing or unconfirmed",
+-            "in_progress_or_unconfirmed": True,
+-            "authority": "connector_unconfirmed",
+-            "locks": locks,
+-            "r1_outcome": r1_outcome,
+-        }
+-
+-    conn_state = conn_outcome.get("state")
++    conn_state = conn_outcome.get("state") if conn_outcome is not None else None
+     if conn_state == "hold":
+         reported = {
+             **conn_outcome,
+@@ -1271,34 +1308,32 @@
+                 reported["post_clean"] = r1_outcome["post_clean"]
+         return reported
+ 
+-    if conn_state in FINAL_PASS_STATES:
+-        adm_blocks = adm_lock["exists"] and adm_lock["belongs_to_run"] is not False
+-        conn_blocks = conn_lock["exists"] and conn_lock["belongs_to_run"] is not False
+-        if adm_blocks or conn_blocks:
+-            return {
+-                **conn_outcome,
+-                "state": "hold",
+-                "reason": "post-commit lock cleanup incomplete",
+-                "terminal_commit_state": conn_state,
+-                "authority": "connector_post_commit_cleanup_incomplete",
+-                "locks": locks,
+-                "r1_outcome": r1_outcome,
+-            }
++    if conn_outcome is not None:
+         return {
+-            **conn_outcome,
+-            "state": conn_state,
+-            "authority": "connector_outcome",
++            "state": "hold",
++            "reason": "connector outcome predates terminal confirmation or has an invalid state",
++            "authority": "connector_unconfirmed",
+             "locks": locks,
+             "r1_outcome": r1_outcome,
+         }
+ 
+-    return {
+-        "state": "hold",
+-        "reason": f"invalid connector outcome state: {conn_state!r}",
+-        "authority": "connector_corrupt",
+-        "locks": locks,
+-        "r1_outcome": r1_outcome,
+-    }
++    try:
++        terminal = confirmed_connector_candidate(conn_dir, run_id)
++    except (OSError, ValueError, KeyError, TypeError, RecursionError) as error:
++        return {
++            "state": "hold",
++            "reason": f"terminal publication unconfirmed: {error}",
++            "in_progress_or_unconfirmed": True,
++            "authority": "connector_unconfirmed",
++            "locks": locks,
++            "r1_outcome": r1_outcome,
++        }
++
++    if any(lock["exists"] and lock["belongs_to_run"] is not False for lock in locks.values()):
++        terminal.update(state="hold", terminal_commit_state=terminal["state"],
++                        reason="post-commit lock cleanup incomplete",
++                        authority="connector_post_commit_cleanup_incomplete")
++    return {**terminal, "locks": locks, "r1_outcome": r1_outcome}
+ 
+ 
+ def main():

@@ -1,0 +1,826 @@
+diff -ruN work/hip-5b-3b-r11a-20261209/candidate-source/live/Invoke-PpConnection.ps1 work/hip-5b-3b-r11b-20261209/candidate-source/live/Invoke-PpConnection.ps1
+--- work/hip-5b-3b-r11a-20261209/candidate-source/live/Invoke-PpConnection.ps1	2026-12-08 19:29:45.226143964 +0900
++++ work/hip-5b-3b-r11b-20261209/candidate-source/live/Invoke-PpConnection.ps1	2026-12-09 20:42:18.059441373 +0900
+@@ -6,22 +6,301 @@
+     [Parameter(Mandatory)][string]$Capsule,
+     [Parameter(Mandatory)][string]$Config,
+     [Parameter(Mandatory)][ValidatePattern('^[0-9a-fA-F]{64}$')][string]$ApprovalSha256,
+-    [Parameter(Mandatory)][ValidatePattern('^[0-9a-fA-F]{64}$')][string]$ConnectionSha256
++    [Parameter(Mandatory)][ValidatePattern('^[0-9a-fA-F]{64}$')][string]$ConnectionSha256,
++    [switch]$ExternalLease,
++    [string]$ControlGeneration = '',
++    [ValidateRange(250, 2000)][int]$LeaseRenewMs = 1000,
++    [ValidateRange(1000, 10000)][int]$LeaseExpiryMs = 5000,
++    [ValidateRange(30, 300)][int]$MaxWaitSeconds = 180
+ )
+ $ErrorActionPreference = 'Stop'
+ [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
++$utf8NoBom = [Text.UTF8Encoding]::new($false)
++
+ $binary = Get-Item -LiteralPath $Python
+-if ($binary.Name -ine 'python.exe' -or $binary.Attributes -band [IO.FileAttributes]::ReparsePoint -or
++if ($binary.Name -ine 'python.exe' -or ($binary.Attributes -band [IO.FileAttributes]::ReparsePoint) -or
+     (Get-FileHash -LiteralPath $binary.FullName -Algorithm SHA256).Hash -ine $PythonSha256) {
+     throw 'Pinned Python identity mismatch'
+ }
+-$launcher = [Diagnostics.Process]::GetCurrentProcess()
++
++$connector = Join-Path $PSScriptRoot 'connect.py'
++if (-not (Test-Path -LiteralPath $connector -PathType Leaf)) {
++    throw 'Missing connect.py beside Invoke-PpConnection.ps1'
++}
++
++if (-not $ExternalLease) {
++    $launcher = [Diagnostics.Process]::GetCurrentProcess()
++    try {
++        $env:PP_A0_LAUNCH_PID = [string]$launcher.Id
++        $env:PP_A0_LAUNCH_FILETIME = [string]$launcher.StartTime.ToUniversalTime().ToFileTimeUtc()
++    } finally {
++        $launcher.Dispose()
++    }
++    & $binary.FullName -B $connector $Root $Capsule $Config --approval-sha256 $ApprovalSha256 --connection-sha256 $ConnectionSha256
++    exit $LASTEXITCODE
++}
++
++if ($LeaseExpiryMs -lt ($LeaseRenewMs * 2)) {
++    throw 'LeaseExpiryMs must be at least 2x LeaseRenewMs'
++}
++
++$capsuleRaw = [IO.File]::ReadAllText($Capsule, $utf8NoBom)
++$capsuleObj = ConvertFrom-Json -InputObject $capsuleRaw
++$runId = [string]$capsuleObj.run_id
++if ($runId -notmatch '^[A-Za-z0-9_-]{1,80}$') {
++    throw 'Invalid run_id in capsule'
++}
++
++if ([string]::IsNullOrWhiteSpace($ControlGeneration)) {
++    $ControlGeneration = 'gen-' + [Guid]::NewGuid().ToString('N').Substring(0, 16)
++}
++if ($ControlGeneration -notmatch '^[A-Za-z0-9_-]{8,64}$') {
++    throw 'Invalid ControlGeneration format'
++}
++
++$tokenBytes = New-Object byte[] 32
++$rng = [Security.Cryptography.RandomNumberGenerator]::Create()
+ try {
+-    $env:PP_A0_LAUNCH_PID = [string]$launcher.Id
+-    $env:PP_A0_LAUNCH_FILETIME = [string]$launcher.StartTime.ToUniversalTime().ToFileTimeUtc()
++    $rng.GetBytes($tokenBytes)
+ } finally {
+-    $launcher.Dispose()
++    $rng.Dispose()
+ }
+-$connector = Join-Path $PSScriptRoot 'connect.py'
+-& $binary.FullName -B $connector $Root $Capsule $Config --approval-sha256 $ApprovalSha256 --connection-sha256 $ConnectionSha256
+-exit $LASTEXITCODE
++$leaseToken = ([BitConverter]::ToString($tokenBytes)).Replace('-', '').ToLowerInvariant()
++
++$leaseDir = Join-Path $Root ($runId + '.lease-control')
++if (Test-Path -LiteralPath $leaseDir) {
++    throw "External lease directory already exists: $leaseDir"
++}
++$null = New-Item -ItemType Directory -Path $leaseDir
++
++function Write-AtomicLeaseJson([string]$DirPath, [string]$FileName, [hashtable]$PayloadObj) {
++    $targetPath = Join-Path $DirPath $FileName
++    $tmpPath = Join-Path $DirPath ($FileName + '.tmp')
++    $jsonText = (ConvertTo-Json -InputObject $PayloadObj -Depth 4 -Compress) + "`n"
++    [IO.File]::WriteAllText($tmpPath, $jsonText, $utf8NoBom)
++    if (Test-Path -LiteralPath $targetPath) {
++        [IO.File]::Replace($tmpPath, $targetPath, $null)
++    } else {
++        [IO.File]::Move($tmpPath, $targetPath)
++    }
++}
++
++$nativeType = @'
++using System;
++using System.Runtime.InteropServices;
++
++public static class Evox2DetachedLauncher {
++    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
++    public struct STARTUPINFO {
++        public uint cb;
++        public string lpReserved;
++        public string lpDesktop;
++        public string lpTitle;
++        public uint dwX;
++        public uint dwY;
++        public uint dwXSize;
++        public uint dwYSize;
++        public uint dwXCountChars;
++        public uint dwYCountChars;
++        public uint dwFillAttribute;
++        public uint dwFlags;
++        public ushort wShowWindow;
++        public ushort cbReserved2;
++        public IntPtr lpReserved2;
++        public IntPtr hStdInput;
++        public IntPtr hStdOutput;
++        public IntPtr hStdError;
++    }
++
++    [StructLayout(LayoutKind.Sequential)]
++    public struct PROCESS_INFORMATION {
++        public IntPtr hProcess;
++        public IntPtr hThread;
++        public uint dwProcessId;
++        public uint dwThreadId;
++    }
++
++    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
++    public static extern bool CreateProcessW(
++        string lpApplicationName,
++        string lpCommandLine,
++        IntPtr lpProcessAttributes,
++        IntPtr lpThreadAttributes,
++        bool bInheritHandles,
++        uint dwCreationFlags,
++        IntPtr lpEnvironment,
++        string lpCurrentDirectory,
++        ref STARTUPINFO lpStartupInfo,
++        out PROCESS_INFORMATION lpProcessInformation);
++
++    [DllImport("kernel32.dll", SetLastError = true)]
++    public static extern bool IsProcessInJob(IntPtr ProcessHandle, IntPtr JobHandle, out bool Result);
++
++    [DllImport("kernel32.dll", SetLastError = true)]
++    public static extern IntPtr GetCurrentProcess();
++
++    [DllImport("kernel32.dll", SetLastError = true)]
++    public static extern uint WaitForSingleObject(IntPtr hHandle, uint dwMilliseconds);
++
++    [DllImport("kernel32.dll", SetLastError = true)]
++    public static extern bool GetExitCodeProcess(IntPtr hProcess, out uint lpExitCode);
++
++    [DllImport("kernel32.dll", SetLastError = true)]
++    public static extern bool CloseHandle(IntPtr hObject);
++}
++'@
++
++if (-not ('Evox2DetachedLauncher' -as [type])) {
++    Add-Type -TypeDefinition $nativeType -Language CSharp
++}
++
++function Quote-WinArg([string]$ArgValue) {
++    if ($ArgValue -match '[\s"]') {
++        return '"' + $ArgValue.Replace('"', '\"') + '"'
++    }
++    return $ArgValue
++}
++
++$seq = 1
++Write-AtomicLeaseJson $leaseDir 'lease.json' ([ordered]@{
++    schema = 'pp-a0-external-lease-v1'
++    kind = 'renew'
++    run_id = $runId
++    generation = $ControlGeneration
++    token = $leaseToken
++    seq = $seq
++})
++
++$argList = @(
++    $binary.FullName, '-B', $connector, $Root, $Capsule, $Config,
++    '--approval-sha256', $ApprovalSha256,
++    '--connection-sha256', $ConnectionSha256,
++    '--external-lease-dir', $leaseDir,
++    '--control-generation', $ControlGeneration,
++    '--external-lease-expiry-ms', [string]$LeaseExpiryMs
++)
++$cmdLine = ($argList | ForEach-Object { Quote-WinArg $_ }) -join ' '
++
++$inJob = $false
++$null = [Evox2DetachedLauncher]::IsProcessInJob([Evox2DetachedLauncher]::GetCurrentProcess(), [IntPtr]::Zero, [ref]$inJob)
++
++$DETACHED_PROCESS = [uint32]0x00000008
++$CREATE_NEW_PROCESS_GROUP = [uint32]0x00000200
++$CREATE_BREAKAWAY_FROM_JOB = [uint32]0x01000000
++$baseFlags = $DETACHED_PROCESS -bor $CREATE_NEW_PROCESS_GROUP
++
++$si = New-Object Evox2DetachedLauncher+STARTUPINFO
++$si.cb = [uint32][Runtime.InteropServices.Marshal]::SizeOf($si)
++$pi = New-Object Evox2DetachedLauncher+PROCESS_INFORMATION
++
++$breakawaySucceeded = $false
++$breakawayError = 0
++$outcomePath = Join-Path (Join-Path $Root ($runId + '.connection')) 'outcome.json'
++$connHandle = [IntPtr]::Zero
++$connExited = $false
++$connExitCode = [uint32]1
++
++$env:PP_A0_EXTERNAL_LEASE_TOKEN = $leaseToken
++try {
++    $created = [Evox2DetachedLauncher]::CreateProcessW(
++        $binary.FullName, $cmdLine, [IntPtr]::Zero, [IntPtr]::Zero,
++        $false, ($baseFlags -bor $CREATE_BREAKAWAY_FROM_JOB),
++        [IntPtr]::Zero, $binary.DirectoryName, [ref]$si, [ref]$pi
++    )
++    if ($created) {
++        $breakawaySucceeded = $true
++    } else {
++        $breakawayError = [Runtime.InteropServices.Marshal]::GetLastWin32Error()
++        $created = [Evox2DetachedLauncher]::CreateProcessW(
++            $binary.FullName, $cmdLine, [IntPtr]::Zero, [IntPtr]::Zero,
++            $false, $baseFlags,
++            [IntPtr]::Zero, $binary.DirectoryName, [ref]$si, [ref]$pi
++        )
++        if (-not $created) {
++            $fallbackErr = [Runtime.InteropServices.Marshal]::GetLastWin32Error()
++            throw "CreateProcessW failed (breakaway_err=$breakawayError, fallback_err=$fallbackErr)"
++        }
++    }
++    $connHandle = $pi.hProcess
++    $null = [Evox2DetachedLauncher]::CloseHandle($pi.hThread)
++
++    $launcherProc = [Diagnostics.Process]::GetCurrentProcess()
++    try {
++        $isolation = [ordered]@{
++            schema = 'pp-a0-launch-isolation-v1'
++            run_id = $runId
++            control_generation = $ControlGeneration
++            launcher_pid = $launcherProc.Id
++            launcher_in_job = $inJob
++            connector_pid = [int]$pi.dwProcessId
++            inherit_handles = $false
++            detached_process = $true
++            new_process_group = $true
++            breakaway_attempted = $true
++            breakaway_succeeded = $breakawaySucceeded
++            breakaway_error = $breakawayError
++            lease_renew_ms = $LeaseRenewMs
++            lease_expiry_ms = $LeaseExpiryMs
++        }
++    } finally {
++        $launcherProc.Dispose()
++    }
++    [IO.File]::WriteAllText((Join-Path $leaseDir 'launch-isolation.json'),
++        (ConvertTo-Json -InputObject $isolation -Depth 4 -Compress) + "`n", $utf8NoBom)
++
++    $timer = [Diagnostics.Stopwatch]::StartNew()
++    while ($timer.Elapsed.TotalSeconds -lt $MaxWaitSeconds) {
++        $waitRc = [Evox2DetachedLauncher]::WaitForSingleObject($connHandle, [uint32]$LeaseRenewMs)
++        if ($waitRc -eq 0) {
++            $connExited = $true
++            $null = [Evox2DetachedLauncher]::GetExitCodeProcess($connHandle, [ref]$connExitCode)
++            break
++        }
++        if (Test-Path -LiteralPath $outcomePath) {
++            $waitTail = [Evox2DetachedLauncher]::WaitForSingleObject($connHandle, [uint32]2000)
++            if ($waitTail -eq 0) {
++                $connExited = $true
++                $null = [Evox2DetachedLauncher]::GetExitCodeProcess($connHandle, [ref]$connExitCode)
++            }
++            break
++        }
++        $seq += 1
++        Write-AtomicLeaseJson $leaseDir 'lease.json' ([ordered]@{
++            schema = 'pp-a0-external-lease-v1'
++            kind = 'renew'
++            run_id = $runId
++            generation = $ControlGeneration
++            token = $leaseToken
++            seq = $seq
++        })
++    }
++} finally {
++    $env:PP_A0_EXTERNAL_LEASE_TOKEN = $null
++    if (-not $connExited -and -not (Test-Path -LiteralPath $outcomePath)) {
++        try {
++            Write-AtomicLeaseJson $leaseDir 'revoke.json' ([ordered]@{
++                schema = 'pp-a0-external-lease-v1'
++                kind = 'revoke'
++                run_id = $runId
++                generation = $ControlGeneration
++                token = $leaseToken
++                reason = 'external launcher exit'
++            })
++        } catch {
++            # Best-effort revoke; Windows monotonic expiry bounds worst-case stop.
++        }
++    }
++    if ($connHandle -ne [IntPtr]::Zero) {
++        $null = [Evox2DetachedLauncher]::CloseHandle($connHandle)
++    }
++}
++
++if (Test-Path -LiteralPath $outcomePath) {
++    $outcomeText = [IO.File]::ReadAllText($outcomePath, $utf8NoBom)
++    [Console]::WriteLine($outcomeText.Trim())
++    $outcomeObj = ConvertFrom-Json -InputObject $outcomeText
++    if ($outcomeObj.state -ceq 'pass' -or $outcomeObj.state -ceq 'perf_disturbance') {
++        exit 0
++    }
++}
++exit 1
+diff -ruN work/hip-5b-3b-r11a-20261209/candidate-source/live/connect.py work/hip-5b-3b-r11b-20261209/candidate-source/live/connect.py
+--- work/hip-5b-3b-r11a-20261209/candidate-source/live/connect.py	2026-12-09 20:21:22.952236636 +0900
++++ work/hip-5b-3b-r11b-20261209/candidate-source/live/connect.py	2026-12-09 20:41:45.897084301 +0900
+@@ -20,6 +20,7 @@
+ from run_limits import MemoryLimit, WorkerStopHandle, windows_parent_metrics, windows_process_metrics
+ from events import EventAudit
+ from adapters import CORE, bracket, dll_inventory, filetime, gpu, module_evidence, presence, validate_binding
++from external_lease import EXTERNAL_LEASE_EXPIRY_MS, ExternalLeaseController, FileLeaseChannel
+ from transport import Child, Tail, close_owned
+ 
+ GPU_POLL_INTERVAL_MS = 1400
+@@ -51,6 +52,8 @@
+         self.tail_after = None
+         self.retry_after = -1
+         self.last_lease = None
++        self.external_stop_reason = None
++        self.external_stop_sent = False
+ 
+     def observation(self, frame, now):
+         require(not self.done, "connection observation window closed")
+@@ -72,12 +75,18 @@
+     def status(self, row):
+         event = row["event"]
+         if event == "stop_latch":
++            if row.get("source") == "external_control" or (
++                self.external_stop_reason is not None and row["reason"] == self.external_stop_reason
++            ):
++                self.external_stop_reason = self.external_stop_reason or row["reason"]
++                return
+             raise ValueError("R1 stop latch: " + row["reason"])
+         if event == "worker_bound":
+             self.identity = row
+         elif event == "worker_exit":
+             self.release = row["tick"]
+-            require(self.images, "worker exited without effective module evidence")
++            if self.external_stop_reason is None:
++                require(self.images, "worker exited without effective module evidence")
+         elif event == "finish_deferred":
+             require(self.done and self.release is not None, "unexpected finish deferral")
+             self.done = False
+@@ -95,7 +104,7 @@
+         return all(fresh(now, self.captures.get(role), gap) for role, gap in
+                    {**GAPS, "presence": GAPS["ram"]}.items())
+ 
+-    def next_action(self, now, healthy=True):
++    def next_action(self, now, healthy=True, *, external_lease_ok=True):
+         require(healthy and (self.release is None or now - self.release < RECOVERY),
+                 "producer stopped or recovery deadline")
+         if self.done:
+@@ -105,7 +114,8 @@
+         if self.ready(now) and (self.last_lease is None or now - self.last_lease >= 1000):
+             self.last_lease = now
+             return {"kind": "lease", "capture": now}
+-        if (not self.started and self.ready(now) and self.last_lease is not None and
++        if (not self.started and self.external_stop_reason is None and external_lease_ok and
++                self.ready(now) and self.last_lease is not None and
+                 not self.events.pending and not self.presence["competitors"] and not self.presence["named_events"]):
+             self.started = True
+             return {"kind": "start"}
+@@ -446,7 +456,7 @@
+ 
+ 
+ def drive(owner, sources, run_dir, cursors, *, qualify=False, wall_ms=60000, parent=None,
+-          module_evidence_mode=r1.LEGACY_EXTERNAL_MODE):
++          module_evidence_mode=r1.LEGACY_EXTERNAL_MODE, external_lease=None):
+     modules_required = (not qualify) and (module_evidence_mode != r1.INTERNAL_CENSUS_MODE)
+     link = Connection(cursors, modules_required=modules_required, module_evidence_mode=module_evidence_mode)
+     journal = Tail(run_dir / "journal.jsonl")
+@@ -455,10 +465,11 @@
+     own_memory = MemoryLimit(windows_process_metrics(-1), "connector") if os.name == "nt" else None
+     with (run_dir.parent / (run_dir.name + ".process-memory.jsonl")).open("x", encoding="utf-8") as memory_log:
+         return drive_loop(owner, sources, run_dir, link, journal, observations, deadline, qualify,
+-                          own_memory, parent, memory_log)
++                          own_memory, parent, memory_log, external_lease=external_lease)
+ 
+ 
+-def drive_loop(owner, sources, run_dir, link, journal, observations, deadline, qualify, own_memory, parent, memory_log):
++def drive_loop(owner, sources, run_dir, link, journal, observations, deadline, qualify, own_memory, parent, memory_log,
++               *, external_lease=None):
+     reason = None
+     reserved = False
+     try:
+@@ -485,6 +496,15 @@
+                 if not link.done or row["event"] == "finish_deferred":
+                     link.status(row)
+             if not link.done and reserved:
++                lease_ok = True
++                if external_lease is not None:
++                    lease_ok, lease_reason = external_lease.poll(now)
++                    if not lease_ok and lease_reason != "external lease not yet granted":
++                        if link.external_stop_reason is None:
++                            link.external_stop_reason = lease_reason
++                        if not link.external_stop_sent:
++                            owner.send({"kind": "external_stop", "reason": link.external_stop_reason, "capture": now})
++                            link.external_stop_sent = True
+                 for row in observations.read():
+                     if row["kind"] == "ram":
+                         link.observation(row, r1.tick())
+@@ -501,7 +521,7 @@
+                         if role != "ram":
+                             link.observation(frame, r1.tick())
+                     owner.send(frame)
+-                if action := link.next_action(r1.tick()):
++                if action := link.next_action(r1.tick(), external_lease_ok=lease_ok):
+                     if action["kind"] == "finish":
+                         sources.verify_finish()
+                     owner.send(action)
+@@ -554,7 +574,8 @@
+         self.path.unlink()
+ 
+ 
+-def run_connection(root, capsule, make_sources, start_supervisor, *, parent=None, qualification=False):
++def run_connection(root, capsule, make_sources, start_supervisor, *, parent=None, qualification=False,
++                   external_lease=None):
+     run_id = capsule["run_id"]
+     run_dir = root / run_id
+     log = root / (run_id + ".connection")
+@@ -577,6 +598,8 @@
+         drive_kwargs = {"wall_ms": capsule["wall_ms"], "parent": parent, "qualify": qualification}
+         if mode == r1.INTERNAL_CENSUS_MODE:
+             drive_kwargs["module_evidence_mode"] = mode
++        if external_lease is not None:
++            drive_kwargs["external_lease"] = external_lease
+         link, reason = drive(owner, sources, run_dir, capsule["event_cursors"], **drive_kwargs)
+     except (OSError, ValueError, KeyError, TypeError, RuntimeError) as error:
+         reason = str(error)
+@@ -623,8 +646,33 @@
+                     reason = f"observer cleanup: {error}"
+     result = {"state": "hold", "reason": reason, "supervisor": owner_end, "producers": cleanup,
+               "connection_owner": lock.record, "worker_fallback": fallback}
++    if external_lease is not None:
++        lease_summary = external_lease.controller.summary()
++        result["external_lease"] = lease_summary
++        try:
++            r1.exclusive_json(log / "external-lease-summary.json", lease_summary)
++        except OSError as error:
++            if result["reason"] is None:
++                result["reason"] = f"external lease summary write: {error}"
++    if link is not None and getattr(link, "external_stop_reason", None) is not None:
++        if result["reason"] is None:
++            result["reason"] = link.external_stop_reason
++        if (run_dir / "outcome.json").exists():
++            try:
++                r1_out = r1.pp.read_json(run_dir / "outcome.json")
++                result["r1_recovery"] = {
++                    "state": r1_out.get("state"),
++                    "post_clean": r1_out.get("post_clean"),
++                    "recovery_points": r1_out.get("recovery_points"),
++                    "process_released": r1_out.get("process_released"),
++                }
++            except (OSError, ValueError, KeyError, TypeError):
++                pass
+     try:
+-        if (not reason and link and link.done and owner_end and
++        external_lost = (link is not None and getattr(link, "external_stop_reason", None) is not None) or (
++            external_lease is not None and external_lease.controller.revoked
++        )
++        if (not reason and not external_lost and link and link.done and owner_end and
+                 owner_end.get("released") is True and owner_end.get("exit") == 0):
+             outcome = r1.pp.read_json(run_dir / "outcome.json")
+             require(outcome["process_released"] is True and outcome["state"] in ("pass", "perf_disturbance"),
+@@ -656,7 +704,8 @@
+     return result
+ 
+ 
+-def execute(root, capsule_path, capsule_hash, cfg):
++def execute(root, capsule_path, capsule_hash, cfg, *, external_lease_dir=None, control_generation=None,
++            external_lease_expiry_ms=EXTERNAL_LEASE_EXPIRY_MS):
+     require(os.name == "nt", "PP-A0 live connector requires Windows")
+     capsule = load_approved(capsule_path, capsule_hash)
+     require(cfg["capsule_sha256"] == capsule_hash, "connection approval differs from capsule")
+@@ -668,14 +717,25 @@
+                       str(capsule_path), "--approval-sha256", capsule_hash, "--connection-token", token],
+                      log, "r1", control=True)
+ 
+-    read_parent, close_parent = windows_parent_metrics(int(os.environ["PP_A0_LAUNCH_PID"]),
+-                                                        int(os.environ["PP_A0_LAUNCH_FILETIME"]),
+-                                                        r1.creation_filetime)
+-    try:
++    external_lease = None
++    if external_lease_dir is not None:
++        token = os.environ.get("PP_A0_EXTERNAL_LEASE_TOKEN", "")
++        controller = ExternalLeaseController(
++            capsule["run_id"], control_generation, token,
++            expiry_ms=external_lease_expiry_ms, created_tick=r1.tick(),
++        )
++        external_lease = FileLeaseChannel(external_lease_dir, controller)
+         result = run_connection(root, capsule, lambda log: WindowsSources(cfg, capsule, log), start_supervisor,
+-                                parent=MemoryLimit(read_parent, "launch PowerShell"))
+-    finally:
+-        close_parent()
++                                parent=None, external_lease=external_lease)
++    else:
++        read_parent, close_parent = windows_parent_metrics(int(os.environ["PP_A0_LAUNCH_PID"]),
++                                                            int(os.environ["PP_A0_LAUNCH_FILETIME"]),
++                                                            r1.creation_filetime)
++        try:
++            result = run_connection(root, capsule, lambda log: WindowsSources(cfg, capsule, log), start_supervisor,
++                                    parent=MemoryLimit(read_parent, "launch PowerShell"))
++        finally:
++            close_parent()
+     print(json.dumps(result))
+     return 0 if result["state"] in ("pass", "perf_disturbance") else 1
+ 
+@@ -687,10 +747,16 @@
+     parser.add_argument("config", type=Path)
+     parser.add_argument("--approval-sha256", required=True)
+     parser.add_argument("--connection-sha256", required=True)
++    parser.add_argument("--external-lease-dir", type=Path, default=None)
++    parser.add_argument("--control-generation", default=None)
++    parser.add_argument("--external-lease-expiry-ms", type=int, default=EXTERNAL_LEASE_EXPIRY_MS)
+     args = parser.parse_args()
+     try:
++        lease_dir = r1.exact_path(args.external_lease_dir) if args.external_lease_dir is not None else None
+         return execute(r1.exact_path(args.root), r1.exact_path(args.capsule), args.approval_sha256,
+-                       load_approved(r1.exact_path(args.config), args.connection_sha256))
++                       load_approved(r1.exact_path(args.config), args.connection_sha256),
++                       external_lease_dir=lease_dir, control_generation=args.control_generation,
++                       external_lease_expiry_ms=args.external_lease_expiry_ms)
+     except (OSError, ValueError, KeyError, TypeError) as error:
+         print(f"HOLD: {error}", file=sys.stderr)
+         return 1
+diff -ruN work/hip-5b-3b-r11a-20261209/candidate-source/live/external_lease.py work/hip-5b-3b-r11b-20261209/candidate-source/live/external_lease.py
+--- work/hip-5b-3b-r11a-20261209/candidate-source/live/external_lease.py	1970-01-01 09:00:00.000000000 +0900
++++ work/hip-5b-3b-r11b-20261209/candidate-source/live/external_lease.py	2026-12-09 20:40:50.335364790 +0900
+@@ -0,0 +1,227 @@
++"""Bounded outer SSH control lease bound to a single run ID and control generation.
++
++This lease is separate from the internal R1 supervisor lease, observer freshness,
++and worker wall timeout. Loss of the outer lease triggers an irreversible stop
++latch while allowing surviving local Windows observers to complete bounded
++recovery and evidence preservation.
++"""
++import hashlib
++import json
++import os
++from pathlib import Path
++import re
++
++from supervisor import require
++
++EXTERNAL_LEASE_SCHEMA = "pp-a0-external-lease-v1"
++EXTERNAL_LEASE_RENEW_MS = 1000
++EXTERNAL_LEASE_EXPIRY_MS = 5000
++EXTERNAL_LEASE_MIN_EXPIRY_MS = 1000
++EXTERNAL_LEASE_MAX_EXPIRY_MS = 10000
++EXTERNAL_LEASE_MAX_BYTES = 4096
++EXTERNAL_LEASE_MAX_SEQ = 100000
++EXTERNAL_LEASE_MAX_EVENTS = 64
++GENERATION_RE = re.compile(r"[A-Za-z0-9_-]{8,64}")
++TOKEN_RE = re.compile(r"[0-9a-f]{32,128}")
++
++
++def _strict_parse_json(text):
++    def pairs_hook(pairs):
++        obj = {}
++        for k, v in pairs:
++            require(k not in obj, f"duplicate key in lease frame: {k}")
++            obj[k] = v
++        return obj
++
++    def reject_const(val):
++        raise ValueError(f"invalid JSON constant: {val}")
++
++    return json.loads(text, object_pairs_hook=pairs_hook, parse_constant=reject_const)
++
++
++class ExternalLeaseController:
++    """Windows monotonic-clock state machine for a single outer SSH control session."""
++
++    def __init__(self, run_id, generation, token, *, expiry_ms=EXTERNAL_LEASE_EXPIRY_MS, created_tick=0):
++        require(type(run_id) is str and 1 <= len(run_id) <= 80, "invalid lease run_id")
++        require(type(generation) is str and GENERATION_RE.fullmatch(generation) is not None,
++                "invalid control generation")
++        require(type(token) is str and TOKEN_RE.fullmatch(token) is not None, "invalid lease token")
++        require(type(expiry_ms) is int and EXTERNAL_LEASE_MIN_EXPIRY_MS <= expiry_ms <= EXTERNAL_LEASE_MAX_EXPIRY_MS,
++                "invalid external lease expiry_ms")
++        require(type(created_tick) is int and created_tick >= 0, "invalid created_tick")
++        self.run_id = run_id
++        self.generation = generation
++        self._token_digest = hashlib.sha256(token.encode("ascii")).hexdigest()
++        self.expiry_ms = expiry_ms
++        self.created_tick = created_tick
++        self.active = False
++        self.revoked = False
++        self.expired = False
++        self.last_seq = 0
++        self.last_renew_tick = None
++        self.deadline_tick = None
++        self.revoke_tick = None
++        self.revoke_reason = None
++        self.rejected_count = 0
++        self.events = []
++
++    def _record(self, event, tick, **extra):
++        if len(self.events) < EXTERNAL_LEASE_MAX_EVENTS:
++            self.events.append({"event": event, "tick": tick, **extra})
++
++    def _reject(self, tick, reason):
++        self.rejected_count += 1
++        self._record("rejected", tick, reason=reason)
++        raise ValueError(reason)
++
++    def _verify_identity(self, frame, now):
++        if type(frame) is not dict:
++            self._reject(now, "malformed external lease frame")
++        if frame.get("schema") != EXTERNAL_LEASE_SCHEMA:
++            self._reject(now, "external lease schema mismatch")
++        if frame.get("run_id") != self.run_id:
++            self._reject(now, "external lease run_id mismatch")
++        if frame.get("generation") != self.generation:
++            self._reject(now, "external lease generation mismatch")
++        token = frame.get("token")
++        if type(token) is not str or hashlib.sha256(token.encode("ascii", errors="ignore")).hexdigest() != self._token_digest:
++            self._reject(now, "external lease token mismatch")
++
++    def renew(self, frame, now):
++        require(type(now) is int and now >= self.created_tick, "non-monotonic lease clock")
++        self._verify_identity(frame, now)
++        if frame.get("kind") != "renew":
++            self._reject(now, "unexpected external lease frame kind")
++        if self.revoked or self.expired:
++            self._reject(now, "external lease already revoked or expired; resurrection forbidden")
++        if self.deadline_tick is not None and now >= self.deadline_tick:
++            self.expired = True
++            self.revoked = True
++            self.active = False
++            self.revoke_tick = now
++            self.revoke_reason = "external lease expired"
++            self._record("expired", now, deadline=self.deadline_tick)
++            self._reject(now, "external lease expired before renewal")
++        seq = frame.get("seq")
++        if type(seq) is not int or not (1 <= seq <= EXTERNAL_LEASE_MAX_SEQ) or seq <= self.last_seq:
++            self._reject(now, "stale or replayed external lease sequence")
++        if self.last_renew_tick is not None and now < self.last_renew_tick:
++            self._reject(now, "clock regression during external lease renewal")
++        self.last_seq = seq
++        self.last_renew_tick = now
++        self.deadline_tick = now + self.expiry_ms
++        self.active = True
++        self._record("renewed", now, seq=seq, deadline=self.deadline_tick)
++
++    def revoke(self, reason, now, *, frame=None):
++        require(type(now) is int and now >= self.created_tick, "non-monotonic lease clock")
++        if frame is not None:
++            self._verify_identity(frame, now)
++            if frame.get("kind") != "revoke":
++                self._reject(now, "unexpected external revoke frame kind")
++        if not self.revoked:
++            self.revoked = True
++            self.active = False
++            self.revoke_tick = now
++            self.revoke_reason = reason
++            self._record("revoked", now, reason=reason)
++
++    def check(self, now):
++        require(type(now) is int and now >= self.created_tick, "non-monotonic lease clock")
++        if self.revoked:
++            return False, self.revoke_reason
++        if not self.active:
++            if now - self.created_tick >= self.expiry_ms:
++                self.expired = True
++                self.revoked = True
++                self.revoke_tick = now
++                self.revoke_reason = "external lease initial grant timeout"
++                self._record("expired", now, reason=self.revoke_reason)
++                return False, self.revoke_reason
++            return False, "external lease not yet granted"
++        if now >= self.deadline_tick:
++            self.expired = True
++            self.revoked = True
++            self.active = False
++            self.revoke_tick = now
++            self.revoke_reason = "external lease expired"
++            self._record("expired", now, deadline=self.deadline_tick)
++            return False, self.revoke_reason
++        return True, None
++
++    def summary(self):
++        return {
++            "schema": EXTERNAL_LEASE_SCHEMA,
++            "run_id": self.run_id,
++            "generation": self.generation,
++            "expiry_ms": self.expiry_ms,
++            "created_tick": self.created_tick,
++            "active": self.active,
++            "revoked": self.revoked,
++            "expired": self.expired,
++            "last_seq": self.last_seq,
++            "last_renew_tick": self.last_renew_tick,
++            "deadline_tick": self.deadline_tick,
++            "revoke_tick": self.revoke_tick,
++            "revoke_reason": self.revoke_reason,
++            "rejected_count": self.rejected_count,
++            "events": list(self.events),
++        }
++
++
++class FileLeaseChannel:
++    """Bounded two-file local control channel (lease.json + revoke.json) for detached launcher."""
++
++    def __init__(self, directory, controller):
++        self.dir = Path(directory)
++        self.controller = controller
++        self.lease_path = self.dir / "lease.json"
++        self.revoke_path = self.dir / "revoke.json"
++        self._last_lease_digest = None
++        self._revoke_seen = False
++
++    def _read_bounded_json(self, path):
++        require(not os.path.islink(path), f"symlink rejected in lease channel: {path}")
++        raw = path.read_bytes()
++        require(0 < len(raw) <= EXTERNAL_LEASE_MAX_BYTES, f"lease file size out of bounds: {path}")
++        return raw, _strict_parse_json(raw.decode("utf-8"))
++
++    def poll(self, now):
++        if not self._revoke_seen and os.path.lexists(self.revoke_path):
++            try:
++                _, frame = self._read_bounded_json(self.revoke_path)
++                reason = frame.get("reason")
++                if not (type(reason) is str and 0 < len(reason) <= 256):
++                    reason = "external control EOF"
++                self.controller.revoke(reason, now, frame=frame)
++                self._revoke_seen = True
++            except (OSError, ValueError):
++                # Reject malformed or foreign revoke without crashing the supervisor loop.
++                pass
++
++        if os.path.lexists(self.lease_path):
++            try:
++                raw, frame = self._read_bounded_json(self.lease_path)
++                digest = hashlib.sha256(raw).digest()
++                if digest != self._last_lease_digest:
++                    self._last_lease_digest = digest
++                    self.controller.renew(frame, now)
++            except (OSError, ValueError):
++                # Invalid, stale, foreign, or post-stop renewal is rejected and counted.
++                pass
++
++        return self.controller.check(now)
++
++
++def write_lease_frame(directory, filename, frame):
++    """Atomically write a bounded lease or revoke frame without leaving partial files."""
++    target = Path(directory) / filename
++    tmp = Path(directory) / (filename + ".tmp")
++    payload = (json.dumps(frame, ensure_ascii=True, allow_nan=False) + "\n").encode("utf-8")
++    require(len(payload) <= EXTERNAL_LEASE_MAX_BYTES, "lease frame exceeds 4 KiB limit")
++    with tmp.open("wb") as out:
++        out.write(payload)
++        out.flush()
++        os.fsync(out.fileno())
++    os.replace(tmp, target)
+diff -ruN work/hip-5b-3b-r11a-20261209/candidate-source/r1/run_pp.py work/hip-5b-3b-r11b-20261209/candidate-source/r1/run_pp.py
+--- work/hip-5b-3b-r11a-20261209/candidate-source/r1/run_pp.py	2026-12-09 20:20:48.029783745 +0900
++++ work/hip-5b-3b-r11b-20261209/candidate-source/r1/run_pp.py	2026-12-09 20:40:50.530367315 +0900
+@@ -707,6 +707,11 @@
+             gate.latch(now, detail, frame.get("capture"))
+         else:
+             gate.tick(now, monitor_alive=False)
++    elif kind == "external_stop":
++        detail = frame.get("reason")
++        if not (isinstance(detail, str) and 0 < len(detail) <= 512):
++            detail = "external control lost"
++        gate.external_stop(now, detail, frame.get("capture"))
+     elif kind == "presence":
+         context["presence"] = frame
+         if gate.state == "post" and frame["capture"] > gate.release_tick:
+@@ -1103,6 +1108,9 @@
+                 state=gate.state if gate.state in ("pass", "perf_disturbance") else "hold",
+                 reason=gate.stop_reason or audit_detail.get("error"),
+                 process_released=gate.release_tick is not None,
++                post_clean=gate.post_clean,
++                recovery_points=gate.recovered,
++                external_control_lost=gate.external_stop_tick is not None,
+                 module_evidence_mode=mode,
+                 audit_failure_class=failure_class,
+                 internal_census_verified=bool(census_info and census_info.get("verified") is True),
+diff -ruN work/hip-5b-3b-r11a-20261209/candidate-source/r1/supervisor.py work/hip-5b-3b-r11b-20261209/candidate-source/r1/supervisor.py
+--- work/hip-5b-3b-r11a-20261209/candidate-source/r1/supervisor.py	2026-12-08 19:29:45.233144140 +0900
++++ work/hip-5b-3b-r11b-20261209/candidate-source/r1/supervisor.py	2026-12-09 20:40:50.431366033 +0900
+@@ -70,6 +70,7 @@
+         self.lease = None
+         self.stop_tick = None
+         self.stop_reason = None
++        self.external_stop_tick = None
+         self.release_tick = None
+         self.recovered = 0
+         self.last_recovery = None
+@@ -93,6 +94,22 @@
+         if self.state in ("pre", "post", "audit"):
+             self.state = "hold"
+ 
++    def external_stop(self, now, reason, capture=None):
++        """Irreversible latch from outer control loss while internal observation pipes remain alive."""
++        if self.external_stop_tick is None:
++            self.external_stop_tick = now
++        if self.stop_tick is None:
++            self.stop_tick, self.stop_reason = now, reason
++            self.emit("stop_latch", tick=now, reason=reason, capture=capture,
++                      source="external_control",
++                      detection_ms=None if capture is None else now - capture)
++        else:
++            self.emit("external_stop_noted", tick=now, reason=reason, prior_reason=self.stop_reason)
++        # In pre/audit, hold immediately. In running, stop worker and wait for release.
++        # In post, stay in post so surviving internal observers can record recovery within the original 30s window.
++        if self.state in ("pre", "audit"):
++            self.state = "hold"
++
+     def tick(self, now, connected=True, monitor_alive=True):
+         if self.state in ("pre", "running", "post") and not connected:
+             self.latch(now, "control disconnected")

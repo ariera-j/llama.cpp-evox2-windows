@@ -1,6 +1,8 @@
 # Evo-X2 documentation index
 
-> **現行ステータス入口（2026-12-08）:** 4 軸別の最新状態・製品/実験分離・最小読解セットは **[STATUS.md](STATUS.md)** を参照。
+> **現行ステータス入口（2026-12-10）:** 4 軸別の最新状態・製品/実験分離・最小読解セットは **[STATUS.md](STATUS.md)** を参照。
+
+> **HIP-5B-3-R12-SAVE 累積保存（2026-12-10）:** `R11A`〜`R11D-2-R2E`（13 工程）の累積成果を保存。R11C 後継 EXE（`162,304 B`, `b7f6ccbc...`）ビルド・R11D-1-R1 実 SSH 切断 PASS・案 B（GPU/P-MODE 独立観測）移行・R2B B3-2 実機 PASS を経て、最新 **R2E `small-2-valid` で初の正式 PP-A0 実 GPU 演算 exit 0**（オフライン `51,200/51,200` 点一致・56 module census 照合）を確認。ただし回復中の既知 WER 再掲により **総合 `HOLD`（`unqualified event`）**、**HIP-5C-1 未開始・PP 高速化未実証**。 [R11〜R2E 累積記録](ROCMFP4-FAST-PLE16-HIP-5B-3-R11-R2E-CUMULATIVE-20261210.md) · [r10-qualification](../../tools/evox2/experiments/hip-5/r10-qualification/README.md)
 
 > **HIP-5B-3-R11-SAVE 累積保存（2026-12-08）:** `R3A`（案 A オフライン 58/58 PASS）、`R3B`（案 A B3-2 Windows 実機 PASS、現 boot `72414`、旧案 B 移行不要）、`R4`（PP-A0 起動前確認・**総合 `HOLD`**、PP-A0 演算起動 0 回・HIP-5C 未実施・PP 高速化未実証）、および R4 後の限定設計調査 4 件（`R4-AUDIT` / `DLL-DESIGN` / `RECOVERY-DESIGN` / `INTERNAL-CENSUS-DESIGN`、オフライン試験 32 件）を保存。内部 DLL 採取と SSH 切断対策は設計段階、TG 直接 dot は既定 OFF、製品統合未実施。 [HIP-5B-3 累積記録](ROCMFP4-FAST-PLE16-HIP-5B-3-CUMULATIVE-20261207.md#10-hip-5b-3b-r10b-r3ar4-および限定設計調査-4-件の累積成果2026-12-08-追記) · [r10-qualification](../../tools/evox2/experiments/hip-5/r10-qualification/README.md) · [設計調査 4 件](../../tools/evox2/experiments/hip-5/r10-qualification/design-investigations/README.md)
 

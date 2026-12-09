@@ -1,0 +1,20 @@
+{"detail": {"post_clean": true, "recovered": 3, "state": "hold"}, "name": "r11b:option_a_cut_with_three_available_points", "ok": true}
+{"detail": {"post_clean": false, "recovered": 0, "state": "hold"}, "name": "r11b:true_internal_eof_unrecoverable_hold", "ok": true}
+{"detail": {"seq": 2, "state": "pass"}, "name": "r11b:normal_single_shot_with_external_lease", "ok": true}
+{"detail": {"action": null, "msg_exp": "external lease initial grant timeout"}, "name": "r11b:lease_expired_before_start", "ok": true}
+{"detail": {"start_rejected": true, "state": "hold"}, "name": "r11b:revoke_just_before_worker_start", "ok": true}
+{"detail": {"closed": [], "reason": null, "release": 210, "sent": [{"capture": 200, "kind": "external_stop", "reason": "external launcher exit"}]}, "name": "r11b:outer_eof_during_running_keeps_internal_pipe", "ok": true}
+{"detail": {"ok_after": false, "reason": "external lease expired", "revoke_tick": 6000}, "name": "r11b:abrupt_drop_monotonic_expiry_5000ms", "ok": true}
+{"detail": {"post_clean": true, "recovered": 3, "state": "hold"}, "name": "r11b:outer_disconnect_during_post_recovery", "ok": true}
+{"detail": {"last_seq": 5, "rejected": 4}, "name": "r11b:stale_and_replayed_seq_rejected", "ok": true}
+{"detail": {"rejected": 3}, "name": "r11b:foreign_run_id_generation_token_rejected", "ok": true}
+{"detail": {"resurrected": false}, "name": "r11b:post_stop_lease_resurrection_forbidden", "ok": true}
+{"detail": {"action": null}, "name": "r11b:post_stop_new_start_forbidden", "ok": true}
+{"detail": {"recovered": 0, "state": "hold", "stop_reason": "external lease expired"}, "name": "r11b:outer_cut_missing_gpu_observer_hold", "ok": true}
+{"detail": {"post_clean": false, "recovered": 0, "state": "hold"}, "name": "r11b:outer_cut_recovery_deadline_30s_hold", "ok": true}
+{"detail": {"locks": [true, true], "state": "hold"}, "name": "r11b:outer_cut_shutdown_audit_unavailable_locks_preserved", "ok": true}
+{"detail": {"locks": [true, true], "raised": true}, "name": "r11b:outcome_write_failure_preserves_locks", "ok": true}
+{"detail": {"bytes_identical": true, "rc": 0, "relaunch_rejected": true}, "name": "r11b:reconnect_readonly_invariance_and_no_resurrection", "ok": true}
+{"detail": {"reason": "R1 internal module census verification unconfirmed", "state": "hold"}, "name": "r11b:r11a_internal_census_gate_preserved_with_lease", "ok": true}
+{"detail": {"has_breakaway_flag": true, "has_create_process_w": true, "has_detached_process": true, "has_launch_isolation_json": true, "has_new_process_group": true, "has_no_inherit_handles": true, "has_token_env": true, "no_dollar_input": true, "utf8_bom": true}, "name": "r11b:invoke_pp_connection_ps1_static_checks", "ok": true}
+{"total": 19, "passed": 19, "failed": []}

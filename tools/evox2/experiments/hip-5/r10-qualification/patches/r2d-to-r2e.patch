@@ -1,0 +1,31 @@
+--- a/candidate-source/live/connect.py
++++ b/candidate-source/live/connect.py
+@@ -16,7 +16,7 @@
+ sys.path.insert(0, str(STAGE / "r1"))
+ 
+ import run_pp as r1
+-from supervisor import GAPS, RAM_FLOOR, RECOVERY, fresh, require
++from supervisor import GAPS, RAM_FLOOR, RECOVERY, fresh, require, uint
+ from run_limits import MemoryLimit, WorkerStopHandle, windows_parent_metrics, windows_process_metrics
+ from events import EventAudit
+ from adapters import (CORE, PMODE_SPAN, bracket, dll_inventory, filetime, gpu, module_evidence, pmode,
+@@ -350,10 +350,17 @@
+         child = self.active[role]
+         result = child.response(now, timeout)
+         if result is not None:
+-            if child.owner is not None:
++            if role == "gpu-probe":
++                require(child.owner is not None, "GPU probe ownership missing")
+                 identity = child.owner.identity
+                 raw = result[0]
+-                require(raw["pid"] == identity.pid and filetime(raw["creation_filetime"]) == identity.filetime,
++                pid = raw.get("pid")
++                require(uint(pid) and pid > 0, "invalid GPU probe PID")
++                stamp = raw.get("creation_filetime")
++                if type(stamp) is str:
++                    stamp = filetime(stamp)
++                require(uint(stamp) and stamp > 0, "invalid Creation FILETIME")
++                require(pid == identity.pid and stamp == identity.filetime,
+                         "probe self identity differs from the owned handle")
+             release = close_owned(child, 0)
+             del self.active[role]

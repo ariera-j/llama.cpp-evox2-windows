@@ -1,0 +1,6 @@
+test_read_and_wait_stalls (__main__.ControlDeadline.test_read_and_wait_stalls) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 2.215s
+
+OK

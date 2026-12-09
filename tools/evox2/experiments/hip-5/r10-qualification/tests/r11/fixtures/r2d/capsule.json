@@ -1,0 +1,349 @@
+{
+  "run_id": "r11d2r2d-small-2-valid",
+  "process_index": 1,
+  "source_sha": "ce6ce3646d7da98b028447b8f42697c78f26f897",
+  "plan": {
+    "plan": {
+      "schema": "pp-a0-plan-v1",
+      "source_sha": "ce6ce3646d7da98b028447b8f42697c78f26f897",
+      "backend_sha256": "0011aa3b85dd62cd117a65789e00a1156b70388c312f88bbf5495caeefbb0d37",
+      "boundary": "input_ready_to_backend_stream_sync_return",
+      "fixture_hash": "fnv1a64-le",
+      "config": {
+        "schema": "pp-a0-config-v1",
+        "distribution": "small-valid",
+        "tokens": 2,
+        "active": 32,
+        "pitch": 2048,
+        "offset": 0,
+        "seed": 1,
+        "warmup": 0,
+        "samples": 0,
+        "first_step": 0,
+        "device_budget": 2147483648,
+        "host_budget": 2147483648,
+        "mode": "verify"
+      },
+      "tensors": {
+        "w": {
+          "type": 101,
+          "shape": [
+            640,
+            2560,
+            32,
+            1
+          ],
+          "stride": [
+            17,
+            340,
+            870400,
+            27852800
+          ],
+          "span": 27852800,
+          "offset": 0,
+          "allocation_bytes": 27853004,
+          "root": null
+        },
+        "x": {
+          "type": 0,
+          "shape": [
+            640,
+            10,
+            2,
+            1
+          ],
+          "stride": [
+            4,
+            2560,
+            25600,
+            51200
+          ],
+          "span": 51200,
+          "offset": 0,
+          "allocation_bytes": 51200,
+          "root": null
+        },
+        "y": {
+          "type": 0,
+          "shape": [
+            2560,
+            10,
+            2,
+            1
+          ],
+          "stride": [
+            4,
+            10240,
+            102400,
+            204800
+          ],
+          "span": 204800,
+          "offset": 0,
+          "allocation_bytes": 204800,
+          "root": null
+        },
+        "ids_root": {
+          "type": 26,
+          "shape": [
+            512,
+            2,
+            1,
+            1
+          ],
+          "stride": [
+            4,
+            2048,
+            4096,
+            4096
+          ],
+          "span": 4096,
+          "offset": 0,
+          "allocation_bytes": 4096,
+          "root": null
+        },
+        "ids": {
+          "type": 26,
+          "shape": [
+            10,
+            2,
+            1,
+            1
+          ],
+          "stride": [
+            4,
+            2048,
+            4096,
+            4096
+          ],
+          "span": 2088,
+          "offset": 0,
+          "allocation_bytes": 0,
+          "root": "ids_root"
+        }
+      },
+      "op_count": 1,
+      "memory": {
+        "payload": 28112896,
+        "arena": 28113152,
+        "scratch_maps": 160,
+        "scratch_gather": 51200,
+        "scratch_scatter": 204800,
+        "scratch_expand": 6553600,
+        "pool_reserve": 67108864,
+        "blas_reserve": 268435456,
+        "device_runtime_reserve": 134217728,
+        "device_required": 504684960,
+        "host_schedules": 5328,
+        "host_activation": 51200,
+        "host_weight_chunk": 870400,
+        "host_readback": 204800,
+        "host_reference_work": 67109184,
+        "host_grouping": 2456,
+        "host_runtime_reserve": 134217728,
+        "host_required": 202461096
+      }
+    },
+    "schedules": [
+      {
+        "step": 0,
+        "valid": 20,
+        "used": 20,
+        "ids_hash": "ee9121f72999a325",
+        "storage_hash": "7d688922a5b08025",
+        "counts": [
+          0,
+          1,
+          1,
+          0,
+          1,
+          1,
+          1,
+          0,
+          1,
+          1,
+          0,
+          0,
+          1,
+          1,
+          0,
+          1,
+          1,
+          0,
+          0,
+          1,
+          1,
+          0,
+          1,
+          1,
+          0,
+          0,
+          1,
+          1,
+          0,
+          1,
+          1,
+          1
+        ],
+        "ordered": [
+          31,
+          6,
+          13,
+          20,
+          27,
+          2,
+          9,
+          16,
+          23,
+          30,
+          5,
+          12,
+          19,
+          26,
+          1,
+          8,
+          15,
+          22,
+          29,
+          4
+        ]
+      }
+    ]
+  },
+  "executable": "C:\\llama-build\\automation\\d53r11c\\runtime\\evox2-pp-a0.exe",
+  "argv": [
+    "C:\\llama-build\\automation\\d53r11c\\runtime\\evox2-pp-a0.exe",
+    "run",
+    "verify",
+    "small-valid",
+    "2",
+    "32",
+    "2048",
+    "0",
+    "1",
+    "0",
+    "0",
+    "0",
+    "2147483648",
+    "2147483648",
+    "r11d2r2d-small-2-valid",
+    "1",
+    "C:\\llama-build\\automation\\d53r11c\\runtime\\ggml-hip.dll",
+    "C:\\llama-build\\automation\\d53r11d2r2d\\small-2-valid\\r11d2r2d-small-2-valid\\worker\\r11d2r2d-small-2-valid"
+  ],
+  "build_pins": {
+    "ggml.h": {
+      "path": "C:\\llama-build\\automation\\d53r9c\\ggml-include\\ggml.h",
+      "bytes": 110573,
+      "sha256": "af2e60f89e8345415e79ee5719c877864751f953ba4e8e4cbe094ebf3f6a46eb"
+    },
+    "ggml-backend.h": {
+      "path": "C:\\llama-build\\automation\\d53r9c\\ggml-include\\ggml-backend.h",
+      "bytes": 29047,
+      "sha256": "34464da4b46314c710cd634626578c6f2a6811431d41eddaf5e8aa77082fea2a"
+    },
+    "ggml-alloc.h": {
+      "path": "C:\\llama-build\\automation\\d53r9c\\ggml-include\\ggml-alloc.h",
+      "bytes": 3689,
+      "sha256": "d114067f9099c4a0e2bbc0625c676d4894d9cf0ea27168ee072c7de0e71bb51d"
+    },
+    "ggml.lib": {
+      "path": "C:\\llama-build\\automation\\w68\\build-h3n\\ggml\\src\\Release\\ggml.lib",
+      "bytes": 4928,
+      "sha256": "0a80f9d99adc124ae8c8e0ba6da2c33d571dc25d5ba0c7f7ab34c94d599764d7"
+    },
+    "ggml-base.lib": {
+      "path": "C:\\llama-build\\automation\\w68\\build-h3n\\ggml\\src\\Release\\ggml-base.lib",
+      "bytes": 164648,
+      "sha256": "97191f5be920ee100f14152a60dfb2a5fea4b34114e135add92abc21649dbf60"
+    },
+    "exe": {
+      "path": "C:\\llama-build\\automation\\d53r11c\\runtime\\evox2-pp-a0.exe",
+      "bytes": 162304,
+      "sha256": "b7f6ccbc41768f389a1b63da0bc92e1da7a051c402d373a9e1448723c9196ff5"
+    }
+  },
+  "runtime_env": {
+    "PATH": "C:\\llama-build\\automation\\d53r11c\\runtime;C:\\windows\\system32;C:\\windows",
+    "HIP_PATH": "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel",
+    "ROCM_PATH": "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel",
+    "HIP_DEVICE_LIB_PATH": "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel\\lib\\llvm\\amdgcn\\bitcode",
+    "ROCBLAS_TENSILE_LIBPATH": "C:\\llama-build\\automation\\d53r11c\\runtime\\rocblas\\library\\gfx1151",
+    "HIPBLASLT_TENSILE_LIBPATH": "C:\\llama-build\\automation\\d53r11c\\runtime\\hipblaslt\\library"
+  },
+  "weights_hash": "35128e495ef34fd5",
+  "activation_hash": "2680c16aa77aa2c2",
+  "binding": {
+    "boot": "134413002185000000",
+    "adapter": "luid_0x00000000_0x0000d831",
+    "segment": "local",
+    "pmode": "Performance"
+  },
+  "event_cursors": {
+    "System": 73526,
+    "Application": 48288
+  },
+  "wall_ms": 60000,
+  "module_evidence_mode": "internal-census-v1",
+  "module_closure": {
+    "schema": "pp-a0-module-closure-v1",
+    "h3n_required": [
+      "amd_comgr.dll",
+      "amdhip64_7.dll",
+      "ggml-base.dll",
+      "ggml-hip.dll",
+      "ggml.dll",
+      "hipblas.dll",
+      "libhipblaslt.dll",
+      "origami.dll",
+      "rocblas.dll",
+      "rocm_kpack.dll",
+      "rocsolver.dll"
+    ],
+    "external_required": {
+      "msvcp140.dll": {
+        "path": "C:\\windows\\system32\\msvcp140.dll",
+        "bytes": 643512,
+        "sha256": "7c26614e1d733892c2deac7e245ce115504b1d80592dd0a01b08e3e5a55f89ca",
+        "version": "14.51.36247.0",
+        "origin": "EVO-X2 Windows System32",
+        "role": "crt"
+      },
+      "vcruntime140.dll": {
+        "path": "C:\\windows\\system32\\vcruntime140.dll",
+        "bytes": 178616,
+        "sha256": "d1f4225df2cd877dbf130d5668a021dce3f94118455ff5ec952061c30afc9ce7",
+        "version": "14.51.36247.0",
+        "origin": "EVO-X2 Windows System32",
+        "role": "crt"
+      },
+      "vcruntime140_1.dll": {
+        "path": "C:\\windows\\system32\\vcruntime140_1.dll",
+        "bytes": 50112,
+        "sha256": "a7146c08f89fe5b04541ab507cdb59ff7b44534d4ba3c668a426c6450a03434e",
+        "version": "14.51.36247.0",
+        "origin": "EVO-X2 Windows System32",
+        "role": "crt"
+      },
+      "ucrtbase.dll": {
+        "path": "C:\\windows\\system32\\ucrtbase.dll",
+        "bytes": 1399664,
+        "sha256": "451c810612d344d6727d165bf859ac11b5519cd0b771d6adbad38abea30d06a2",
+        "version": "10.0.26100.10248 (WinBuild.160101.0800)",
+        "origin": "EVO-X2 Windows System32",
+        "role": "ucrt-host"
+      },
+      "libomp140.x86_64.dll": {
+        "path": "C:\\windows\\system32\\libomp140.x86_64.dll",
+        "bytes": 661856,
+        "sha256": "4a20c1e5c115c29771a12324513eb109badac72180f79481527ad79d996ffb33",
+        "version": "20140926",
+        "origin": "EVO-X2 Windows System32",
+        "role": "openmp"
+      }
+    },
+    "optional_delay_imports": [
+      "shell32.dll",
+      "ole32.dll"
+    ]
+  }
+}

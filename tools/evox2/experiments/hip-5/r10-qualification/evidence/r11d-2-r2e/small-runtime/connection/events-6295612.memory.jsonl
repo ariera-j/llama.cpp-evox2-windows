@@ -1,0 +1,4 @@
+{"pid": 13200, "filetime": 134413065139758010, "capture": 6295634, "private": 516096, "working_set": 2723840, "handles": 28}
+{"pid": 13200, "filetime": 134413065139758010, "capture": 6295889, "private": 36491264, "working_set": 58032128, "handles": 543}
+{"pid": 13200, "filetime": 134413065139758010, "capture": 6296142, "private": 54681600, "working_set": 72425472, "handles": 634}
+{"pid": 13200, "filetime": 134413065139758010, "capture": 6296397, "private": 66027520, "working_set": 87285760, "handles": 654}

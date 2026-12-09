@@ -197,11 +197,14 @@ function Get-PModeDynamicPreCheck {
 }
 
 function Read-PModeTaskObservation {
+    param(
+        [ValidateRange(500, 7500)][int]$TaskTimeoutMs = 2500
+    )
     $pre = Get-PModeDynamicPreCheck
     $global:R10BR2Trace = [ordered]@{}
     $utcStart = [DateTimeOffset]::UtcNow
     $qpcStart = [Diagnostics.Stopwatch]::GetTimestamp()
-    $mode = Get-Evox2PModeMetadata -ScheduledTaskOnly -TaskTimeoutMs 5000
+    $mode = Get-Evox2PModeMetadata -ScheduledTaskOnly -TaskTimeoutMs $TaskTimeoutMs
     $qpcEnd = [Diagnostics.Stopwatch]::GetTimestamp()
     $utcEnd = [DateTimeOffset]::UtcNow
     $trace = $global:R10BR2Trace

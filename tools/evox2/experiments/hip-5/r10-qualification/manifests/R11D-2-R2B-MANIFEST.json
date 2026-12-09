@@ -1,0 +1,60 @@
+{
+  "id": "HIP-5B-3B-R11D-2-R2B",
+  "task_date_jst": "2026-12-09",
+  "completion_date_jst": "2026-12-10",
+  "main": "a111fd7d32ad23ac30c894899e129a31c4744535",
+  "tree": "76b7231717e4db91ef59f39fce01cf3a322cc2ae",
+  "verdict": "HOLD",
+  "boot": {
+    "record": 73337,
+    "filetime": "134413002185000000",
+    "os_build": "26300.10248",
+    "luid": "luid_0x00000000_0x0000d831"
+  },
+  "stage": "C:\\llama-build\\automation\\d53r11d2r2b",
+  "plan_b_approved": true,
+  "host_only": {
+    "state": "pass",
+    "samples": 3
+  },
+  "harmless_worker": {
+    "normal": "pass",
+    "cut": "expected_hold",
+    "actual_control_ssh_cuts": 1
+  },
+  "b3_2": {
+    "state": "pass",
+    "gpu_probe_launches": 3,
+    "recovery_points": 3
+  },
+  "small_2_valid": {
+    "state": "hold",
+    "reason": "presence: resource sample missing",
+    "launcher_invocations": 1,
+    "launcher_exit": 1,
+    "worker_invocations": 0,
+    "internal_census_verified": false,
+    "numeric_verified": false,
+    "admission_lock_retained": true,
+    "connection_lock_retained": true,
+    "terminal_confirmation": false,
+    "post_run_residuals": false,
+    "capsule_sha256": "8d8c3c8b06224dad70df129584127e614a80451dc0553b033940ac1516a21216",
+    "config_sha256": "e4eb5a6c1286ab544d41d685754a9c4b874b5de7612bf569e7596bc0183a5b08"
+  },
+  "hip_5c_1": {
+    "start_eligible": false,
+    "started": false,
+    "allocation_plan": "reference/hip-5c-1-allocation-plan.json",
+    "allocation_plan_verified_offline": true
+  },
+  "evidence": {
+    "fixed_inputs": "evidence/fixed-inputs-verified.json",
+    "source_pins": "reference/candidate-source-source-pins.json",
+    "fresh_recovery_faults": "evidence/r2b-regression.log",
+    "b3": "evidence/b3-repeat.stdout",
+    "formal_recover": "evidence/small-recover-immutable.json",
+    "memory_peaks": "evidence/management-memory-peaks.json"
+  },
+  "checksummed_members": 333
+}

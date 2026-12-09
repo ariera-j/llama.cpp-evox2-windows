@@ -1,0 +1,46 @@
+{
+  "id": "HIP-5B-3B-R11D-2-R2C",
+  "date_jst": "2026-12-10",
+  "main": "a111fd7d32ad23ac30c894899e129a31c4744535",
+  "tree": "76b7231717e4db91ef59f39fce01cf3a322cc2ae",
+  "dry_run": {
+    "state": "pass",
+    "pin_ms": 4556,
+    "max_observer_gap_ms": 261,
+    "gpu_probe_launches": 0,
+    "workers": 0
+  },
+  "regressions": {
+    "plan_b_and_preparation": 26,
+    "terminal": 12
+  },
+  "small": {
+    "launcher_invocations": 1,
+    "worker_invocations": 0,
+    "formal_check": "pass",
+    "capsule_sha256": "0dfd55a97805fb7cbe3d084032ec31e22bda6b42f20d221197b254f865358257",
+    "state": "hold",
+    "reason": "invalid ram capture",
+    "launcher_exit": 1,
+    "gpu_probe_launches": 0,
+    "numeric_verified": false,
+    "internal_census_verified": false,
+    "shutdown_audits": {
+      "gpu_host": true,
+      "pmode": true
+    },
+    "terminal_confirmation": false,
+    "recovery_points": 0,
+    "admission_lock_retained": true,
+    "connection_lock_retained": true,
+    "post_run_residuals": false
+  },
+  "hip_5c_1_started": false,
+  "verdict": "HOLD",
+  "preserved_fixed_pins": 609,
+  "preserved_prior_hold_locks": 10,
+  "native_ram_first_qpc": 4511818,
+  "pmode_refresh_accepted_qpc": 4512852,
+  "stop_latch_qpc": 4512865,
+  "checksummed_members": 180
+}

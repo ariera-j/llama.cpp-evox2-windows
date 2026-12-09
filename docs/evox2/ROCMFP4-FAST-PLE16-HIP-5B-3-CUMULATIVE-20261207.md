@@ -303,3 +303,12 @@ R5 報告書（[OPERATOR-RECOVERY.md](../../tools/evox2/experiments/hip-5/window
   - boot: `72414` / FILETIME `134411983495000000` / LUID `luid_0x00000000_0x0000d836` / PCI `0000:c5:00.0` / Radeon 8060S `1002:1586` / `gfx1151` / UMA `96 GiB`
   - 最新確定イベントカーソル（R4 `events.jsonl` / `preflight.json`）: `System` `72608` / `Application` `47630`（boot 変化時は無条件流用禁止）
   - `small-2-valid`: seed 1, T=2, E=32, 1 op, device `504,684,960 B`, host `202,461,096 B`, 全 51,200 点照合
+
+---
+
+## 11. HIP-5B-3B-R11A〜R11D-2-R2E 累積成果（2026-12-10 追記）
+
+2026-12-09〜2026-12-10 未明に実施した `R11A`〜`R11D-2-R2E`（13 工程、共有 handover ZIP 13 件・payload 計 1,909 件）の累積成果は、専用の正本記録 **[ROCMFP4-FAST-PLE16-HIP-5B-3-R11-R2E-CUMULATIVE-20261210.md](ROCMFP4-FAST-PLE16-HIP-5B-3-R11-R2E-CUMULATIVE-20261210.md)** に保存した。
+
+- **到達点**: 後継 EXE（`162,304 B`, `b7f6ccbc...`）ビルド・実 SSH 切断 PASS・案 B（GPU/P-MODE 独立観測）移行・R2B B3-2 実機 PASS・**R2E `small-2-valid` 初回 PP-A0 実 GPU 演算 exit 0（`548 ms`）**、保存済み実出力のオフライン `51,200/51,200` 点一致および 56 module 内部 census 照合。
+- **総合判定**: **HOLD（`unqualified event`）**。回復中の既知 WER 再掲 27 件（`48293`–`48319`）により停止し、正式 run 内 census 監査・回復 3 点・P-MODE 終了監査・`terminal-confirmation` は未成立。**HIP-5C-1 未開始、PP 高速化効果未実証**。

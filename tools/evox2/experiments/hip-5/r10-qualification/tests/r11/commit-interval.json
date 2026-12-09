@@ -1,0 +1,10 @@
+{
+  "before_publish_tick": 5100,
+  "lease_active_at_publish": false,
+  "last_poll_tick": 5099,
+  "expires_tick": 5100,
+  "published": "pass",
+  "admission_lock_exists": false,
+  "connection_lock_exists": false,
+  "recovered": "pass"
+}

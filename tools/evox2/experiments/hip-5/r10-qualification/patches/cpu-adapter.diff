@@ -1,0 +1,20 @@
+--- baseline/qualification/r11d_cpu_only_cut_final.py	2026-12-09 22:19:23.992248456 +0900
++++ review/qualification/r11d_cpu_only.py	2026-12-09 22:26:06.892333912 +0900
+@@ -73,7 +73,7 @@
+     require(os.name == "nt", "R11D CPU qualification requires Windows")
+     root = r1.exact_path(args.root)
+     stage = Path(__file__).resolve().parents[1]
+-    require(root.parent == stage and root.name in ("run-normal", "run-normal-retry", "run-normal-final", "run-cut", "run-cut-retry", "run-cut-final"),
++    require(root.parent == stage and root.name in ("run-normal-final", "run-cut-final"),
+             "qualification root must be an isolated R11D fixture root")
+     capsule_path = r1.exact_path(args.capsule)
+     config_path = r1.exact_path(args.config)
+@@ -85,7 +85,7 @@
+     run_id = root.name.removeprefix("run-")
+     require(capsule["qualification"] == "harmless-cpu-v1" and capsule["run_id"] == f"r11d-{run_id}" and
+             capsule["process_index"] == 1 and capsule["binding"] == BINDING and capsule["wall_ms"] == 15000 and
+-            capsule["delay_ms"] == (12500 if run_id in ("cut", "cut-retry", "cut-final") else 1500) and
++            capsule["delay_ms"] == (12500 if run_id == "cut-final" else 1500) and
+             not ({"argv", "executable", "runtime_env", "module_closure"} & capsule.keys()), "invalid CPU fixture")
+     lease_dir = r1.exact_path(args.external_lease_dir)
+     require(lease_dir == root / (capsule["run_id"] + ".lease-control") and args.external_lease_expiry_ms == 5000,

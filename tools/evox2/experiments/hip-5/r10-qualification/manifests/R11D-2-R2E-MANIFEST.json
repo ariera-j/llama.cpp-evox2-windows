@@ -1,0 +1,90 @@
+{
+  "id": "HIP-5B-3B-R11D-2-R2E",
+  "verdict": "HOLD",
+  "main": "a111fd7d32ad23ac30c894899e129a31c4744535",
+  "tree": "76b7231717e4db91ef59f39fce01cf3a322cc2ae",
+  "r2d_input_sha256": "5e61823cd0c2f13d5e197f8ad3563e0fc236a652ca66b4023a7053cbf8c34fb7",
+  "production_changes": [
+    "candidate-source/live/connect.py"
+  ],
+  "offline": {
+    "r2d_regressions": 40,
+    "r2e_tests": 14,
+    "terminal": 12,
+    "mock_worker_spawn_calls": 1,
+    "real_launches": 0
+  },
+  "windows": {
+    "staged_hashes": 35,
+    "python_files": 14,
+    "powershell_files": 13,
+    "csharp_units": 5,
+    "formal_check": "pass",
+    "dry_repeated": false
+  },
+  "small": {
+    "state": "hold",
+    "reason": "unqualified event",
+    "launcher_invocations": 1,
+    "launcher_exit": 1,
+    "gpu_probe_invocations": 2,
+    "worker_invocations": 1,
+    "worker_exit": 0,
+    "worker_wall_ms": 548,
+    "capsule_sha256": "650a3beb1e5c99a0e8b9fa61b88243902268c9dcc01944b0cf4683d23e798c96",
+    "config_sha256": "cea5cc4b626c5c1bde40eb34a948b03a63c1291384f07081124d25c68a934327",
+    "numeric_offline_status": "PASS",
+    "numeric_compared": 51200,
+    "numeric_mismatch": 0,
+    "census_offline_modules": 56,
+    "census_offline_verified_paths": {
+      "runtime": 11,
+      "external": 5
+    },
+    "formal_census_verified": false,
+    "formal_terminal_guard_recheck": false,
+    "recovery_points": 0,
+    "shutdown_audits": {
+      "gpu_host": true,
+      "pmode": false
+    },
+    "terminal_confirmation": false,
+    "locks": {
+      "admission": {
+        "exists": true,
+        "belongs_to_run": true,
+        "corrupt_or_foreign": false
+      },
+      "connection": {
+        "exists": true,
+        "belongs_to_run": true,
+        "corrupt_or_foreign": false
+      }
+    },
+    "recover_unchanged_files": 63,
+    "residual_targets": false,
+    "additional_launches": 0
+  },
+  "events": {
+    "system": 73526,
+    "application": 48331,
+    "first_stopping_range": [
+      48293,
+      48319
+    ],
+    "new_wer_records": 39,
+    "prior_wer_identity_matches": 39,
+    "new_record_disposition_approved": false
+  },
+  "unchanged": {
+    "fixed_pins": 609,
+    "prior_protected_files": 40,
+    "r2c_formal_hold_files": 42,
+    "r2d_formal_hold_files": 50
+  },
+  "hip_5c_1": {
+    "ready": false,
+    "launches": 0
+  },
+  "checksummed_members": 191
+}

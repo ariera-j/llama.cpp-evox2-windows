@@ -1,0 +1,40 @@
+{
+  "schema": "evox2-review-v1",
+  "task": "HIP-5B-3B-R11D-2-R1",
+  "verdict": "HOLD",
+  "main": "a111fd7d32ad23ac30c894899e129a31c4744535",
+  "tree": "76b7231717e4db91ef59f39fce01cf3a322cc2ae",
+  "input_sha256": "d9a6f36021807d47a674501006b3520255bf2d9dd70e811eb3ee1895a115c802",
+  "boot": {
+    "record": 73110,
+    "filetime": "134412887985000000",
+    "os": "26300.10248",
+    "luid": "luid_0x00000000_0x0000d704"
+  },
+  "event_cursors": {
+    "System": 73308,
+    "Application": 48169
+  },
+  "new_events": 0,
+  "held_cpu_locks_unchanged": 6,
+  "host_task": {
+    "verdict": "HOLD",
+    "runs": 1,
+    "samples": 1,
+    "exit": 23,
+    "host_width_ms": 1125,
+    "request_to_response_ms": 1132,
+    "request_to_fresh_pmode_ms": 1037.3035,
+    "shutdown_audit": false
+  },
+  "r11d2a_retry": "not_started",
+  "r11d2b": "not_started",
+  "hip_5c_1": "blocked",
+  "probe_launches": 0,
+  "pp_a0_launches": 0,
+  "operators": {
+    "screen_current": true,
+    "host_task_one_run_approved": true
+  },
+  "checksummed_members": 52
+}

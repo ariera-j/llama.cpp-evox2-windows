@@ -1,0 +1,64 @@
+{
+  "scope": "offline audit of preserved real output",
+  "numeric_status": "PASS",
+  "numeric": {
+    "step": 0,
+    "finite_checked": 51200,
+    "nonfinite": 0,
+    "sentinel_checked": 0,
+    "sentinel_mismatch": 0,
+    "compared": 51200,
+    "mismatch": 0,
+    "max_abs": 0.0232696533203125,
+    "max_rel_nonzero_ref": 0.08133971291866028,
+    "rms": 0.0016751962491309274,
+    "max_bound_fraction": 0.005754564664688727,
+    "output_hash": "f309abf85f6fb083",
+    "worst_abs_position": {
+      "token": 0,
+      "slot": 2,
+      "row": 1865,
+      "expert": 13
+    },
+    "first_mismatch": null
+  },
+  "census": {
+    "schema": "pp-a0-census-audit-v1",
+    "mode": "internal-census-v1",
+    "verified": true,
+    "sidecar_sha256": "09d5717f4a257f504e7c2bdb54e9182d83231d6b9c024d1c109ef93950e4ede3",
+    "sidecar_bytes": 2796,
+    "pid": 6832,
+    "creation_filetime": "134413065136231076",
+    "qpc_frequency_hz": "10000000",
+    "validate_qpc": "62956474435",
+    "capture_begin_qpc": "62957244364",
+    "capture_end_qpc": "62957245167",
+    "teardown_qpc": "62957245171",
+    "capture_ms": 0.081,
+    "module_count": 56,
+    "verified_modules": {
+      "h3n": [
+        "C:\\llama-build\\automation\\d53r11c\\runtime\\amd_comgr.dll",
+        "C:\\llama-build\\automation\\d53r11c\\runtime\\amdhip64_7.dll",
+        "C:\\llama-build\\automation\\d53r11c\\runtime\\ggml-base.dll",
+        "C:\\llama-build\\automation\\d53r11c\\runtime\\ggml-hip.dll",
+        "C:\\llama-build\\automation\\d53r11c\\runtime\\ggml.dll",
+        "C:\\llama-build\\automation\\d53r11c\\runtime\\hipblas.dll",
+        "C:\\llama-build\\automation\\d53r11c\\runtime\\libhipblaslt.dll",
+        "C:\\llama-build\\automation\\d53r11c\\runtime\\origami.dll",
+        "C:\\llama-build\\automation\\d53r11c\\runtime\\rocblas.dll",
+        "C:\\llama-build\\automation\\d53r11c\\runtime\\rocm_kpack.dll",
+        "C:\\llama-build\\automation\\d53r11c\\runtime\\rocsolver.dll"
+      ],
+      "external": [
+        "C:\\windows\\SYSTEM32\\MSVCP140.dll",
+        "C:\\windows\\SYSTEM32\\VCRUNTIME140.dll",
+        "C:\\windows\\SYSTEM32\\VCRUNTIME140_1.dll",
+        "C:\\windows\\SYSTEM32\\libomp140.x86_64.dll",
+        "C:\\windows\\System32\\ucrtbase.dll"
+      ]
+    },
+    "toctou_guard_verified": false
+  }
+}

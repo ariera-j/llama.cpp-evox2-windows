@@ -1,0 +1,50 @@
+--- baseline/qualification/Invoke-R11DCpuFixture.ps1	2026-12-09 22:19:23.991763998 +0900
++++ review/qualification/Invoke-R11DCpuFixture.ps1	2026-12-09 22:26:06.892621026 +0900
+@@ -26,7 +26,7 @@
+ 
+ $connector = Join-Path $PSScriptRoot 'r11d_cpu_only.py'
+ if (-not (Test-Path -LiteralPath $connector -PathType Leaf)) {
+-    throw 'Missing R11D qualification adapter'
++    throw 'Missing R11D CPU qualification adapter'
+ }
+ 
+ if (-not $ExternalLease) {
+@@ -414,9 +414,7 @@
+ 
+ $breakawaySucceeded = $false
+ $breakawayError = 0
+-$connDirPath = Join-Path $Root ($runId + '.connection')
+-$outcomePath = Join-Path $connDirPath 'outcome.json'
+-$lockHoldPath = Join-Path $connDirPath 'lock-release-hold.json'
++$recover = Join-Path (Split-Path -Parent $PSScriptRoot) 'r1\run_pp.py'
+ $connHandle = [IntPtr]::Zero
+ $connExited = $false
+ $connExitCode = [uint32]1
+@@ -454,6 +452,9 @@
+             control_generation = $ControlGeneration
+             launcher_pid = $launcherProc.Id
+             launcher_in_job = $inJob
++            launcher_start_private_bytes = $launcherProc.PrivateMemorySize64
++            launcher_start_working_set_bytes = $launcherProc.WorkingSet64
++            launcher_start_handle_count = $launcherProc.HandleCount
+             connector_pid = [int]$pi.dwProcessId
+             inherit_handles = $false
+             detached_process = $true
+@@ -542,14 +543,9 @@
+     }
+ }
+ 
+-if (Test-Path -LiteralPath $lockHoldPath) {
+-    $holdText = [IO.File]::ReadAllText($lockHoldPath, $utf8NoBom)
+-    [Console]::WriteLine($holdText.Trim())
+-    exit 1
+-}
+-if (Test-Path -LiteralPath $outcomePath) {
+-    $outcomeText = [IO.File]::ReadAllText($outcomePath, $utf8NoBom)
+-    [Console]::WriteLine($outcomeText.Trim())
++$outcomeText = & $binary.FullName '-B' $recover 'recover' $Root $runId
++if ($LASTEXITCODE -eq 0 -and $outcomeText) {
++    [Console]::WriteLine([string]$outcomeText)
+     $outcomeObj = ConvertFrom-Json -InputObject $outcomeText
+     if ($connExited -and $connExitCode -eq 0 -and
+         ($outcomeObj.state -ceq 'pass' -or $outcomeObj.state -ceq 'perf_disturbance')) {

@@ -1,0 +1,7 @@
+{"event": "reserved", "tick": 5475901, "run_id": "r11d2r2d-small-2-valid"}
+{"event": "process_memory", "role": "supervisor", "pid": 3768, "tick": 5475951, "private": 20545536, "working_set": 28909568, "handles": 143}
+{"event": "process_memory", "role": "supervisor", "pid": 3768, "tick": 5476203, "private": 20545536, "working_set": 28913664, "handles": 143}
+{"event": "process_memory", "role": "supervisor", "pid": 3768, "tick": 5476456, "private": 20545536, "working_set": 28913664, "handles": 143}
+{"event": "process_memory", "role": "supervisor", "pid": 3768, "tick": 5476709, "private": 20545536, "working_set": 28913664, "handles": 143}
+{"event": "process_memory", "role": "supervisor", "pid": 3768, "tick": 5476961, "private": 20545536, "working_set": 28913664, "handles": 143}
+{"event": "stop_latch", "tick": 5477206, "reason": "invalid Creation FILETIME", "capture": null, "detection_ms": null}

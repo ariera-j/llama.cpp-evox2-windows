@@ -1,0 +1,1373 @@
+diff -ruN work/r11d-2-r2a/extracted/r11d-1-r1/candidate-source/diagnostic/host-ready.py work/r11d-2-r2a/stage/candidate-source/diagnostic/host-ready.py
+--- work/r11d-2-r2a/extracted/r11d-1-r1/candidate-source/diagnostic/host-ready.py	2026-12-09 22:19:24.000000000 +0900
++++ work/r11d-2-r2a/stage/candidate-source/diagnostic/host-ready.py	2026-12-09 23:28:23.653307330 +0900
+@@ -1,4 +1,4 @@
+-"""Exercise the GPU host's ready/shutdown audit path with no sample request."""
++"""Exercise the Plan B GPU host and P-MODE observer ready/shutdown audit paths with no sample request."""
+ import json
+ from pathlib import Path
+ import sys
+@@ -13,39 +13,57 @@
+ log = stage / "host-ready"
+ log.mkdir()
+ power = r"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe"
+-args = [power, "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "RemoteSigned",
+-        "-File", str(stage / "live" / "Read-PpGpuHost.ps1"), "-Standard", str(stage / "standard"),
+-        "-PdhSource", str(stage / "live" / "PpGpuPdh.cs"), "-PModeTaskLimit", "1"]
++host_args = [power, "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "RemoteSigned",
++             "-File", str(stage / "live" / "Read-PpGpuHost.ps1"),
++             "-PdhSource", str(stage / "live" / "PpGpuPdh.cs")]
++pmode_args = [power, "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "RemoteSigned",
++              "-File", str(stage / "live" / "Read-PpPModeObserver.ps1"),
++              "-Standard", str(stage / "standard"), "-PModeTaskLimit", "1"]
+ guard = MemoryLimit(windows_process_metrics(-1), "ready-test supervisor")
+-child = Child(args, log, "gpu-host", owned=True)
+-record = None
+-closed = None
++host = Child(host_args, log, "gpu-host", owned=True)
++pmode = Child(pmode_args, log, "pmode", owned=True)
++records = {}
++closed = {}
+ try:
+-    child.request("ready")
+-    while True:
++    host.request("ready")
++    pmode.request("ready")
++    waiting = {"gpu-host": host, "pmode": pmode}
++    while waiting:
+         now = tick()
+         guard.sample(tick)
+-        result = child.response(now, 5000)
+-        if result:
+-            record, _ = result
+-            require(record["kind"] == "ready" and (record.get("startup_audit") or {}).get("ok") is True,
+-                    "wrong initialization response")
+-            break
+-        time.sleep(0.01)
+-    child.request("shutdown")
+-    while True:
++        for name in list(waiting):
++            result = waiting[name].response(now, 5000)
++            if result:
++                rec, _ = result
++                require(rec["kind"] == "ready" and (rec.get("startup_audit") or {}).get("ok") is True,
++                        f"{name}: wrong initialization response")
++                records[name] = rec
++                del waiting[name]
++        if waiting:
++            time.sleep(0.01)
++    host.request("shutdown")
++    pmode.request("shutdown")
++    closing = {"gpu-host": host, "pmode": pmode}
++    while closing:
+         now = tick()
+         guard.sample(tick)
+-        result = child.response(now, 2000, allow_exit=True)
+-        if result:
+-            closed, _ = result
+-            require(closed["kind"] == "closed" and (closed.get("shutdown_audit") or {}).get("ok") is True,
+-                    "wrong shutdown audit response")
+-            break
+-        time.sleep(0.01)
++        for name in list(closing):
++            result = closing[name].response(now, 2000, allow_exit=True)
++            if result:
++                rec, _ = result
++                require(rec["kind"] == "closed" and (rec.get("shutdown_audit") or {}).get("ok") is True,
++                        f"{name}: wrong shutdown audit response")
++                closed[name] = rec
++                del closing[name]
++        if closing:
++            time.sleep(0.01)
+ finally:
+-    release = close_owned(child, 1)
+-    release["qpc_diagnostics"] = child.diagnostic_summary()
+-print(json.dumps({"ready": record, "closed": closed, "end": release}))
+-require(release["released"] and not release["forced"] and release["exit"] == 0 and
+-        not release["output_error"], "GPU host shutdown release unconfirmed")
++    ends = {}
++    for name, child in (("gpu-host", host), ("pmode", pmode)):
++        release = close_owned(child, 1)
++        release["qpc_diagnostics"] = child.diagnostic_summary()
++        ends[name] = release
++print(json.dumps({"ready": records, "closed": closed, "end": ends}))
++for name, release in ends.items():
++    require(release["released"] and not release["forced"] and release["exit"] == 0 and
++            not release["output_error"], f"{name} shutdown release unconfirmed")
+diff -ruN work/r11d-2-r2a/extracted/r11d-1-r1/candidate-source/diagnostic/host-task.py work/r11d-2-r2a/stage/candidate-source/diagnostic/host-task.py
+--- work/r11d-2-r2a/extracted/r11d-1-r1/candidate-source/diagnostic/host-task.py	2026-12-09 22:19:24.000000000 +0900
++++ work/r11d-2-r2a/stage/candidate-source/diagnostic/host-task.py	2026-12-09 23:28:23.681307724 +0900
+@@ -1,4 +1,4 @@
+-"""At most three read-only Task Scheduler + boot + PDH observations."""
++"""Plan B GPU-less diagnostic: independent native PDH gpu-host (<=1000 ms) and P-MODE task observer (<=2500 ms)."""
+ import json
+ from pathlib import Path
+ import sys
+@@ -7,94 +7,154 @@
+ stage = Path(__file__).resolve().parents[1]
+ sys.path[:0] = [str(stage / "live"), str(stage / "r1")]
+ 
+-from adapters import bracket
++from adapters import PMODE_SPAN, bracket, pmode as validate_pmode
+ from supervisor import GAPS, fresh
+ from run_limits import MemoryLimit, windows_process_metrics
+ from transport import Child, close_owned, require, tick
+ 
++require(len(sys.argv) >= 4, "usage: host-task.py <luid> <boot_filetime> <boot_record>")
++luid = sys.argv[1].casefold()
++boot_filetime = sys.argv[2]
++boot_record = int(sys.argv[3])
++binding = {"adapter": luid, "boot": boot_filetime, "pmode": "Performance", "segment": "local"}
++
+ log = stage / "host-task"
+ log.mkdir()
+ power = r"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe"
+-args = [power, "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "RemoteSigned",
+-        "-File", str(stage / "live" / "Read-PpGpuHost.ps1"), "-Standard", str(stage / "standard"),
+-        "-PdhSource", str(stage / "live" / "PpGpuPdh.cs"), "-PModeTaskLimit", "3"]
+-guard = MemoryLimit(windows_process_metrics(-1), "GPU host diagnostic supervisor")
++host_args = [power, "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "RemoteSigned",
++             "-File", str(stage / "live" / "Read-PpGpuHost.ps1"),
++             "-PdhSource", str(stage / "live" / "PpGpuPdh.cs")]
++pmode_args = [power, "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "RemoteSigned",
++              "-File", str(stage / "live" / "Read-PpPModeObserver.ps1"),
++              "-Standard", str(stage / "standard"), "-PModeTaskLimit", "3",
++              "-TaskTimeoutMs", str(PMODE_SPAN)]
++guard = MemoryLimit(windows_process_metrics(-1), "Plan B host-task diagnostic supervisor")
+ memory = []
+-child = Child(args, log, "gpu-host", owned=True)
++host = Child(host_args, log, "gpu-host", owned=True)
++pmode_child = Child(pmode_args, log, "pmode", owned=True)
+ 
+-def checkpoint():
+-    guard.sample(tick, emit=lambda *row: memory.append(row))
+-    child.healthy()
+ 
+-def request(op, deadline, *, allow_exit=False):
++def checkpoint(*, allow_exit=False):
++    guard.sample(tick, emit=lambda *row: memory.append(row))
+     if not allow_exit:
+-        checkpoint()
+-    else:
+-        guard.sample(tick, emit=lambda *row: memory.append(row))
+-    issued = tick()
+-    child.request(op)
+-    while True:
++        host.healthy()
++        pmode_child.healthy()
++
++
++def wait_both(ops, deadlines, *, allow_exit=False):
++    issued = {}
++    results = {}
++    for name, (child, op) in ops.items():
++        checkpoint(allow_exit=allow_exit)
++        issued[name] = tick()
++        child.request(op)
++    while len(results) < len(ops):
+         now = tick()
+-        if not allow_exit:
+-            checkpoint()
+-        else:
+-            guard.sample(tick, emit=lambda *row: memory.append(row))
+-        result = child.response(now, deadline, allow_exit=allow_exit)
+-        if result:
+-            record, received = result
+-            return record, issued, received
+-        time.sleep(0.01)
++        checkpoint(allow_exit=allow_exit)
++        for name, (child, _) in ops.items():
++            if name in results:
++                continue
++            res = child.response(now, deadlines[name], allow_exit=allow_exit)
++            if res:
++                record, received = res
++                results[name] = (record, issued[name], received)
++        if len(results) < len(ops):
++            time.sleep(0.01)
++    return results
+ 
+-records = []
++
++host_records = []
++pmode_records = []
+ error = None
+-shutdown_audit = None
+-shutdown_audit_ok = False
++ready = {}
++shutdown_audit = {}
++shutdown_audit_ok = {"gpu-host": False, "pmode": False}
++prev_pmode_capture = None
++prev_pmode_write = None
++prev_pmode_captured_at = None
++
+ try:
+-    ready, _, _ = request("ready", 5000)
+-    require(ready["kind"] == "ready", "wrong GPU host initialization response")
+-    startup_audit = ready.get("startup_audit")
+-    require(type(startup_audit) is dict and startup_audit.get("ok") is True and
+-            (startup_audit.get("direct_probe_check") or {}).get("checked") is True and
+-            (startup_audit.get("direct_probe_check") or {}).get("probe_succeeded") is False and
+-            (startup_audit.get("direct_probe_check") or {}).get("open_result") == 5,
+-            "GPU host startup audit failed")
++    res = wait_both({"gpu-host": (host, "ready"), "pmode": (pmode_child, "ready")},
++                    {"gpu-host": 5000, "pmode": 5000})
++    host_ready, _, _ = res["gpu-host"]
++    pmode_ready, _, _ = res["pmode"]
++    ready = {"gpu-host": host_ready, "pmode": pmode_ready}
++    require(host_ready["kind"] == "ready" and (host_ready.get("startup_audit") or {}).get("ok") is True and
++            (host_ready["startup_audit"].get("boot") or {}).get("filetime") == boot_filetime and
++            (host_ready["startup_audit"].get("boot") or {}).get("record") == boot_record,
++            "GPU host startup audit failed or boot mismatch")
++    pm_audit = pmode_ready.get("startup_audit")
++    require(pmode_ready["kind"] == "ready" and type(pm_audit) is dict and pm_audit.get("ok") is True and
++            (pm_audit.get("boot") or {}).get("filetime") == boot_filetime and
++            (pm_audit.get("boot") or {}).get("record") == boot_record and
++            (pm_audit.get("direct_probe_check") or {}).get("checked") is True and
++            (pm_audit.get("direct_probe_check") or {}).get("probe_succeeded") is False and
++            (pm_audit.get("direct_probe_check") or {}).get("open_result") == 5,
++            "P-MODE observer startup audit failed or boot mismatch")
++
++    slot_start = None
+     for index in range(3):
+         if index:
+-            until = issued + 1400
++            until = slot_start + 1400
+             while tick() < until:
+                 checkpoint()
+                 time.sleep(0.01)
+-        # Let the read-only caller return its complete measurements even if the 1 s gate fails.
+-        row, issued, received = request("sample", 7500)
+-        begin, end = bracket(row, received, 7500)
+-        record = {"issued": issued, "received": received, "host_ms": end - begin,
+-                  "total_age_ms": received - min(issued, begin), "frame": row}
+-        records.append(record)
+-        require(row["kind"] == "gpu_host" and row["boot"] == row["boot_end"] == "134411983495000000" and
+-                row["boot_record"] == row["boot_end_record"] == 72414 and
+-                row["pmode"] == "Performance" and fresh(received, begin, GAPS["gpu"]),
+-                "inconsistent or stale GPU host frame")
+-        luid = sys.argv[1]
+-        matches = [c for c in row["counters"] if "(" + luid + "_" in c["path"].casefold()]
+-        expected = {f"\\gpu adapter memory({luid}_phys_0)\\{field} usage"
+-                    for field in ("dedicated", "shared")}
++        slot_start = tick()
++        # Issue gpu-host and pmode concurrently; gpu-host must stay <= 1000 ms while pmode runs up to 2500 ms.
++        both = wait_both({"gpu-host": (host, "sample"), "pmode": (pmode_child, "sample")},
++                         {"gpu-host": 1000, "pmode": PMODE_SPAN})
++        h_row, h_issued, h_recv = both["gpu-host"]
++        h_begin, h_end = bracket(h_row, h_recv, 1000)
++        h_rec = {"issued": h_issued, "received": h_recv, "host_ms": h_end - h_begin,
++                 "total_age_ms": h_recv - min(h_issued, h_begin), "frame": h_row}
++        host_records.append(h_rec)
++        require(h_row["kind"] == "gpu_host" and h_row["boot"] == h_row["boot_end"] == boot_filetime and
++                h_row["boot_record"] == h_row["boot_end_record"] == boot_record and
++                fresh(h_recv, h_begin, GAPS["gpu"]), "inconsistent or stale GPU host frame")
++        matches = [c for c in h_row["counters"] if "(" + luid + "_" in c["path"].casefold()]
++        expected = {f"\\gpu adapter memory({luid}_phys_0)\\{field} usage" for field in ("dedicated", "shared")}
+         require(len(matches) == 2 and {c["path"].casefold() for c in matches} == expected and
+                 all(c["status"] == 0 and type(c["value"]) is int and c["value"] >= 0 for c in matches),
+                 "missing or ambiguous bound PDH usage")
+-        require(record["total_age_ms"] <= 1000, "host-only bracket already exceeds 1000 ms")
+-    closed, _, _ = request("shutdown", 2000, allow_exit=True)
+-    shutdown_audit = closed.get("shutdown_audit")
+-    require(closed.get("kind") == "closed" and type(shutdown_audit) is dict and
+-            shutdown_audit.get("ok") is True and shutdown_audit.get("matched_startup") is True,
+-            "GPU host shutdown audit failed")
+-    shutdown_audit_ok = True
+-except (OSError, ValueError) as exc:
++        require(h_rec["total_age_ms"] <= 1000 and h_rec["host_ms"] <= 1000,
++                "GPU host bracket exceeds 1000 ms")
++
++        p_row, p_issued, p_recv = both["pmode"]
++        p_norm = validate_pmode(p_row, binding, p_recv, previous=prev_pmode_capture,
++                                previous_state_write=prev_pmode_write,
++                                previous_captured_at=prev_pmode_captured_at)
++        prev_pmode_capture = p_norm["capture"]
++        prev_pmode_write = p_norm["state_write_utc"]
++        prev_pmode_captured_at = p_norm["captured_at"]
++        p_rec = {"issued": p_issued, "received": p_recv, "span_ms": p_norm["end"] - p_norm["capture"],
++                 "total_age_ms": p_recv - min(p_issued, p_norm["capture"]), "normalized": p_norm, "frame": p_row}
++        pmode_records.append(p_rec)
++        require(p_rec["total_age_ms"] <= PMODE_SPAN, "P-MODE total response exceeds 2500 ms")
++
++    closed = wait_both({"gpu-host": (host, "shutdown"), "pmode": (pmode_child, "shutdown")},
++                       {"gpu-host": 2000, "pmode": 2000}, allow_exit=True)
++    for name in ("gpu-host", "pmode"):
++        c_row, _, _ = closed[name]
++        audit = c_row.get("shutdown_audit")
++        require(c_row.get("kind") == "closed" and type(audit) is dict and
++                audit.get("ok") is True and audit.get("matched_startup") is True and
++                (audit.get("boot") or {}).get("filetime") == boot_filetime,
++                f"{name} shutdown audit failed")
++        shutdown_audit[name] = audit
++        shutdown_audit_ok[name] = True
++except (OSError, ValueError, KeyError, TypeError) as exc:
+     error = str(exc)
+ finally:
+-    release = close_owned(child, 0 if error and "timeout" in error else 1)
+-    release["qpc_diagnostics"] = child.diagnostic_summary()
+-print(json.dumps({"ready": locals().get("ready"), "records": records,
++    releases = {}
++    for name, child in (("gpu-host", host), ("pmode", pmode_child)):
++        rel = close_owned(child, 0 if error and "timeout" in error else 1)
++        rel["qpc_diagnostics"] = child.diagnostic_summary()
++        releases[name] = rel
++
++passed = (not error and len(host_records) == 3 and len(pmode_records) == 3 and
++          all(shutdown_audit_ok.values()) and
++          all(r["released"] and not r["forced"] and r["exit"] == 0 for r in releases.values()))
++print(json.dumps({"pass": passed, "ready": ready, "host_records": host_records, "pmode_records": pmode_records,
+                   "shutdown_audit": shutdown_audit, "shutdown_audit_ok": shutdown_audit_ok,
+-                  "error": error, "release": release, "supervisor_memory": memory}))
+-raise SystemExit(0 if not error and len(records) == 3 and shutdown_audit_ok and release["released"] and
+-                 not release["forced"] and release["exit"] == 0 else 23)
++                  "error": error, "release": releases, "supervisor_memory": memory}))
++raise SystemExit(0 if passed else 23)
+diff -ruN work/r11d-2-r2a/extracted/r11d-1-r1/candidate-source/diagnostic/single-probe.py work/r11d-2-r2a/stage/candidate-source/diagnostic/single-probe.py
+--- work/r11d-2-r2a/extracted/r11d-1-r1/candidate-source/diagnostic/single-probe.py	2026-12-09 22:19:24.000000000 +0900
++++ work/r11d-2-r2a/stage/candidate-source/diagnostic/single-probe.py	2026-12-09 23:28:23.732308442 +0900
+@@ -1,4 +1,4 @@
+-"""One pinned read-only B3 probe with R1 observation and owned-handle cleanup."""
++"""Plan B B3-2 probe diagnostic: independent gpu-host (<=1000 ms), pmode (<=2500 ms, 4500 ms fresh), and recovery."""
+ from dataclasses import asdict
+ import json
+ from pathlib import Path
+@@ -16,8 +16,19 @@
+ from supervisor import GAPS, GIB, fresh
+ from transport import Child, close_owned, require, tick
+ 
+-luid = "luid_0x00000000_0x0000d836"
+-boot = "134411983495000000"
++# Optional overrides: --binding-only|--launch|--repeat [luid boot_filetime boot_record]
++raw_args = sys.argv[1:]
++require(len(raw_args) in (1, 4), "usage: single-probe.py --binding-only|--launch|--repeat [luid boot_filetime boot_record]")
++mode = [raw_args[0]]
++require(mode in (["--binding-only"], ["--launch"], ["--repeat"]), "unsupported diagnostic mode")
++luid = raw_args[1].casefold() if len(raw_args) == 4 else "luid_0x00000000_0x0000d704"
++boot = raw_args[2] if len(raw_args) == 4 else "134412887985000000"
++boot_record = int(raw_args[3]) if len(raw_args) == 4 else 73110
++luid_parts = luid.split("_")
++luid_high = int(luid_parts[1], 16)
++if luid_high >= 2**31:
++    luid_high -= 2**32
++luid_low = int(luid_parts[2], 16)
+ bdf = "0000:c5:00.0"
+ binding = {"adapter": luid, "boot": boot, "pmode": "Performance", "segment": "local"}
+ source = json.loads(Path(__file__).with_name("b3-pins.json").read_text(encoding="utf-8"))
+@@ -25,18 +36,20 @@
+ for pin in probe_pins + source["wddm"]:
+     pin_check(Path(pin["path"]), pin["size"], pin["sha256"])
+ exe, hip = [r["path"] for r in probe_pins[:2]]
+-hardware = {"luid": [0, 0xd836], "bdf": bdf, "probe_hip_path": hip}
+-mode = sys.argv[1:]
+-require(mode in (["--binding-only"], ["--launch"], ["--repeat"]), "unsupported diagnostic mode")
++hardware = {"luid": [luid_high, luid_low], "bdf": bdf, "probe_hip_path": hip}
+ repeat = mode == ["--repeat"]
+ count = 3 if repeat else 1
+ log = stage / {"--launch": "single-probe", "--repeat": "repeat-probe", "--binding-only": "binding-read"}[mode[0]]
+ log.mkdir()
+-state = {"gpu_launches": 0, "recovery": []}
++state = {"gpu_launches": 0, "recovery": [], "pmode_samples": []}
+ power = r"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe"
+-args = [power, "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "RemoteSigned",
+-        "-File", str(stage / "live" / "Read-PpGpuHost.ps1"), "-Standard", str(stage / "standard"),
+-        "-PdhSource", str(stage / "live" / "PpGpuPdh.cs"), "-PModeTaskLimit", str(count + 4)]
++host_args = [power, "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "RemoteSigned",
++             "-File", str(stage / "live" / "Read-PpGpuHost.ps1"),
++             "-PdhSource", str(stage / "live" / "PpGpuPdh.cs")]
++pmode_args = [power, "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "RemoteSigned",
++              "-File", str(stage / "live" / "Read-PpPModeObserver.ps1"),
++              "-Standard", str(stage / "standard"), "-PModeTaskLimit", str(count + 16),
++              "-TaskTimeoutMs", str(adapters.PMODE_SPAN)]
+ guard = MemoryLimit(windows_process_metrics(-1), "single-probe supervisor")
+ ram_frames = queue.Queue(maxsize=16)
+ ram_end = threading.Event()
+@@ -48,9 +61,16 @@
+ presence_last = None
+ presence_due = 0
+ presence_points = []
++pmode_child = None
++pmode_started = False
++pmode_last = None
++pmode_state_write = None
++pmode_captured_at = None
++pmode_due = 0
+ 
+-def check(floor):
+-    global ram, presence_last, presence_due
++
++def check(floor, *, poll_pmode=True):
++    global ram, presence_last, presence_due, pmode_last, pmode_state_write, pmode_captured_at, pmode_due
+     guard.sample(tick)
+     while not ram_frames.empty():
+         _, ram = ram_frames.get_nowait()
+@@ -73,11 +93,32 @@
+         if presence.pending is None and now >= presence_due:
+             presence.request("sample")
+             presence_due = now + 250
++    if pmode_started and poll_pmode:
++        now = tick()
++        pmode_child.healthy()
++        if pmode_child.pending is not None:
++            resp = pmode_child.response(now, adapters.PMODE_SPAN)
++            if resp:
++                packet, received = resp
++                norm = adapters.pmode(packet, binding, received, previous=pmode_last,
++                                      previous_state_write=pmode_state_write,
++                                      previous_captured_at=pmode_captured_at)
++                pmode_last = norm["capture"]
++                pmode_state_write = norm["state_write_utc"]
++                pmode_captured_at = norm["captured_at"]
++                state["pmode_samples"].append({"capture": pmode_last, "end": norm["end"], "received": received,
++                                               "captured_at": pmode_captured_at})
++        if pmode_last is not None:
++            require(fresh(tick(), pmode_last, GAPS["pmode"]), "independent P-MODE stale")
++        if pmode_child.pending is None and now >= pmode_due:
++            pmode_child.request("sample")
++            pmode_due = now + 1400
+ 
+-def wait_for(child, deadline, *, other=None, floor=4 * GIB, allow_exit=False):
++
++def wait_for(child, deadline, *, other=None, floor=4 * GIB, allow_exit=False, poll_pmode=True):
+     while True:
+         now = tick()
+-        check(floor)
++        check(floor, poll_pmode=poll_pmode)
+         if other:
+             other.healthy()
+         response = child.response(now, deadline, allow_exit=allow_exit)
+@@ -85,10 +126,11 @@
+             return response
+         time.sleep(0.01)
+ 
++
+ def owned_read(argv, role):
+     child = Child(argv, log, role, oneshot=True, owned=True)
+     try:
+-        result, _ = wait_for(child, 3000, floor=16 * GIB)
++        result, _ = wait_for(child, 3000, floor=16 * GIB, poll_pmode=False)
+     finally:
+         released = close_owned(child, 0)
+         state[role + "_release"] = released
+@@ -96,11 +138,12 @@
+             f"{role} did not release cleanly")
+     return result
+ 
++
+ def validate_host(frame, received):
+     a, b = adapters.bracket(frame, received, 1000)
+     require(frame["kind"] == "gpu_host" and frame["boot"] == frame["boot_end"] == boot and
+-            frame["boot_record"] == frame["boot_end_record"] == 72414 and
+-            frame["pmode"] == "Performance", "fresh host boot or P-MODE mismatch")
++            frame["boot_record"] == frame["boot_end_record"] == boot_record and
++            frame["segment"] == "local", "fresh host boot or segment mismatch")
+     counters = {}
+     for row in frame["counters"]:
+         path = row["path"].casefold()
+@@ -117,12 +160,13 @@
+     require(set(counters) == {"dedicated", "shared"} and b - a <= 1000, "incomplete host counters")
+     return counters
+ 
++
+ host = probe = None
+ try:
+     startup_deadline = tick() + 500
+     while ram_frames.empty() and tick() < startup_deadline:
+         time.sleep(0.01)
+-    check(16 * GIB)
++    check(16 * GIB, poll_pmode=False)
+     for name, p in zip(("wddm_address", "wddm_physical"), source["wddm"], strict=True):
+         state[name] = owned_read([p["path"], luid], name)
+     address, physical = state["wddm_address"], state["wddm_physical"]
+@@ -137,33 +181,45 @@
+         presence = Child(presence_args, log, "presence", owned=True)
+         presence.request("configure", events=["Local\\PP52B6-qualification", "Local\\PP53BR1-qualification",
+                                                "Local\\PP53BR2-qualification", "Local\\PP53BR5-qualification"])
+-        ready, _ = wait_for(presence, 2000, floor=16 * GIB)
++        ready, _ = wait_for(presence, 2000, floor=16 * GIB, poll_pmode=False)
+         require(ready["kind"] == "ready", "presence configuration rejected")
+         presence_started = True
+     if mode != ["--binding-only"]:
+-        host = Child(args, log, "gpu-host", owned=True)
++        host = Child(host_args, log, "gpu-host", owned=True)
++        pmode_child = Child(pmode_args, log, "pmode", owned=True)
+         host.request("ready")
+-        ready, _ = wait_for(host, 5000, floor=16 * GIB)
+-        require(ready["kind"] == "ready", "wrong GPU host response")
+-        startup_audit = ready.get("startup_audit")
+-        require(type(startup_audit) is dict and startup_audit.get("ok") is True and
+-                (startup_audit.get("boot") or {}).get("filetime") == boot and
+-                (startup_audit.get("direct_probe_check") or {}).get("checked") is True and
+-                (startup_audit.get("direct_probe_check") or {}).get("probe_succeeded") is False and
+-                (startup_audit.get("direct_probe_check") or {}).get("open_result") == 5,
++        pmode_child.request("ready")
++        h_ready, _ = wait_for(host, 5000, other=pmode_child, floor=16 * GIB, poll_pmode=False)
++        p_ready, _ = wait_for(pmode_child, 5000, other=host, floor=16 * GIB, poll_pmode=False)
++        require(h_ready["kind"] == "ready" and (h_ready.get("startup_audit") or {}).get("ok") is True and
++                (h_ready["startup_audit"].get("boot") or {}).get("filetime") == boot,
+                 "GPU host startup audit failed or mismatched")
+-        state["host_startup_audit"] = startup_audit
++        pm_audit = p_ready.get("startup_audit")
++        require(p_ready["kind"] == "ready" and type(pm_audit) is dict and pm_audit.get("ok") is True and
++                (pm_audit.get("boot") or {}).get("filetime") == boot and
++                (pm_audit.get("direct_probe_check") or {}).get("checked") is True and
++                (pm_audit.get("direct_probe_check") or {}).get("probe_succeeded") is False and
++                (pm_audit.get("direct_probe_check") or {}).get("open_result") == 5,
++                "P-MODE observer startup audit failed or mismatched")
++        state["host_startup_audit"] = h_ready["startup_audit"]
++        state["pmode_startup_audit"] = pm_audit
++        pmode_started = True
++
++        # Initial independent baseline: gpu-host <= 1000 ms, pmode <= 2500 ms.
+         host.request("sample")
+-        baseline, received = wait_for(host, 1000, floor=16 * GIB)
++        pmode_child.request("sample")
++        pmode_due = tick() + 1400
++        baseline, received = wait_for(host, 1000, other=pmode_child, floor=16 * GIB, poll_pmode=True)
+         base = validate_host(baseline, received)
+         state["host_baseline"] = baseline
+-        deadline = received + 1100
+-        while tick() < deadline:
++        init_pmode_deadline = tick() + adapters.PMODE_SPAN
++        while pmode_last is None and tick() < init_pmode_deadline:
+             check(16 * GIB)
+             host.healthy()
+-            time.sleep(0.02)
+-        require(fresh(tick(), baseline["capture"], GAPS["gpu"]), "host baseline stale before GPU")
+-        check(16 * GIB)
++            time.sleep(0.01)
++        require(pmode_last is not None and fresh(tick(), pmode_last, GAPS["pmode"]),
++                "initial fresh Performance P-MODE not established before probe")
++
+         state["iterations"] = []
+         first_start = tick()
+         for index in range(count):
+@@ -176,7 +232,7 @@
+             require(tick() - first_start < 10000 and (not repeat or presence_last is not None),
+                     "repetition deadline or presence not ready")
+             start = tick()
+-            probe = Child([exe, "0", str(0xd836), bdf], log, f"probe-{index+1}", oneshot=True, owned=True)
++            probe = Child([exe, str(luid_high), str(luid_low), bdf], log, f"probe-{index+1}", oneshot=True, owned=True)
+             state["gpu_launches"] += 1
+             host.request("sample")
+             raw, probe_receive = wait_for(probe, 3000, other=host)
+@@ -215,7 +271,8 @@
+             require(modules == expected and len(raw["loaded_modules"]) == len(expected), "probe DLL closure mismatch")
+             state["iterations"].append({"start": start, "probe_received": probe_receive, "span": state["span_ms"],
+                                         "age": state["age_ms"], "gpu": gpu, "host": frame, "raw": raw,
+-                                        "release": state["probe_release"], "ram": dict(ram)})
++                                        "release": state["probe_release"], "ram": dict(ram),
++                                        "pmode_capture": pmode_last})
+         due = released_at + 2500
+         for _ in range(3):
+             while tick() < due:
+@@ -229,14 +286,24 @@
+             require(received - released_at < 30000 and
+                     all(used[key] <= base[key] + 128 * 1024**2 for key in base), "GPU recovery outside bounds")
+             state["recovery"].append({"ms_from_release": received - released_at, "gpu_usage": used,
+-                                      "ram": dict(ram), "host": recovered})
++                                      "ram": dict(ram), "host": recovered, "pmode_capture": pmode_last})
+             due = received + 2500
++        # Require a fresh P-MODE observation captured after the 3rd recovery point.
++        final_pmode_after = recovered["end"]
++        pmode_tail_deadline = tick() + GAPS["pmode"]
++        while (pmode_last is None or pmode_last <= final_pmode_after) and tick() < pmode_tail_deadline:
++            check(16 * GIB)
++            host.healthy()
++            time.sleep(0.01)
++        require(pmode_last is not None and pmode_last > final_pmode_after and pmode_child.pending is None,
++                "final fresh P-MODE observation after recovery missing")
+         if repeat:
+-            tail_after = max(recovered["end"], ram["capture"])
++            tail_after = max(recovered["end"], ram["capture"], pmode_last)
+             until = tick() + 1000
+             while (presence_last is None or presence_last <= tail_after) and tick() < until:
+-                check(16 * GIB)
++                check(16 * GIB, poll_pmode=False)
+                 host.healthy()
++                pmode_child.healthy()
+                 time.sleep(0.01)
+             require(presence_last is not None and presence_last > tail_after, "final presence sample missing")
+     state["state"] = "pass"
+@@ -244,28 +311,28 @@
+     state.update(state="hold", error=str(exc))
+ finally:
+     state["presence"] = presence_points
+-    for name, child in (("probe", probe), ("host", host), ("presence", presence)):
++    for name, child in (("probe", probe), ("host", host), ("pmode", pmode_child), ("presence", presence)):
+         if child:
+             try:
+-                if name == "host":
++                if name in ("host", "pmode"):
+                     shutdown_ok = False
+                     if (child.process.poll() is None and not child.failed.is_set() and
+                             child.pending is None and child.received.empty()):
+                         try:
+                             child.request("shutdown")
+-                            closed, _ = wait_for(child, 2000, floor=4 * GIB, allow_exit=True)
++                            closed, _ = wait_for(child, 2000, floor=4 * GIB, allow_exit=True, poll_pmode=False)
+                             audit = closed.get("shutdown_audit")
+                             require(closed.get("kind") == "closed" and type(audit) is dict and
+                                     audit.get("ok") is True and audit.get("matched_startup") is True and
+                                     (audit.get("boot") or {}).get("filetime") == boot,
+-                                    "GPU host shutdown audit failed or mismatched")
+-                            state["host_shutdown_audit"] = audit
++                                    f"{name} shutdown audit failed or mismatched")
++                            state[name + "_shutdown_audit"] = audit
+                             shutdown_ok = True
+                         except (OSError, KeyError, ValueError, RuntimeError) as exc:
+-                            state["host_shutdown_audit_error"] = str(exc)
++                            state[name + "_shutdown_audit_error"] = str(exc)
+                     else:
+-                        state["host_shutdown_audit_error"] = "gpu-host unavailable for shutdown audit"
+-                    state["host_shutdown_audit_ok"] = shutdown_ok
++                        state[name + "_shutdown_audit_error"] = f"{name} unavailable for shutdown audit"
++                    state[name + "_shutdown_audit_ok"] = shutdown_ok
+                     if not shutdown_ok:
+                         state.update(state="hold")
+                 release = close_owned(child, 0 if name == "probe" else 1)
+diff -ruN work/r11d-2-r2a/extracted/r11d-1-r1/candidate-source/live/PModeTaskObservation.ps1 work/r11d-2-r2a/stage/candidate-source/live/PModeTaskObservation.ps1
+--- work/r11d-2-r2a/extracted/r11d-1-r1/candidate-source/live/PModeTaskObservation.ps1	2026-12-09 22:19:24.000000000 +0900
++++ work/r11d-2-r2a/stage/candidate-source/live/PModeTaskObservation.ps1	2026-12-09 23:26:00.257229763 +0900
+@@ -197,11 +197,14 @@
+ }
+ 
+ function Read-PModeTaskObservation {
++    param(
++        [ValidateRange(500, 7500)][int]$TaskTimeoutMs = 2500
++    )
+     $pre = Get-PModeDynamicPreCheck
+     $global:R10BR2Trace = [ordered]@{}
+     $utcStart = [DateTimeOffset]::UtcNow
+     $qpcStart = [Diagnostics.Stopwatch]::GetTimestamp()
+-    $mode = Get-Evox2PModeMetadata -ScheduledTaskOnly -TaskTimeoutMs 5000
++    $mode = Get-Evox2PModeMetadata -ScheduledTaskOnly -TaskTimeoutMs $TaskTimeoutMs
+     $qpcEnd = [Diagnostics.Stopwatch]::GetTimestamp()
+     $utcEnd = [DateTimeOffset]::UtcNow
+     $trace = $global:R10BR2Trace
+diff -ruN work/r11d-2-r2a/extracted/r11d-1-r1/candidate-source/live/Read-PpGpuHost.ps1 work/r11d-2-r2a/stage/candidate-source/live/Read-PpGpuHost.ps1
+--- work/r11d-2-r2a/extracted/r11d-1-r1/candidate-source/live/Read-PpGpuHost.ps1	2026-12-09 22:19:24.000000000 +0900
++++ work/r11d-2-r2a/stage/candidate-source/live/Read-PpGpuHost.ps1	2026-12-09 23:26:00.259170911 +0900
+@@ -1,8 +1,6 @@
+ ﻿#requires -Version 5.1
+ param(
+-    [Parameter(Mandatory=$true)][string]$Standard,
+-    [Parameter(Mandatory=$true)][string]$PdhSource,
+-    [Parameter(Mandatory=$true)][ValidateRange(1,96)][int]$PModeTaskLimit
++    [Parameter(Mandatory=$true)][string]$PdhSource
+ )
+ $ErrorActionPreference = 'Stop'
+ $ProgressPreference = 'SilentlyContinue'
+@@ -22,39 +20,59 @@
+     }
+     return $buffer.ToString()
+ }
++function Get-BootIdentity {
++    $event = Get-WinEvent -FilterHashtable @{
++        LogName='System'; ProviderName='Microsoft-Windows-Kernel-General'; Id=12
++    } -MaxEvents 1
++    $xml = [xml]$event.ToXml()
++    $start = @($xml.Event.EventData.Data | Where-Object Name -eq 'StartTime')
++    if ($start.Count -ne 1 -or !$start[0].'#text') { throw 'Native boot identity unavailable' }
++    $stamp = [DateTimeOffset]::Parse($start[0].'#text', [Globalization.CultureInfo]::InvariantCulture)
++    [ordered]@{ record=$event.RecordId; filetime=[string]$stamp.UtcDateTime.ToFileTimeUtc() }
++}
+ $query = $null
+ $startupAudit = $null
+ $startupBoot = $null
+ $shutdownAudited = $false
+ try {
+-    Import-Module -Name (Join-Path $Standard 'Evox2.Common.psm1') -ErrorAction Stop
+-    . (Join-Path $PSScriptRoot 'PModeTaskObservation.ps1')
+     $initialStart = Get-QpcMs
+     Add-Type -Path $PdhSource
+     $openStart = Get-QpcMs
+     $query = [PpGpuPdh]::new()
+     $init = @{compile_ms=$openStart-$initialStart; open_ms=(Get-QpcMs)-$openStart}
+     $lastRequest = 0
+-    $sampleCount = 0
+     while ($null -ne ($line = Read-BoundedRequest)) {
+         $request = ConvertFrom-Json -InputObject $line
+         if ($request.id -ne ($lastRequest + 1)) { throw 'Unexpected request id' }
+         $lastRequest = $request.id
+         if ($request.op -eq 'ready' -and $lastRequest -eq 1) {
+             $auditStart = Get-QpcMs
+-            $startupAudit = Initialize-PModeHostAudit
+-            $startupBoot = $startupAudit.boot
+-            $startupAudit.audit_ms = (Get-QpcMs) - $auditStart
++            $startupBoot = Get-BootIdentity
++            $startupAudit = [ordered]@{
++                ok=$true
++                audited_utc=[DateTimeOffset]::UtcNow.ToString('o')
++                boot=$startupBoot
++                audit_ms=(Get-QpcMs) - $auditStart
++            }
+             [Console]::WriteLine((ConvertTo-Json -Depth 6 -Compress -InputObject ([ordered]@{
+                 id=$lastRequest; kind='ready'; pdh_init=$init; startup_audit=$startupAudit
+             })))
+             continue
+         }
+         if ($request.op -eq 'shutdown') {
+-            if ($null -eq $startupAudit) { throw 'GPU host shutdown requested before ready audit' }
++            if ($null -eq $startupAudit -or $null -eq $startupBoot) { throw 'GPU host shutdown requested before ready audit' }
+             $shutdownStart = Get-QpcMs
+-            $shutdownAudit = Assert-PModeShutdownAudit
+-            $shutdownAudit.audit_ms = (Get-QpcMs) - $shutdownStart
++            $currentBoot = Get-BootIdentity
++            if ($currentBoot.record -ne $startupBoot.record -or $currentBoot.filetime -cne $startupBoot.filetime) {
++                throw 'GPU host shutdown boot identity mismatch'
++            }
++            $shutdownAudit = [ordered]@{
++                ok=$true
++                matched_startup=$true
++                audited_utc=[DateTimeOffset]::UtcNow.ToString('o')
++                boot=$currentBoot
++                audit_ms=(Get-QpcMs) - $shutdownStart
++            }
+             $shutdownAudited = $true
+             [Console]::WriteLine((ConvertTo-Json -Depth 6 -Compress -InputObject ([ordered]@{
+                 id=$lastRequest; kind='closed'; shutdown_audit=$shutdownAudit
+@@ -63,15 +81,7 @@
+         }
+         if ($request.op -ne 'sample') { throw 'Unexpected GPU host operation' }
+         if ($null -eq $startupAudit -or $null -eq $startupBoot) { throw 'GPU host sample requested before ready audit' }
+-        if ($sampleCount -ge $PModeTaskLimit) { throw 'PModeProbe attempt limit reached' }
+-        ++$sampleCount
+         $capture = Get-QpcMs
+-        $taskObservation = Read-PModeTaskObservation
+-        if (!$taskObservation.ok) {
+-            [Console]::Error.WriteLine((ConvertTo-Json -Compress -Depth 7 -InputObject $taskObservation))
+-            throw 'PModeProbe did not provide a fresh elevated Performance observation and clean task exit'
+-        }
+-        $mode = $taskObservation.mode
+         $pdhStart = Get-QpcMs
+         $utcStart = [DateTime]::UtcNow
+         $samples = @($query.Read())
+@@ -90,8 +100,8 @@
+         })
+         $frame = [ordered]@{ id=$lastRequest; kind='gpu_host'; capture=$capture; end=(Get-QpcMs);
+             boot=$startupBoot.filetime; boot_end=$startupBoot.filetime; boot_record=$startupBoot.record; boot_end_record=$startupBoot.record;
+-            segment='local'; pmode=$mode.Mode; counters=$counters;
+-            pmode_observation=$taskObservation; pdh_capture=$pdhStart; pdh_end=$pdhEnd;
++            segment='local'; counters=$counters;
++            pdh_capture=$pdhStart; pdh_end=$pdhEnd;
+             utc_start=$utcStart.ToString('o'); utc_end=$utcEnd.ToString('o') }
+         [Console]::WriteLine((ConvertTo-Json -Depth 6 -Compress -InputObject $frame))
+     }
+diff -ruN work/r11d-2-r2a/extracted/r11d-1-r1/candidate-source/live/Read-PpPModeObserver.ps1 work/r11d-2-r2a/stage/candidate-source/live/Read-PpPModeObserver.ps1
+--- work/r11d-2-r2a/extracted/r11d-1-r1/candidate-source/live/Read-PpPModeObserver.ps1	1970-01-01 09:00:00.000000000 +0900
++++ work/r11d-2-r2a/stage/candidate-source/live/Read-PpPModeObserver.ps1	2026-12-09 23:26:00.258001427 +0900
+@@ -0,0 +1,83 @@
++﻿#requires -Version 5.1
++param(
++    [Parameter(Mandatory=$true)][string]$Standard,
++    [Parameter(Mandatory=$true)][ValidateRange(1,96)][int]$PModeTaskLimit,
++    [ValidateRange(500,7500)][int]$TaskTimeoutMs = 2500
++)
++$ErrorActionPreference = 'Stop'
++$ProgressPreference = 'SilentlyContinue'
++[Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)
++function Get-QpcMs {
++    [long][Math]::Floor(1000.0 * [Diagnostics.Stopwatch]::GetTimestamp() / [Diagnostics.Stopwatch]::Frequency)
++}
++function Read-BoundedRequest {
++    $buffer = New-Object Text.StringBuilder
++    while (($character = [Console]::In.Read()) -ge 0 -and $character -ne 10) {
++        if ($buffer.Length -ge 4096) { throw 'Oversized request' }
++        $null = $buffer.Append([char]$character)
++    }
++    if ($character -eq -1) {
++        if ($buffer.Length -ne 0) { throw 'Truncated request' }
++        return $null
++    }
++    return $buffer.ToString()
++}
++$startupAudit = $null
++$startupBoot = $null
++$shutdownAudited = $false
++try {
++    Import-Module -Name (Join-Path $Standard 'Evox2.Common.psm1') -ErrorAction Stop
++    . (Join-Path $PSScriptRoot 'PModeTaskObservation.ps1')
++    $lastRequest = 0
++    $sampleCount = 0
++    while ($null -ne ($line = Read-BoundedRequest)) {
++        $request = ConvertFrom-Json -InputObject $line
++        if ($request.id -ne ($lastRequest + 1)) { throw 'Unexpected request id' }
++        $lastRequest = $request.id
++        if ($request.op -eq 'ready' -and $lastRequest -eq 1) {
++            $auditStart = Get-QpcMs
++            $startupAudit = Initialize-PModeHostAudit
++            $startupBoot = $startupAudit.boot
++            $startupAudit.audit_ms = (Get-QpcMs) - $auditStart
++            [Console]::WriteLine((ConvertTo-Json -Depth 6 -Compress -InputObject ([ordered]@{
++                id=$lastRequest; kind='ready'; startup_audit=$startupAudit
++            })))
++            continue
++        }
++        if ($request.op -eq 'shutdown') {
++            if ($null -eq $startupAudit) { throw 'P-MODE observer shutdown requested before ready audit' }
++            $shutdownStart = Get-QpcMs
++            $shutdownAudit = Assert-PModeShutdownAudit
++            $shutdownAudit.audit_ms = (Get-QpcMs) - $shutdownStart
++            $shutdownAudited = $true
++            [Console]::WriteLine((ConvertTo-Json -Depth 6 -Compress -InputObject ([ordered]@{
++                id=$lastRequest; kind='closed'; shutdown_audit=$shutdownAudit
++            })))
++            exit 0
++        }
++        if ($request.op -ne 'sample') { throw 'Unexpected P-MODE observer operation' }
++        if ($null -eq $startupAudit -or $null -eq $startupBoot) { throw 'P-MODE sample requested before ready audit' }
++        if ($sampleCount -ge $PModeTaskLimit) { throw 'PModeProbe attempt limit reached' }
++        ++$sampleCount
++        $capture = Get-QpcMs
++        $taskObservation = Read-PModeTaskObservation -TaskTimeoutMs $TaskTimeoutMs
++        if (!$taskObservation.ok) {
++            [Console]::Error.WriteLine((ConvertTo-Json -Compress -Depth 7 -InputObject $taskObservation))
++            throw 'PModeProbe did not provide a fresh elevated Performance observation and clean task exit'
++        }
++        $mode = $taskObservation.mode
++        $frame = [ordered]@{
++            id=$lastRequest; kind='pmode_observation'; capture=$capture; end=(Get-QpcMs)
++            boot=$startupBoot.filetime; boot_end=$startupBoot.filetime
++            boot_record=$startupBoot.record; boot_end_record=$startupBoot.record
++            pmode=$mode.Mode; pmode_observation=$taskObservation
++        }
++        [Console]::WriteLine((ConvertTo-Json -Depth 7 -Compress -InputObject $frame))
++    }
++    if (!$shutdownAudited) {
++        throw 'P-MODE observer closed on EOF without completed shutdown audit'
++    }
++} catch {
++    [Console]::Error.WriteLine($_.Exception.Message)
++    exit 1
++}
+diff -ruN work/r11d-2-r2a/extracted/r11d-1-r1/candidate-source/live/adapters.py work/r11d-2-r2a/stage/candidate-source/live/adapters.py
+--- work/r11d-2-r2a/extracted/r11d-1-r1/candidate-source/live/adapters.py	2026-12-09 22:19:24.000000000 +0900
++++ work/r11d-2-r2a/stage/candidate-source/live/adapters.py	2026-12-09 23:26:38.306823835 +0900
+@@ -1,5 +1,6 @@
+ """Convert approved native observations into PP-A0 R1 frames."""
+ import csv
++from datetime import datetime, timezone
+ from pathlib import Path, PureWindowsPath
+ import re
+ 
+@@ -7,12 +8,29 @@
+ 
+ # Conservative PP-A0 pairing limit. Windows qualification must demonstrate it.
+ GPU_SPAN = 1000
++# Plan B: independent bounded P-MODE observation span (ms).
++PMODE_SPAN = 2500
+ MAX_BYTES = 256 * GIB
++ISO_100NS = re.compile(
++    r"^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.(\d{1,9}))?(Z|[+-]\d{2}:\d{2})$"
++)
+ CORE = {"ggml.dll", "ggml-base.dll", "ggml-hip.dll", "amdhip64_7.dll", "hipblas.dll", "rocblas.dll"}
+ MODULE_FAMILY = re.compile(r"^(?:ggml(?:[-_].*)?|amdhip.*|amd_comgr.*|(?:lib)?hipblas.*|"
+                            r"rocblas.*|rocsolver.*|rocm_kpack.*|origami)\.dll$", re.I)
+ 
+ 
++def iso_ticks_100ns(value, label="timestamp"):
++    require(type(value) is str and bool(value), f"invalid {label}")
++    match = ISO_100NS.fullmatch(value)
++    require(match is not None, f"invalid ISO-8601 {label}")
++    base, frac, tz = match.groups()
++    tz_norm = "+00:00" if tz == "Z" else tz
++    dt = datetime.fromisoformat(base + tz_norm).astimezone(timezone.utc)
++    epoch_sec = int(dt.timestamp())
++    sub = int((frac or "").ljust(7, "0")[:7])
++    return epoch_sec * 10_000_000 + sub
++
++
+ def bracket(record, now, gap):
+     start, end = record["capture"], record["end"]
+     require(fresh(now, start, gap) and uint(end) and start <= end <= now, "invalid source bracket")
+@@ -54,8 +72,7 @@
+     require(host["kind"] == "gpu_host" and
+             (previous is None or first > previous[0] and host_first > previous[1]), "GPU source timestamp regression")
+     require(max(last, host_last) - min(first, host_first) <= GPU_SPAN, "GPU source skew")
+-    require(host["boot"] == host["boot_end"] == binding["boot"] and
+-            host["pmode"] == binding["pmode"], "GPU boot or P-MODE mismatch")
++    require(host["boot"] == host["boot_end"] == binding["boot"], "GPU boot mismatch")
+     raw = probe["raw"]
+     dxgi, hip = raw["dxgi"], raw["hip"]
+     local = dxgi["local_after"]
+@@ -85,10 +102,58 @@
+     budget, usage, free, total = local["budget"], local["current_usage"], hip["mem_free"], hip["mem_total"]
+     require(all(uint(v) and v <= MAX_BYTES for v in (budget, usage, free, total)) and
+             0 <= usage < budget and 0 < free <= total, "invalid or exhausted GPU budget")
+-    return {"kind": "gpu", "capture": min(first, host_first), **binding,
++    return {"kind": "gpu", "capture": min(first, host_first),
++            "boot": binding["boot"], "adapter": binding["adapter"], "segment": binding["segment"],
+             "budget": budget, "usage": usage, "hip_free": free, **counters}
+ 
+ 
++def pmode(record, binding, now, *, previous=None, previous_state_write=None, previous_captured_at=None,
++          span_limit=PMODE_SPAN):
++    require(binding.get("pmode") == "Performance" and filetime(binding["boot"]) > 0,
++            "unqualified P-MODE boot binding")
++    start, end = bracket(record, now, GAPS["pmode"])
++    require(end - start <= span_limit, "P-MODE observation span exceeded")
++    require(record.get("kind") == "pmode_observation", "invalid P-MODE observation frame")
++    require(previous is None or start > previous, "P-MODE source timestamp regression")
++    require(record.get("boot") == record.get("boot_end") == binding["boot"], "P-MODE boot mismatch")
++    require(record.get("pmode") == binding["pmode"] == "Performance", "P-MODE state mismatch")
++    obs = record.get("pmode_observation")
++    require(type(obs) is dict and obs.get("ok") is True and obs.get("direct_skipped") is True and
++            obs.get("capture_ok") is True and obs.get("write_ok") is True,
++            "P-MODE task observation unconfirmed")
++    mode = obs.get("mode")
++    require(type(mode) is dict and mode.get("ProbeSucceeded") is True and
++            mode.get("Transport") == "ScheduledTask" and mode.get("MethodId") == 2 and
++            mode.get("Elevated") is True and mode.get("Mode") == "Performance" and
++            mode.get("RawValue") == 1 and mode.get("OpenResult") == 0 and
++            mode.get("ExecuteResult") == 0 and mode.get("CloseResult") == 0,
++            "P-MODE metadata invalid or not Performance")
++    task_after = obs.get("task_after")
++    require(type(task_after) is dict and task_after.get("state") == 3 and
++            task_after.get("instances") == 0 and task_after.get("last_result") == 0,
++            "P-MODE task not Ready/idle with result 0")
++    captured_ticks = iso_ticks_100ns(mode.get("CapturedAt"), "P-MODE CapturedAt")
++    before_ticks = iso_ticks_100ns(obs.get("state_before"), "P-MODE state_before")
++    after_ticks = iso_ticks_100ns(obs.get("state_after"), "P-MODE state_after")
++    require(after_ticks > before_ticks and after_ticks >= captured_ticks,
++            "P-MODE state.json timestamp not fresh")
++    if previous_state_write is not None:
++        require(after_ticks > iso_ticks_100ns(previous_state_write, "previous state_write"),
++                "P-MODE state.json repeated or regressed")
++    if previous_captured_at is not None:
++        require(captured_ticks > iso_ticks_100ns(previous_captured_at, "previous CapturedAt"),
++                "P-MODE CapturedAt repeated or regressed")
++    return {
++        "kind": "pmode",
++        "capture": start,
++        "end": end,
++        "boot": binding["boot"],
++        "pmode": "Performance",
++        "captured_at": mode["CapturedAt"],
++        "state_write_utc": obs["state_after"],
++    }
++
++
+ def dll_inventory(runtime, inventory):
+     with inventory.open(newline="", encoding="ascii") as file:
+         names = [row["relative_path"] for row in csv.DictReader(file, delimiter="\t") if row["category"] == "dll"]
+diff -ruN work/r11d-2-r2a/extracted/r11d-1-r1/candidate-source/live/connect.py work/r11d-2-r2a/stage/candidate-source/live/connect.py
+--- work/r11d-2-r2a/extracted/r11d-1-r1/candidate-source/live/connect.py	2026-12-09 22:23:10.000000000 +0900
++++ work/r11d-2-r2a/stage/candidate-source/live/connect.py	2026-12-09 23:27:27.383514935 +0900
+@@ -19,16 +19,19 @@
+ from supervisor import GAPS, RECOVERY, fresh, require
+ from run_limits import MemoryLimit, WorkerStopHandle, windows_parent_metrics, windows_process_metrics
+ from events import EventAudit
+-from adapters import CORE, bracket, dll_inventory, filetime, gpu, module_evidence, presence, validate_binding
++from adapters import (CORE, PMODE_SPAN, bracket, dll_inventory, filetime, gpu, module_evidence, pmode,
++                      presence, validate_binding)
+ from external_lease import EXTERNAL_LEASE_EXPIRY_MS, ExternalLeaseController, FileLeaseChannel
+ from transport import Child, Tail, close_owned
+ 
+ GPU_POLL_INTERVAL_MS = 1400
++PMODE_POLL_INTERVAL_MS = 1400
++PMODE_RESPONSE_TIMEOUT_MS = PMODE_SPAN
+ MAX_PMODE_TASK_LIMIT = 96
+ 
+ 
+ def required_pmode_task_limit(wall_ms):
+-    return 1 + math.ceil((wall_ms + RECOVERY + 12000) / GPU_POLL_INTERVAL_MS)
++    return 1 + math.ceil((wall_ms + RECOVERY + 12000) / PMODE_POLL_INTERVAL_MS)
+ 
+ 
+ class Connection:
+@@ -121,9 +124,10 @@
+             return {"kind": "start"}
+         if self.tail_after is not None and self.ready(now) and not self.events.pending:
+             last = self.captures
+-            if (min(last[k] for k in ("gpu", "events")) > self.tail_after and
++            if (min(last[k] for k in ("gpu", "events", "pmode")) > self.tail_after and
+                     last["presence"] > self.retry_after and
+-                    last["presence"] >= max(last["ram"], self.received["gpu"], self.received["events"]) and
++                    last["presence"] >= max(last["ram"], self.received["gpu"], self.received["events"],
++                                            self.received["pmode"]) and
+                     not self.presence["competitors"] and not self.presence["named_events"]):
+                 self.done = True
+                 return {"kind": "finish"}
+@@ -150,19 +154,27 @@
+         self.host_data = self.probe_data = None
+         self.last_presence = None
+         self.gpu_captures = None
++        self.pmode_capture = None
++        self.pmode_state_write = None
++        self.pmode_captured_at = None
+         self.module_snapshot = None
+         self.startup_audit = None
+         self.shutdown_audit = None
+         self.shutdown_audit_ok = False
+         self.shutdown_audit_error = None
++        self.pmode_startup_audit = None
++        self.pmode_shutdown_audit = None
++        self.pmode_shutdown_audit_ok = False
++        self.pmode_shutdown_audit_error = None
+         self.goal = STAGE / "live"
+         self.pdh_source = self.goal / "PpGpuPdh.cs"
+         self.pmode_helper = self.goal / "PModeTaskObservation.ps1"
++        self.pmode_script = self.goal / "Read-PpPModeObserver.ps1"
+         self.gpu_host_script = self.goal / "Read-PpGpuHost.ps1"
+         self.presence_script = self.goal / "Observe-PpPresence.ps1"
+         self.power = r1.exact_path(cfg["powershell"]["path"])
+         validate_binding(capsule["binding"], cfg["hardware"])
+-        require(cfg.get("pmode_task_option_a_approved") is True, "P-MODE scheduled task Option A approval missing")
++        require(cfg.get("pmode_task_option_b_approved") is True, "P-MODE scheduled task Option B approval missing")
+         self.pmode_task_limit = cfg.get("pmode_task_limit")
+         min_limit = required_pmode_task_limit(capsule["wall_ms"])
+         require(type(self.pmode_task_limit) is int and min_limit <= self.pmode_task_limit <= MAX_PMODE_TASK_LIMIT,
+@@ -195,7 +207,8 @@
+             r1.pin_check(file, row["bytes"], row["sha256"])
+             pinned[file] = row["sha256"]
+         probe_dlls = {hip_dll, probe_dir / "amd_comgr.dll", probe_dir / "rocm_kpack.dll"}
+-        host_scripts = {self.pdh_source, self.pmode_helper, self.gpu_host_script, self.presence_script}
++        host_scripts = {self.pdh_source, self.pmode_helper, self.pmode_script,
++                        self.gpu_host_script, self.presence_script}
+         require(standard_modules | probe_dlls | host_scripts <= pinned.keys(),
+                 "GPU probe and module dependency pins incomplete")
+         with (r1.ROOT / "pp-a0/h3n-expected-runtime.tsv").open(newline="", encoding="ascii") as file:
+@@ -219,19 +232,21 @@
+         # Create all persistent observers before arming R1. Failures retain the connection log.
+         commands = {
+             "presence": ps(self.power, self.presence_script),
+-            "gpu-host": ps(self.power, self.gpu_host_script, "-Standard", str(self.standard),
+-                           "-PdhSource", str(self.pdh_source),
+-                           "-PModeTaskLimit", str(self.pmode_task_limit)),
++            "gpu-host": ps(self.power, self.gpu_host_script, "-PdhSource", str(self.pdh_source)),
++            "pmode": ps(self.power, self.pmode_script, "-Standard", str(self.standard),
++                        "-PModeTaskLimit", str(self.pmode_task_limit),
++                        "-TaskTimeoutMs", str(PMODE_RESPONSE_TIMEOUT_MS)),
+         }
+         if getattr(self, "mode", r1.LEGACY_EXTERNAL_MODE) != r1.INTERNAL_CENSUS_MODE:
+             commands["modules"] = ps(self.power, self.presence_script, "-Modules")
+         for role, argv in commands.items():
+-            child = Child(argv, self.log, role, owned=(role == "gpu-host"))
++            child = Child(argv, self.log, role, owned=(role in ("gpu-host", "pmode")))
+             self.active[role] = child
+             self.children.append(child)
+         self.active["presence"].request("configure", events=self.cfg["event_names"])
+         self.active["gpu-host"].request("ready")
+-        waiting = {"presence", "gpu-host"}
++        self.active["pmode"].request("ready")
++        waiting = {"presence", "gpu-host", "pmode"}
+         deadline = r1.tick() + 5000
+         while r1.tick() < deadline:
+             for observer in self.active.values():
+@@ -246,15 +261,24 @@
+                         require(type(startup_audit) is dict and startup_audit.get("ok") is True,
+                                 "GPU host startup audit failed")
+                         boot = startup_audit.get("boot") or {}
+-                        direct = startup_audit.get("direct_probe_check") or {}
+                         require(boot.get("filetime") == self.capsule["binding"]["boot"],
+                                 "GPU host startup boot identity mismatch")
+-                        require(direct.get("checked") is True and direct.get("probe_succeeded") is False and
+-                                direct.get("open_result") == 5,
+-                                "GPU host initial direct WMI check unexpected")
+                         self.startup_audit = startup_audit
+                         r1.exclusive_json(self.log / "pdh-init.json", response[0]["pdh_init"])
+                         r1.exclusive_json(self.log / "gpu-host-startup-audit.json", startup_audit)
++                    elif role == "pmode":
++                        startup_audit = response[0].get("startup_audit")
++                        require(type(startup_audit) is dict and startup_audit.get("ok") is True,
++                                "P-MODE observer startup audit failed")
++                        boot = startup_audit.get("boot") or {}
++                        direct = startup_audit.get("direct_probe_check") or {}
++                        require(boot.get("filetime") == self.capsule["binding"]["boot"],
++                                "P-MODE observer startup boot identity mismatch")
++                        require(direct.get("checked") is True and direct.get("probe_succeeded") is False and
++                                direct.get("open_result") == 5,
++                                "P-MODE observer initial direct WMI check unexpected")
++                        self.pmode_startup_audit = startup_audit
++                        r1.exclusive_json(self.log / "pmode-startup-audit.json", startup_audit)
+             if not waiting:
+                 break
+             time.sleep(0.01)
+@@ -263,22 +287,40 @@
+ 
+     def confirm_host_before_probe(self):
+         host = self.active["gpu-host"]
++        pmode_child = self.active["pmode"]
+         host.request("sample")
+-        while True:
++        pmode_child.request("sample")
++        host_ok = False
++        pmode_ok = False
++        binding = self.capsule["binding"]
++        while not (host_ok and pmode_ok):
+             now = r1.tick()
+             for observer in self.active.values():
+                 observer.healthy()
+-            response = host.response(now, 1000)
+-            if response:
+-                row, received = response
+-                begin, end = bracket(row, received, 1000)
+-                binding = self.capsule["binding"]
+-                require(row["kind"] == "gpu_host" and row["boot"] == row["boot_end"] == binding["boot"] and
+-                        row["pmode"] == binding["pmode"] and end - begin <= 1000,
+-                        "GPU host admission sample differs from current boot or mode")
+-                r1.exclusive_json(self.log / "gpu-host-admission.json", row)
+-                return
+-            time.sleep(0.01)
++            if not host_ok:
++                response = host.response(now, 1000)
++                if response:
++                    row, received = response
++                    begin, end = bracket(row, received, 1000)
++                    require(row["kind"] == "gpu_host" and row["boot"] == row["boot_end"] == binding["boot"] and
++                            row["segment"] == "local" and end - begin <= 1000,
++                            "GPU host admission sample differs from current boot or segment")
++                    r1.exclusive_json(self.log / "gpu-host-admission.json", row)
++                    host_ok = True
++            if not pmode_ok:
++                response = pmode_child.response(now, PMODE_RESPONSE_TIMEOUT_MS)
++                if response:
++                    row, received = response
++                    frame = pmode(row, binding, received, previous=self.pmode_capture,
++                                  previous_state_write=self.pmode_state_write,
++                                  previous_captured_at=self.pmode_captured_at)
++                    self.pmode_capture = frame["capture"]
++                    self.pmode_state_write = frame["state_write_utc"]
++                    self.pmode_captured_at = frame["captured_at"]
++                    r1.exclusive_json(self.log / "pmode-admission.json", row)
++                    pmode_ok = True
++            if not (host_ok and pmode_ok):
++                time.sleep(0.01)
+ 
+     def stop_probe(self):
+         child = self.active.get("gpu-probe")
+@@ -342,7 +384,7 @@
+ 
+         host = self.active["gpu-host"]
+         if self.host_data is None:
+-            response = host.response(now, 3000)
++            response = host.response(now, 1000)
+             if response:
+                 self.host_data = response[0]
+         if "gpu-probe" in self.active:
+@@ -362,7 +404,24 @@
+             high, low = self.cfg["hardware"]["luid"]
+             self.one_shot("gpu-probe", [self.cfg["probe"]["path"], str(high), str(low), self.cfg["hardware"]["bdf"]], now)
+             host.request("sample")
+-            self.due["gpu"] = now + 1400
++            self.due["gpu"] = now + GPU_POLL_INTERVAL_MS
++
++        pmode_child = self.active["pmode"]
++        if pmode_child.pending is not None:
++            response = pmode_child.response(now, PMODE_RESPONSE_TIMEOUT_MS)
++            if response:
++                record, received = response
++                frame = pmode(record, self.capsule["binding"], received,
++                              previous=self.pmode_capture,
++                              previous_state_write=self.pmode_state_write,
++                              previous_captured_at=self.pmode_captured_at)
++                self.pmode_capture = frame["capture"]
++                self.pmode_state_write = frame["state_write_utc"]
++                self.pmode_captured_at = frame["captured_at"]
++                yield frame
++        if pmode_child.pending is None and self.when_due(link, "pmode", now):
++            pmode_child.request("sample")
++            self.due["pmode"] = now + PMODE_POLL_INTERVAL_MS
+ 
+         if "events" in self.active:
+             response = self.once_result("events", now, 3000)
+@@ -385,6 +444,7 @@
+ 
+     def verify_finish(self):
+         require(self.active["presence"].pending is None and self.active["gpu-host"].pending is None and
++                self.active["pmode"].pending is None and
+                 "events" not in self.active and "gpu-probe" not in self.active, "observer tail outstanding")
+         for observer in self.active.values():
+             observer.healthy()
+@@ -403,13 +463,13 @@
+         with (self.log / "presence-timing.jsonl").open("a", encoding="utf-8") as file:
+             file.write(json.dumps(row) + "\n")
+ 
+-    def shutdown_gpu_host(self, child, timeout=2000):
+-        self.shutdown_audit_ok = False
+-        self.shutdown_audit_error = None
++    def shutdown_audited_observer(self, child, label, filename, timeout=2000):
++        ok = False
++        error_msg = None
++        audit_doc = None
+         if (child.process.poll() is not None or child.failed.is_set() or
+                 child.pending is not None or not child.received.empty()):
+-            self.shutdown_audit_error = "gpu-host unavailable for shutdown audit"
+-            return
++            return False, f"{label} unavailable for shutdown audit", None
+         try:
+             child.request("shutdown")
+             deadline = r1.tick() + timeout
+@@ -417,22 +477,35 @@
+                 response = child.response(r1.tick(), timeout, allow_exit=True)
+                 if response:
+                     frame, _ = response
+-                    require(frame.get("kind") == "closed", "unexpected GPU host shutdown response")
++                    require(frame.get("kind") == "closed", f"unexpected {label} shutdown response")
+                     audit = frame.get("shutdown_audit")
+                     require(type(audit) is dict and audit.get("ok") is True and
+                             audit.get("matched_startup") is True,
+-                            "GPU host shutdown audit rejected")
++                            f"{label} shutdown audit rejected")
+                     boot = audit.get("boot") or {}
+                     require(boot.get("filetime") == self.capsule["binding"]["boot"],
+-                            "GPU host shutdown boot identity mismatch")
+-                    self.shutdown_audit = audit
+-                    self.shutdown_audit_ok = True
+-                    r1.exclusive_json(self.log / "gpu-host-shutdown-audit.json", audit)
+-                    return
++                            f"{label} shutdown boot identity mismatch")
++                    audit_doc = audit
++                    ok = True
++                    r1.exclusive_json(self.log / filename, audit)
++                    return ok, error_msg, audit_doc
+                 time.sleep(0.01)
+-            self.shutdown_audit_error = "gpu-host shutdown audit timeout"
++            error_msg = f"{label} shutdown audit timeout"
+         except (OSError, ValueError, KeyError, TypeError) as error:
+-            self.shutdown_audit_error = str(error)
++            error_msg = str(error)
++        return ok, error_msg, audit_doc
++
++    def shutdown_gpu_host(self, child, timeout=2000):
++        ok, err, audit = self.shutdown_audited_observer(child, "gpu-host", "gpu-host-shutdown-audit.json", timeout)
++        self.shutdown_audit_ok = ok
++        self.shutdown_audit_error = err
++        self.shutdown_audit = audit
++
++    def shutdown_pmode(self, child, timeout=2000):
++        ok, err, audit = self.shutdown_audited_observer(child, "pmode", "pmode-shutdown-audit.json", timeout)
++        self.pmode_shutdown_audit_ok = ok
++        self.pmode_shutdown_audit_error = err
++        self.pmode_shutdown_audit = audit
+ 
+     def close(self):
+         rows = []
+@@ -440,17 +513,26 @@
+             try:
+                 if child.name == "gpu-host":
+                     self.shutdown_gpu_host(child)
++                elif child.name == "pmode":
++                    self.shutdown_pmode(child)
+                 row = close_owned(child, 1)
+                 row["qpc_diagnostics"] = child.diagnostic_summary()
+                 if child.name == "gpu-host":
+                     row["shutdown_audit_ok"] = self.shutdown_audit_ok
+                     if self.shutdown_audit_error is not None:
+                         row["shutdown_audit_error"] = self.shutdown_audit_error
++                elif child.name == "pmode":
++                    row["shutdown_audit_ok"] = self.pmode_shutdown_audit_ok
++                    if self.pmode_shutdown_audit_error is not None:
++                        row["shutdown_audit_error"] = self.pmode_shutdown_audit_error
+             except (OSError, ValueError, subprocess.TimeoutExpired) as error:
+                 row = {"name": child.name, "pid": child.process.pid, "released": False, "error": str(error)}
+                 if child.name == "gpu-host":
+                     row["shutdown_audit_ok"] = False
+                     row["shutdown_audit_error"] = self.shutdown_audit_error or str(error)
++                elif child.name == "pmode":
++                    row["shutdown_audit_ok"] = False
++                    row["shutdown_audit_error"] = self.pmode_shutdown_audit_error or str(error)
+             rows.append(row)
+         return rows
+ 
+@@ -516,7 +598,7 @@
+                         require(not qualify and not link.images, "unexpected image evidence")
+                         link.images = True
+                     else:
+-                        require(role in ("presence", "gpu", "events") or qualify and role == "ram",
++                        require(role in ("presence", "gpu", "events", "pmode") or qualify and role == "ram",
+                                 "external RAM/control injection")
+                         if role != "ram":
+                             link.observation(frame, r1.tick())
+@@ -742,7 +824,7 @@
+                         "R1 internal module census verification unconfirmed")
+             require(bool(cleanup) and all(row["released"] is True and not row.get("forced") and row.get("exit") == 0
+                                           and not row.get("output_error")
+-                                          and (row.get("name") != "gpu-host" or row.get("shutdown_audit_ok") is True)
++                                          and (row.get("name") not in ("gpu-host", "pmode") or row.get("shutdown_audit_ok") is True)
+                                           for row in cleanup), "observer clean release or shutdown audit unconfirmed")
+             admission_identity, admission_record = verify_admission_lock(admission, run_id, lock.token)
+             lock.verify()
+diff -ruN work/r11d-2-r2a/extracted/r11d-1-r1/candidate-source/r1/supervisor.py work/r11d-2-r2a/stage/candidate-source/r1/supervisor.py
+--- work/r11d-2-r2a/extracted/r11d-1-r1/candidate-source/r1/supervisor.py	2026-12-09 22:19:24.000000000 +0900
++++ work/r11d-2-r2a/stage/candidate-source/r1/supervisor.py	2026-12-09 23:26:38.277823426 +0900
+@@ -7,7 +7,8 @@
+ RAM_FLOOR = 4 * GIB
+ START_FLOOR = 16 * GIB
+ # HIP-I3 C3 live adapter and contract. RAM poll target is 250 ms.
+-GAPS = {"ram": 1000, "gpu": 4500, "events": 4500}
++# Plan B: independent bounded P-MODE observation with 4,500 ms freshness.
++GAPS = {"ram": 1000, "gpu": 4500, "events": 4500, "pmode": 4500}
+ LEASE = 5000
+ MARKER_LIMIT = 5000
+ EXIT_CONFIRM = 5000
+@@ -16,6 +17,8 @@
+ PHASES = ("backend_setup", "device_alloc", "fixture_upload", "measure", "validate",
+           "backend_teardown", "file_output")
+ BOOT_BINDING = ("boot", "adapter", "segment", "pmode")
++GPU_BINDING = ("boot", "adapter", "segment")
++PMODE_BINDING = ("boot", "pmode")
+ 
+ 
+ def require(condition, message):
+@@ -78,6 +81,7 @@
+         self.recovery_mark = None
+         self.post_clean = False
+         self.presence = None
++        self.pmode = None
+         self.recovery_after = None
+ 
+     def login(self, now, capture):
+@@ -153,7 +157,7 @@
+                                                      data["limit"] - data["commit"] < RAM_FLOOR):
+                 self.latch(now, "RAM floor" if data["available"] < RAM_FLOOR else "commit floor", stamp)
+         elif role == "gpu":
+-            require(all(data[k] == self.binding[k] for k in BOOT_BINDING), "boot, P-MODE or GPU binding mismatch")
++            require(all(data[k] == self.binding[k] for k in GPU_BINDING), "boot or GPU binding mismatch")
+             require(all(uint(data[k]) for k in ("budget", "usage", "hip_free", "dedicated", "shared")),
+                     "missing GPU budget or counters")
+             self.gpu = data
+@@ -161,7 +165,16 @@
+                 self.reset_recovery(now, stamp, role)
+             if self.state in ("running", "post") and data["usage"] >= data["budget"]:
+                 self.latch(now, "GPU budget exhausted", stamp)
+-        else:
++        elif role == "pmode":
++            require(data.get("boot") == self.binding["boot"], "P-MODE boot mismatch")
++            require(type(data.get("pmode")) is str and bool(data["pmode"]), "invalid P-MODE value")
++            if data["pmode"] != self.binding["pmode"]:
++                if self.state == "pre":
++                    require(False, "P-MODE binding mismatch")
++                self.latch(now, f"P-MODE not Performance: {data['pmode']}", stamp)
++                return
++            self.pmode = data
++        elif role == "events":
+             labels = self.events.ingest(data["channels"])
+             self.emit("event_classification", tick=now, rows=labels,
+                       counts=self.events.totals.copy(), cursors=self.events.cursors.copy())
+@@ -173,6 +186,8 @@
+         require(self.state == "pre" and self.stop_tick is None, "run already attempted or held")
+         require(self.lease is not None and now < self.lease, "missing or stale lease")
+         require(all(fresh(now, self.last.get(role), gap) for role, gap in GAPS.items()), "preflight monitoring stale")
++        require(self.pmode is not None and self.pmode["pmode"] == self.binding["pmode"],
++                "preflight P-MODE unconfirmed")
+         require(fresh(now, presence["capture"], GAPS["ram"]) and presence["competitors"] == [] and
+                 presence["named_events"] == [] and not self.events.pending, "preflight occupancy or event unresolved")
+         require(self.ram["available"] >= max(START_FLOOR, RAM_FLOOR + self.charge), "preflight RAM shortage")
+@@ -247,6 +262,7 @@
+ 
+         mark = tuple(self.last.get(role) for role in GAPS)
+         if not (stamp > self.recovery_after and self.ram_recovered() and self.gpu_recovered() and
++                self.pmode is not None and self.pmode["pmode"] == self.binding["pmode"] and
+                 all(fresh(now, capture, GAPS[role]) and capture > self.recovery_after
+                     for role, capture in zip(GAPS, mark))):
+             return
+@@ -270,6 +286,7 @@
+             self.state == "post" and self.recovered >= 3 and self.last_recovery - self.first_recovery >= 5000 and
+             fresh(now, presence_stamp, GAPS["ram"]) and presence_stamp >= max(self.last.values()) and
+             self.presence_recovered(self.presence) and self.ram_recovered() and self.gpu_recovered() and
++            self.pmode is not None and self.pmode["pmode"] == self.binding["pmode"] and
+             self.events.totals["safety_hold"] == 0
+         )
+         self.emit("recovery_closed", tick=now, passed=self.post_clean, streak=self.recovered,

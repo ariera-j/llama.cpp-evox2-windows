@@ -1,0 +1,17 @@
+test_candidate_publication_failure (test_terminal_publication.TerminalPublicationTests.test_candidate_publication_failure) ... ok
+test_confirmation_cannot_authorize_missing_corrupt_or_altered_evidence (test_terminal_publication.TerminalPublicationTests.test_confirmation_cannot_authorize_missing_corrupt_or_altered_evidence) ... ok
+test_confirmation_may_be_saved_after_fixed_deadline (test_terminal_publication.TerminalPublicationTests.test_confirmation_may_be_saved_after_fixed_deadline) ... ok
+test_confirmation_write_failure (test_terminal_publication.TerminalPublicationTests.test_confirmation_write_failure) ... ok
+test_crash_before_confirmation (test_terminal_publication.TerminalPublicationTests.test_crash_before_confirmation) ... ok
+test_known_5099_5100_gap (test_terminal_publication.TerminalPublicationTests.test_known_5099_5100_gap) ... ok
+test_later_renew_cannot_hide_overrun (test_terminal_publication.TerminalPublicationTests.test_later_renew_cannot_hide_overrun) ... ok
+test_post_publication_clock_failure (test_terminal_publication.TerminalPublicationTests.test_post_publication_clock_failure) ... ok
+test_publish_crosses_fixed_deadline (test_terminal_publication.TerminalPublicationTests.test_publish_crosses_fixed_deadline) ... ok
+test_revoke_during_publication (test_terminal_publication.TerminalPublicationTests.test_revoke_during_publication) ... ok
+test_revoke_read_crosses_fixed_deadline (test_terminal_publication.TerminalPublicationTests.test_revoke_read_crosses_fixed_deadline) ... ok
+test_timely_publish (test_terminal_publication.TerminalPublicationTests.test_timely_publish) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.076s
+
+OK

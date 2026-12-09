@@ -1,0 +1,21 @@
+test_canonical_string_accepted (test_r2e_probe_replay.RecordedProbeTests.test_canonical_string_accepted) ... ok
+test_exit_and_release_fail_closed (test_r2e_probe_replay.RecordedProbeTests.test_exit_and_release_fail_closed) ... ok
+test_filetime_range_and_wire_type (test_r2e_probe_replay.RecordedProbeTests.test_filetime_range_and_wire_type) ... ok
+test_finish_fence_waits_for_pending_sample (test_r2e_probe_replay.RecordedProbeTests.test_finish_fence_waits_for_pending_sample) ... ok
+test_formal_pairing_rejects_bad_binding (test_r2e_probe_replay.RecordedProbeTests.test_formal_pairing_rejects_bad_binding) ... ok
+test_formal_pairing_rejects_stale_capture (test_r2e_probe_replay.RecordedProbeTests.test_formal_pairing_rejects_stale_capture) ... ok
+test_formal_wire_reaches_r1_spawn (test_r2e_probe_replay.RecordedProbeTests.test_formal_wire_reaches_r1_spawn) ... ok
+test_no_owner (test_r2e_probe_replay.RecordedProbeTests.test_no_owner) ... ok
+test_one_tick_handle_mismatch (test_r2e_probe_replay.RecordedProbeTests.test_one_tick_handle_mismatch) ... ok
+test_original_reproduction (test_r2e_probe_replay.RecordedProbeTests.test_original_reproduction) ... ok
+test_pid_type_and_mismatch (test_r2e_probe_replay.RecordedProbeTests.test_pid_type_and_mismatch) ... ok
+test_r1_gpu_budget_refuses_worker_spawn (test_r2e_probe_replay.RecordedProbeTests.test_r1_gpu_budget_refuses_worker_spawn) ... ok
+test_raw_integer_accepted_without_precision_loss (test_r2e_probe_replay.RecordedProbeTests.test_raw_integer_accepted_without_precision_loss) ... ok
+test_response_queue_age_is_checked (test_r2e_probe_replay.RecordedProbeTests.test_response_queue_age_is_checked) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 1.989s
+
+OK
+
+Formal replay: GPU capture 5476972, start at 5478042, mocked Popen once

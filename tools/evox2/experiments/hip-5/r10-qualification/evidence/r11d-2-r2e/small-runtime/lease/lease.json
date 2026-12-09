@@ -1,0 +1,9 @@
+{
+  "issued_tick": 6296033,
+  "token": "[redacted]",
+  "seq": 11,
+  "run_id": "r11d2r2e-small-2-valid",
+  "kind": "renew",
+  "generation": "gen-aee30c432f934d61",
+  "schema": "pp-a0-external-lease-v1"
+}

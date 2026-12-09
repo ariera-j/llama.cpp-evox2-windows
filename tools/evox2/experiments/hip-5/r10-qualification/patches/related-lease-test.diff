@@ -1,0 +1,77 @@
+--- original/tests/test_r11b_external_lease.py
++++ r11c/tests/test_r11b_external_lease.py
+@@ -28,7 +28,7 @@
+ from supervisor import Gate, GIB, Identity, PHASES
+ 
+ 
+-REC_FIXTURE = json.loads((REC_DESIGN / "fixtures.json").read_text(encoding="utf-8"))
++REC_FIXTURE = json.loads((WORK / "tests/fixtures/recovery.json").read_text(encoding="utf-8"))
+ CURSORS = REC_FIXTURE["cursors"]
+ BINDING = REC_FIXTURE["binding"]
+ IDENTITY = Identity(**REC_FIXTURE["identity"])
+@@ -56,9 +56,9 @@
+     r1.apply_frame(gate, {"kind": "presence", "capture": now, "competitors": [], "named_events": []}, now, context)
+ 
+ 
+-def renew_frame(run_id, seq, *, gen=GEN, token=TOKEN, kind="renew"):
++def renew_frame(run_id, seq, *, gen=GEN, token=TOKEN, kind="renew", issued_tick=100):
+     return {"schema": EXTERNAL_LEASE_SCHEMA, "kind": kind, "run_id": run_id,
+-            "generation": gen, "token": token, "seq": seq}
++            "generation": gen, "token": token, "seq": seq, "issued_tick": issued_tick}
+ 
+ 
+ def revoke_frame(run_id, reason="external control EOF", *, gen=GEN, token=TOKEN):
+@@ -134,7 +134,7 @@
+             chan = FileLeaseChannel(lease_dir, ctrl)
+             write_lease_frame(lease_dir, "lease.json", renew_frame("r11b-ok", 1))
+             ok1, r1_msg = chan.poll(150)
+-            write_lease_frame(lease_dir, "lease.json", renew_frame("r11b-ok", 2))
++            write_lease_frame(lease_dir, "lease.json", renew_frame("r11b-ok", 2, issued_tick=1150))
+             ok2, r2_msg = chan.poll(1150)
+             sources = SimpleNamespace(
+                 start=lambda: None,
+@@ -155,7 +155,7 @@
+                                        stdout_error=None, stderr=SimpleNamespace(error=None))
+ 
+             cap = {"run_id": "r11b-ok", "event_cursors": CURSORS, "wall_ms": 60000}
+-            with patch.object(connect, "drive", return_value=(SimpleNamespace(done=True, stop_handle=None, external_stop_reason=None), None)):
++            with patch.object(r1, "tick", return_value=1150), patch.object(connect, "drive", return_value=(SimpleNamespace(done=True, stop_handle=None, external_stop_reason=None), None)):
+                 res = connect.run_connection(root, cap, lambda log: sources, start_sup, external_lease=chan)
+             ok = (ok1 and ok2 and res["state"] == "pass" and not conn_lock.exists() and not admission.exists()
+                   and (root / "r11b-ok.connection" / "external-lease-summary.json").exists())
+@@ -241,7 +241,7 @@
+             lease_dir = Path(tmp)
+             ctrl = ExternalLeaseController("r11b-exp", GEN, TOKEN, expiry_ms=5000, created_tick=100)
+             chan = FileLeaseChannel(lease_dir, ctrl)
+-            write_lease_frame(lease_dir, "lease.json", renew_frame("r11b-exp", 1))
++            write_lease_frame(lease_dir, "lease.json", renew_frame("r11b-exp", 1, issued_tick=1000))
+             assert chan.poll(1000)[0] is True  # deadline = 6000
+             assert chan.poll(5999)[0] is True
+             ok_after, reason_after = chan.poll(6000)
+@@ -396,7 +396,7 @@
+                                        stdout_error=None, stderr=SimpleNamespace(error=None))
+ 
+             cap = {"run_id": "r11b-shut", "event_cursors": CURSORS, "wall_ms": 60000}
+-            with patch.object(connect, "drive", return_value=(SimpleNamespace(done=True, stop_handle=None, external_stop_reason="external lease expired"), None)):
++            with patch.object(r1, "tick", return_value=200), patch.object(connect, "drive", return_value=(SimpleNamespace(done=True, stop_handle=None, external_stop_reason="external lease expired"), None)):
+                 res = connect.run_connection(root, cap, lambda log: sources, start_sup, external_lease=chan)
+             ok = (res["state"] == "hold" and conn_lock.exists() and admission.exists()
+                   and res.get("r1_recovery", {}).get("post_clean") is True)
+@@ -467,7 +467,7 @@
+                                        stdout_error=None, stderr=SimpleNamespace(error=None))
+ 
+             cap = {"run_id": "r11b-rec", "event_cursors": CURSORS, "wall_ms": 60000}
+-            with patch.object(connect, "drive", return_value=(SimpleNamespace(done=True, stop_handle=None, external_stop_reason="external lease expired"), None)):
++            with patch.object(r1, "tick", return_value=5100), patch.object(connect, "drive", return_value=(SimpleNamespace(done=True, stop_handle=None, external_stop_reason="external lease expired"), None)):
+                 res = connect.run_connection(root, cap, lambda log: sources, start_sup, external_lease=chan)
+ 
+             preserved = [
+@@ -534,7 +534,7 @@
+ 
+             cap = {"run_id": "r11b-cen", "event_cursors": CURSORS, "wall_ms": 60000,
+                    "module_evidence_mode": r1.INTERNAL_CENSUS_MODE}
+-            with patch.object(connect, "drive", return_value=(SimpleNamespace(done=True, stop_handle=None, external_stop_reason=None), None)):
++            with patch.object(r1, "tick", return_value=150), patch.object(connect, "drive", return_value=(SimpleNamespace(done=True, stop_handle=None, external_stop_reason=None), None)):
+                 res = connect.run_connection(root, cap, lambda log: sources, start_sup, external_lease=chan)
+             ok = res["state"] == "hold" and conn_lock.exists() and admission.exists()
+             return ok, {"state": res["state"], "reason": res["reason"]}

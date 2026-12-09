@@ -1,0 +1,48 @@
+{
+  "schema": "evox2-review-v1",
+  "task": "HIP-5B-3B-R11D-2",
+  "verdict": "HOLD",
+  "main": "a111fd7d32ad23ac30c894899e129a31c4744535",
+  "tree": "76b7231717e4db91ef59f39fce01cf3a322cc2ae",
+  "input_review_sha256": {
+    "r1": "350b2a9ac219835351cb3a300d3a5a239d3c809ebcc97bdccd4085b1ac58bd64",
+    "r11c": "d97024b2ba91d116c7d14c7b267c1247d275f0065d686da17a721301aae9cd03",
+    "r3b": "1ba5615a2d3670e7889cb30f2c778960d29af692207ae5471f38f84ad301bf21",
+    "r4": "ad0a7ca9c24b11c8994d224ff6074b8cc674b46fd52ea4707823e8d010ceef71"
+  },
+  "boot": {
+    "record": 73110,
+    "filetime": "134412887985000000",
+    "os": "26300.10248",
+    "luid": "luid_0x00000000_0x0000d704",
+    "bdf": "0000:c5:00.0",
+    "system_cursor": 73308,
+    "application_cursor": 48169
+  },
+  "r11d2a": {
+    "outcome": "hold",
+    "cause": "gpu-host: response timeout",
+    "runs": 1,
+    "gpu_probe_launches": 0,
+    "host_width_ms": 1139,
+    "confirmed_recovery_points": 0,
+    "shutdown_fixed_audit": false
+  },
+  "r11d2b": {
+    "outcome": "blocked",
+    "pp_a0_launches": 0,
+    "capsule_approved": false
+  },
+  "operators": {
+    "screen_checked": true,
+    "screen_rechecked": true,
+    "historical_events_gpu_observation": true,
+    "b3_2_one_run": true
+  },
+  "candidate": "candidate-source",
+  "windows_candidate": "C:/llama-build/automation/d53r11d1r1/candidate-source",
+  "windows_diagnostic": "C:/llama-build/automation/d53r11d2/b3",
+  "pp_a0_benchmark_launches": 0,
+  "hip_5c_1_start_allowed": false,
+  "checksummed_members": 116
+}

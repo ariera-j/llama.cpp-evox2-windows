@@ -1,0 +1,34 @@
+{"event": "reserved", "tick": 6293173, "run_id": "r11d2r2e-small-2-valid"}
+{"event": "process_memory", "role": "supervisor", "pid": 8380, "tick": 6293223, "private": 20787200, "working_set": 29110272, "handles": 143}
+{"event": "process_memory", "role": "supervisor", "pid": 8380, "tick": 6293474, "private": 20787200, "working_set": 29110272, "handles": 143}
+{"event": "process_memory", "role": "supervisor", "pid": 8380, "tick": 6293727, "private": 20787200, "working_set": 29114368, "handles": 143}
+{"event": "process_memory", "role": "supervisor", "pid": 8380, "tick": 6293982, "private": 20787200, "working_set": 29114368, "handles": 143}
+{"event": "process_memory", "role": "supervisor", "pid": 8380, "tick": 6294236, "private": 20787200, "working_set": 29114368, "handles": 143}
+{"event": "process_memory", "role": "supervisor", "pid": 8380, "tick": 6294487, "private": 20787200, "working_set": 29114368, "handles": 143}
+{"event": "process_memory", "role": "supervisor", "pid": 8380, "tick": 6294737, "private": 20787200, "working_set": 29114368, "handles": 143}
+{"event": "process_memory", "role": "supervisor", "pid": 8380, "tick": 6294993, "private": 20787200, "working_set": 29118464, "handles": 143}
+{"event": "event_classification", "tick": 6295087, "rows": [{"channel": "Application", "record": 48292, "class": "allowed_info"}], "counts": {"safety_hold": 0, "perf_disturbance": 0, "allowed_info": 1}, "cursors": {"System": 73526, "Application": 48292}}
+{"event": "process_memory", "role": "supervisor", "pid": 8380, "tick": 6295244, "private": 20787200, "working_set": 29122560, "handles": 143}
+{"event": "admitted", "tick": 6295246, "commit_charge": 707146056, "device_required": 504684960, "arena": 28113152, "device_runtime_reserve": 134217728}
+{"event": "worker_bound", "tick": 6295270, "pid": 6832, "filetime": 134413065136231076, "ppid": 8380}
+{"event": "worker_handle", "tick": 6295273, "handle": 580, "pid": 6832, "filetime": 134413065136231076, "ppid": 8380}
+{"event": "process_memory", "role": "worker", "pid": 6832, "tick": 6295275, "private": 991232, "working_set": 5820416, "handles": 68}
+{"event": "start_confirmed", "tick": 6295277}
+{"event": "worker_phase", "tick": 6295372, "phase": "backend_setup", "utc_ms": 1796832913703}
+{"event": "worker_phase", "tick": 6295403, "phase": "device_alloc", "utc_ms": 1796832913754}
+{"event": "process_memory", "role": "supervisor", "pid": 8380, "tick": 6295497, "private": 20934656, "working_set": 29827072, "handles": 154}
+{"event": "worker_phase", "tick": 6295501, "phase": "fixture_upload", "utc_ms": 1796832913839}
+{"event": "process_memory", "role": "worker", "pid": 6832, "tick": 6295545, "private": 101593088, "working_set": 85123072, "handles": 277}
+{"event": "worker_phase", "tick": 6295547, "phase": "measure", "utc_ms": 1796832913874}
+{"event": "worker_phase_qpc", "tick": 6295670, "phase": "validate", "qpc": "62956474435"}
+{"event": "worker_phase", "tick": 6295670, "phase": "validate", "utc_ms": 1796832914006}
+{"event": "worker_phase_qpc", "tick": 6295733, "phase": "backend_teardown", "qpc": "62957245171"}
+{"event": "worker_phase", "tick": 6295733, "phase": "backend_teardown", "utc_ms": 1796832914083}
+{"event": "worker_phase", "tick": 6295738, "phase": "file_output", "utc_ms": 1796832914085}
+{"event": "worker_phase", "tick": 6295740, "phase": "complete", "utc_ms": 1796832914087}
+{"event": "process_memory", "role": "supervisor", "pid": 8380, "tick": 6295765, "private": 20934656, "working_set": 29827072, "handles": 154}
+{"event": "worker_exit", "tick": 6295797, "code": 0, "process_wall_ms": 548, "stop_to_exit_ms": null, "pid": 6832, "filetime": 134413065136231076, "ppid": 8380}
+{"event": "recovery", "tick": 6295835, "passed": false, "streak": 0, "source": "gpu", "capture": 6295612}
+{"event": "process_memory", "role": "supervisor", "pid": 8380, "tick": 6296025, "private": 20824064, "working_set": 29798400, "handles": 150}
+{"event": "process_memory", "role": "supervisor", "pid": 8380, "tick": 6296278, "private": 20824064, "working_set": 29863936, "handles": 150}
+{"event": "stop_latch", "tick": 6296524, "reason": "unqualified event", "capture": null, "detection_ms": null}

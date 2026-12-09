@@ -1,0 +1,316 @@
+Microsoft (R) COFF/PE Dumper Version 14.44.35229.0
+Copyright (C) Microsoft Corporation.  All rights reserved.
+
+
+Dump of file C:\llama-build\automation\d53r11c\runtime\evox2-pp-a0.exe
+
+File Type: EXECUTABLE IMAGE
+
+  Section contains the following imports:
+
+    ggml.dll
+             14001F900 Import Address Table
+             14001F250 Import Name Table
+                     0 time date stamp
+                     0 Index of first forwarder reference
+
+                           0 ggml_backend_load
+
+    ggml-base.dll
+             14001F910 Import Address Table
+             14001F260 Import Name Table
+                     0 time date stamp
+                     0 Index of first forwarder reference
+
+                           0 ggml_backend_alloc_ctx_tensors
+                           0 ggml_backend_alloc_ctx_tensors_from_buft_size
+                           0 ggml_backend_buffer_free
+                           0 ggml_backend_buffer_get_base
+                           0 ggml_backend_buffer_get_size
+                           0 ggml_backend_buffer_get_type
+                           0 ggml_backend_buffer_set_usage
+                           0 ggml_backend_buft_get_alignment
+                           0 ggml_backend_buft_get_alloc_size
+                           0 ggml_backend_buft_get_device
+                           0 ggml_backend_buft_is_host
+                           0 ggml_backend_buft_name
+                           0 ggml_backend_dev_buffer_type
+                           0 ggml_backend_dev_init
+                           0 ggml_backend_dev_name
+                           0 ggml_backend_dev_supports_op
+                           0 ggml_backend_free
+                           0 ggml_backend_get_default_buffer_type
+                           0 ggml_backend_graph_compute
+                           0 ggml_backend_reg_dev_count
+                           0 ggml_backend_reg_dev_get
+                           0 ggml_backend_synchronize
+                           0 ggml_backend_tensor_get
+                           0 ggml_backend_tensor_memset
+                           0 ggml_backend_tensor_set
+                           0 ggml_blck_size
+                           0 ggml_build_forward_expand
+                           0 ggml_free
+                           0 ggml_graph_n_nodes
+                           0 ggml_graph_node
+                           0 ggml_init
+                           0 ggml_is_contiguous
+                           0 ggml_mul_mat_id
+                           0 ggml_nbytes
+                           0 ggml_new_graph_custom
+                           0 ggml_new_tensor_2d
+                           0 ggml_new_tensor_3d
+                           0 ggml_view_4d
+
+    bcrypt.dll
+             14001FA48 Import Address Table
+             14001F398 Import Name Table
+                     0 time date stamp
+                     0 Index of first forwarder reference
+
+                           2 BCryptCloseAlgorithmProvider
+                           6 BCryptCreateHash
+                           E BCryptDestroyHash
+                          1D BCryptFinishHash
+                          25 BCryptHashData
+                          29 BCryptOpenAlgorithmProvider
+
+    MSVCP140.dll
+             14001FA80 Import Address Table
+             14001F3D0 Import Name Table
+                     0 time date stamp
+                     0 Index of first forwarder reference
+
+                          2F ??0?$basic_streambuf@DU?$char_traits@D@std@@@std@@IEAA@XZ
+                          6D ??0_Lockit@std@@QEAA@H@Z
+                          77 ??0ios_base@std@@IEAA@XZ
+                          89 ??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ
+                          A5 ??1_Lockit@std@@QEAA@XZ
+                          AC ??1ios_base@std@@UEAA@XZ
+                          FF ??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QEAAAEAV01@H@Z
+                         100 ??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QEAAAEAV01@I@Z
+                         102 ??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QEAAAEAV01@K@Z
+                         104 ??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QEAAAEAV01@N@Z
+                         10B ??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QEAAAEAV01@_J@Z
+                         10C ??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QEAAAEAV01@_K@Z
+                         1AD ?_Fiopen@std@@YAPEAU_iobuf@@PEB_WHH@Z
+                         1B1 ?_Getcat@?$codecvt@DDU_Mbstatet@@@std@@SA_KPEAPEBVfacet@locale@2@PEBV42@@Z
+                         1D5 ?_Getgloballocale@locale@std@@CAPEAV_Locimp@12@XZ
+                         1EE ?_Id_cnt@id@locale@std@@0HA
+                         228 ?_Lock@?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAAXXZ
+                         244 ?_Osfx@?$basic_ostream@DU?$char_traits@D@std@@@std@@QEAAXXZ
+                         273 ?_Syserror_map@std@@YAPEBDH@Z
+                         27F ?_Unlock@?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAAXXZ
+                         285 ?_Winerror_map@std@@YAHH@Z
+                         28B ?_Xbad_alloc@std@@YAXXZ
+                         28E ?_Xlength_error@std@@YAXPEBD@Z
+                         28F ?_Xout_of_range@std@@YAXPEBD@Z
+                         29E ?bad@ios_base@std@@QEBA_NXZ
+                         2A2 ?cerr@std@@3V?$basic_ostream@DU?$char_traits@D@std@@@1@A
+                         2A4 ?classic@locale@std@@SAAEBV12@XZ
+                         2A6 ?clear@?$basic_ios@DU?$char_traits@D@std@@@std@@QEAAXH_N@Z
+                         2AC ?clear@ios_base@std@@QEAAXH@Z
+                         2B4 ?cout@std@@3V?$basic_ostream@DU?$char_traits@D@std@@@1@A
+                         358 ?eof@ios_base@std@@QEBA_NXZ
+                         35F ?fail@ios_base@std@@QEBA_NXZ
+                         368 ?flush@?$basic_ostream@DU?$char_traits@D@std@@@std@@QEAAAEAV12@XZ
+                         3C0 ?getloc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@QEBA?AVlocale@2@XZ
+                         3C4 ?global@locale@std@@SA?AV12@AEBV12@@Z
+                         3C5 ?good@ios_base@std@@QEBA_NXZ
+                         3C9 ?id@?$codecvt@DDU_Mbstatet@@@std@@2V0locale@2@A
+                         3F6 ?imbue@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAAXAEBVlocale@2@@Z
+                         402 ?init@?$basic_ios@DU?$char_traits@D@std@@@std@@IEAAXPEAV?$basic_streambuf@DU?$char_traits@D@std@@@2@_N@Z
+                         461 ?put@?$basic_ostream@DU?$char_traits@D@std@@@std@@QEAAAEAV12@D@Z
+                         48D ?read@?$basic_istream@DU?$char_traits@D@std@@@std@@QEAAAEAV12@PEAD_J@Z
+                         4B5 ?setbuf@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAAPEAV12@PEAD_J@Z
+                         4C4 ?setprecision@std@@YA?AU?$_Smanip@_J@1@_J@Z
+                         4CE ?setw@std@@YA?AU?$_Smanip@_J@1@_J@Z
+                         4D5 ?showmanyc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAA_JXZ
+                         4DE ?sputc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@QEAAHD@Z
+                         4FD ?sync@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAAHXZ
+                         51B ?uflow@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAAHXZ
+                         51E ?uncaught_exception@std@@YA_NXZ
+                         534 ?widen@?$basic_ios@DU?$char_traits@D@std@@@std@@QEBADD@Z
+                         53F ?write@?$basic_ostream@DU?$char_traits@D@std@@@std@@QEAAAEAV12@PEBD_J@Z
+                         543 ?xsgetn@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAA_JPEAD_J@Z
+                         546 ?xsputn@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAA_JPEBD_J@Z
+                         590 _Query_perf_counter
+                         591 _Query_perf_frequency
+                         5CC _Xtime_get_ticks
+
+    KERNEL32.dll
+             14001FC48 Import Address Table
+             14001F598 Import Name Table
+                     0 time date stamp
+                     0 Index of first forwarder reference
+
+                           0 AcquireSRWLockExclusive
+                          25 AreFileApisANSI
+                          9D CloseHandle
+                          D4 CreateDirectoryW
+                          E6 CreateFileW
+                         19D FindClose
+                         1A8 FindFirstFileW
+                         1CF FormatMessageA
+                         241 GetCurrentProcess
+                         242 GetCurrentProcessId
+                         246 GetCurrentThreadId
+                         26D GetFileAttributesExW
+                         273 GetFileInformationByHandleEx
+                         27C GetFinalPathNameByHandleW
+                         28D GetLastError
+                         290 GetLocaleInfoEx
+                         2A1 GetModuleFileNameW
+                         2A5 GetModuleHandleW
+                         2EE GetProcessTimes
+                         31A GetSystemTimeAsFileTime
+                         39A InitializeSListHead
+                         3B0 IsDebuggerPresent
+                         3B8 IsProcessorFeaturePresent
+                         3CA K32EnumProcessModules
+                         402 LocalFree
+                         41C MoveFileExW
+                         423 MultiByteToWideChar
+                         481 QueryPerformanceCounter
+                         482 QueryPerformanceFrequency
+                         4EA ReleaseSRWLockExclusive
+                         509 RtlCaptureContext
+                         511 RtlLookupFunctionEntry
+                         518 RtlVirtualUnwind
+                         5B8 SetUnhandledExceptionFilter
+                         5CA SleepConditionVariableSRW
+                         5D8 TerminateProcess
+                         5FB UnhandledExceptionFilter
+                         62D WakeAllConditionVariable
+                         64C WideCharToMultiByte
+
+    VCRUNTIME140.dll
+             14001FD88 Import Address Table
+             14001F6D8 Import Name Table
+                     0 time date stamp
+                     0 Index of first forwarder reference
+
+                           1 _CxxThrowException
+                           8 __C_specific_handler
+                           E __CxxFrameHandler3
+                          1B __current_exception
+                          1C __current_exception_context
+                          21 __std_exception_copy
+                          22 __std_exception_destroy
+                          23 __std_terminate
+                          3B memcmp
+                          3C memcpy
+                          3D memmove
+                          3E memset
+
+    api-ms-win-crt-locale-l1-1-0.dll
+             14001FDF0 Import Address Table
+             14001F740 Import Name Table
+                     0 time date stamp
+                     0 Index of first forwarder reference
+
+                           0 ___lc_codepage_func
+                           8 _configthreadlocale
+
+    api-ms-win-crt-stdio-l1-1-0.dll
+             14001FE08 Import Address Table
+             14001F758 Import Name Table
+                     0 time date stamp
+                     0 Index of first forwarder reference
+
+                           1 __p__commode
+                          2F _fseeki64
+                          39 _get_stream_buffer_pointers
+                          54 _set_fmode
+                          74 fclose
+                          77 fflush
+                          78 fgetc
+                          79 fgetpos
+                          7F fputc
+                          83 fread
+                          88 fsetpos
+                          8A fwrite
+                          98 setvbuf
+                          9D ungetc
+
+    api-ms-win-crt-runtime-l1-1-0.dll
+             14001FE80 Import Address Table
+             14001F7D0 Import Name Table
+                     0 time date stamp
+                     0 Index of first forwarder reference
+
+                           4 __p___argc
+                           5 __p___argv
+                          15 _c_exit
+                          16 _cexit
+                          18 _configure_narrow_argv
+                          1E _crt_atexit
+                          23 _exit
+                          28 _get_initial_narrow_environment
+                          33 _initialize_narrow_environment
+                          34 _initialize_onexit_table
+                          36 _initterm
+                          37 _initterm_e
+                          3A _invoke_watson
+                          3C _register_onexit_function
+                          3D _register_thread_local_exe_atexit_callback
+                          40 _seh_filter_exe
+                          42 _set_app_type
+                          54 abort
+                          55 exit
+                          67 terminate
+
+    api-ms-win-crt-filesystem-l1-1-0.dll
+             14001FF28 Import Address Table
+             14001F878 Import Name Table
+                     0 time date stamp
+                     0 Index of first forwarder reference
+
+                          16 _lock_file
+                          24 _unlock_file
+
+    api-ms-win-crt-heap-l1-1-0.dll
+             14001FF40 Import Address Table
+             14001F890 Import Name Table
+                     0 time date stamp
+                     0 Index of first forwarder reference
+
+                           8 _callnewh
+                          16 _set_new_mode
+                          18 free
+                          19 malloc
+
+    api-ms-win-crt-environment-l1-1-0.dll
+             14001FF68 Import Address Table
+             14001F8B8 Import Name Table
+                     0 time date stamp
+                     0 Index of first forwarder reference
+
+                          10 getenv
+
+    api-ms-win-crt-math-l1-1-0.dll
+             14001FF78 Import Address Table
+             14001F8C8 Import Name Table
+                     0 time date stamp
+                     0 Index of first forwarder reference
+
+                           9 __setusermatherr
+                          D0 ldexp
+                         116 sqrt
+
+    api-ms-win-crt-string-l1-1-0.dll
+             14001FF98 Import Address Table
+             14001F8E8 Import Name Table
+                     0 time date stamp
+                     0 Index of first forwarder reference
+
+                          8B strlen
+                          A3 wcslen
+
+  Summary
+
+        1000 .data
+        2000 .pdata
+        B000 .rdata
+        1000 .reloc
+       1B000 .text
+        1000 .tls

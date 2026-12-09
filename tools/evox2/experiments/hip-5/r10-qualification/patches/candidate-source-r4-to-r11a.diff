@@ -1,0 +1,803 @@
+diff -ruN rules-main/tools/evox2/experiments/hip-5/r10-qualification/candidate-source/live/connect.py work/hip-5b-3b-r11a-20261209/candidate-source/live/connect.py
+--- rules-main/tools/evox2/experiments/hip-5/r10-qualification/candidate-source/live/connect.py	2026-12-09 19:47:19.169214038 +0900
++++ work/hip-5b-3b-r11a-20261209/candidate-source/live/connect.py	2026-12-09 20:21:22.952236636 +0900
+@@ -6,6 +6,7 @@
+ import math
+ import os
+ from pathlib import Path
++import re
+ import subprocess
+ import sys
+ import time
+@@ -30,8 +31,13 @@
+ 
+ 
+ class Connection:
+-    def __init__(self, cursors, *, modules_required=True):
++    def __init__(self, cursors, *, modules_required=True, module_evidence_mode=r1.LEGACY_EXTERNAL_MODE):
++        require(module_evidence_mode in (r1.INTERNAL_CENSUS_MODE, r1.LEGACY_EXTERNAL_MODE),
++                f"unsupported module_evidence_mode: {module_evidence_mode}")
++        if module_evidence_mode == r1.INTERNAL_CENSUS_MODE:
++            require(not modules_required, "internal-census-v1 forbids external module observer wait")
+         self.events = EventAudit(cursors)
++        self.module_evidence_mode = module_evidence_mode
+         self.stop_handle = None
+         self.done = False
+         self.started = False
+@@ -152,8 +158,20 @@
+         require(type(self.pmode_task_limit) is int and min_limit <= self.pmode_task_limit <= MAX_PMODE_TASK_LIMIT,
+                 f"invalid or insufficient PModeTaskLimit (need {min_limit}..{MAX_PMODE_TASK_LIMIT})")
+         self.runtime = dll_inventory(Path(capsule["executable"]).parent, r1.ROOT / "pp-a0/h3n-expected-runtime.tsv")
+-        self.required = set(cfg["required_modules"])
+-        require(CORE <= self.required <= self.runtime.keys(), "approved runtime closure incomplete")
++        self.mode = r1.module_evidence_mode(capsule)
++        cfg_mode = cfg.get("module_evidence_mode", r1.LEGACY_EXTERNAL_MODE)
++        require(cfg_mode == self.mode, "connector config and capsule module_evidence_mode mismatch")
++        if self.mode == r1.INTERNAL_CENSUS_MODE:
++            require(cfg.get("required_modules") is None,
++                    "internal-census-v1 forbids legacy required_modules in connector config")
++            require("module_closure" in capsule, "internal-census-v1 capsule missing module_closure")
++            r1.validate_closure_spec(capsule["module_closure"], self.runtime)
++            self.required = set(r1.H3N_ALL)
++        else:
++            require(cfg.get("legacy_module_observer_explicitly_approved") is True,
++                    "legacy external module observer is disabled unless explicitly approved")
++            self.required = set(cfg["required_modules"])
++            require(CORE <= self.required <= self.runtime.keys(), "approved runtime closure incomplete")
+         self.standard = r1.exact_path(cfg["standard"])
+         standard_modules = {self.standard / name for name in
+                             ("Evox2.Common.psm1", "Evox2.OsStartup.psm1", "Evox2.RuntimeDependencies.psm1")}
+@@ -191,11 +209,12 @@
+         # Create all persistent observers before arming R1. Failures retain the connection log.
+         commands = {
+             "presence": ps(self.power, self.presence_script),
+-            "modules": ps(self.power, self.presence_script, "-Modules"),
+             "gpu-host": ps(self.power, self.gpu_host_script, "-Standard", str(self.standard),
+                            "-PdhSource", str(self.pdh_source),
+                            "-PModeTaskLimit", str(self.pmode_task_limit)),
+         }
++        if getattr(self, "mode", r1.LEGACY_EXTERNAL_MODE) != r1.INTERNAL_CENSUS_MODE:
++            commands["modules"] = ps(self.power, self.presence_script, "-Modules")
+         for role, argv in commands.items():
+             child = Child(argv, self.log, role, owned=(role == "gpu-host"))
+             self.active[role] = child
+@@ -291,21 +310,25 @@
+             normalized = presence(record, received)
+             self.log_timing(record, received)
+             yield normalized
+-        m = self.active["modules"]
+-        response = m.response(now, 900)
+-        if response:
+-            record, received = response
+-            bracket(record, received, GAPS["ram"])
+-            if record["kind"] == "missing":
+-                require(link.images, "short-lived worker module evidence missing")
+-            else:
+-                evidence = module_evidence(record, link.identity, self.runtime, self.required, received)
+-                # validate follows the measured dispatches, including possible late module loads.
+-                if evidence and self.module_snapshot is not None and record["capture"] >= self.module_snapshot:
+-                    yield evidence
+-        if link.identity and not link.images and not link.release and m.pending is None and now >= self.due.get("modules", 0):
+-            m.request("sample", pid=link.identity["pid"], filetime=str(link.identity["filetime"]))
+-            self.due["modules"] = now + 50
++        mode = getattr(self, "mode", r1.LEGACY_EXTERNAL_MODE)
++        if mode == r1.INTERNAL_CENSUS_MODE:
++            require("modules" not in self.active, "external modules observer forbidden in internal-census-v1 mode")
++        else:
++            m = self.active["modules"]
++            response = m.response(now, 900)
++            if response:
++                record, received = response
++                bracket(record, received, GAPS["ram"])
++                if record["kind"] == "missing":
++                    require(link.images, "short-lived worker module evidence missing")
++                else:
++                    evidence = module_evidence(record, link.identity, self.runtime, self.required, received)
++                    # validate follows the measured dispatches, including possible late module loads.
++                    if evidence and self.module_snapshot is not None and record["capture"] >= self.module_snapshot:
++                        yield evidence
++            if link.identity and not link.images and not link.release and m.pending is None and now >= self.due.get("modules", 0):
++                m.request("sample", pid=link.identity["pid"], filetime=str(link.identity["filetime"]))
++                self.due["modules"] = now + 50
+ 
+         host = self.active["gpu-host"]
+         if self.host_data is None:
+@@ -422,8 +445,10 @@
+         return rows
+ 
+ 
+-def drive(owner, sources, run_dir, cursors, *, qualify=False, wall_ms=60000, parent=None):
+-    link = Connection(cursors, modules_required=not qualify)
++def drive(owner, sources, run_dir, cursors, *, qualify=False, wall_ms=60000, parent=None,
++          module_evidence_mode=r1.LEGACY_EXTERNAL_MODE):
++    modules_required = (not qualify) and (module_evidence_mode != r1.INTERNAL_CENSUS_MODE)
++    link = Connection(cursors, modules_required=modules_required, module_evidence_mode=module_evidence_mode)
+     journal = Tail(run_dir / "journal.jsonl")
+     observations = Tail(run_dir / "observer.raw.jsonl")
+     deadline = r1.tick() + 12000 + wall_ms + RECOVERY + 5000
+@@ -466,6 +491,8 @@
+                 for frame in sources.poll(link, now):
+                     role = frame["kind"]
+                     if role == "image_evidence":
++                        require(link.module_evidence_mode != r1.INTERNAL_CENSUS_MODE,
++                                "external image_evidence forbidden in internal-census-v1 mode")
+                         require(not qualify and not link.images, "unexpected image evidence")
+                         link.images = True
+                     else:
+@@ -541,13 +568,16 @@
+     link = None
+     owner_end = None
+     fallback = None
++    mode = r1.LEGACY_EXTERNAL_MODE if qualification else r1.module_evidence_mode(capsule)
+     try:
+         require(not os.path.lexists(admission), "R1 admission lock already held")
+         sources = make_sources(log)
+         sources.start()
+         owner = start_supervisor(log, lock.token)
+-        link, reason = drive(owner, sources, run_dir, capsule["event_cursors"],
+-                             wall_ms=capsule["wall_ms"], parent=parent, qualify=qualification)
++        drive_kwargs = {"wall_ms": capsule["wall_ms"], "parent": parent, "qualify": qualification}
++        if mode == r1.INTERNAL_CENSUS_MODE:
++            drive_kwargs["module_evidence_mode"] = mode
++        link, reason = drive(owner, sources, run_dir, capsule["event_cursors"], **drive_kwargs)
+     except (OSError, ValueError, KeyError, TypeError, RuntimeError) as error:
+         reason = str(error)
+     finally:
+@@ -599,6 +629,12 @@
+             outcome = r1.pp.read_json(run_dir / "outcome.json")
+             require(outcome["process_released"] is True and outcome["state"] in ("pass", "perf_disturbance"),
+                     "R1 safety outcome or worker release unconfirmed")
++            if not qualification and mode == r1.INTERNAL_CENSUS_MODE:
++                require(outcome.get("module_evidence_mode") == r1.INTERNAL_CENSUS_MODE and
++                        outcome.get("internal_census_verified") is True and
++                        outcome.get("audit_failure_class") is None and
++                        bool(re.fullmatch(r"[0-9a-f]{64}", str(outcome.get("census_sha256", "")))),
++                        "R1 internal module census verification unconfirmed")
+             require(bool(cleanup) and all(row["released"] is True and not row.get("forced") and row.get("exit") == 0
+                                           and not row.get("output_error")
+                                           and (row.get("name") != "gpu-host" or row.get("shutdown_audit_ok") is True)
+diff -ruN rules-main/tools/evox2/experiments/hip-5/r10-qualification/candidate-source/r1/run_pp.py work/hip-5b-3b-r11a-20261209/candidate-source/r1/run_pp.py
+--- rules-main/tools/evox2/experiments/hip-5/r10-qualification/candidate-source/r1/run_pp.py	2026-12-08 19:29:45.233144140 +0900
++++ work/hip-5b-3b-r11a-20261209/candidate-source/r1/run_pp.py	2026-12-09 20:20:48.029783745 +0900
+@@ -5,9 +5,10 @@
+ import hashlib
+ import json
+ import os
+-from pathlib import Path
++from pathlib import Path, PureWindowsPath
+ import queue
+ import re
++import stat
+ import subprocess
+ import sys
+ import threading
+@@ -22,10 +23,28 @@
+ ROOT = Path(__file__).resolve().parent
+ RUN_ID = re.compile(r"[A-Za-z0-9_-]{1,80}")
+ MARKER = re.compile(r"PP-A0 start run_id=(\S+) process_index=(\d+) pid=(\d+) creation_filetime=(\d+) utc_ms=(\d+)")
+-PHASE = re.compile(r"PP-A0 phase=([a-z_]+) utc_ms=(\d+)")
++PHASE = re.compile(r"PP-A0 phase=([a-z_]+) utc_ms=(\d+)(?: qpc=(\d+))?")
+ MAX_FRAME = 2**20
+ CONNECTION_LOCK = "pp-a0-connection.lock"
+ RAM_FENCE_MS = 100
++INTERNAL_CENSUS_MODE = "internal-census-v1"
++LEGACY_EXTERNAL_MODE = "legacy-external-v1"
++CENSUS_SCHEMA = "pp-a0-module-census-v1"
++CLOSURE_SCHEMA = "pp-a0-module-closure-v1"
++CENSUS_FILENAME = "module-census.json"
++CENSUS_TMP_FILENAME = "module-census.json.tmp"
++CENSUS_MAX_MODULES = 512
++CENSUS_MAX_UTF16_UNITS = 32768
++CENSUS_MAX_BYTES = 256 * 1024
++H3N_CORE = frozenset({"ggml.dll", "ggml-base.dll", "ggml-hip.dll", "amdhip64_7.dll", "hipblas.dll", "rocblas.dll"})
++H3N_REMAINING = frozenset({"amd_comgr.dll", "rocm_kpack.dll", "rocsolver.dll", "libhipblaslt.dll", "origami.dll"})
++H3N_ALL = H3N_CORE | H3N_REMAINING
++CRT_REQUIRED = frozenset({"msvcp140.dll", "vcruntime140.dll", "vcruntime140_1.dll"})
++OPENMP_REQUIRED = frozenset({"libomp140.x86_64.dll"})
++MODULE_FAMILY = re.compile(r"^(?:ggml(?:[-_].*)?|amdhip.*|amd_comgr.*|(?:lib)?hipblas.*|"
++                           r"rocblas.*|rocsolver.*|rocm_kpack.*|origami)\.dll$", re.I)
++API_SET_PREFIXES = ("api-ms-win-", "ext-ms-")
++UINT64_DEC = re.compile(r"[1-9][0-9]{0,19}")
+ ENV_REQUIRED = {"GGML_CUDA_DISABLE_GRAPHS": "1"}
+ RUNTIME_ENV = ("PATH", "HIP_PATH", "ROCM_PATH", "HIP_DEVICE_LIB_PATH",
+                "ROCBLAS_TENSILE_LIBPATH", "HIPBLASLT_TENSILE_LIBPATH")
+@@ -62,18 +81,315 @@
+ 
+ def pin_check(path, size, expected):
+     require(re.fullmatch(r"[0-9a-f]{64}", expected) and type(size) is int and size > 0 and path.is_file()
+-            and path.resolve() == path and path.stat().st_size == size and digest(path) == expected,
+-            f"file pin mismatch: {path}")
++            and not os.path.islink(path) and path.resolve() == path and path.stat().st_size == size
++            and digest(path) == expected, f"file pin mismatch: {path}")
+ 
+ 
+-def runtime_check(root, executable, pins):
++def module_evidence_mode(capsule):
++    mode = capsule.get("module_evidence_mode", LEGACY_EXTERNAL_MODE)
++    require(type(mode) is str and mode in (INTERNAL_CENSUS_MODE, LEGACY_EXTERNAL_MODE),
++            f"unsupported module_evidence_mode: {mode}")
++    return mode
++
++
++def parse_uint64_str(value, label):
++    require(type(value) is str and UINT64_DEC.fullmatch(value) is not None, f"invalid {label}")
++    parsed = int(value)
++    require(0 < parsed < 2**64, f"out-of-range {label}")
++    return parsed
++
++
++def is_api_set_name(name):
++    return name.casefold().startswith(API_SET_PREFIXES)
++
++
++def _is_windows_style_path(value):
++    return "\\" in value or (len(value) >= 2 and value[1] == ":")
++
++
++def _parse_module_path(value):
++    require(type(value) is str and 0 < len(value) < CENSUS_MAX_UTF16_UNITS, "invalid module path length")
++    require(all(ord(ch) >= 0x20 and ord(ch) != 0x7f for ch in value), "control character in module path")
++    require(not value.startswith("\\\\?\\") and not value.startswith("\\??\\"),
++            "device/alias prefix rejected in module path")
++    if _is_windows_style_path(value):
++        p = PureWindowsPath(value)
++        require(p.is_absolute() and bool(p.drive) and ".." not in p.parts and "." not in p.parts,
++                f"noncanonical Windows module path: {value}")
++        return p, True
++    p = Path(value)
++    require(p.is_absolute() and ".." not in p.parts and "." not in p.parts, f"noncanonical module path: {value}")
++    return p, False
++
++
++def _paths_equal(left, right):
++    left_win = isinstance(left, PureWindowsPath)
++    right_win = isinstance(right, PureWindowsPath)
++    if left_win and right_win:
++        return left == right
++    return os.path.normcase(str(left)) == os.path.normcase(str(right))
++
++
++def check_no_reparse(path):
++    p = Path(path)
++    require(not os.path.islink(p), f"symlink rejected: {p}")
++    if os.name == "nt":
++        import ctypes as ct
++        from ctypes import wintypes as w
++        attrs = ct.WinDLL("kernel32", use_last_error=True).GetFileAttributesW(str(p))
++        require(attrs != 0xFFFFFFFF and (attrs & 0x0400) == 0, f"reparse point rejected: {p}")
++    require(p.is_file() and p.resolve(strict=True) == p, f"noncanonical or missing file: {p}")
++
++
++class PinnedFileGuard:
++    """Hold read-only handles on approved files from pre-launch pin check through post-run audit.
++
++    Windows loader compatibility with FILE_SHARE_READ (denying write/delete) is unverified on
++    EVO-X2 hardware and must be confirmed with a harmless Windows worker before live PP-A0 use.
++    """
++
++    def __init__(self):
++        self._entries = []
++
++    def pin(self, path, expected_bytes, expected_sha256):
++        p = exact_path(path)
++        require(re.fullmatch(r"[0-9a-f]{64}", expected_sha256) and type(expected_bytes) is int and expected_bytes > 0,
++                f"invalid pin specification: {p}")
++        check_no_reparse(p)
++        if os.name == "nt":
++            self._pin_windows(p, expected_bytes, expected_sha256)
++        else:
++            self._pin_posix(p, expected_bytes, expected_sha256)
++
++    def _pin_posix(self, path, expected_bytes, expected_sha256):
++        flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
++        fd = os.open(path, flags)
++        try:
++            st = os.fstat(fd)
++            require(stat.S_ISREG(st.st_mode) and st.st_size == expected_bytes, f"pinned file size mismatch: {path}")
++            hasher = hashlib.sha256()
++            os.lseek(fd, 0, os.SEEK_SET)
++            while chunk := os.read(fd, 65536):
++                hasher.update(chunk)
++            require(hasher.hexdigest() == expected_sha256, f"pinned file SHA-256 mismatch: {path}")
++            self._entries.append({
++                "path": path,
++                "handle": fd,
++                "identity": (st.st_dev, st.st_ino),
++                "bytes": expected_bytes,
++                "sha256": expected_sha256,
++            })
++        except Exception:
++            os.close(fd)
++            raise
++
++    def _pin_windows(self, path, expected_bytes, expected_sha256):
++        import ctypes as ct
++        from ctypes import wintypes as w
++
++        class ByHandleFileInfo(ct.Structure):
++            _fields_ = [
++                ("dwFileAttributes", w.DWORD),
++                ("ftCreationTime", w.FILETIME),
++                ("ftLastAccessTime", w.FILETIME),
++                ("ftLastWriteTime", w.FILETIME),
++                ("dwVolumeSerialNumber", w.DWORD),
++                ("nFileSizeHigh", w.DWORD),
++                ("nFileSizeLow", w.DWORD),
++                ("nNumberOfLinks", w.DWORD),
++                ("nFileIndexHigh", w.DWORD),
++                ("nFileIndexLow", w.DWORD),
++            ]
++
++        kernel = ct.WinDLL("kernel32", use_last_error=True)
++        GENERIC_READ = 0x80000000
++        FILE_SHARE_READ = 0x00000001
++        OPEN_EXISTING = 3
++        FILE_ATTRIBUTE_NORMAL = 0x00000080
++        FILE_FLAG_OPEN_REPARSE_POINT = 0x00200000
++        INVALID_HANDLE_VALUE = w.HANDLE(-1).value
++
++        handle = kernel.CreateFileW(
++            str(path), GENERIC_READ, FILE_SHARE_READ, None, OPEN_EXISTING,
++            FILE_ATTRIBUTE_NORMAL | FILE_FLAG_OPEN_REPARSE_POINT, None,
++        )
++        require(handle != INVALID_HANDLE_VALUE and handle != 0, f"cannot pin file handle: {path}")
++        try:
++            info = ByHandleFileInfo()
++            require(kernel.GetFileInformationByHandle(handle, ct.byref(info)) != 0,
++                    f"GetFileInformationByHandle failed: {path}")
++            require((info.dwFileAttributes & 0x0400) == 0, f"reparse point rejected on handle: {path}")
++            size = (info.nFileSizeHigh << 32) | info.nFileSizeLow
++            require(size == expected_bytes, f"pinned file size mismatch: {path}")
++            buf = ct.create_unicode_buffer(32768)
++            final_len = kernel.GetFinalPathNameByHandleW(handle, buf, len(buf), 0)
++            require(0 < final_len < len(buf), f"GetFinalPathNameByHandleW failed: {path}")
++            final_str = buf.value
++            if final_str.startswith("\\\\?\\"):
++                final_str = final_str[4:]
++            require(PureWindowsPath(final_str) == PureWindowsPath(str(path)),
++                    f"pinned file canonical path alias mismatch: {path}")
++            hasher = hashlib.sha256()
++            chunk_buf = (ct.c_ubyte * 65536)()
++            read_bytes = w.DWORD(0)
++            while True:
++                ok = kernel.ReadFile(handle, chunk_buf, len(chunk_buf), ct.byref(read_bytes), None)
++                require(ok != 0, f"ReadFile failed on pinned handle: {path}")
++                if read_bytes.value == 0:
++                    break
++                hasher.update(bytes(chunk_buf[:read_bytes.value]))
++            require(hasher.hexdigest() == expected_sha256, f"pinned file SHA-256 mismatch: {path}")
++            identity = (int(info.dwVolumeSerialNumber), int(info.nFileIndexHigh), int(info.nFileIndexLow))
++            self._entries.append({
++                "path": path,
++                "handle": handle,
++                "identity": identity,
++                "bytes": expected_bytes,
++                "sha256": expected_sha256,
++            })
++        except Exception:
++            kernel.CloseHandle(handle)
++            raise
++
++    def verify_unchanged(self):
++        for entry in self._entries:
++            path = entry["path"]
++            check_no_reparse(path)
++            if os.name == "nt":
++                import ctypes as ct
++                from ctypes import wintypes as w
++
++                class ByHandleFileInfo(ct.Structure):
++                    _fields_ = [
++                        ("dwFileAttributes", w.DWORD),
++                        ("ftCreationTime", w.FILETIME),
++                        ("ftLastAccessTime", w.FILETIME),
++                        ("ftLastWriteTime", w.FILETIME),
++                        ("dwVolumeSerialNumber", w.DWORD),
++                        ("nFileSizeHigh", w.DWORD),
++                        ("nFileSizeLow", w.DWORD),
++                        ("nNumberOfLinks", w.DWORD),
++                        ("nFileIndexHigh", w.DWORD),
++                        ("nFileIndexLow", w.DWORD),
++                    ]
++
++                kernel = ct.WinDLL("kernel32", use_last_error=True)
++                handle = kernel.CreateFileW(str(path), 0x80000000, 0x00000001, None, 3, 0x00200080, None)
++                require(handle != w.HANDLE(-1).value and handle != 0, f"TOCTOU re-open failed: {path}")
++                try:
++                    info = ByHandleFileInfo()
++                    require(kernel.GetFileInformationByHandle(handle, ct.byref(info)) != 0,
++                            f"TOCTOU GetFileInformationByHandle failed: {path}")
++                    cur_id = (int(info.dwVolumeSerialNumber), int(info.nFileIndexHigh), int(info.nFileIndexLow))
++                    cur_size = (info.nFileSizeHigh << 32) | info.nFileSizeLow
++                    require((info.dwFileAttributes & 0x0400) == 0 and cur_id == entry["identity"]
++                            and cur_size == entry["bytes"], f"TOCTOU file identity changed: {path}")
++                finally:
++                    kernel.CloseHandle(handle)
++            else:
++                st = os.lstat(path)
++                require(stat.S_ISREG(st.st_mode) and (st.st_dev, st.st_ino) == entry["identity"]
++                        and st.st_size == entry["bytes"], f"TOCTOU file identity changed: {path}")
++
++    def close(self):
++        if os.name == "nt":
++            import ctypes as ct
++            kernel = ct.WinDLL("kernel32", use_last_error=True)
++            for entry in self._entries:
++                kernel.CloseHandle(entry["handle"])
++        else:
++            for entry in self._entries:
++                os.close(entry["handle"])
++        self._entries.clear()
++
++
++def h3n_runtime_inventory(runtime_dir):
++    with (ROOT / "pp-a0/h3n-expected-runtime.tsv").open(newline="", encoding="ascii") as file:
++        rows = [row for row in csv.DictReader(file, delimiter="\t") if row["category"] == "dll"]
++    if _is_windows_style_path(str(runtime_dir)):
++        base = PureWindowsPath(str(runtime_dir))
++    else:
++        base = Path(runtime_dir)
++    return {row["relative_path"].casefold(): base / row["relative_path"] for row in rows}
++
++
++def validate_closure_spec(spec, runtime_inventory):
++    pp.keys(spec, ("schema", "h3n_required", "external_required", "optional_delay_imports"))
++    require(spec["schema"] == CLOSURE_SCHEMA, "module closure schema mismatch")
++    h3n_req = spec["h3n_required"]
++    require(type(h3n_req) is list and all(type(x) is str for x in h3n_req), "invalid h3n_required list")
++    h3n_lower = [x.casefold() for x in h3n_req]
++    require(len(h3n_lower) == len(set(h3n_lower)) and set(h3n_lower) == H3N_ALL
++            and H3N_ALL <= runtime_inventory.keys(), "h3n required closure must contain all 11 h3n DLLs")
++    ext_req = spec["external_required"]
++    require(type(ext_req) is dict and len(ext_req) > 0, "external_required closure missing")
++    ucrt_hosts = 0
++    for key, entry in ext_req.items():
++        require(type(key) is str and key == key.casefold() and key.endswith(".dll")
++                and not is_api_set_name(key), f"invalid external closure DLL key: {key}")
++        pp.keys(entry, ("path", "origin", "version", "bytes", "sha256", "role"))
++        parsed_path, _ = _parse_module_path(entry["path"])
++        require(parsed_path.name.casefold() == key, f"external closure path filename mismatch: {key}")
++        require(type(entry["origin"]) is str and bool(entry["origin"].strip()), f"missing origin: {key}")
++        require(type(entry["version"]) is str and bool(entry["version"].strip()), f"missing version: {key}")
++        require(entry["role"] in ("crt", "ucrt-host", "openmp"), f"invalid role for {key}")
++        require(type(entry["bytes"]) is int and entry["bytes"] > 0, f"invalid bytes for {key}")
++        require(type(entry["sha256"]) is str and re.fullmatch(r"[0-9a-f]{64}", entry["sha256"]) is not None,
++                f"invalid sha256 pin for {key}")
++        if entry["role"] == "ucrt-host":
++            ucrt_hosts += 1
++    require(CRT_REQUIRED <= ext_req.keys(), "MSVC CRT closure incomplete")
++    require(OPENMP_REQUIRED <= ext_req.keys(), "OpenMP closure incomplete")
++    require(ucrt_hosts >= 1, "UCRT real host missing from closure")
++    opt = spec["optional_delay_imports"]
++    require(type(opt) is list and all(type(x) is str and x.casefold().endswith(".dll") for x in opt)
++            and len({x.casefold() for x in opt}) == len(opt), "invalid optional_delay_imports")
++    return ext_req
++
++
++def verify_module_closure(paths, runtime_inventory, external_required):
++    require(type(paths) is list and 0 < len(paths) <= CENSUS_MAX_MODULES, "module list empty or exceeds 512 limit")
++    selected_h3n = {}
++    selected_ext = {}
++    seen_basenames = {}
++    for value in paths:
++        parsed_path, _ = _parse_module_path(value)
++        name = parsed_path.name.casefold()
++        require(bool(name), "empty module filename")
++        require(not is_api_set_name(name), f"API-set name cannot be real module evidence: {name}")
++        if name in seen_basenames:
++            require(_paths_equal(seen_basenames[name], parsed_path),
++                    f"duplicate module basename with different path: {name}")
++        else:
++            seen_basenames[name] = parsed_path
++        if name in runtime_inventory or MODULE_FAMILY.fullmatch(name):
++            require(name not in selected_h3n, f"duplicate h3n module in snapshot: {name}")
++            require(name in runtime_inventory and _paths_equal(parsed_path, runtime_inventory[name]),
++                    f"effective h3n module path mismatch: {name}")
++            selected_h3n[name] = value
++        if name in external_required:
++            require(name not in selected_ext, f"duplicate external module in snapshot: {name}")
++            expected_path, _ = _parse_module_path(external_required[name]["path"])
++            require(_paths_equal(parsed_path, expected_path), f"effective external module path mismatch: {name}")
++            selected_ext[name] = value
++    missing_h3n = sorted(H3N_ALL - selected_h3n.keys())
++    require(not missing_h3n, f"incomplete h3n closure in snapshot: {missing_h3n}")
++    missing_ext = sorted(set(external_required.keys()) - selected_ext.keys())
++    require(not missing_ext, f"incomplete CRT/UCRT/OpenMP closure in snapshot: {missing_ext}")
++    return {"h3n": sorted(selected_h3n.values()), "external": sorted(selected_ext.values())}
++
++
++def runtime_check(root, executable, pins, *, file_guard=None):
+     expected = {executable.relative_to(root).as_posix()}
+     seen = set()
+     for entry in pins:
+         rel = entry["relative_path"].replace("\\", "/")
+         path = root.joinpath(*rel.split("/"))
+         require(path.is_relative_to(root) and ".." not in path.parts and rel not in seen, "invalid runtime pin path")
+-        pin_check(path, int(entry["bytes"]), entry["sha256"])
++        if file_guard is not None and entry["category"] == "dll":
++            file_guard.pin(path, int(entry["bytes"]), entry["sha256"])
++        else:
++            pin_check(path, int(entry["bytes"]), entry["sha256"])
+         expected.add(rel)
+         seen.add(rel)
+     require(len(pins) == 261 and sum(e["category"] == "dll" for e in pins) == 11 and
+@@ -82,7 +398,7 @@
+     require(actual == expected, "runtime inventory contains extra or missing files")
+ 
+ 
+-def approved(capsule, root):
++def approved(capsule, root, *, file_guard=None):
+     plan = capsule["plan"]
+     pp.validate_plan(plan)
+     run_id, index = capsule["run_id"], capsule["process_index"]
+@@ -107,9 +423,23 @@
+     for name, row in pins.items():
+         path = exact_path(row["path"])
+         require(name == "exe" or path.name == name, "build pin name mismatch")
+-        pin_check(path, row["bytes"], row["sha256"])
++        if file_guard is not None and name == "exe":
++            file_guard.pin(path, row["bytes"], row["sha256"])
++        else:
++            pin_check(path, row["bytes"], row["sha256"])
+     with (ROOT / "pp-a0/h3n-expected-runtime.tsv").open(newline="", encoding="ascii") as file:
+-        runtime_check(exe.parent, exe, list(csv.DictReader(file, delimiter="\t")))
++        runtime_check(exe.parent, exe, list(csv.DictReader(file, delimiter="\t")), file_guard=file_guard)
++    mode = module_evidence_mode(capsule)
++    if mode == INTERNAL_CENSUS_MODE:
++        require("module_closure" in capsule, "internal census capsule missing module_closure")
++        runtime_inv = h3n_runtime_inventory(exe.parent)
++        ext_req = validate_closure_spec(capsule["module_closure"], runtime_inv)
++        for entry in ext_req.values():
++            ext_path = exact_path(entry["path"])
++            if file_guard is not None:
++                file_guard.pin(ext_path, entry["bytes"], entry["sha256"])
++            else:
++                pin_check(ext_path, entry["bytes"], entry["sha256"])
+     return argv, work
+ 
+ 
+@@ -382,6 +712,8 @@
+         if gate.state == "post" and frame["capture"] > gate.release_tick:
+             gate.recovery(now, frame)
+     elif kind == "image_evidence":
++        require(context.get("module_evidence_mode") != INTERNAL_CENSUS_MODE,
++                "external image_evidence rejected in internal-census-v1 mode")
+         require(context.get("images") is None, "duplicate image evidence")
+         context["images"] = frame
+     elif kind == "start":
+@@ -395,18 +727,116 @@
+         raise ValueError("unknown control frame")
+ 
+ 
+-def worker_output(gate, line, capsule, now):
++def worker_output(gate, line, capsule, now, phase_qpc=None, emit=None):
+     if match := MARKER.fullmatch(line):
+         run_id, index, pid, stamp, _ = match.groups()
+         require(run_id == capsule["run_id"] and int(index) == capsule["process_index"], "worker run identity mismatch")
+         gate.start_marker(int(pid), int(stamp), now)
+     elif match := PHASE.fullmatch(line):
+-        gate.worker_phase(match[1], int(match[2]), now)
++        name, utc_str, qpc_str = match.groups()
++        if qpc_str is not None:
++            require(name in ("validate", "backend_teardown"), f"unexpected QPC on phase {name}")
++            qpc_val = parse_uint64_str(qpc_str, f"{name} marker QPC")
++            if phase_qpc is not None:
++                require(name not in phase_qpc, f"duplicate QPC marker for {name}")
++                phase_qpc[name] = qpc_val
++            if emit is not None:
++                emit("worker_phase_qpc", tick=now, phase=name, qpc=qpc_str)
++        gate.worker_phase(name, int(utc_str), now)
+     elif line.startswith("PP-A0 start") or line.startswith("PP-A0 phase"):
+         raise ValueError("malformed worker marker")
+ 
+ 
+-def audit_worker(capsule, work, owned, images):
++def audit_internal_census(capsule, work, owned, phase_qpc, *, file_guard=None):
++    tmp_path = work / CENSUS_TMP_FILENAME
++    require(not os.path.lexists(tmp_path), "unrenamed module census temporary file present")
++    census_path = work / CENSUS_FILENAME
++    require(os.path.lexists(census_path), "missing internal module-census.json sidecar")
++    check_no_reparse(census_path)
++    st = census_path.stat()
++    require(0 < st.st_size <= CENSUS_MAX_BYTES, "module-census.json empty or exceeds 256 KiB limit")
++    raw = census_path.read_bytes()
++    require(len(raw) == st.st_size and len(raw) <= CENSUS_MAX_BYTES, "module-census.json size mismatch")
++    census_sha256 = hashlib.sha256(raw).hexdigest()
++    doc = pp.parse_json(raw.decode("utf-8"))
++    pp.keys(doc, (
++        "schema", "run_id", "process_index", "pid", "creation_filetime",
++        "qpc_frequency_hz", "validate_qpc", "capture_begin_qpc", "capture_end_qpc", "teardown_qpc",
++        "capture_ms", "enumeration_passes", "module_count", "modules",
++    ))
++    identity = owned.identity
++    require(doc["schema"] == CENSUS_SCHEMA, "module-census.json schema mismatch")
++    require(doc["run_id"] == capsule["run_id"], "module-census.json run_id mismatch")
++    require(doc["process_index"] == capsule["process_index"], "module-census.json process_index mismatch")
++    require(doc["pid"] == identity.pid, "module-census.json PID mismatch")
++    ft = parse_uint64_str(doc["creation_filetime"], "creation_filetime")
++    require(ft == identity.filetime, "module-census.json Creation FILETIME mismatch")
++    qpc_freq = parse_uint64_str(doc["qpc_frequency_hz"], "qpc_frequency_hz")
++    validate_qpc = parse_uint64_str(doc["validate_qpc"], "validate_qpc")
++    begin_qpc = parse_uint64_str(doc["capture_begin_qpc"], "capture_begin_qpc")
++    end_qpc = parse_uint64_str(doc["capture_end_qpc"], "capture_end_qpc")
++    teardown_qpc = parse_uint64_str(doc["teardown_qpc"], "teardown_qpc")
++    require(qpc_freq > 0, "invalid QPC frequency")
++    require(validate_qpc < begin_qpc <= end_qpc < teardown_qpc,
++            "module-census.json violates strict QPC order validate < begin <= end < teardown")
++    require(type(phase_qpc) is dict and "validate" in phase_qpc and "backend_teardown" in phase_qpc,
++            "missing worker stdout QPC markers for validate/backend_teardown")
++    require(phase_qpc["validate"] == validate_qpc, "validate QPC marker differs from module-census.json")
++    require(phase_qpc["backend_teardown"] == teardown_qpc, "backend_teardown QPC marker differs from module-census.json")
++    require(pp.number(doc["capture_ms"]), "invalid module-census.json capture_ms")
++    require(type(doc["enumeration_passes"]) is int and doc["enumeration_passes"] == 2,
++            "module-census.json requires 2-pass handle consistency check")
++    modules = doc["modules"]
++    require(type(modules) is list and type(doc["module_count"]) is int and doc["module_count"] == len(modules),
++            "module-census.json module_count mismatch")
++    runtime_dir = PureWindowsPath(capsule["executable"]).parent if _is_windows_style_path(capsule["executable"]) else Path(capsule["executable"]).parent
++    runtime_inv = h3n_runtime_inventory(runtime_dir)
++    ext_req = validate_closure_spec(capsule["module_closure"], runtime_inv)
++    verified = verify_module_closure(modules, runtime_inv, ext_req)
++    if file_guard is not None:
++        file_guard.verify_unchanged()
++    return {
++        "schema": "pp-a0-census-audit-v1",
++        "mode": INTERNAL_CENSUS_MODE,
++        "verified": True,
++        "sidecar_sha256": census_sha256,
++        "sidecar_bytes": len(raw),
++        "pid": identity.pid,
++        "creation_filetime": str(identity.filetime),
++        "qpc_frequency_hz": doc["qpc_frequency_hz"],
++        "validate_qpc": doc["validate_qpc"],
++        "capture_begin_qpc": doc["capture_begin_qpc"],
++        "capture_end_qpc": doc["capture_end_qpc"],
++        "teardown_qpc": doc["teardown_qpc"],
++        "capture_ms": doc["capture_ms"],
++        "module_count": doc["module_count"],
++        "verified_modules": verified,
++        "toctou_guard_verified": file_guard is not None,
++    }
++
++
++def audit_worker_detailed(capsule, work, owned, images, *, phase_qpc=None, file_guard=None):
++    mode = module_evidence_mode(capsule)
++    if mode == INTERNAL_CENSUS_MODE:
++        require(images is None, "external image_evidence is forbidden in internal-census-v1 mode")
++        try:
++            census_audit = audit_internal_census(capsule, work, owned, phase_qpc, file_guard=file_guard)
++        except (OSError, ValueError, KeyError, TypeError) as error:
++            return False, {"mode": mode, "failure_class": "evidence_fail", "error": str(error), "census": None}
++        try:
++            result = pp.audit(capsule["plan"], work)
++            identity = owned.identity
++            require((result["pid"], result["creation_filetime"]) == (identity.pid, str(identity.filetime)) and
++                    result["process_index"] == capsule["process_index"] and
++                    all(result[k] == capsule[k] for k in ("weights_hash", "activation_hash")),
++                    "worker output identity mismatch")
++        except (OSError, ValueError, KeyError, TypeError) as error:
++            return False, {"mode": mode, "failure_class": "evidence_fail", "error": str(error), "census": census_audit}
++        if result["status"] != "PASS":
++            return False, {"mode": mode, "failure_class": "numeric_fail", "error": "numeric comparison failed",
++                           "census": census_audit}
++        return True, {"mode": mode, "failure_class": None, "error": None, "census": census_audit}
++
+     result = pp.audit(capsule["plan"], work)
+     identity = owned.identity
+     require(images and images["pid"] == identity.pid and str(images["filetime"]) == str(identity.filetime),
+@@ -424,7 +854,15 @@
+     require((result["pid"], result["creation_filetime"]) == (identity.pid, str(identity.filetime)) and
+             result["process_index"] == capsule["process_index"] and
+             all(result[k] == capsule[k] for k in ("weights_hash", "activation_hash")), "worker output identity mismatch")
+-    return result["status"] == "PASS"
++    passed = result["status"] == "PASS"
++    return passed, {"mode": mode, "failure_class": None if passed else "numeric_fail", "error": None, "census": None}
++
++
++def audit_worker(capsule, work, owned, images, *, phase_qpc=None, file_guard=None):
++    passed, detail = audit_worker_detailed(capsule, work, owned, images, phase_qpc=phase_qpc, file_guard=file_guard)
++    if not passed and detail["failure_class"] == "evidence_fail":
++        raise ValueError(detail["error"])
++    return passed
+ 
+ 
+ def live(capsule, root, *, qualification=False, connection_token=None):
+@@ -443,11 +881,18 @@
+         require(os.name == "nt", "live PP-A0 requires Windows")
+         run_id = capsule["run_id"]
+     directory = reserve(root, run_id, connection_token)
++    mode = LEGACY_EXTERNAL_MODE if qualification else module_evidence_mode(capsule)
++    file_guard = PinnedFileGuard() if (not qualification and mode == INTERNAL_CENSUS_MODE) else None
+     if not qualification:
+         try:
+-            argv, work = approved(capsule, root)
++            argv, work = approved(capsule, root, file_guard=file_guard)
+         except (OSError, ValueError, KeyError, TypeError) as error:
+-            exclusive_json(directory / "outcome.json", {"state": "hold", "reason": str(error)})
++            if file_guard is not None:
++                file_guard.close()
++            exclusive_json(directory / "outcome.json", {"state": "hold", "reason": str(error),
++                                                        "module_evidence_mode": mode,
++                                                        "audit_failure_class": "evidence_fail",
++                                                        "internal_census_verified": False})
+             raise
+     work.parent.mkdir()
+     owned = process = None
+@@ -455,7 +900,9 @@
+     drains = []
+     exit_seen = None
+     worker_memory = None
+-    context = {}
++    phase_qpc = {}
++    audit_detail = {"mode": mode, "failure_class": None, "error": None, "census": None}
++    context = {"module_evidence_mode": mode}
+     outcome = {"state": "hold"}
+     with (directory / "journal.jsonl").open("x", encoding="utf-8", buffering=1) as journal, (
+             directory / "observer.raw.jsonl").open("xb", buffering=0) as raw_log, (
+@@ -556,7 +1003,8 @@
+                             if not line.endswith(b"\n"):
+                                 break
+                             position = read_stdout.tell()
+-                            worker_output(gate, line.decode("utf-8", errors="replace").rstrip("\r\n"), capsule, tick())
++                            worker_output(gate, line.decode("utf-8", errors="replace").rstrip("\r\n"),
++                                          capsule, tick(), phase_qpc=phase_qpc, emit=emit)
+                         code = process.poll()
+                         if code is not None:
+                             exit_seen = tick() if exit_seen is None else exit_seen
+@@ -575,9 +1023,23 @@
+                             if qualification:
+                                 ok = pp.read_json(work / "qualification.json") == {"kind": "harmless-cpu-v1"}
+                             else:
+-                                ok = audit_worker(capsule, work, owned, context.get("images"))
++                                ok, audit_detail = audit_worker_detailed(
++                                    capsule, work, owned, context.get("images"),
++                                    phase_qpc=phase_qpc, file_guard=file_guard,
++                                )
++                                if audit_detail.get("census") is not None:
++                                    exclusive_json(directory / "census-audit.json", audit_detail["census"])
++                                    emit("internal_census_verified", tick=tick(),
++                                         sidecar_sha256=audit_detail["census"]["sidecar_sha256"],
++                                         module_count=audit_detail["census"]["module_count"])
++                                if not ok:
++                                    emit("worker_audit_error", tick=tick(),
++                                         failure_class=audit_detail.get("failure_class"),
++                                         reason=audit_detail.get("error") or "worker audit failed")
+                         except (OSError, ValueError, KeyError, TypeError) as error:
+-                            emit("worker_audit_error", tick=tick(), reason=str(error))
++                            audit_detail = {"mode": mode, "failure_class": "evidence_fail",
++                                            "error": str(error), "census": None}
++                            emit("worker_audit_error", tick=tick(), failure_class="evidence_fail", reason=str(error))
+                             ok = False
+                         gate.finalize(tick(), ok)
+                 except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
+@@ -607,6 +1069,8 @@
+                         emit("release_unconfirmed", tick=tick())
+                         break
+         finally:
++            if file_guard is not None:
++                file_guard.close()
+             ram_stop.set()
+             if native_ram is not None:
+                 native_ram.thread.join(timeout=RAM_FENCE_MS / 1000)
+@@ -631,8 +1095,19 @@
+                 except ValueError as error:
+                     gate.latch(tick(), str(error))
+                     gate.state = "hold"
+-            outcome.update(state=gate.state if gate.state in ("pass", "perf_disturbance") else "hold",
+-                           reason=gate.stop_reason, process_released=gate.release_tick is not None)
++            failure_class = audit_detail.get("failure_class")
++            if gate.stop_tick is not None and failure_class is None:
++                failure_class = "monitor_fail"
++            census_info = audit_detail.get("census")
++            outcome.update(
++                state=gate.state if gate.state in ("pass", "perf_disturbance") else "hold",
++                reason=gate.stop_reason or audit_detail.get("error"),
++                process_released=gate.release_tick is not None,
++                module_evidence_mode=mode,
++                audit_failure_class=failure_class,
++                internal_census_verified=bool(census_info and census_info.get("verified") is True),
++                census_sha256=None if census_info is None else census_info.get("sidecar_sha256"),
++            )
+             exclusive_json(directory / "outcome.json", outcome)
+         if outcome["state"] in ("pass", "perf_disturbance"):
+             (root / "pp-a0-admission.lock").unlink()

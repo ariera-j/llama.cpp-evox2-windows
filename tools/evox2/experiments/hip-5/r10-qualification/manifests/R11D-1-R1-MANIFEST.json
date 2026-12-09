@@ -1,0 +1,50 @@
+{
+  "schema": "evox2-review-v1",
+  "task": "HIP-5B-3B-R11D-1-R1",
+  "verdict": "PASS",
+  "main": "a111fd7d32ad23ac30c894899e129a31c4744535",
+  "tree": "76b7231717e4db91ef59f39fce01cf3a322cc2ae",
+  "input_review": {
+    "name": "HIP-5B-3B-R11D-1-REVIEW-20261209.zip",
+    "sha256": "a0dba99f66ff0ff9d24ac79e5e316f36a856ff999fc035a4c10dada35999ecbc",
+    "bytes": 530063,
+    "checksummed_members": 263
+  },
+  "boot": {
+    "record": 73110,
+    "filetime": "134412887985000000",
+    "os": "26300.10248",
+    "system_cursor": 73308,
+    "application_cursor": 48169
+  },
+  "normal": {
+    "run_id": "r11d-normal-final",
+    "formal_outcome": "pass",
+    "launcher_exit": 0,
+    "recover_files": 52,
+    "fixed_lease_seq": 11,
+    "deadline_margin_ms": 4492
+  },
+  "cut": {
+    "run_id": "r11d-cut-final",
+    "test_outcome": "pass",
+    "formal_outcome": "hold",
+    "actual_cuts": 1,
+    "last_lease_seq": 4,
+    "revoke_after_last_grant_ms": 1028,
+    "latch_after_revoke_ms": 1,
+    "exit_after_latch_ms": 37,
+    "recover_files": 53
+  },
+  "terminal_confirmation": "evidence/normal-runtime/terminal-confirmation.json",
+  "final_windows_file_hashes": "evidence/windows-final-verified-hashes.json",
+  "stage": "C:/llama-build/automation/d53r11d1r1",
+  "redistribution": "Ephemeral control and admission tokens and challenge nonces omitted from exported JSON. Raw Windows candidate and recover inventory retained at origin.",
+  "operators": {
+    "terminal_contract": "approved",
+    "normal_single_run": "approved",
+    "cut_single_run": "approved",
+    "system_73308_cpu_only": "approved"
+  },
+  "checksummed_members": 218
+}

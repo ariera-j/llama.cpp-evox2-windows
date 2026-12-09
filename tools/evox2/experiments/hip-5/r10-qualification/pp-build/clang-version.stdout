@@ -1,0 +1,4 @@
+AMD clang version 23.0.0git (https://github.com/ROCm/llvm-project.git 8f497e0992fb7513f7f78a6f6b6f1056c375e961)
+Target: x86_64-pc-windows-msvc
+Thread model: posix
+InstalledDir: C:\TheRock\build\.venv\Lib\site-packages\_rocm_sdk_devel\lib\llvm\bin

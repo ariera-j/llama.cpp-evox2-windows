@@ -1,0 +1,103 @@
+--- baseline/qualification/windows-tools/Watch-R11DCutFinalWorker.ps1	2026-12-09 22:19:23.993021570 +0900
++++ review/qualification/windows-tools/Watch-R11DR1CutWorker.ps1	2026-12-09 22:24:14.917880264 +0900
+@@ -1,44 +1,75 @@
+ ﻿#requires -Version 5.1
+ $ErrorActionPreference = 'Stop'
+ [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
+-$path = Join-Path $PSScriptRoot 'cpu-qualification\run-cut-final\r11d-cut-final\journal.jsonl'
++$runId = 'r11d-cut-final'
++$path = Join-Path $PSScriptRoot "cpu-qualification\run-cut-final\$runId\journal.jsonl"
+ function Get-QpcMs {
+     return [long][Math]::Floor(([decimal][Diagnostics.Stopwatch]::GetTimestamp() * 1000) / [Diagnostics.Stopwatch]::Frequency)
+ }
+-$started = Get-QpcMs
+-$until = $started + 900
++function Read-Journal {
++    $cap = 131072
++    $buffer = New-Object byte[] ($cap + 1)
++    $stream = [IO.File]::Open($path, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::ReadWrite)
++    try {
++        $read = 0
++        while ($read -lt $buffer.Length) {
++            $count = $stream.Read($buffer, $read, $buffer.Length - $read)
++            if ($count -eq 0) { break }
++            $read += $count
++        }
++        if ($read -gt $cap) { throw 'Fixture journal read limit exceeded' }
++    } finally {
++        $stream.Dispose()
++    }
++    $lines = [Text.UTF8Encoding]::new($false, $true).GetString($buffer, 0, $read) -split "\n"
++    for ($i = 0; $i -lt $lines.Count - 1; $i++) {
++        ConvertFrom-Json -InputObject $lines[$i] -ErrorAction Stop
++    }
++}
++function Get-Measure($rows) {
++    if ($rows | Where-Object { $_.event -in 'stop_latch','worker_exit' } | Select-Object -First 1) {
++        throw 'Fixture already stopping or exited'
++    }
++    $phases = @($rows | Where-Object event -eq 'worker_phase')
++    if ($phases.Count -ge 2 -and $phases[-2].phase -ceq 'fixture_upload' -and $phases[-1].phase -ceq 'measure') {
++        return $phases[-1]
++    }
++}
++$until = (Get-QpcMs) + 900
+ while ((Get-QpcMs) -lt $until) {
+     if (Test-Path -LiteralPath $path -PathType Leaf) {
+-        $file = Get-Item -LiteralPath $path
+-        if ($file.Length -gt 131072) {throw 'Fixture journal too large'}
+-        $stream = [IO.File]::Open($path, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::ReadWrite)
+-        try {
+-            if ($stream.Length -gt 131072) {throw 'Fixture journal too large'}
+-            $reader = [IO.StreamReader]::new($stream, [Text.Encoding]::UTF8)
+-            try {
+-                $lines = $reader.ReadToEnd() -split "`n"
+-            } finally {$reader.Dispose()}
+-        } finally {$stream.Dispose()}
+-        $rows = @(foreach ($line in $lines) {
+-            try {ConvertFrom-Json -InputObject $line} catch { }
+-        })
++        $rows = @(Read-Journal)
+         $bound = $rows | Where-Object event -eq 'worker_bound' | Select-Object -Last 1
+-        $phase = $rows | Where-Object event -eq 'worker_phase' | Select-Object -Last 1
+-        $stop = $rows | Where-Object { $_.event -in 'stop_latch','worker_exit' } | Select-Object -First 1
+-        if ($stop) {throw 'Fixture already stopping or exited'}
+-        if ($bound -and $phase -and $phase.phase -ceq 'measure') {
++        $phase = Get-Measure $rows
++        if ($bound -and $phase) {
+             $proc = Get-Process -Id $bound.pid -ErrorAction SilentlyContinue
+             if ($proc) {
+                 try {
++                    $null = $proc.Handle
+                     if ($proc.ProcessName -ine 'python' -or $proc.StartTime.ToUniversalTime().ToFileTimeUtc() -ne [long]$bound.filetime) {
+                         throw 'Worker identity mismatch'
+                     }
+-                    [Console]::WriteLine((ConvertTo-Json -Compress -InputObject @{
+-                        pid=$bound.pid;filetime=[string]$bound.filetime;phase=$phase.phase;phase_tick=$phase.tick;
+-                        qpc_ms=(Get-QpcMs);utc=[DateTime]::UtcNow.ToString('o')
+-                    }))
++                    $again = @(Read-Journal)
++                    $same = $again | Where-Object event -eq 'worker_bound' | Select-Object -Last 1
++                    $latest = Get-Measure $again
++                    $observed = Get-QpcMs
++                    $age = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds() - [long]$phase.utc_ms
++                    if ($same.pid -ne $bound.pid -or $same.filetime -ne $bound.filetime -or
++                        -not $latest -or $latest.tick -ne $phase.tick -or
++                        $proc.HasExited -or $age -lt 0 -or $age -gt 7500 -or $observed -ge $until) {
++                        throw 'Fresh worker-in-measure confirmation unavailable'
++                    }
++                    $out = @{
++                        run_id=$runId;pid=[int]$bound.pid;filetime=[string]$bound.filetime;
++                        previous_phase='fixture_upload';phase='measure';phase_tick=$phase.tick;
++                        phase_age_ms=$age;exited=$false;stop_latched=$false;
++                        qpc_ms=$observed;utc=[DateTime]::UtcNow.ToString('o')
++                    }
++                    [Console]::WriteLine((ConvertTo-Json -Compress -InputObject $out))
+                     exit 0
+-                } finally {$proc.Dispose()}
++                } finally {
++                    $proc.Dispose()
++                }
+             }
+         }
+     }

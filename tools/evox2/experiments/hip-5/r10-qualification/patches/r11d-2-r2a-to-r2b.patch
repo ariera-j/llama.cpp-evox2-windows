@@ -1,0 +1,118 @@
+--- a/candidate-source/live/connect.py
++++ b/candidate-source/live/connect.py
+@@ -464,7 +464,6 @@
+             file.write(json.dumps(row) + "\n")
+ 
+     def shutdown_audited_observer(self, child, label, filename, timeout=2000):
+-        ok = False
+         error_msg = None
+         audit_doc = None
+         if (child.process.poll() is not None or child.failed.is_set() or
+@@ -486,14 +485,13 @@
+                     require(boot.get("filetime") == self.capsule["binding"]["boot"],
+                             f"{label} shutdown boot identity mismatch")
+                     audit_doc = audit
+-                    ok = True
+                     r1.exclusive_json(self.log / filename, audit)
+-                    return ok, error_msg, audit_doc
++                    return True, None, audit_doc
+                 time.sleep(0.01)
+             error_msg = f"{label} shutdown audit timeout"
+         except (OSError, ValueError, KeyError, TypeError) as error:
+             error_msg = str(error)
+-        return ok, error_msg, audit_doc
++        return False, error_msg, audit_doc
+ 
+     def shutdown_gpu_host(self, child, timeout=2000):
+         ok, err, audit = self.shutdown_audited_observer(child, "gpu-host", "gpu-host-shutdown-audit.json", timeout)
+--- a/candidate-source/diagnostic/single-probe.py
++++ b/candidate-source/diagnostic/single-probe.py
+@@ -13,7 +13,7 @@
+ import adapters
+ from run_limits import MemoryLimit, windows_process_metrics
+ from run_pp import ram_monitor, pin_check
+-from supervisor import GAPS, GIB, fresh
++from supervisor import GAPS, GIB, RECOVERY, RECOVERY_SPACING, fresh
+ from transport import Child, close_owned, require, tick
+ 
+ # Optional overrides: --binding-only|--launch|--repeat [luid boot_filetime boot_record]
+@@ -69,7 +69,7 @@
+ pmode_due = 0
+ 
+ 
+-def check(floor, *, poll_pmode=True):
++def check(floor, *, poll_pmode=True, final_pmode_after=None):
+     global ram, presence_last, presence_due, pmode_last, pmode_state_write, pmode_captured_at, pmode_due
+     guard.sample(tick)
+     while not ram_frames.empty():
+@@ -110,7 +110,9 @@
+                                                "captured_at": pmode_captured_at})
+         if pmode_last is not None:
+             require(fresh(tick(), pmode_last, GAPS["pmode"]), "independent P-MODE stale")
+-        if pmode_child.pending is None and now >= pmode_due:
++        final_pmode_ready = (final_pmode_after is not None and pmode_last is not None and
++                             pmode_last > final_pmode_after)
++        if pmode_child.pending is None and now >= pmode_due and not final_pmode_ready:
+             pmode_child.request("sample")
+             pmode_due = now + 1400
+ 
+@@ -273,7 +275,9 @@
+                                         "age": state["age_ms"], "gpu": gpu, "host": frame, "raw": raw,
+                                         "release": state["probe_release"], "ram": dict(ram),
+                                         "pmode_capture": pmode_last})
+-        due = released_at + 2500
++        recovery_deadline = released_at + RECOVERY
++        recovery_pmode_after = released_at
++        due = released_at + RECOVERY_SPACING
+         for _ in range(3):
+             while tick() < due:
+                 check(16 * GIB)
+@@ -283,29 +287,39 @@
+             recovered, received = wait_for(host, 1000, floor=16 * GIB)
+             used = validate_host(recovered, received)
+             check(16 * GIB)
+-            require(received - released_at < 30000 and
++            while (pmode_last is None or pmode_last <= recovery_pmode_after) and tick() < recovery_deadline:
++                check(16 * GIB)
++                host.healthy()
++                time.sleep(0.01)
++            point_at = tick()
++            require(pmode_last is not None and pmode_last > recovery_pmode_after and
++                    fresh(point_at, pmode_last, GAPS["pmode"]), "fresh independent P-MODE missing at recovery point")
++            require(point_at < recovery_deadline and fresh(point_at, recovered["capture"], GAPS["gpu"]) and
+                     all(used[key] <= base[key] + 128 * 1024**2 for key in base), "GPU recovery outside bounds")
+-            state["recovery"].append({"ms_from_release": received - released_at, "gpu_usage": used,
++            state["recovery"].append({"ms_from_release": point_at - released_at, "gpu_usage": used,
+                                       "ram": dict(ram), "host": recovered, "pmode_capture": pmode_last})
+-            due = received + 2500
++            recovery_pmode_after = pmode_last
++            due = point_at + RECOVERY_SPACING
+         # Require a fresh P-MODE observation captured after the 3rd recovery point.
+-        final_pmode_after = recovered["end"]
+-        pmode_tail_deadline = tick() + GAPS["pmode"]
++        final_pmode_after = max(recovered["end"], recovery_pmode_after)
++        pmode_tail_deadline = min(recovery_deadline, tick() + GAPS["pmode"])
+         while (pmode_last is None or pmode_last <= final_pmode_after) and tick() < pmode_tail_deadline:
+-            check(16 * GIB)
++            check(16 * GIB, final_pmode_after=final_pmode_after)
+             host.healthy()
+             time.sleep(0.01)
+-        require(pmode_last is not None and pmode_last > final_pmode_after and pmode_child.pending is None,
++        require(tick() < recovery_deadline and pmode_last is not None and pmode_last > final_pmode_after and
++                fresh(tick(), pmode_last, GAPS["pmode"]) and pmode_child.pending is None,
+                 "final fresh P-MODE observation after recovery missing")
+         if repeat:
+             tail_after = max(recovered["end"], ram["capture"], pmode_last)
+-            until = tick() + 1000
++            until = min(recovery_deadline, tick() + 1000)
+             while (presence_last is None or presence_last <= tail_after) and tick() < until:
+                 check(16 * GIB, poll_pmode=False)
+                 host.healthy()
+                 pmode_child.healthy()
+                 time.sleep(0.01)
+-            require(presence_last is not None and presence_last > tail_after, "final presence sample missing")
++            require(tick() < recovery_deadline and presence_last is not None and presence_last > tail_after and
++                    fresh(tick(), pmode_last, GAPS["pmode"]), "final presence sample missing or P-MODE stale")
+     state["state"] = "pass"
+ except (OSError, KeyError, ValueError, RuntimeError) as exc:
+     state.update(state="hold", error=str(exc))

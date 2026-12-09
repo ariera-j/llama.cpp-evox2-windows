@@ -1,0 +1,129 @@
+--- baseline/qualification/cut_final_control.py	2026-12-09 22:19:23.991442176 +0900
++++ review/qualification/cut_control.py	2026-12-09 22:24:14.925126629 +0900
+@@ -1,50 +1,94 @@
+-"""Terminate only the reviewed, single SSH child after observing the pinned CPU worker."""
++"""Perform one guarded cut of the owned qualification SSH child."""
+ import argparse
+ import json
+ import subprocess
++from threading import Event, Thread
+ import time
+ 
+ from bounded_control import run_driver
+ 
+ SSH = ["ssh", "-T", "-F", "/dev/null", "-o", "BatchMode=yes", "-o", "ControlMaster=no",
+-       "-o", "ControlPath=none", "-o", "StrictHostKeyChecking=yes", "-o", "ConnectTimeout=4",
++       "-o", "ControlPath=none", "-o", "StrictHostKeyChecking=yes", "-o", "ConnectTimeout=2",
+        "evox2-runner@192.168.240.38"]
+-WATCH = (r"powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy RemoteSigned -File "
+-         r"C:\llama-build\automation\d53r11d1-e\Watch-R11DCutFinalWorker.ps1")
++WATCH = (r"powershell.exe -NoProfile -NonInteractive -ExecutionPolicy RemoteSigned -File "
++         r"C:\llama-build\automation\d53r11d1r1\Watch-R11DR1CutWorker.ps1")
++RUN_ID = "r11d-cut-final"
++MAX_ATTEMPTS = 10
++WATCH_SECONDS = 2.5
++OVERALL_SECONDS = 16
++
++
++def log(row):
++    print(json.dumps(row), flush=True)
++
++
++def watch_and_cut(child, stop, cut, latest_ack):
++    deadline = time.monotonic() + OVERALL_SECONDS
++    for number in range(1, MAX_ATTEMPTS + 1):
++        if stop.is_set() or child.poll() is not None or time.monotonic() >= deadline:
++            break
++        began = time.monotonic()
++        attempt = {"watcher_attempt": number, "started_utc_ns": time.time_ns()}
++        try:
++            observation = subprocess.run(SSH + [WATCH], stdin=subprocess.DEVNULL,
++                                         capture_output=True, encoding="utf-8", errors="replace",
++                                         timeout=min(WATCH_SECONDS, deadline - began))
++            attempt.update(exit_code=observation.returncode, stderr=observation.stderr)
++            if observation.returncode:
++                raise ValueError("watcher rejected worker state")
++            worker = json.loads(observation.stdout)
++            if not (worker["run_id"] == RUN_ID and worker["previous_phase"] == "fixture_upload"
++                    and worker["phase"] == "measure" and type(worker["pid"]) is int and worker["pid"] > 0
++                    and worker["filetime"].isdecimal() and int(worker["filetime"]) > 0
++                    and worker["exited"] is False and worker["stop_latched"] is False):
++                raise ValueError("worker proof malformed")
++            if (stop.is_set() or child.poll() is not None or time.monotonic() >= deadline
++                    or time.monotonic() - began >= WATCH_SECONDS):
++                raise ValueError("worker proof stale or control child already gone")
++            cut_utc_ns = time.time_ns()
++            child.terminate()
++            cut.set()
++            ack = latest_ack[0]
++            log({**attempt, "control_cut": "SIGTERM to the single local SSH child", "ssh_pid": child.pid,
++                 "utc_ns": cut_utc_ns, "last_ack_sent_seq": ack["seq"],
++                 "ack_issued_tick": ack["echo_issued_tick"], "worker": worker})
++            return
++        except subprocess.TimeoutExpired as error:
++            stderr = error.stderr or b""
++            log({**attempt, "exit_code": None, "stderr": stderr.decode("utf-8", "replace"),
++                 "control_cut": "withheld", "reason": "watcher SSH timed out"})
++        except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
++            log({**attempt, "control_cut": "withheld", "reason": str(error)})
++        stop.wait(0.2)
+ 
+ 
+ def main():
+     parser = argparse.ArgumentParser(description=__doc__)
+     parser.add_argument("launcher_command")
+     args = parser.parse_args()
+-    cut_sent = False
+-
+-    def cut_after_confirmed_worker(ack, child):
+-        nonlocal cut_sent
+-        if ack["seq"] != 5 or ack["run_id"] != "r11d-cut-final":
+-            return False
+-        began = time.time_ns()
+-        try:
+-            observation = subprocess.run(SSH + [WATCH], stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+-                                         timeout=2.5, check=True)
+-            worker = json.loads(observation.stdout)
+-        except (OSError, ValueError, subprocess.SubprocessError) as error:
+-            print(json.dumps({"control_cut": "withheld", "reason": str(error)}), flush=True)
+-            return False
+-        if child.poll() is not None or worker.get("phase") != "measure" or type(worker.get("pid")) is not int:
+-            return False
+-        cut_utc_ns = time.time_ns()
+-        child.terminate()
+-        cut_sent = True
+-        print(json.dumps({"control_cut": "SIGTERM to the single local SSH child", "ssh_pid": child.pid,
+-                          "utc_ns": cut_utc_ns, "observation_started_utc_ns": began,
+-                          "ack_seq": ack["seq"], "ack_issued_tick": ack["echo_issued_tick"], "worker": worker}),
+-              flush=True)
+-        return True
+-
+-    code = run_driver(SSH + [args.launcher_command], after_ack=cut_after_confirmed_worker)
+-    print(json.dumps({"local_ssh_exit": code, "cut_sent": cut_sent}), flush=True)
+-    return 0 if cut_sent and code in (-15, 255) else 1
++    stop = Event()
++    cut = Event()
++    watcher = None
++    latest_ack = [None]
++
++    def after_ack(ack, child):
++        nonlocal watcher
++        if ack["run_id"] == RUN_ID:
++            latest_ack[0] = ack
++            if watcher is None:
++                watcher = Thread(target=watch_and_cut, args=(child, stop, cut, latest_ack))
++                watcher.start()
++        return False
++
++    try:
++        code = run_driver(SSH + [args.launcher_command], after_ack=after_ack)
++    finally:
++        stop.set()
++        if watcher is not None:
++            watcher.join()
++    log({"local_ssh_exit": code, "cut_sent": cut.is_set(),
++         "reason": None if cut.is_set() else "bounded watcher did not confirm a cut"})
++    return 0 if cut.is_set() and code in (-15, 255) else 1
+ 
+ 
+ if __name__ == "__main__":

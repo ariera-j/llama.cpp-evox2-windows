@@ -1,0 +1,26 @@
+{
+  "binding": {"boot": "fixture", "adapter": "fixture", "segment": "local", "pmode": "Performance"},
+  "cursors": {"System": 72608, "Application": 47630},
+  "identity": {"pid": 1, "filetime": 1, "ppid": 2},
+  "cut": 1100,
+  "exit": 1101,
+  "gate_cases": [
+    {"name": "normal", "until_ms": 5250, "current": ["pass", 3], "design": ["pass", 3]},
+    {"name": "cut_running", "cut": true, "running_only": true, "current": ["running", 0], "design": ["running", 0]},
+    {"name": "exit_after_latch", "cut": true, "exit_only": true, "current": ["post", 0], "design": ["post", 0]},
+    {"name": "cut_with_three_available_points", "cut": true, "until_ms": 5250, "current": ["hold", 0], "design": ["hold", 3]},
+    {"name": "two_recovery_points", "until_ms": 2750, "current": ["hold", 2], "design": ["hold", 2]},
+    {"name": "missing_gpu", "until_ms": 5250, "omit_gpu": true, "current": ["hold", 0], "design": ["hold", 0]},
+    {"name": "deadline", "until_ms": 30000, "low_ram": true, "current": ["hold", 0], "design": ["hold", 0]},
+    {"name": "start_after_preflight_cut", "precut": true, "current": ["hold", 0], "design": ["hold", 0]},
+    {"name": "no_pass_after_cut", "cut": true, "pipe_survives": true, "until_ms": 5250, "current": ["hold", 3], "design": ["hold", 3]},
+    {"name": "observer_lost_running", "observer_lost": true, "running_only": true, "current": ["running", 0], "design": ["running", 0]}
+  ],
+  "connection_cases": [
+    {"name": "normal_cleanup", "r1_outcome": "pass", "shutdown_audit_ok": true, "current": ["pass", false, false], "design": ["pass", false, false]},
+    {"name": "hold_locks", "r1_outcome": "hold", "shutdown_audit_ok": true, "current": ["hold", true, true], "design": ["hold", true, true]},
+    {"name": "missing_outcome", "shutdown_audit_ok": true, "current": ["hold", true, true], "design": ["hold", true, true]},
+    {"name": "gpu_shutdown_unavailable", "r1_outcome": "pass", "shutdown_audit_ok": false, "current": ["hold", true, false], "design": ["hold", true, false]},
+    {"name": "manual_followup", "r1_outcome": "hold", "shutdown_audit_ok": true, "manual": true, "current": ["hold", true, true], "design": ["hold", true, true]}
+  ]
+}

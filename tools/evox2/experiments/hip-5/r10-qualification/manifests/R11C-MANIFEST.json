@@ -1,0 +1,219 @@
+{
+  "phase": "HIP-5B-3B-R11C",
+  "status": "HOLD",
+  "build_static": "PASS",
+  "candidate_deployment_and_syntax": "PASS",
+  "supervisor_qualification": "HOLD",
+  "r11d_authorized": false,
+  "inputs": {
+    "main": "a111fd7d32ad23ac30c894899e129a31c4744535",
+    "tree": "76b7231717e4db91ef59f39fce01cf3a322cc2ae",
+    "r11a": {
+      "sha256": "14086a3f6a84176479248264e270553744d850cb874d90218b0ccaf311aa8cc4",
+      "bytes": 181524,
+      "checksummed_entries": 49
+    },
+    "r11b": {
+      "sha256": "731c7e0e850dd95031335b193ee1c4a1ebf537ae46518b5f2081af651e65855e",
+      "bytes": 206616,
+      "checksummed_entries": 50
+    },
+    "input_archive_mode": "0640",
+    "input_archive_group": "evox2-handover",
+    "identical_pp_source_files": 9
+  },
+  "boot": {
+    "record": 73110,
+    "filetime": "134412887985000000",
+    "luid": "luid_0x00000000_0x0000d704",
+    "system": 73288,
+    "application": 48118
+  },
+  "exe": {
+    "path": "C:\\llama-build\\automation\\d53r11c\\runtime\\evox2-pp-a0.exe",
+    "bytes": 162304,
+    "sha256": "b7f6ccbc41768f389a1b63da0bc92e1da7a051c402d373a9e1448723c9196ff5"
+  },
+  "r9_preserved": {
+    "path": "C:\\llama-build\\automation\\d53r9c\\runtime\\evox2-pp-a0.exe",
+    "bytes": 147456,
+    "sha256": "7e8c7edd01d5311a84f617703a23bd56dcd2d6ef0a734baab6e897d25fc86758"
+  },
+  "compile_ms": 6007.9857,
+  "direct_deps": [
+    "ggml.dll",
+    "ggml-base.dll",
+    "bcrypt.dll",
+    "MSVCP140.dll",
+    "KERNEL32.dll",
+    "VCRUNTIME140.dll",
+    "api-ms-win-crt-locale-l1-1-0.dll",
+    "api-ms-win-crt-stdio-l1-1-0.dll",
+    "api-ms-win-crt-runtime-l1-1-0.dll",
+    "api-ms-win-crt-filesystem-l1-1-0.dll",
+    "api-ms-win-crt-heap-l1-1-0.dll",
+    "api-ms-win-crt-environment-l1-1-0.dll",
+    "api-ms-win-crt-math-l1-1-0.dll",
+    "api-ms-win-crt-string-l1-1-0.dll"
+  ],
+  "deployed_candidate": [
+    {
+      "path": "diagnostic/b3-pins.json",
+      "bytes": 1937,
+      "sha256": "9affe38fb2f2a2bb791261d23054aae1cb492ecc8e3c6238f02067eb542821c6"
+    },
+    {
+      "path": "diagnostic/host-ready.py",
+      "bytes": 2018,
+      "sha256": "7d3a5eb7169901868be25bd2ae81b5ed1ff13745016d7af75df4a19d1d6c50eb"
+    },
+    {
+      "path": "diagnostic/host-task.py",
+      "bytes": 4728,
+      "sha256": "ea76e0e5c725026fb6c571224ca60ee932ebf6a3fb6a96d70ef704676264c234"
+    },
+    {
+      "path": "diagnostic/Measure-Pdh.ps1",
+      "bytes": 3533,
+      "sha256": "152672187e873e04d043111483a4b2a0aa74b94c3890776d788759033cff7eb3"
+    },
+    {
+      "path": "diagnostic/read.py",
+      "bytes": 2292,
+      "sha256": "b66ffb30aa74c3d194589ed4be7af33ad458f90e147c9f726029af44f833cb65"
+    },
+    {
+      "path": "diagnostic/Read-DxgiOnce.ps1",
+      "bytes": 827,
+      "sha256": "0a752545b8d763ec8df5da6ae6f17e27ea860b848eac7b1776007ea0356348de"
+    },
+    {
+      "path": "diagnostic/Read-PModeOnce.ps1",
+      "bytes": 412,
+      "sha256": "f5e9ffcaf55245b7d03522edbf7470b13fd32dfef23cf903ad1cabdd18f344da"
+    },
+    {
+      "path": "diagnostic/single-probe.py",
+      "bytes": 14972,
+      "sha256": "ae4fd6511ef6a49c7148fe3c2c46a9639c75a94924d6e332ec769b46a30c50aa"
+    },
+    {
+      "path": "diagnostic/Wait-PastDeadline.ps1",
+      "bytes": 49,
+      "sha256": "3b781db273b0e9d41355f7175f2e9bd4f7946bd105e6d0ee1058d655accbec0d"
+    },
+    {
+      "path": "live/adapters.py",
+      "bytes": 6526,
+      "sha256": "7e2e57bfa6fd3babbbbd6f9c7142785e46ca1f54eea1ba0dbf8c5fb6ec8d7809"
+    },
+    {
+      "path": "live/connect.py",
+      "bytes": 41126,
+      "sha256": "7b5b913bea97cee35decd49e6f47224efe0f3fdc336ea586bc6191fa733b6d2c"
+    },
+    {
+      "path": "live/external_lease.py",
+      "bytes": 11943,
+      "sha256": "c47ccb3a2f83f0d1b6cbce2bf53e2a6593be5897f577843344505c74381878c5"
+    },
+    {
+      "path": "live/Invoke-PpConnection.ps1",
+      "bytes": 11474,
+      "sha256": "c6d538da34de6c0f020098230e4f4e1b910e4623bc087d382faa0d6f628ffe42"
+    },
+    {
+      "path": "live/Observe-PpPresence.ps1",
+      "bytes": 5343,
+      "sha256": "86ff160484263946558bc05910e1cf35a25f5ccff6a35956a449acbf8d4e23a1"
+    },
+    {
+      "path": "live/PModeTaskObservation.ps1",
+      "bytes": 11890,
+      "sha256": "80e31155b2ae8e510f19795a7281d4fd5ff5927be7532d12e70567f2e554f678"
+    },
+    {
+      "path": "live/PpGpuPdh.cs",
+      "bytes": 6288,
+      "sha256": "790d69ba15d69082f4174888ff0a3eb56d2f9c15419619820fe46a4b5f7ee261"
+    },
+    {
+      "path": "live/Read-PpGpuHost.ps1",
+      "bytes": 5064,
+      "sha256": "3be012ede592dcabe70d20f9b4217501f5c1bad5b5f1c258783694b62d3191a0"
+    },
+    {
+      "path": "live/transport.py",
+      "bytes": 16646,
+      "sha256": "c44124ca9e5339127225c12401888190b87e231232412cca955a3cfc1c0255f9"
+    },
+    {
+      "path": "r1/events.py",
+      "bytes": 5234,
+      "sha256": "509665ce39c98c414a15b7732354b890af609d6d588e934eb59821f10bf93c3d"
+    },
+    {
+      "path": "r1/pp-a0/h3n-expected-runtime.tsv",
+      "bytes": 46962,
+      "sha256": "2c57e1b631edc1a75a843cedfdfc0ada2fc236382eb8e8b75480fb0a615cfeba"
+    },
+    {
+      "path": "r1/pp-a0/pp_a0_io.py",
+      "bytes": 17477,
+      "sha256": "1343a71c97c0997ca3615c1a0d5e3fc58284852d02848a08d4063e4eee0eb565"
+    },
+    {
+      "path": "r1/Read-PpEventDelta.ps1",
+      "bytes": 3301,
+      "sha256": "45a07fae6c7cf4cee7d5b770116b60b2994ddb8cd7803c35bbb82d84d138750c"
+    },
+    {
+      "path": "r1/run_limits.py",
+      "bytes": 7957,
+      "sha256": "699dcb0d46a3098d35320095f40aa5d0d52d7de238f8f7c3114cc03cc3a4e1e9"
+    },
+    {
+      "path": "r1/run_pp.py",
+      "bytes": 59047,
+      "sha256": "f599728738abda21d3733e978e9f4349399dcaa57c8bf1b832d621c579f3fa19"
+    },
+    {
+      "path": "r1/supervisor.py",
+      "bytes": 14480,
+      "sha256": "81182a845f989f3b1fb8c510308064186d103a3bbb5c5b689cd6275989b84931"
+    },
+    {
+      "path": "standard/Evox2.Common.psm1",
+      "bytes": 41050,
+      "sha256": "fcad659cf839a6bc8406e4d4712253cef23af262cf59e297f669a43d2501029d"
+    },
+    {
+      "path": "standard/Evox2.OsStartup.psm1",
+      "bytes": 5567,
+      "sha256": "180addae0c541d11cf903eefb7eb4cfc8f31a9d6b161361e77f1e01f2acff658"
+    },
+    {
+      "path": "standard/Evox2.RuntimeDependencies.psm1",
+      "bytes": 16785,
+      "sha256": "1af296d0ade1d0164cab77714734ec0c37b4416662e3d34900504ad51c335e2e"
+    }
+  ],
+  "offline_passed": {
+    "r11b_relevant": 19,
+    "r11a_census": 43,
+    "recovery_design_baseline": 15,
+    "legacy_dll_baseline": 17,
+    "r11c_fault_observations": 11
+  },
+  "executions": {
+    "r9": 0,
+    "successor": 0,
+    "gpu_probe": 0,
+    "ssh_disconnect": 0,
+    "hip5c": 0
+  },
+  "hold_reasons": [
+    "R1 admission lock can be released before connector finalization",
+    "SSH launcher heartbeat lifetime is not bound to verified SSH control loss"
+  ]
+}

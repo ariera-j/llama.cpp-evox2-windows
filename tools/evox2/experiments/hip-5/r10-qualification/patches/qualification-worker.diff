@@ -1,0 +1,18 @@
+--- baseline/qualification/qualification_worker.py	2026-12-09 22:19:23.991337160 +0900
++++ review/qualification/qualification_worker.py	2026-12-09 22:20:29.091335173 +0900
+@@ -30,6 +30,7 @@
+           f"creation_filetime={filetime()} utc_ms={time.time_ns() // 1000000}", flush=True)
+     for phase in ("backend_setup", "device_alloc", "fixture_upload", "measure", "validate",
+                   "backend_teardown", "file_output", "complete"):
++        print(f"PP-A0 phase={phase} utc_ms={time.time_ns() // 1000000}", flush=True)
+         if phase == "measure":
+             if run_id == "output":
+                 try:
+@@ -38,7 +39,6 @@
+                 except OSError:
+                     pass
+             time.sleep(int(delay) / 1000)
+-        print(f"PP-A0 phase={phase} utc_ms={time.time_ns() // 1000000}", flush=True)
+     print("harmless qualification stderr", file=sys.stderr, flush=True)
+     with (output / "qualification.json").open("x") as out:
+         json.dump({"kind": "harmless-cpu-v1"}, out)

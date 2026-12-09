@@ -1,0 +1,2 @@
+{"observer": "presence", "request_id": 1, "op": "configure", "issued": 5469024, "received": 5469898, "now": 5469898, "caller_now": 5469898, "timeout": 5000, "received_minus_issued": 874, "now_minus_received": 0, "write_age": 250, "ok": true, "violations": []}
+{"observer": "presence", "request_id": 2, "op": "sample", "issued": 5476985, "received": 5477047, "now": 5477053, "caller_now": 5477052, "timeout": 900, "received_minus_issued": 62, "now_minus_received": 6, "write_age": 250, "ok": true, "violations": []}

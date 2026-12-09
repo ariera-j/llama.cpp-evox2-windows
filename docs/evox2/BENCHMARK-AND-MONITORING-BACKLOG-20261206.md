@@ -159,3 +159,16 @@
   - 全 DLL ロード履歴（すでにアンロード済みの DLL を含む追跡）。
   - `tmux` 利用時の承認待ち通知（`RECOVERY-DESIGN` で約 30 分の運用者待機時間が発生した運用課題）。
   - GPU 観測の案 B への移行（R3B で案 A が実機 PASS したため現時点では不要）。
+
+### 7.4 HIP-5B-3-R12-SAVE 追記（2026-12-10）
+
+[R11〜R2E 累積記録](ROCMFP4-FAST-PLE16-HIP-5B-3-R11-R2E-CUMULATIVE-20261210.md) および [AI-AGENT-EVALUATION-20261127.md §40](AI-AGENT-EVALUATION-20261127.md#40-hip-5b-3b-r11ar11d-2-r2e-のエージェント評価2026-12-0912-10) の保存に伴い、以下を BACKLOG 候補として記録する（本表の既存 42 件の件数・状態は変更しない）。
+
+- **R11D-2〜R2E で解消・移行した項目（個別実験限定）**:
+  - 案 B（GPU/P-MODE 独立観測）への移行により R11D-2/R2-R1 の同期 P-MODE 1,000 ms 超過を回避し、R2B で B3-2・SSH 切断実機 PASS、R2E で初の PP-A0 実 GPU 演算 exit 0 を確認（共通ツールへの統合は未実施）。
+- **新規 BACKLOG 候補**:
+  - **事前承認済み既知 WER 再掲の限定分類（`R11D-2-R2F-A` 候補）**: 過去の照合済みレポート固定リストと `ReportId` / `StorePath` / 事象種別 / P1 等の厳密一致・boot 前存在根拠を満たす既知再掲の限定分類（未知・欠測・不一致・新規 GPU 障害は従来どおり HOLD、`EventID 1001` / `LiveKernelEvent` の一律許容禁止、計測中の WER 処理は性能外乱として別評価、未実装・未承認）。
+  - **Codex CLI 更新後の承認増加調査**: 12/09 の Codex CLI 更新後、開始時の `/srv/evox2-handover/` 読み取り専用 `stat` でも承認を求められた例（R11C、R11D-1、R2B、R2C 等、因果関係未確定）の検証。更新前後の `cli_version`、`sandbox_policy`、`approval_policy`、`sandbox_permissions`、`justification`、同一 `stat` 操作の承認有無、実効権限プロファイル、コマンド承認と運用者判断の分離集計を次回以降に整理する（今回は CLI ログ解析・権限設定変更を行わない）。
+  - **同一 boot・同一承認対象の確認集約**: 必要な安全判断を維持しながら、同一 boot・同一承認対象の既知イベント確認項目をまとめる運用改善。
+  - **R2E 異常停止時の P-MODE 終了監査未成立**: 異常停止時に P-MODE の次 sample が未応答で終了監査開始条件を満たさず EOF exit 1 となる点（R2E では変更対象外）。
+  - **無演算ハーネスの native RAM 網羅不足（R2C で判明）**。

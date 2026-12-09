@@ -121,3 +121,12 @@ R10B-R2 の B3-2 再試験では、GPU probe 起動前の初期 `gpu-host` フ�
 - **案 A の採用と B3-2 Windows 実機 PASS**: R3A で案 A の限定実装（オフライン 58/58 PASS）を行い、R3B（boot `72414`）で B3-2 連続 3 点（GPU 合成幅 590/516/459 ms、鮮度 604/527/462 ms、回復 2.968/5.943/8.983 s、QPC 違反 0 件）が Windows 実機 PASS となった。
 - **案 B への移行判断**: 案 A で連続観測が成立したため、GPU 観測と P-MODE を分離する旧案 B への移行は現時点で不要。
 - **R4 の HOLD**: ただし後続の R4（PP-A0 起動前確認）は制御 EOF 回復・SSH 切断・短命 worker 実効 DLL 採取の課題により総合 HOLD（PP-A0 起動 0 回）。詳細は [HIP-5B-3 累積記録 §10](ROCMFP4-FAST-PLE16-HIP-5B-3-CUMULATIVE-20261207.md#10-hip-5b-3b-r10b-r3ar4-および限定設計調査-4-件の累積成果2026-12-08-追記) を参照。
+
+---
+
+## 7. 2026-12-09〜12-10 R11D-2〜R2E 実施後の到達点（案 B 移行・R12-SAVE 追記）
+
+- **案 A の構造的限界再現（R11D-2 / R11D-2-R1）**: 案 A の既存高速化処理を維持した状態で `\Evox2\PModeProbe` タスクの応答時間が `1,047.3044 ms`（R11D-2, GPU host 合成幅 `1,139 ms`）および `1,037.3035 ms`（R11D-2-R1, 合成幅 `1,125 ms`）へ延び、GPU の `1,000 ms` 条件に抵触して HOLD（native PDH は両方 `4 ms`、GPU なしでも再現）。
+- **案 B への移行と正式承認契約（R11D-2-R2A〜R2E）**:
+  - GPU 観測（周期 `1,400 ms`・応答期限/合成幅 `1,000 ms`）と P-MODE 独立単一フライト観測（周期 `1,400 ms`・応答期限/合成幅 `2,500 ms`）を分離し、双方鮮度 `4,500 ms`、`WRITE_AGE 250 ms`、起動時・終了時固定監査、初回新鮮 `Performance` 成立前の worker 起動禁止、観測元時刻からの鮮度判定（GPU 更新による P-MODE 鮮度延長禁止）を正式契約として承認・実装。
+  - R2B で B3-2 実 GPU probe 3 起動（GPU 合成幅 `235/166/172 ms`, 回復 `2.516/5.043/7.569 s`）と案 B 込み実 SSH 切断 PASS。R2C/R2D/R2E で pin 検証中監視継続、再取得中 native RAM 処理、GPU probe JSON 整数 FILETIME 対応を順次解消し、R2E で初の PP-A0 実 GPU 演算 exit 0 まで到達（総合は回復中 WER により HOLD）。詳細は [R11〜R2E 累積記録](ROCMFP4-FAST-PLE16-HIP-5B-3-R11-R2E-CUMULATIVE-20261210.md) を参照。

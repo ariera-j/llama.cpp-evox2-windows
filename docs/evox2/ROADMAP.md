@@ -1,5 +1,16 @@
 # Evo-X2 optimization roadmap
 
+## 2026-12-10 現行ロードマップ（HIP-5B-3-R12-SAVE 完了後）
+
+> 全体の現在地と 4 軸分離は [STATUS.md](STATUS.md) を参照。
+
+- **HIP-5B-3B-R11A〜R11D-2-R2E 到達点**: R11A（内部 DLL census・`PinnedFileGuard`）、R11B（SSH 切断対策）、R11C/R11C-R1（後継 EXE `162,304 B` ビルド・静的検査・終端契約）、R11D-1-R1（無害正常・実 SSH 切断試験 PASS）、R11D-2/R2-R1（案 A 同期 P-MODE `>1,000 ms` 再現）、R11D-2-R2A〜R2D（**案 B** 独立観測導入・B3-2 実機 PASS・監視欠測/native RAM/probe 起動確認）を経て、最新 **R2E `small-2-valid` で後継 EXE 初回起動・実 GPU 演算 exit 0（`548 ms`）**、保存済み実出力のオフライン `51,200/51,200` 点一致と 56 module 内部 census を確認した。ただし worker 退出後の回復中に既知 WER 再掲 27 件（`48293`–`48319`）が `safety_hold` となり **総合 `HOLD`（`unqualified event`）**。正式 run 内 census 監査未到達、**HIP-5C-1 未開始・PP 高速化効果未実証**。 [R11〜R2E 累積記録](ROCMFP4-FAST-PLE16-HIP-5B-3-R11-R2E-CUMULATIVE-20261210.md)
+- **次工程の優先項目**:
+  1. **`R11D-2-R2F-A`（Neon Medium）→ `R11D-2-R2F-B`（Codex）→ `small-2-valid` 再検証 → `HIP-5C-1`**: 事前承認済みの既知 WER 再掲の限定分類（未実装・未承認候補）を設計・実装・オフライン検証し、Codex で Windows 確認・`small-2-valid` 総合 PASS を成立させた後、別途承認を得て `HIP-5C-1`（`balanced512-fixed`, T=1024, E=512）初回 PP 性能計測へ進む。
+  2. **TG 直接 dot 残余検証 6 項目**: 全 48 層適用証明、長文品質/MH 回帰、128k/256k、既存量子化非干渉、OFF 等価性/累積回帰、製品統合・既定値判断（既定 OFF 維持）。
+  3. **BACKLOG（42 件＋R10〜R12 追記候補）**: 4 GiB RAM 床自動停止（`BL-MEM-01`/`02`）、Codex CLI 更新後の承認増加調査、既知 WER 再掲分類等の整理。
+  4. **HIP 完了後の Gemma 4 比較**: 条件付き方針（[PERFORMANCE-RESEARCH-LOG.md](PERFORMANCE-RESEARCH-LOG.md) §2026-11-30）に基づく r6 / b12651 MTP ON/OFF 比較。
+
 ## 2026-12-08 現行ロードマップ（HIP-5B-3-R11-SAVE 完了後）
 
 > 全体の現在地と 4 軸分離は [STATUS.md](STATUS.md) を参照。

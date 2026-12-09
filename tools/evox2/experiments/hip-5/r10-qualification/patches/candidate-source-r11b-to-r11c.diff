@@ -1,0 +1,483 @@
+diff -ruN input/B/candidate-source/live/Invoke-PpConnection.ps1 review/candidate-source/live/Invoke-PpConnection.ps1
+--- input/B/candidate-source/live/Invoke-PpConnection.ps1	2026-12-09 20:42:18.000000000 +0900
++++ review/candidate-source/live/Invoke-PpConnection.ps1	2026-12-09 21:05:06.667764509 +0900
+@@ -10,7 +10,7 @@
+     [switch]$ExternalLease,
+     [string]$ControlGeneration = '',
+     [ValidateRange(250, 2000)][int]$LeaseRenewMs = 1000,
+-    [ValidateRange(1000, 10000)][int]$LeaseExpiryMs = 5000,
++    [ValidateRange(1000, 5000)][int]$LeaseExpiryMs = 5000,
+     [ValidateRange(30, 300)][int]$MaxWaitSeconds = 180
+ )
+ $ErrorActionPreference = 'Stop'
+@@ -88,6 +88,7 @@
+ $nativeType = @'
+ using System;
+ using System.Runtime.InteropServices;
++using System.Text;
+ 
+ public static class Evox2DetachedLauncher {
+     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+@@ -120,10 +121,10 @@
+         public uint dwThreadId;
+     }
+ 
+-    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
++    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, ExactSpelling = true, SetLastError = true)]
+     public static extern bool CreateProcessW(
+         string lpApplicationName,
+-        string lpCommandLine,
++        StringBuilder lpCommandLine,
+         IntPtr lpProcessAttributes,
+         IntPtr lpThreadAttributes,
+         bool bInheritHandles,
+@@ -155,10 +156,17 @@
+ }
+ 
+ function Quote-WinArg([string]$ArgValue) {
+-    if ($ArgValue -match '[\s"]') {
+-        return '"' + $ArgValue.Replace('"', '\"') + '"'
+-    }
+-    return $ArgValue
++    $escaped = [regex]::Replace($ArgValue, '(\\*)"', '$1$1\"')
++    $escaped = [regex]::Replace($escaped, '(\\+)$', '$1$1')
++    return '"' + $escaped + '"'
++}
++
++if (-not [Diagnostics.Stopwatch]::IsHighResolution) {
++    throw 'Windows QPC unavailable for external lease'
++}
++function Get-LeaseTick {
++    return [long][Math]::Floor(([decimal][Diagnostics.Stopwatch]::GetTimestamp() * 1000) /
++        [Diagnostics.Stopwatch]::Frequency)
+ }
+ 
+ $seq = 1
+@@ -169,6 +177,7 @@
+     generation = $ControlGeneration
+     token = $leaseToken
+     seq = $seq
++    issued_tick = Get-LeaseTick
+ })
+ 
+ $argList = @(
+@@ -203,7 +212,7 @@
+ $env:PP_A0_EXTERNAL_LEASE_TOKEN = $leaseToken
+ try {
+     $created = [Evox2DetachedLauncher]::CreateProcessW(
+-        $binary.FullName, $cmdLine, [IntPtr]::Zero, [IntPtr]::Zero,
++        $binary.FullName, [Text.StringBuilder]::new($cmdLine), [IntPtr]::Zero, [IntPtr]::Zero,
+         $false, ($baseFlags -bor $CREATE_BREAKAWAY_FROM_JOB),
+         [IntPtr]::Zero, $binary.DirectoryName, [ref]$si, [ref]$pi
+     )
+@@ -212,7 +221,7 @@
+     } else {
+         $breakawayError = [Runtime.InteropServices.Marshal]::GetLastWin32Error()
+         $created = [Evox2DetachedLauncher]::CreateProcessW(
+-            $binary.FullName, $cmdLine, [IntPtr]::Zero, [IntPtr]::Zero,
++            $binary.FullName, [Text.StringBuilder]::new($cmdLine), [IntPtr]::Zero, [IntPtr]::Zero,
+             $false, $baseFlags,
+             [IntPtr]::Zero, $binary.DirectoryName, [ref]$si, [ref]$pi
+         )
+@@ -253,17 +262,14 @@
+         $waitRc = [Evox2DetachedLauncher]::WaitForSingleObject($connHandle, [uint32]$LeaseRenewMs)
+         if ($waitRc -eq 0) {
+             $connExited = $true
+-            $null = [Evox2DetachedLauncher]::GetExitCodeProcess($connHandle, [ref]$connExitCode)
+-            break
+-        }
+-        if (Test-Path -LiteralPath $outcomePath) {
+-            $waitTail = [Evox2DetachedLauncher]::WaitForSingleObject($connHandle, [uint32]2000)
+-            if ($waitTail -eq 0) {
+-                $connExited = $true
+-                $null = [Evox2DetachedLauncher]::GetExitCodeProcess($connHandle, [ref]$connExitCode)
++            if (-not [Evox2DetachedLauncher]::GetExitCodeProcess($connHandle, [ref]$connExitCode)) {
++                throw "Connector exit code unavailable"
+             }
+             break
+         }
++        if ($waitRc -ne 258) {
++            throw "Connector wait failed: $waitRc"
++        }
+         $seq += 1
+         Write-AtomicLeaseJson $leaseDir 'lease.json' ([ordered]@{
+             schema = 'pp-a0-external-lease-v1'
+@@ -272,11 +278,12 @@
+             generation = $ControlGeneration
+             token = $leaseToken
+             seq = $seq
++            issued_tick = Get-LeaseTick
+         })
+     }
+ } finally {
+     $env:PP_A0_EXTERNAL_LEASE_TOKEN = $null
+-    if (-not $connExited -and -not (Test-Path -LiteralPath $outcomePath)) {
++    if (-not $connExited) {
+         try {
+             Write-AtomicLeaseJson $leaseDir 'revoke.json' ([ordered]@{
+                 schema = 'pp-a0-external-lease-v1'
+@@ -299,7 +306,8 @@
+     $outcomeText = [IO.File]::ReadAllText($outcomePath, $utf8NoBom)
+     [Console]::WriteLine($outcomeText.Trim())
+     $outcomeObj = ConvertFrom-Json -InputObject $outcomeText
+-    if ($outcomeObj.state -ceq 'pass' -or $outcomeObj.state -ceq 'perf_disturbance') {
++    if ($connExited -and $connExitCode -eq 0 -and
++        ($outcomeObj.state -ceq 'pass' -or $outcomeObj.state -ceq 'perf_disturbance')) {
+         exit 0
+     }
+ }
+diff -ruN input/B/candidate-source/live/connect.py review/candidate-source/live/connect.py
+--- input/B/candidate-source/live/connect.py	2026-12-09 20:41:44.000000000 +0900
++++ review/candidate-source/live/connect.py	2026-12-09 21:06:51.827019104 +0900
+@@ -495,16 +495,16 @@
+                     sources.module_snapshot = row["tick"]
+                 if not link.done or row["event"] == "finish_deferred":
+                     link.status(row)
++            lease_ok = True
++            if external_lease is not None:
++                lease_ok, lease_reason = external_lease.poll(now)
++                if external_lease.controller.revoked and link.external_stop_reason is None:
++                    link.external_stop_reason = lease_reason
++                if reserved and link.external_stop_reason is not None and not link.external_stop_sent:
++                    if not link.done:
++                        owner.send({"kind": "external_stop", "reason": link.external_stop_reason, "capture": now})
++                        link.external_stop_sent = True
+             if not link.done and reserved:
+-                lease_ok = True
+-                if external_lease is not None:
+-                    lease_ok, lease_reason = external_lease.poll(now)
+-                    if not lease_ok and lease_reason != "external lease not yet granted":
+-                        if link.external_stop_reason is None:
+-                            link.external_stop_reason = lease_reason
+-                        if not link.external_stop_sent:
+-                            owner.send({"kind": "external_stop", "reason": link.external_stop_reason, "capture": now})
+-                            link.external_stop_sent = True
+                 for row in observations.read():
+                     if row["kind"] == "ram":
+                         link.observation(row, r1.tick())
+@@ -522,6 +522,14 @@
+                             link.observation(frame, r1.tick())
+                     owner.send(frame)
+                 if action := link.next_action(r1.tick(), external_lease_ok=lease_ok):
++                    if action["kind"] == "start" and external_lease is not None:
++                        now = r1.tick()
++                        lease_ok, lease_reason = external_lease.poll(now)
++                        if not lease_ok:
++                            link.external_stop_reason = lease_reason
++                            owner.send({"kind": "external_stop", "reason": lease_reason, "capture": now})
++                            link.external_stop_sent = True
++                            continue
+                     if action["kind"] == "finish":
+                         sources.verify_finish()
+                     owner.send(action)
+@@ -647,6 +655,9 @@
+     result = {"state": "hold", "reason": reason, "supervisor": owner_end, "producers": cleanup,
+               "connection_owner": lock.record, "worker_fallback": fallback}
+     if external_lease is not None:
++        lease_ok, lease_reason = external_lease.poll(r1.tick())
++        if not lease_ok and result["reason"] is None:
++            result["reason"] = lease_reason
+         lease_summary = external_lease.controller.summary()
+         result["external_lease"] = lease_summary
+         try:
+@@ -672,7 +683,7 @@
+         external_lost = (link is not None and getattr(link, "external_stop_reason", None) is not None) or (
+             external_lease is not None and external_lease.controller.revoked
+         )
+-        if (not reason and not external_lost and link and link.done and owner_end and
++        if (not result["reason"] and not external_lost and link and link.done and owner_end and
+                 owner_end.get("released") is True and owner_end.get("exit") == 0):
+             outcome = r1.pp.read_json(run_dir / "outcome.json")
+             require(outcome["process_released"] is True and outcome["state"] in ("pass", "perf_disturbance"),
+@@ -689,6 +700,9 @@
+                                           for row in cleanup), "observer clean release or shutdown audit unconfirmed")
+             require(not os.path.lexists(admission), "R1 admission lock still held")
+             lock.verify()
++            if external_lease is not None:
++                lease_ok, lease_reason = external_lease.poll(r1.tick())
++                require(lease_ok, lease_reason)
+             result["state"] = outcome["state"]
+     except (OSError, ValueError, KeyError, TypeError) as error:
+         result["reason"] = str(error)
+diff -ruN input/B/candidate-source/live/external_lease.py review/candidate-source/live/external_lease.py
+--- input/B/candidate-source/live/external_lease.py	2026-12-09 20:40:50.000000000 +0900
++++ review/candidate-source/live/external_lease.py	2026-12-09 21:05:06.667022426 +0900
+@@ -10,6 +10,7 @@
+ import os
+ from pathlib import Path
+ import re
++import stat
+ 
+ from supervisor import require
+ 
+@@ -17,7 +18,7 @@
+ EXTERNAL_LEASE_RENEW_MS = 1000
+ EXTERNAL_LEASE_EXPIRY_MS = 5000
+ EXTERNAL_LEASE_MIN_EXPIRY_MS = 1000
+-EXTERNAL_LEASE_MAX_EXPIRY_MS = 10000
++EXTERNAL_LEASE_MAX_EXPIRY_MS = EXTERNAL_LEASE_EXPIRY_MS
+ EXTERNAL_LEASE_MAX_BYTES = 4096
+ EXTERNAL_LEASE_MAX_SEQ = 100000
+ EXTERNAL_LEASE_MAX_EVENTS = 64
+@@ -85,7 +86,7 @@
+         if frame.get("generation") != self.generation:
+             self._reject(now, "external lease generation mismatch")
+         token = frame.get("token")
+-        if type(token) is not str or hashlib.sha256(token.encode("ascii", errors="ignore")).hexdigest() != self._token_digest:
++        if type(token) is not str or TOKEN_RE.fullmatch(token) is None or hashlib.sha256(token.encode("ascii")).hexdigest() != self._token_digest:
+             self._reject(now, "external lease token mismatch")
+ 
+     def renew(self, frame, now):
+@@ -93,24 +94,20 @@
+         self._verify_identity(frame, now)
+         if frame.get("kind") != "renew":
+             self._reject(now, "unexpected external lease frame kind")
+-        if self.revoked or self.expired:
+-            self._reject(now, "external lease already revoked or expired; resurrection forbidden")
+-        if self.deadline_tick is not None and now >= self.deadline_tick:
+-            self.expired = True
+-            self.revoked = True
+-            self.active = False
+-            self.revoke_tick = now
+-            self.revoke_reason = "external lease expired"
+-            self._record("expired", now, deadline=self.deadline_tick)
+-            self._reject(now, "external lease expired before renewal")
++        self.check(now)
++        if self.revoked:
++            self._reject(now, self.revoke_reason)
++        issued = frame.get("issued_tick")
++        if type(issued) is not int or not 0 <= issued <= now or now - issued >= self.expiry_ms:
++            self._reject(now, "external lease issuance time is stale or invalid")
+         seq = frame.get("seq")
+         if type(seq) is not int or not (1 <= seq <= EXTERNAL_LEASE_MAX_SEQ) or seq <= self.last_seq:
+             self._reject(now, "stale or replayed external lease sequence")
+-        if self.last_renew_tick is not None and now < self.last_renew_tick:
++        if self.last_renew_tick is not None and issued <= self.last_renew_tick:
+             self._reject(now, "clock regression during external lease renewal")
+         self.last_seq = seq
+-        self.last_renew_tick = now
+-        self.deadline_tick = now + self.expiry_ms
++        self.last_renew_tick = issued
++        self.deadline_tick = issued + self.expiry_ms
+         self.active = True
+         self._record("renewed", now, seq=seq, deadline=self.deadline_tick)
+ 
+@@ -182,12 +179,56 @@
+         self._revoke_seen = False
+ 
+     def _read_bounded_json(self, path):
+-        require(not os.path.islink(path), f"symlink rejected in lease channel: {path}")
+-        raw = path.read_bytes()
++        for entry in (path, *path.absolute().parents):
++            status = entry.lstat()
++            require(not stat.S_ISLNK(status.st_mode) and
++                    not getattr(status, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT,
++                    f"symlink or reparse point rejected in lease channel: {entry}")
++        if os.name == "nt":
++            raw = self._read_windows(path)
++        else:
++            fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
++            try:
++                require(stat.S_ISREG(os.fstat(fd).st_mode), f"lease channel file is not regular: {path}")
++                with os.fdopen(fd, "rb", closefd=False) as file:
++                    raw = file.read(EXTERNAL_LEASE_MAX_BYTES + 1)
++            finally:
++                os.close(fd)
+         require(0 < len(raw) <= EXTERNAL_LEASE_MAX_BYTES, f"lease file size out of bounds: {path}")
+-        return raw, _strict_parse_json(raw.decode("utf-8"))
++        frame = _strict_parse_json(raw.decode("utf-8"))
++        require(type(frame) is dict, "malformed external lease frame")
++        return raw, frame
++
++    def _read_windows(self, path):
++        import ctypes as ct
++        from ctypes import wintypes as w
++        from run_pp import windows_file_api
++
++        kernel, info_type, invalid_handle = windows_file_api()
++        # Allow atomic replacement and open the reparse point itself.
++        handle = kernel.CreateFileW(str(path), 0x80000000, 7, None, 3, 0x00200000, None)
++        if handle in (None, invalid_handle):
++            raise ct.WinError(ct.get_last_error())
++        try:
++            info = info_type()
++            require(kernel.GetFileType(handle) == 1 and
++                    kernel.GetFileInformationByHandle(handle, ct.byref(info)) and
++                    not info.dwFileAttributes & (stat.FILE_ATTRIBUTE_REPARSE_POINT | stat.FILE_ATTRIBUTE_DIRECTORY),
++                    f"lease channel file is not a regular disk file: {path}")
++            final_path = ct.create_unicode_buffer(32768)
++            size = kernel.GetFinalPathNameByHandleW(handle, final_path, len(final_path), 0)
++            require(4 < size < len(final_path) and Path(final_path.value[4:]) == path.absolute(),
++                    f"lease channel handle path mismatch: {path}")
++            buffer = ct.create_string_buffer(EXTERNAL_LEASE_MAX_BYTES + 1)
++            received = w.DWORD()
++            if not kernel.ReadFile(handle, buffer, len(buffer), ct.byref(received), None):
++                raise ct.WinError(ct.get_last_error())
++            return buffer.raw[:received.value]
++        finally:
++            kernel.CloseHandle(handle)
+ 
+     def poll(self, now):
++        self.controller.check(now)
+         if not self._revoke_seen and os.path.lexists(self.revoke_path):
+             try:
+                 _, frame = self._read_bounded_json(self.revoke_path)
+@@ -196,7 +237,7 @@
+                     reason = "external control EOF"
+                 self.controller.revoke(reason, now, frame=frame)
+                 self._revoke_seen = True
+-            except (OSError, ValueError):
++            except (OSError, ValueError, RecursionError):
+                 # Reject malformed or foreign revoke without crashing the supervisor loop.
+                 pass
+ 
+@@ -205,9 +246,9 @@
+                 raw, frame = self._read_bounded_json(self.lease_path)
+                 digest = hashlib.sha256(raw).digest()
+                 if digest != self._last_lease_digest:
+-                    self._last_lease_digest = digest
+                     self.controller.renew(frame, now)
+-            except (OSError, ValueError):
++                    self._last_lease_digest = digest
++            except (OSError, ValueError, RecursionError):
+                 # Invalid, stale, foreign, or post-stop renewal is rejected and counted.
+                 pass
+ 
+diff -ruN input/B/candidate-source/r1/run_pp.py review/candidate-source/r1/run_pp.py
+--- input/B/candidate-source/r1/run_pp.py	2026-12-09 20:40:50.000000000 +0900
++++ review/candidate-source/r1/run_pp.py	2026-12-09 21:03:53.346856099 +0900
+@@ -2,6 +2,7 @@
+ import argparse
+ import csv
+ from collections import deque
++import functools
+ import hashlib
+ import json
+ import os
+@@ -130,13 +131,49 @@
+     return os.path.normcase(str(left)) == os.path.normcase(str(right))
+ 
+ 
++@functools.lru_cache(maxsize=1)
++def windows_file_api():
++    import ctypes as ct
++    from ctypes import wintypes as w
++
++    class ByHandleFileInfo(ct.Structure):
++        _fields_ = [
++            ("dwFileAttributes", w.DWORD),
++            ("ftCreationTime", w.FILETIME),
++            ("ftLastAccessTime", w.FILETIME),
++            ("ftLastWriteTime", w.FILETIME),
++            ("dwVolumeSerialNumber", w.DWORD),
++            ("nFileSizeHigh", w.DWORD),
++            ("nFileSizeLow", w.DWORD),
++            ("nNumberOfLinks", w.DWORD),
++            ("nFileIndexHigh", w.DWORD),
++            ("nFileIndexLow", w.DWORD),
++        ]
++
++    kernel = ct.WinDLL("kernel32", use_last_error=True)
++    kernel.CreateFileW.argtypes = (w.LPCWSTR, w.DWORD, w.DWORD, w.LPVOID, w.DWORD, w.DWORD, w.HANDLE)
++    kernel.CreateFileW.restype = w.HANDLE
++    kernel.GetFileInformationByHandle.argtypes = (w.HANDLE, ct.POINTER(ByHandleFileInfo))
++    kernel.GetFileInformationByHandle.restype = w.BOOL
++    kernel.GetFinalPathNameByHandleW.argtypes = (w.HANDLE, w.LPWSTR, w.DWORD, w.DWORD)
++    kernel.GetFinalPathNameByHandleW.restype = w.DWORD
++    kernel.ReadFile.argtypes = (w.HANDLE, w.LPVOID, w.DWORD, ct.POINTER(w.DWORD), w.LPVOID)
++    kernel.ReadFile.restype = w.BOOL
++    kernel.CloseHandle.argtypes = (w.HANDLE,)
++    kernel.CloseHandle.restype = w.BOOL
++    kernel.GetFileAttributesW.argtypes = (w.LPCWSTR,)
++    kernel.GetFileAttributesW.restype = w.DWORD
++    kernel.GetFileType.argtypes = (w.HANDLE,)
++    kernel.GetFileType.restype = w.DWORD
++    return kernel, ByHandleFileInfo, w.HANDLE(-1).value
++
++
+ def check_no_reparse(path):
+     p = Path(path)
+     require(not os.path.islink(p), f"symlink rejected: {p}")
+     if os.name == "nt":
+-        import ctypes as ct
+-        from ctypes import wintypes as w
+-        attrs = ct.WinDLL("kernel32", use_last_error=True).GetFileAttributesW(str(p))
++        kernel, _, _ = windows_file_api()
++        attrs = kernel.GetFileAttributesW(str(p))
+         require(attrs != 0xFFFFFFFF and (attrs & 0x0400) == 0, f"reparse point rejected: {p}")
+     require(p.is_file() and p.resolve(strict=True) == p, f"noncanonical or missing file: {p}")
+ 
+@@ -187,33 +224,18 @@
+         import ctypes as ct
+         from ctypes import wintypes as w
+ 
+-        class ByHandleFileInfo(ct.Structure):
+-            _fields_ = [
+-                ("dwFileAttributes", w.DWORD),
+-                ("ftCreationTime", w.FILETIME),
+-                ("ftLastAccessTime", w.FILETIME),
+-                ("ftLastWriteTime", w.FILETIME),
+-                ("dwVolumeSerialNumber", w.DWORD),
+-                ("nFileSizeHigh", w.DWORD),
+-                ("nFileSizeLow", w.DWORD),
+-                ("nNumberOfLinks", w.DWORD),
+-                ("nFileIndexHigh", w.DWORD),
+-                ("nFileIndexLow", w.DWORD),
+-            ]
+-
+-        kernel = ct.WinDLL("kernel32", use_last_error=True)
++        kernel, ByHandleFileInfo, invalid_handle = windows_file_api()
+         GENERIC_READ = 0x80000000
+         FILE_SHARE_READ = 0x00000001
+         OPEN_EXISTING = 3
+         FILE_ATTRIBUTE_NORMAL = 0x00000080
+         FILE_FLAG_OPEN_REPARSE_POINT = 0x00200000
+-        INVALID_HANDLE_VALUE = w.HANDLE(-1).value
+ 
+         handle = kernel.CreateFileW(
+             str(path), GENERIC_READ, FILE_SHARE_READ, None, OPEN_EXISTING,
+             FILE_ATTRIBUTE_NORMAL | FILE_FLAG_OPEN_REPARSE_POINT, None,
+         )
+-        require(handle != INVALID_HANDLE_VALUE and handle != 0, f"cannot pin file handle: {path}")
++        require(handle not in (None, invalid_handle), f"cannot pin file handle: {path}")
+         try:
+             info = ByHandleFileInfo()
+             require(kernel.GetFileInformationByHandle(handle, ct.byref(info)) != 0,
+@@ -257,25 +279,10 @@
+             check_no_reparse(path)
+             if os.name == "nt":
+                 import ctypes as ct
+-                from ctypes import wintypes as w
+-
+-                class ByHandleFileInfo(ct.Structure):
+-                    _fields_ = [
+-                        ("dwFileAttributes", w.DWORD),
+-                        ("ftCreationTime", w.FILETIME),
+-                        ("ftLastAccessTime", w.FILETIME),
+-                        ("ftLastWriteTime", w.FILETIME),
+-                        ("dwVolumeSerialNumber", w.DWORD),
+-                        ("nFileSizeHigh", w.DWORD),
+-                        ("nFileSizeLow", w.DWORD),
+-                        ("nNumberOfLinks", w.DWORD),
+-                        ("nFileIndexHigh", w.DWORD),
+-                        ("nFileIndexLow", w.DWORD),
+-                    ]
+ 
+-                kernel = ct.WinDLL("kernel32", use_last_error=True)
++                kernel, ByHandleFileInfo, invalid_handle = windows_file_api()
+                 handle = kernel.CreateFileW(str(path), 0x80000000, 0x00000001, None, 3, 0x00200080, None)
+-                require(handle != w.HANDLE(-1).value and handle != 0, f"TOCTOU re-open failed: {path}")
++                require(handle not in (None, invalid_handle), f"TOCTOU re-open failed: {path}")
+                 try:
+                     info = ByHandleFileInfo()
+                     require(kernel.GetFileInformationByHandle(handle, ct.byref(info)) != 0,
+@@ -293,8 +300,7 @@
+ 
+     def close(self):
+         if os.name == "nt":
+-            import ctypes as ct
+-            kernel = ct.WinDLL("kernel32", use_last_error=True)
++            kernel, _, _ = windows_file_api()
+             for entry in self._entries:
+                 kernel.CloseHandle(entry["handle"])
+         else:

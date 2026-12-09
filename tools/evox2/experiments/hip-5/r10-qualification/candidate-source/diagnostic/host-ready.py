@@ -1,4 +1,4 @@
-"""Exercise the GPU host's ready/shutdown audit path with no sample request."""
+"""Exercise the Plan B GPU host and P-MODE observer ready/shutdown audit paths with no sample request."""
 import json
 from pathlib import Path
 import sys
@@ -13,39 +13,57 @@ from transport import Child, close_owned, require, tick
 log = stage / "host-ready"
 log.mkdir()
 power = r"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe"
-args = [power, "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "RemoteSigned",
-        "-File", str(stage / "live" / "Read-PpGpuHost.ps1"), "-Standard", str(stage / "standard"),
-        "-PdhSource", str(stage / "live" / "PpGpuPdh.cs"), "-PModeTaskLimit", "1"]
+host_args = [power, "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "RemoteSigned",
+             "-File", str(stage / "live" / "Read-PpGpuHost.ps1"),
+             "-PdhSource", str(stage / "live" / "PpGpuPdh.cs")]
+pmode_args = [power, "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "RemoteSigned",
+              "-File", str(stage / "live" / "Read-PpPModeObserver.ps1"),
+              "-Standard", str(stage / "standard"), "-PModeTaskLimit", "1"]
 guard = MemoryLimit(windows_process_metrics(-1), "ready-test supervisor")
-child = Child(args, log, "gpu-host", owned=True)
-record = None
-closed = None
+host = Child(host_args, log, "gpu-host", owned=True)
+pmode = Child(pmode_args, log, "pmode", owned=True)
+records = {}
+closed = {}
 try:
-    child.request("ready")
-    while True:
+    host.request("ready")
+    pmode.request("ready")
+    waiting = {"gpu-host": host, "pmode": pmode}
+    while waiting:
         now = tick()
         guard.sample(tick)
-        result = child.response(now, 5000)
-        if result:
-            record, _ = result
-            require(record["kind"] == "ready" and (record.get("startup_audit") or {}).get("ok") is True,
-                    "wrong initialization response")
-            break
-        time.sleep(0.01)
-    child.request("shutdown")
-    while True:
+        for name in list(waiting):
+            result = waiting[name].response(now, 5000)
+            if result:
+                rec, _ = result
+                require(rec["kind"] == "ready" and (rec.get("startup_audit") or {}).get("ok") is True,
+                        f"{name}: wrong initialization response")
+                records[name] = rec
+                del waiting[name]
+        if waiting:
+            time.sleep(0.01)
+    host.request("shutdown")
+    pmode.request("shutdown")
+    closing = {"gpu-host": host, "pmode": pmode}
+    while closing:
         now = tick()
         guard.sample(tick)
-        result = child.response(now, 2000, allow_exit=True)
-        if result:
-            closed, _ = result
-            require(closed["kind"] == "closed" and (closed.get("shutdown_audit") or {}).get("ok") is True,
-                    "wrong shutdown audit response")
-            break
-        time.sleep(0.01)
+        for name in list(closing):
+            result = closing[name].response(now, 2000, allow_exit=True)
+            if result:
+                rec, _ = result
+                require(rec["kind"] == "closed" and (rec.get("shutdown_audit") or {}).get("ok") is True,
+                        f"{name}: wrong shutdown audit response")
+                closed[name] = rec
+                del closing[name]
+        if closing:
+            time.sleep(0.01)
 finally:
-    release = close_owned(child, 1)
-    release["qpc_diagnostics"] = child.diagnostic_summary()
-print(json.dumps({"ready": record, "closed": closed, "end": release}))
-require(release["released"] and not release["forced"] and release["exit"] == 0 and
-        not release["output_error"], "GPU host shutdown release unconfirmed")
+    ends = {}
+    for name, child in (("gpu-host", host), ("pmode", pmode)):
+        release = close_owned(child, 1)
+        release["qpc_diagnostics"] = child.diagnostic_summary()
+        ends[name] = release
+print(json.dumps({"ready": records, "closed": closed, "end": ends}))
+for name, release in ends.items():
+    require(release["released"] and not release["forced"] and release["exit"] == 0 and
+            not release["output_error"], f"{name} shutdown release unconfirmed")

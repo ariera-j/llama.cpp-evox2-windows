@@ -1,0 +1,9 @@
+{"capture": 6294221, "end": 6294273, "receive": 6294279, "duration_ms": 52, "capture_to_receive_ms": 58, "delivery_ms": 6, "interval_ms": null}
+{"capture": 6294471, "end": 6294475, "receive": 6294476, "duration_ms": 4, "capture_to_receive_ms": 5, "delivery_ms": 1, "interval_ms": 250}
+{"capture": 6294726, "end": 6294731, "receive": 6294732, "duration_ms": 5, "capture_to_receive_ms": 6, "delivery_ms": 1, "interval_ms": 255}
+{"capture": 6294985, "end": 6294991, "receive": 6294991, "duration_ms": 6, "capture_to_receive_ms": 6, "delivery_ms": 0, "interval_ms": 259}
+{"capture": 6295245, "end": 6295249, "receive": 6295249, "duration_ms": 4, "capture_to_receive_ms": 4, "delivery_ms": 0, "interval_ms": 260}
+{"capture": 6295494, "end": 6295506, "receive": 6295506, "duration_ms": 12, "capture_to_receive_ms": 12, "delivery_ms": 0, "interval_ms": 249}
+{"capture": 6295749, "end": 6295754, "receive": 6295754, "duration_ms": 5, "capture_to_receive_ms": 5, "delivery_ms": 0, "interval_ms": 255}
+{"capture": 6296015, "end": 6296019, "receive": 6296019, "duration_ms": 4, "capture_to_receive_ms": 4, "delivery_ms": 0, "interval_ms": 266}
+{"capture": 6296267, "end": 6296273, "receive": 6296273, "duration_ms": 6, "capture_to_receive_ms": 6, "delivery_ms": 0, "interval_ms": 252}

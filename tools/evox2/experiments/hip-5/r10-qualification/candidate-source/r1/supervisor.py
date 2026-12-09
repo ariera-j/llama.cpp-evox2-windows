@@ -7,7 +7,8 @@ GIB = 2**30
 RAM_FLOOR = 4 * GIB
 START_FLOOR = 16 * GIB
 # HIP-I3 C3 live adapter and contract. RAM poll target is 250 ms.
-GAPS = {"ram": 1000, "gpu": 4500, "events": 4500}
+# Plan B: independent bounded P-MODE observation with 4,500 ms freshness.
+GAPS = {"ram": 1000, "gpu": 4500, "events": 4500, "pmode": 4500}
 LEASE = 5000
 MARKER_LIMIT = 5000
 EXIT_CONFIRM = 5000
@@ -16,6 +17,8 @@ RECOVERY_SPACING = 2500
 PHASES = ("backend_setup", "device_alloc", "fixture_upload", "measure", "validate",
           "backend_teardown", "file_output")
 BOOT_BINDING = ("boot", "adapter", "segment", "pmode")
+GPU_BINDING = ("boot", "adapter", "segment")
+PMODE_BINDING = ("boot", "pmode")
 
 
 def require(condition, message):
@@ -70,6 +73,7 @@ class Gate:
         self.lease = None
         self.stop_tick = None
         self.stop_reason = None
+        self.external_stop_tick = None
         self.release_tick = None
         self.recovered = 0
         self.last_recovery = None
@@ -77,6 +81,7 @@ class Gate:
         self.recovery_mark = None
         self.post_clean = False
         self.presence = None
+        self.pmode = None
         self.recovery_after = None
 
     def login(self, now, capture):
@@ -91,6 +96,22 @@ class Gate:
             self.emit("stop_latch", tick=now, reason=reason, capture=capture,
                       detection_ms=None if capture is None else now - capture)
         if self.state in ("pre", "post", "audit"):
+            self.state = "hold"
+
+    def external_stop(self, now, reason, capture=None):
+        """Irreversible latch from outer control loss while internal observation pipes remain alive."""
+        if self.external_stop_tick is None:
+            self.external_stop_tick = now
+        if self.stop_tick is None:
+            self.stop_tick, self.stop_reason = now, reason
+            self.emit("stop_latch", tick=now, reason=reason, capture=capture,
+                      source="external_control",
+                      detection_ms=None if capture is None else now - capture)
+        else:
+            self.emit("external_stop_noted", tick=now, reason=reason, prior_reason=self.stop_reason)
+        # In pre/audit, hold immediately. In running, stop worker and wait for release.
+        # In post, stay in post so surviving internal observers can record recovery within the original 30s window.
+        if self.state in ("pre", "audit"):
             self.state = "hold"
 
     def tick(self, now, connected=True, monitor_alive=True):
@@ -136,7 +157,7 @@ class Gate:
                                                      data["limit"] - data["commit"] < RAM_FLOOR):
                 self.latch(now, "RAM floor" if data["available"] < RAM_FLOOR else "commit floor", stamp)
         elif role == "gpu":
-            require(all(data[k] == self.binding[k] for k in BOOT_BINDING), "boot, P-MODE or GPU binding mismatch")
+            require(all(data[k] == self.binding[k] for k in GPU_BINDING), "boot or GPU binding mismatch")
             require(all(uint(data[k]) for k in ("budget", "usage", "hip_free", "dedicated", "shared")),
                     "missing GPU budget or counters")
             self.gpu = data
@@ -144,7 +165,16 @@ class Gate:
                 self.reset_recovery(now, stamp, role)
             if self.state in ("running", "post") and data["usage"] >= data["budget"]:
                 self.latch(now, "GPU budget exhausted", stamp)
-        else:
+        elif role == "pmode":
+            require(data.get("boot") == self.binding["boot"], "P-MODE boot mismatch")
+            require(type(data.get("pmode")) is str and bool(data["pmode"]), "invalid P-MODE value")
+            if data["pmode"] != self.binding["pmode"]:
+                if self.state == "pre":
+                    require(False, "P-MODE binding mismatch")
+                self.latch(now, f"P-MODE not Performance: {data['pmode']}", stamp)
+                return
+            self.pmode = data
+        elif role == "events":
             labels = self.events.ingest(data["channels"])
             self.emit("event_classification", tick=now, rows=labels,
                       counts=self.events.totals.copy(), cursors=self.events.cursors.copy())
@@ -156,6 +186,8 @@ class Gate:
         require(self.state == "pre" and self.stop_tick is None, "run already attempted or held")
         require(self.lease is not None and now < self.lease, "missing or stale lease")
         require(all(fresh(now, self.last.get(role), gap) for role, gap in GAPS.items()), "preflight monitoring stale")
+        require(self.pmode is not None and self.pmode["pmode"] == self.binding["pmode"],
+                "preflight P-MODE unconfirmed")
         require(fresh(now, presence["capture"], GAPS["ram"]) and presence["competitors"] == [] and
                 presence["named_events"] == [] and not self.events.pending, "preflight occupancy or event unresolved")
         require(self.ram["available"] >= max(START_FLOOR, RAM_FLOOR + self.charge), "preflight RAM shortage")
@@ -230,6 +262,7 @@ class Gate:
 
         mark = tuple(self.last.get(role) for role in GAPS)
         if not (stamp > self.recovery_after and self.ram_recovered() and self.gpu_recovered() and
+                self.pmode is not None and self.pmode["pmode"] == self.binding["pmode"] and
                 all(fresh(now, capture, GAPS[role]) and capture > self.recovery_after
                     for role, capture in zip(GAPS, mark))):
             return
@@ -253,6 +286,7 @@ class Gate:
             self.state == "post" and self.recovered >= 3 and self.last_recovery - self.first_recovery >= 5000 and
             fresh(now, presence_stamp, GAPS["ram"]) and presence_stamp >= max(self.last.values()) and
             self.presence_recovered(self.presence) and self.ram_recovered() and self.gpu_recovered() and
+            self.pmode is not None and self.pmode["pmode"] == self.binding["pmode"] and
             self.events.totals["safety_hold"] == 0
         )
         self.emit("recovery_closed", tick=now, passed=self.post_clean, streak=self.recovered,

@@ -1,0 +1,270 @@
+{
+  "schema": "hip-5b-3b-r11a-review-manifest-v1",
+  "task": "HIP-5B-3B-R11A",
+  "verdict": "PASS_OFFLINE_ONLY",
+  "fixed_inputs": {
+    "rules_main_head": "a111fd7d32ad23ac30c894899e129a31c4744535",
+    "rules_main_tree": "76b7231717e4db91ef59f39fce01cf3a322cc2ae",
+    "r11_save_zip_sha256": "e2aadf719ca844d2d93a59bba6cccadeee332a0576ed438cff8b7c2a706f477b",
+    "internal_census_design_zip_sha256": "87d571771f384f954feb7078c92562541b8e9cc7f2a663c64527a9d9d002ee13",
+    "dll_design_zip_sha256": "bfde6f25cb76da78fc36fcbbaee2cd31116f8f6539ffe7a16ae11f9b80307946",
+    "recovery_design_zip_sha256": "eb12d36fab450bb286a177a68a69ef21961d7af42c01ac328dd3b373e1428512",
+    "r9_exe_sha256": "7e8c7edd01d5311a84f617703a23bd56dcd2d6ef0a734baab6e897d25fc86758"
+  },
+  "changed_files": [
+    "pp-source/gpu.cpp",
+    "pp-source/report.h",
+    "pp-source/report.cpp",
+    "candidate-source/r1/run_pp.py",
+    "candidate-source/live/connect.py"
+  ],
+  "test_results": {
+    "cpp_unit_tests": "9/9 PASS",
+    "internal_census_tests": "43/43 PASS (17 DLL-DESIGN mappings + 26 additional)",
+    "legacy_dll_design_17": "17/17 baseline match (9 known legacy design gaps preserved)",
+    "recovery_design_15": "15/15 baseline match (1 known SSH disconnect gap preserved for R11B)",
+    "existing_supervisor_regression": "41/41 PASS"
+  },
+  "files": [
+    {
+      "path": "REPORT.md",
+      "bytes": 12400,
+      "sha256": "961ce0d2d4e93c5cbc75afa26f208a81a74809ae43701d82df6bea234101695c"
+    },
+    {
+      "path": "candidate-source/diagnostic/Measure-Pdh.ps1",
+      "bytes": 3533,
+      "sha256": "152672187e873e04d043111483a4b2a0aa74b94c3890776d788759033cff7eb3"
+    },
+    {
+      "path": "candidate-source/diagnostic/Read-DxgiOnce.ps1",
+      "bytes": 827,
+      "sha256": "0a752545b8d763ec8df5da6ae6f17e27ea860b848eac7b1776007ea0356348de"
+    },
+    {
+      "path": "candidate-source/diagnostic/Read-PModeOnce.ps1",
+      "bytes": 412,
+      "sha256": "f5e9ffcaf55245b7d03522edbf7470b13fd32dfef23cf903ad1cabdd18f344da"
+    },
+    {
+      "path": "candidate-source/diagnostic/Wait-PastDeadline.ps1",
+      "bytes": 49,
+      "sha256": "3b781db273b0e9d41355f7175f2e9bd4f7946bd105e6d0ee1058d655accbec0d"
+    },
+    {
+      "path": "candidate-source/diagnostic/b3-pins.json",
+      "bytes": 1937,
+      "sha256": "9affe38fb2f2a2bb791261d23054aae1cb492ecc8e3c6238f02067eb542821c6"
+    },
+    {
+      "path": "candidate-source/diagnostic/host-ready.py",
+      "bytes": 2018,
+      "sha256": "7d3a5eb7169901868be25bd2ae81b5ed1ff13745016d7af75df4a19d1d6c50eb"
+    },
+    {
+      "path": "candidate-source/diagnostic/host-task.py",
+      "bytes": 4728,
+      "sha256": "ea76e0e5c725026fb6c571224ca60ee932ebf6a3fb6a96d70ef704676264c234"
+    },
+    {
+      "path": "candidate-source/diagnostic/read.py",
+      "bytes": 2292,
+      "sha256": "b66ffb30aa74c3d194589ed4be7af33ad458f90e147c9f726029af44f833cb65"
+    },
+    {
+      "path": "candidate-source/diagnostic/single-probe.py",
+      "bytes": 14972,
+      "sha256": "ae4fd6511ef6a49c7148fe3c2c46a9639c75a94924d6e332ec769b46a30c50aa"
+    },
+    {
+      "path": "candidate-source/live/Invoke-PpConnection.ps1",
+      "bytes": 1287,
+      "sha256": "ccd259145389faa4f16714a3e2156360c5ba7b08c6d3e8aa6b01abafb05e0c85"
+    },
+    {
+      "path": "candidate-source/live/Observe-PpPresence.ps1",
+      "bytes": 5343,
+      "sha256": "86ff160484263946558bc05910e1cf35a25f5ccff6a35956a449acbf8d4e23a1"
+    },
+    {
+      "path": "candidate-source/live/PModeTaskObservation.ps1",
+      "bytes": 11890,
+      "sha256": "80e31155b2ae8e510f19795a7281d4fd5ff5927be7532d12e70567f2e554f678"
+    },
+    {
+      "path": "candidate-source/live/PpGpuPdh.cs",
+      "bytes": 6288,
+      "sha256": "790d69ba15d69082f4174888ff0a3eb56d2f9c15419619820fe46a4b5f7ee261"
+    },
+    {
+      "path": "candidate-source/live/Read-PpGpuHost.ps1",
+      "bytes": 5064,
+      "sha256": "3be012ede592dcabe70d20f9b4217501f5c1bad5b5f1c258783694b62d3191a0"
+    },
+    {
+      "path": "candidate-source/live/adapters.py",
+      "bytes": 6526,
+      "sha256": "7e2e57bfa6fd3babbbbd6f9c7142785e46ca1f54eea1ba0dbf8c5fb6ec8d7809"
+    },
+    {
+      "path": "candidate-source/live/connect.py",
+      "bytes": 36240,
+      "sha256": "8f999713734eec5a5d9e0b266caa1f1367677ee0952d2030fffe5caf87c4e968"
+    },
+    {
+      "path": "candidate-source/live/transport.py",
+      "bytes": 16646,
+      "sha256": "c44124ca9e5339127225c12401888190b87e231232412cca955a3cfc1c0255f9"
+    },
+    {
+      "path": "candidate-source/r1/Read-PpEventDelta.ps1",
+      "bytes": 3301,
+      "sha256": "45a07fae6c7cf4cee7d5b770116b60b2994ddb8cd7803c35bbb82d84d138750c"
+    },
+    {
+      "path": "candidate-source/r1/events.py",
+      "bytes": 5234,
+      "sha256": "509665ce39c98c414a15b7732354b890af609d6d588e934eb59821f10bf93c3d"
+    },
+    {
+      "path": "candidate-source/r1/pp-a0/h3n-expected-runtime.tsv",
+      "bytes": 46962,
+      "sha256": "2c57e1b631edc1a75a843cedfdfc0ada2fc236382eb8e8b75480fb0a615cfeba"
+    },
+    {
+      "path": "candidate-source/r1/pp-a0/pp_a0_io.py",
+      "bytes": 17477,
+      "sha256": "1343a71c97c0997ca3615c1a0d5e3fc58284852d02848a08d4063e4eee0eb565"
+    },
+    {
+      "path": "candidate-source/r1/run_limits.py",
+      "bytes": 7957,
+      "sha256": "699dcb0d46a3098d35320095f40aa5d0d52d7de238f8f7c3114cc03cc3a4e1e9"
+    },
+    {
+      "path": "candidate-source/r1/run_pp.py",
+      "bytes": 58467,
+      "sha256": "aff178b98100da8f687c7367e74e19bc13fadbd7f0660c277f652b8c6c3304ab"
+    },
+    {
+      "path": "candidate-source/r1/supervisor.py",
+      "bytes": 13500,
+      "sha256": "ce0dfc1f7f392df34481e575edf89af5d0dd9bfffe399e019c0a23291d73e5af"
+    },
+    {
+      "path": "candidate-source/standard/Evox2.Common.psm1",
+      "bytes": 41050,
+      "sha256": "fcad659cf839a6bc8406e4d4712253cef23af262cf59e297f669a43d2501029d"
+    },
+    {
+      "path": "candidate-source/standard/Evox2.OsStartup.psm1",
+      "bytes": 5567,
+      "sha256": "180addae0c541d11cf903eefb7eb4cfc8f31a9d6b161361e77f1e01f2acff658"
+    },
+    {
+      "path": "candidate-source/standard/Evox2.RuntimeDependencies.psm1",
+      "bytes": 16785,
+      "sha256": "1af296d0ade1d0164cab77714734ec0c37b4416662e3d34900504ad51c335e2e"
+    },
+    {
+      "path": "diffs/candidate-source-r4-to-r11a.diff",
+      "bytes": 44241,
+      "sha256": "2c734f4bf519cd7c4bb9370deae716cca9587ba69c043effb0ed68443935c03c"
+    },
+    {
+      "path": "diffs/pp-source-r9-to-r11a.diff",
+      "bytes": 15166,
+      "sha256": "d858f47386415fcb8a86cd0cf3e342d64a886bb1a6871c42c9777b70b5dc45fc"
+    },
+    {
+      "path": "handover/DLL-CLOSURE-MATRIX.md",
+      "bytes": 4659,
+      "sha256": "5863be6c205d4af2f06a13ccba1643d0d0de6191aa3d85beac04af474c74f911"
+    },
+    {
+      "path": "handover/INTERNAL-CENSUS-SCHEMA.md",
+      "bytes": 5403,
+      "sha256": "72182a910dc27bfe444299dbeb10b4f300447f99f2121abdccad8c64bd74d7d2"
+    },
+    {
+      "path": "handover/WINDOWS-BUILD-AND-STATIC-PLAN.md",
+      "bytes": 5164,
+      "sha256": "223bc7a54e74d44a76b60081863d5fe4794991ac920e987033328e9651aeecf5"
+    },
+    {
+      "path": "pp-source/fixture.cpp",
+      "bytes": 19141,
+      "sha256": "ffd73ee2e8d4bee7e4d984f117bd2e33fc120c0b1e4800becd53d5a4ad62bb94"
+    },
+    {
+      "path": "pp-source/fixture.h",
+      "bytes": 3811,
+      "sha256": "ac4911c6b5d09a804f523e61e4a8ef4cc8ffd67fde8912a928171718d723de07"
+    },
+    {
+      "path": "pp-source/gpu.cpp",
+      "bytes": 18067,
+      "sha256": "ecbc3c7817dee7dca77125593d4d4b92f8cc21b19ce4b3c2be04d7e65dc9005f"
+    },
+    {
+      "path": "pp-source/gpu.h",
+      "bytes": 273,
+      "sha256": "750c231d437d3cd12f1dcdc8c0243dfcd9f04fbbd23cb6d092f8031ad85db352"
+    },
+    {
+      "path": "pp-source/h3n-expected-runtime.tsv",
+      "bytes": 46962,
+      "sha256": "2c57e1b631edc1a75a843cedfdfc0ada2fc236382eb8e8b75480fb0a615cfeba"
+    },
+    {
+      "path": "pp-source/main.cpp",
+      "bytes": 5824,
+      "sha256": "22d4b71c1b9ab333326b0eb4e87180683152156a6e669823603baa996320445c"
+    },
+    {
+      "path": "pp-source/report.cpp",
+      "bytes": 11694,
+      "sha256": "b8ce890527e211f5c1646c6b4c60e0d0e393970074acdbb0ab4ff246da0e22e8"
+    },
+    {
+      "path": "pp-source/report.h",
+      "bytes": 1804,
+      "sha256": "a50679270583e741daa93404b0536333adacfd359a7d15e37b10d66039aaabb4"
+    },
+    {
+      "path": "pp-source/required-abi.txt",
+      "bytes": 932,
+      "sha256": "c2d350f2b7289a0526652bc910fe844967e1a1fbe3151083e533b0b47489f051"
+    },
+    {
+      "path": "tests/cpp_census.log",
+      "bytes": 42,
+      "sha256": "2a360bfbe42ac12276257e40dbdd19480f3944e56084bca7aebe1acea8575dd5"
+    },
+    {
+      "path": "tests/internal_census.jsonl",
+      "bytes": 10689,
+      "sha256": "33a8332e6fbaf2d2b7ef51f2d7f90b3ee6901cee77df7e542c8b4d40890f546b"
+    },
+    {
+      "path": "tests/regressions.log",
+      "bytes": 725,
+      "sha256": "ae645d3dbf5b959bec6c81c86f35f6fe7358dd4c9770f4a1a72a242e2af5e775"
+    },
+    {
+      "path": "tests/run_regressions.py",
+      "bytes": 5756,
+      "sha256": "b11184d265636abbea8227bdb82cf88206143ddf3ab697c0d1d5be0aece4bd1d"
+    },
+    {
+      "path": "tests/test_cpp_census.cpp",
+      "bytes": 7874,
+      "sha256": "aff3d0e7b32205afbd74baab3fda9eb8ebcffa55a564ef54cf25b2af95fa6924"
+    },
+    {
+      "path": "tests/test_internal_census.py",
+      "bytes": 25660,
+      "sha256": "de79c58b775858a39c88419bf24668fe55f3ec16b39250dad248dec15d1a5624"
+    }
+  ]
+}

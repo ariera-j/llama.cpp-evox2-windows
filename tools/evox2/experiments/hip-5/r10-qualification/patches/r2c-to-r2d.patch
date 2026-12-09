@@ -1,0 +1,115 @@
+--- a/candidate-source/live/connect.py
++++ b/candidate-source/live/connect.py
+@@ -16,7 +16,7 @@
+ sys.path.insert(0, str(STAGE / "r1"))
+ 
+ import run_pp as r1
+-from supervisor import GAPS, RECOVERY, fresh, require
++from supervisor import GAPS, RAM_FLOOR, RECOVERY, fresh, require
+ from run_limits import MemoryLimit, WorkerStopHandle, windows_parent_metrics, windows_process_metrics
+ from events import EventAudit
+ from adapters import (CORE, PMODE_SPAN, bracket, dll_inventory, filetime, gpu, module_evidence, pmode,
+@@ -562,7 +562,7 @@
+ def drive_loop(owner, sources, run_dir, link, journal, observations, deadline, qualify, own_memory, parent, memory_log,
+                *, external_lease=None):
+     reason = None
+-    reserved = False
++    reserved_at = None
+     startup_checked = False
+     preparation_deadline = min(deadline, r1.tick() + PREPARATION_MS)
+ 
+@@ -575,13 +575,45 @@
+                                                      working_set=working_set, handles=handles)) + "\n")
+                 guard.sample(r1.tick, emit=emit)
+ 
++    def read_journal():
++        nonlocal reserved_at
++        for row in journal.read():
++            if row["event"] == "reserved":
++                reserved_at = row["tick"]
++            if row["event"] == "worker_handle" and os.name == "nt":
++                require(link.stop_handle is None and link.identity and
++                        all(row[key] == link.identity[key] for key in ("pid", "ppid", "filetime")),
++                        "worker stop handle identity differs from bound worker")
++                link.stop_handle = WorkerStopHandle(owner.process, row, r1.creation_filetime)
++            if row["event"] == "worker_phase" and row["phase"] == "validate":
++                sources.module_snapshot = row["tick"]
++            if not link.done or row["event"] == "finish_deferred":
++                link.status(row)
++
++    def read_ram(*, refreshing=False):
++        for row in observations.read():
++            if row["kind"] != "ram":
++                continue
++            now = r1.tick()
++            previous = link.captures.get("ram", reserved_at)
++            link.observation(row, now)
++            if refreshing:
++                require(fresh(row["capture"], previous, GAPS["ram"]), "missing or stale ram")
++                require(row["available"] >= RAM_FLOOR, "RAM floor")
++                require(row["limit"] - row["commit"] >= RAM_FLOOR, "commit floor")
++        if refreshing:
++            require(fresh(r1.tick(), link.captures.get("ram", reserved_at), GAPS["ram"]),
++                    "missing or stale ram")
++
+     def refresh_checkpoint():
+         now = r1.tick()
+         require(now < preparation_deadline, "startup preparation deadline")
+         sample_managers()
++        read_journal()
+         if external_lease is not None:
+             ok, failure = external_lease.poll(r1.tick())
+             require(ok, failure)
++        read_ram(refreshing=True)
+ 
+     try:
+         while owner.process.poll() is None:
+@@ -590,18 +622,7 @@
+             if not startup_checked:
+                 require(now < preparation_deadline, "startup preparation deadline")
+             sample_managers()
+-            for row in journal.read():
+-                if row["event"] == "reserved":
+-                    reserved = True
+-                if row["event"] == "worker_handle" and os.name == "nt":
+-                    require(link.stop_handle is None and link.identity and
+-                            all(row[key] == link.identity[key] for key in ("pid", "ppid", "filetime")),
+-                            "worker stop handle identity differs from bound worker")
+-                    link.stop_handle = WorkerStopHandle(owner.process, row, r1.creation_filetime)
+-                if row["event"] == "worker_phase" and row["phase"] == "validate":
+-                    sources.module_snapshot = row["tick"]
+-                if not link.done or row["event"] == "finish_deferred":
+-                    link.status(row)
++            read_journal()
+             lease_ok = True
+             if external_lease is not None:
+                 lease_ok, lease_reason = external_lease.poll(now)
+@@ -609,24 +630,22 @@
+                     link.external_stop_reason = lease_reason
+                 if not startup_checked and link.external_stop_reason is not None:
+                     require(False, link.external_stop_reason)
+-                if reserved and link.external_stop_reason is not None and not link.external_stop_sent:
++                if reserved_at is not None and link.external_stop_reason is not None and not link.external_stop_sent:
+                     if not link.done:
+                         owner.send({"kind": "external_stop", "reason": link.external_stop_reason, "capture": now})
+                         link.external_stop_sent = True
+-            if not reserved:
++            if reserved_at is None:
+                 # Polling sources also schedules probes. Only service the existing children here.
+                 for child in sources.children:
+                     child.healthy()
+-            if not link.done and reserved:
++            if not link.done and reserved_at is not None:
+                 if not startup_checked:
+                     if isinstance(sources, WindowsSources) and not sources.admission_fresh(r1.tick()):
+                         sources.confirm_host_before_probe(checkpoint=refresh_checkpoint)
+                         refresh_checkpoint()
+                         now = r1.tick()
+                     startup_checked = True
+-                for row in observations.read():
+-                    if row["kind"] == "ram":
+-                        link.observation(row, r1.tick())
++                read_ram()
+                 for frame in sources.poll(link, now):
+                     role = frame["kind"]
+                     if role == "image_evidence":

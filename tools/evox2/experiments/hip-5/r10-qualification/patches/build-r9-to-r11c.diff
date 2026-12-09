@@ -1,0 +1,271 @@
+--- r9/build.ps1
++++ r11c/Build-R11C.ps1
+@@ -1,8 +1,9 @@
+-﻿$ErrorActionPreference='Stop'
++﻿param([switch]$VerifyOnly)
++$ErrorActionPreference='Stop'
+ [Console]::OutputEncoding=[Text.UTF8Encoding]::new($false)
+-$base='C:\llama-build\automation\d53r9c'
++$base='C:\llama-build\automation\d53r11c'
+ if ($PSScriptRoot -cne $base) { throw 'Unexpected PP-A0 build stage' }
+-$log=Join-Path $base 'Build'
++$log=Join-Path $base $(if ($VerifyOnly) {'Fixed'} else {'Build'})
+ New-Item -ItemType Directory -Path $log | Out-Null
+ $utf8=[Text.UTF8Encoding]::new($false)
+ function Save([string]$Name,$Value) {
+@@ -42,11 +43,23 @@
+         $record.pid=$process.Id
+         $record.creation_filetime=[string]$process.StartTime.ToUniversalTime().ToFileTimeUtc()
+         Save ($Label+'-start.json') $record
+-        if (-not $process.WaitForExit($LimitMilliseconds)) {
++        $record.manager_peak_private=0
++        $record.manager_peak_working_set=0
++        $manager=[Diagnostics.Process]::GetCurrentProcess()
++        try {
++            do {
++                $released=$process.WaitForExit(100)
++                $manager.Refresh()
++                $record.manager_peak_private=[Math]::Max([long]$record.manager_peak_private,$manager.PrivateMemorySize64)
++                $record.manager_peak_working_set=[Math]::Max([long]$record.manager_peak_working_set,$manager.WorkingSet64)
++                $memoryHigh=$manager.PrivateMemorySize64 -ge 256MB -or $manager.WorkingSet64 -ge 256MB
++            } while (-not $released -and -not $memoryHigh -and $timer.ElapsedMilliseconds -lt $LimitMilliseconds)
++        } finally {$manager.Dispose()}
++        if (-not $released) {
+             $record.forced=$true
+             $process.Kill()
+             $record.released=$process.WaitForExit(3000)
+-            throw "Deadline exceeded: $Label"
++            throw "Native process exceeded deadline or PowerShell memory limit: $Label"
+         }
+         $record.released=$true
+         $record.exit=$process.ExitCode
+@@ -67,84 +80,99 @@
+     $tokens=$null;$errors=$null
+     $null=[System.Management.Automation.Language.Parser]::ParseFile($PSCommandPath,[ref]$tokens,[ref]$errors)
+     Need ($errors.Count -eq 0) ('Parser failure: '+($errors -join ' '))
+-    $pre=ConvertFrom-Json ([IO.File]::ReadAllText((Join-Path $base 'Preflight\decision.json'),$utf8))
+-    $rec=ConvertFrom-Json ([IO.File]::ReadAllText((Join-Path $base 'Recovery-Approved\decision.json'),$utf8))
+-    Need ($pre.gate -and $rec.gate -and $rec.samples.Count -eq 3) 'No verified recovery gate'
+     $boot=Get-WinEvent -FilterHashtable @{LogName='System';ProviderName='Microsoft-Windows-Kernel-General';Id=12} -MaxEvents 1
+-    Need ($boot.RecordId -eq $rec.before.boot_record -and [string]$boot.ToXml() -ceq $rec.before.boot_xml) 'Boot changed after recovery'
+-    $repo='C:\llama-build\automation\llama.cpp-evox2-windows'
+-    Import-Module (Join-Path $repo 'tools\evox2\lib\Evox2.Common.psm1') -Force
+-    Import-Module (Join-Path $repo 'tools\evox2\benchmark\Evox2.Memory.psm1') -Force
+-    $pm=Get-Evox2PModeMetadata
+-    $mem=Get-Evox2SystemMemory
+-    Save 'build-admission.json' ([ordered]@{boot=$boot.RecordId;pmode=$pm;memory=$mem})
+-    Need ($pm.ProbeSucceeded -and $pm.MethodId -eq 2 -and $pm.Mode -ceq 'Performance' -and
+-        $mem.Available -ge 16GB -and ($mem.CommitLimit-$mem.Commit) -ge 16GB) 'Current build admission HOLD'
+-    $active=@(Get-Process | Where-Object {$_.ProcessName -match '^(llama|evox2-|ninja$|cmake$|clang|cl$|link$|lld-link$|dumpbin$|MSBuild$|ro_gpu_qual_probe|wddm-|adlx)'})
+-    Need ($active.Count -eq 0) 'Concurrent build or GPU process'
++    Need ($boot.RecordId -eq 73110) 'Boot changed after R11C preflight'
++    if (-not $VerifyOnly) {
++        Import-Module 'C:\llama-build\automation\llama.cpp-evox2-windows\tools\evox2\lib\Evox2.Common.psm1' -Force
++        $pm=Get-Evox2PModeMetadata
++        Save 'current-pmode.json' $pm
++        Need ($pm.ProbeSucceeded -and $pm.MethodId -eq 2 -and $pm.Mode -ceq 'Performance') 'Current P-MODE admission HOLD'
++        for ($i=1; $i -le 3; $i++) {
++            if ($i -gt 1) {Start-Sleep -Milliseconds 2500}
++            $snapshot=& (Join-Path $base 'Get-R11CAdmission.ps1') -PassThru
++            Save ("admission-$i.json") $snapshot
++            Need ($snapshot.boot -eq 73110 -and $snapshot.boot_filetime -ceq '134412887985000000' -and
++                $snapshot.memory.Available -ge 16GB -and ($snapshot.memory.CommitLimit-$snapshot.memory.Commit) -ge 16GB -and
++                @($snapshot.conflicts).Count -eq 0 -and @($snapshot.locks).Count -eq 0 -and @($snapshot.named_events).Count -eq 0 -and
++                @($snapshot.pending).Count -eq 0 -and $snapshot.coordinator_stable -and $snapshot.task.state -eq 3 -and
++                $snapshot.task.instances -eq 0 -and @($snapshot.task.temporary).Count -eq 0) 'Current host admission HOLD'
++            $gpu=@(Get-Counter -Counter @('\GPU Adapter Memory(*)\Dedicated Usage','\GPU Adapter Memory(*)\Shared Usage') -MaxSamples 1 |
++                Select-Object -ExpandProperty CounterSamples | Where-Object InstanceName -eq 'luid_0x00000000_0x0000d704_phys_0')
++            Save ("idle-pdh-$i.json") @($gpu | Select-Object Path,InstanceName,CookedValue,Status)
++            foreach ($kind in 'dedicated','shared') {
++                $hit=@($gpu | Where-Object {$_.Path.EndsWith("\$kind usage",[StringComparison]::OrdinalIgnoreCase)})
++                $reference=if ($kind -eq 'dedicated') {372649984L} else {66125824L}
++                Need ($hit.Count -eq 1 -and $hit[0].Status -eq 0 -and $hit[0].CookedValue -ge 0 -and
++                    $hit[0].CookedValue -le ($reference+128MB)) "R9 idle memory check HOLD: $kind"
++            }
++        }
++    }
+     Mark 'build-admission' 'end'
+     Mark 'fixed-inputs' 'begin'
+-    $src=Join-Path $base 'pp-source'
+-    $include=Join-Path $base 'ggml-include'
+-    $runtime=Join-Path $base 'runtime'
++    $old='C:\llama-build\automation\d53r9c'
++    $baselinePath=Join-Path $old 'Build\PP-A0-BUILD-MANIFEST.json'
++    $baselinePin=Check-Pin $baselinePath 9820 '00a80f5cc7236943d7f9d3b481c94fbd472c6f38ebd081c779afd96dce19a3c3'
++    $prior=ConvertFrom-Json ([IO.File]::ReadAllText($baselinePath,$utf8))
++    $referenceExe=Check-Pin $prior.exe.path 147456 '7e8c7edd01d5311a84f617703a23bd56dcd2d6ef0a734baab6e897d25fc86758'
++    $abiPath=(Check-Pin $prior.abi_reused.path $prior.abi_reused.bytes 'dc2aceb001c8ae3571b485db543f44c502530a4b1336eae7cf8453c8e8c32e58').path
++    $abi=ConvertFrom-Json ([IO.File]::ReadAllText($abiPath,$utf8))
++    Need ($abi.observed_runtime_files -eq 261 -and $abi.dll -eq 11 -and $abi.data -eq 250 -and
++        $abi.ggml_import_lib_export_owners.PSObject.Properties.Name.Count -eq 39 -and
++        $abi.dynamic_hip_entry -ceq 'ggml_backend_init') 'R9 ABI result identity mismatch'
++    $sourceSha=$prior.source_sha
+     $sourceRoot='C:\llama-build\automation\w68'
+-    $h3n=Join-Path $sourceRoot 'build-h3n\bin\Release'
+-    $sourceSha='ce6ce3646d7da98b028447b8f42697c78f26f897'
+     $head=git -C $sourceRoot rev-parse HEAD
+     Need ($LASTEXITCODE -eq 0 -and $head -ceq $sourceSha) 'h3n source HEAD mismatch'
+     $dirty=@(git -C $sourceRoot --no-optional-locks status --porcelain)
+     Need ($LASTEXITCODE -eq 0 -and $dirty.Count -eq 0) 'h3n worktree changes'
+-    $pins=Join-Path $base 'build-inputs.tsv'
+-    Need ((Inspect $pins).sha256 -ceq '7f7913d55d1d6cfef645ba1cdc3f09d7fa823ce09c6acf8b818d84b3bf238a32') 'R8 build input pin manifest mismatch'
+-    $verifiedPins=@(foreach ($row in Import-Csv -LiteralPath $pins -Delimiter "`t") {
+-        Check-Pin (Join-Path $base $row.relative_path) ([long]$row.bytes) $row.sha256
+-    })
+-    $abiPath=Join-Path $base 'static-b5-audit.json'
+-    $abi=ConvertFrom-Json ([IO.File]::ReadAllText($abiPath,$utf8))
+-    Need ($abi.observed_runtime_files -eq 261 -and $abi.dll -eq 11 -and $abi.data -eq 250 -and
+-        $abi.ggml_import_lib_export_owners.PSObject.Properties.Name.Count -eq 39 -and
+-        $abi.dynamic_hip_entry -ceq 'ggml_backend_init') 'R8 ABI result identity mismatch'
+-    $prior=ConvertFrom-Json ([IO.File]::ReadAllText((Join-Path $base 'hip4b2-build-pins.json'),$utf8))
+-    $state.h3n_manifest=Check-Pin (Join-Path $h3n 'evox2-build.json') $prior.build_manifest.size $prior.build_manifest.sha256
+-    Need ($state.h3n_manifest.sha256 -ceq $abi.h3n_build_manifest_sha256) 'R8 ABI manifest provenance mismatch'
+-    [IO.File]::Copy($state.h3n_manifest.path,(Join-Path $log 'h3n-evox2-build.json'),$false)
+-    $cache=Join-Path $sourceRoot 'build-h3n\CMakeCache.txt'
+-    $cacheRows=@(Select-String -LiteralPath $cache -Pattern '^(AMDGPU_TARGETS|GGML_HIP|GGML_HIP_[A-Z0-9_]+|BUILD_SHARED_LIBS|CMAKE_CONFIGURATION_TYPES):' | ForEach-Object {$_.Line})
+-    Need (@($cacheRows | Where-Object {$_ -match '^AMDGPU_TARGETS:[^=]+=gfx1151$'}).Count -eq 1) 'h3n gfx1151 cache mismatch'
+-    Save 'h3n-cache.json' $cacheRows
+-    $headers=@(foreach ($pin in @(
+-        @('ggml.h',110573,'af2e60f89e8345415e79ee5719c877864751f953ba4e8e4cbe094ebf3f6a46eb'),
+-        @('ggml-backend.h',29047,'34464da4b46314c710cd634626578c6f2a6811431d41eddaf5e8aa77082fea2a'),
+-        @('ggml-alloc.h',3689,'d114067f9099c4a0e2bbc0625c676d4894d9cf0ea27168ee072c7de0e71bb51d')
+-    )) {
+-        $object=git -C $sourceRoot rev-parse "${sourceSha}:ggml/include/$($pin[0])"
+-        Need ($LASTEXITCODE -eq 0) 'Pinned header Git object missing'
+-        $copy=Check-Pin (Join-Path $include $pin[0]) $pin[1] $pin[2]
++    $state.h3n_manifest=Check-Pin $prior.h3n_manifest.path $prior.h3n_manifest.bytes $prior.h3n_manifest.sha256
++    Need ($state.h3n_manifest.sha256 -ceq $abi.h3n_build_manifest_sha256) 'ABI provenance mismatch'
++    $src=Join-Path $base 'pp-source'
++    $include=Join-Path $old 'ggml-include'
++    $runtime=Join-Path $base 'runtime'
++    $verifiedPins=@(foreach ($row in @(
++        @('fixture.cpp',19141,'ffd73ee2e8d4bee7e4d984f117bd2e33fc120c0b1e4800becd53d5a4ad62bb94'),
++        @('fixture.h',3811,'ac4911c6b5d09a804f523e61e4a8ef4cc8ffd67fde8912a928171718d723de07'),
++        @('gpu.cpp',18067,'ecbc3c7817dee7dca77125593d4d4b92f8cc21b19ce4b3c2be04d7e65dc9005f'),
++        @('gpu.h',273,'750c231d437d3cd12f1dcdc8c0243dfcd9f04fbbd23cb6d092f8031ad85db352'),
++        @('h3n-expected-runtime.tsv',46962,'2c57e1b631edc1a75a843cedfdfc0ada2fc236382eb8e8b75480fb0a615cfeba'),
++        @('main.cpp',5824,'22d4b71c1b9ab333326b0eb4e87180683152156a6e669823603baa996320445c'),
++        @('report.cpp',11694,'b8ce890527e211f5c1646c6b4c60e0d0e393970074acdbb0ab4ff246da0e22e8'),
++        @('report.h',1804,'a50679270583e741daa93404b0536333adacfd359a7d15e37b10d66039aaabb4'),
++        @('required-abi.txt',932,'c2d350f2b7289a0526652bc910fe844967e1a1fbe3151083e533b0b47489f051')
++    )) {Check-Pin (Join-Path $src $row[0]) $row[1] $row[2]})
++    $headers=@(foreach ($entry in $prior.headers) {
++        $copy=Check-Pin $entry.file.path $entry.file.bytes $entry.file.sha256
+         $staged=git -C $sourceRoot hash-object --no-filters $copy.path
+-        Need ($LASTEXITCODE -eq 0 -and $staged -ceq $object) "Header Git blob mismatch: $($pin[0])"
+-        [ordered]@{file=$copy;blob=$object}
+-    })
+-    $libs=@(foreach ($pin in @($prior.libs.'ggml.lib'[0],$prior.libs.'ggml-base.lib'[0])) {
+-        Check-Pin $pin.path $pin.size $pin.sha256
++        Need ($LASTEXITCODE -eq 0 -and $staged -ceq $entry.blob) "Header Git blob mismatch: $($copy.path)"
++        [ordered]@{file=$copy;blob=$staged}
+     })
++    $libs=@(foreach ($entry in $prior.import_libs) {Check-Pin $entry.path $entry.bytes $entry.sha256})
++    $oldRuntime=Join-Path $old 'runtime'
+     $list=@(Import-Csv -LiteralPath (Join-Path $src 'h3n-expected-runtime.tsv') -Delimiter "`t")
+-    Need ($list.Count -eq 261 -and @($list|Where-Object category -eq 'dll').Count -eq 11 -and @($list|Where-Object category -eq 'data').Count -eq 250) 'Unexpected runtime inventory counts'
+-    New-Item -ItemType Directory -Path $runtime | Out-Null
++    Need ($list.Count -eq 261 -and @($list | Where-Object category -eq 'dll').Count -eq 11 -and
++        @($list | Where-Object category -eq 'data').Count -eq 250) 'Runtime inventory counts'
++    $observed=@(Get-ChildItem -LiteralPath $oldRuntime -Recurse -Force -File |
++        ForEach-Object {$_.FullName.Substring($oldRuntime.Length+1)} | Where-Object {$_ -ne 'evox2-pp-a0.exe'})
++    Need ($observed.Count -eq 261 -and @(Compare-Object ($list.relative_path | Sort-Object) ($observed | Sort-Object)).Count -eq 0) 'R9 runtime closure mismatch'
++    if (-not $VerifyOnly) {New-Item -ItemType Directory -Path $runtime | Out-Null}
+     $rows=@(foreach ($row in $list) {
+         $name=$row.relative_path
+         Need ($name -match '^(?:[A-Za-z0-9_-]+\.dll|(?:rocblas|hipblaslt)\\library\\[A-Za-z0-9_.\\-]+)$' -and
+             $name -notmatch '(?:^|\\)\.\.?(?:\\|$)') "Invalid inventory path: $name"
+-        $from=Check-Pin (Join-Path $h3n $name) ([long]$row.bytes) $row.sha256
++        $from=Check-Pin (Join-Path $oldRuntime $name) ([long]$row.bytes) $row.sha256
+         $dest=Join-Path $runtime $name
+-        $null=[IO.Directory]::CreateDirectory((Split-Path -Parent $dest))
+-        [IO.File]::Copy($from.path,$dest,$false)
+-        $to=Check-Pin $dest ([long]$row.bytes) $row.sha256
+-        [pscustomobject][ordered]@{category=$row.category;relative_path=$name;bytes=$to.bytes;source=$from.path;source_sha256=$from.sha256;stage=$to.path;stage_sha256=$to.sha256}
++        $to=$null
++        if (-not $VerifyOnly) {
++            $null=[IO.Directory]::CreateDirectory((Split-Path -Parent $dest))
++            [IO.File]::Copy($from.path,$dest,$false)
++            $to=Check-Pin $dest ([long]$row.bytes) $row.sha256
++        }
++        [pscustomobject][ordered]@{category=$row.category;relative_path=$name;bytes=$from.bytes;source=$from.path;
++            source_sha256=$from.sha256;stage=$to.path;stage_sha256=$to.sha256;
++            version=$(if ($row.category -eq 'dll') {(Get-Item -LiteralPath $from.path).VersionInfo.FileVersion})}
+     })
+-    $rows|Export-Csv -LiteralPath (Join-Path $log 'runtime-pins.tsv') -Delimiter "`t" -NoTypeInformation -Encoding UTF8
+-    $observed=@(Get-ChildItem -LiteralPath $runtime -Recurse -Force -File | ForEach-Object {$_.FullName.Substring($runtime.Length+1)})
+-    Need ($observed.Count -eq 261 -and @(Compare-Object ($list.relative_path | Sort-Object) ($observed | Sort-Object)).Count -eq 0) 'Runtime closure mismatch'
+-
++    $rows | Export-Csv -LiteralPath (Join-Path $log 'runtime-pins.tsv') -Delimiter "`t" -NoTypeInformation -Encoding UTF8
+     Mark 'fixed-inputs' 'end'
+     Mark 'toolchain' 'begin'
+     $vsDevCmd='C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\Common7\Tools\VsDevCmd.bat'
+@@ -168,10 +196,29 @@
+     $dumpbin=Join-Path $env:VCToolsInstallDir 'bin\Hostx64\x64\dumpbin.exe'
+     $linker=Join-Path $rocm 'lib\llvm\bin\lld-link.exe'
+     $sdkLib=Join-Path $env:WindowsSdkDir 'Lib\10.0.26100.0\um\x64\bcrypt.lib'
+-    $bcrypt=Inspect $sdkLib
++    $bcrypt=Check-Pin $sdkLib $prior.bcrypt_sdk_lib.bytes $prior.bcrypt_sdk_lib.sha256
++    $compilerPin=Check-Pin $compiler $prior.compiler.bytes $prior.compiler.sha256
++    $linkerPin=Check-Pin $linker $prior.linker.bytes $prior.linker.sha256
++    $dumpbinPin=Check-Pin $dumpbin $prior.dumpbin.bytes $prior.dumpbin.sha256
++    $dlls=@(foreach ($name in 'msvcp140.dll','vcruntime140.dll','vcruntime140_1.dll','ucrtbase.dll','libomp140.x86_64.dll') {
++        foreach ($candidatePath in @($oldRuntime,[Environment]::SystemDirectory,$env:SystemRoot,
++            (Join-Path $env:VCToolsInstallDir 'bin\Hostx64\x64'),(Join-Path $rocm 'lib\llvm\bin'),(Join-Path $rocm 'bin'))) {
++            $found=Join-Path $candidatePath $name
++            if (Test-Path -LiteralPath $found -PathType Leaf) {
++                $record=Inspect $found
++                $record.version=(Get-Item -LiteralPath $found).VersionInfo.FileVersion
++                $record
++            }
++        }
++    })
++    Save 'external-dll-placement.json' $dlls
++    Save 'fixed-inputs.json' ([ordered]@{r9_manifest=$baselinePin;r9_exe=$referenceExe;abi=(Inspect $abiPath);
++        headers=$headers;import_libs=$libs;compiler=$compilerPin;linker=$linkerPin;dumpbin=$dumpbinPin;
++        bcrypt=$bcrypt;sdk=$env:WindowsSDKVersion;msvc=$env:VCToolsVersion;source=$verifiedPins;runtime_count=$rows.Count})
+     Native 'clang-version' $compiler @('--version')
+     Need ((Get-Content -Raw (Join-Path $log 'clang-version.stdout')) -match '23\.0\.0git') 'Clang version mismatch'
+     Mark 'toolchain' 'end'
++    if ($VerifyOnly) {Mark 'verify-only' 'end';exit 0}
+     Mark 'compile-argv' 'begin'
+     $proposed=[ordered]@{PATH=($runtime+';'+[Environment]::SystemDirectory+';'+$env:SystemRoot);HIP_PATH=$rocm;ROCM_PATH=$rocm;
+         HIP_DEVICE_LIB_PATH=$env:HIP_DEVICE_LIB_PATH;ROCBLAS_TENSILE_LIBPATH=(Join-Path $runtime 'rocblas\library\gfx1151');
+@@ -184,9 +231,9 @@
+     $cpp=@('fixture.cpp','main.cpp','report.cpp','gpu.cpp' | ForEach-Object {Join-Path $src $_})
+     $argv=@('--target=x86_64-pc-windows-msvc','-std=c++17','-O2','-DNDEBUG','-DGGML_SHARED','-DPP_A0_WINDOWS_GPU','-fms-runtime-lib=dll','-ffp-contract=off',("-I"+$include))+
+         $cpp+@($libs[0].path,$libs[1].path,$bcrypt.path,'-o',$exe)
+-    $manifest=[ordered]@{source_sha=$sourceSha;main_sha=$pre.main;product_sha=$pre.toolchain.product;runtime_inventory='runtime-pins.tsv';
++    $manifest=[ordered]@{source_sha=$sourceSha;main_sha='a111fd7d32ad23ac30c894899e129a31c4744535';product_sha=$prior.product_sha;runtime_inventory='runtime-pins.tsv';
+         checked_inputs=$verifiedPins;headers=$headers;import_libs=$libs;abi_reused=(Inspect $abiPath);runtime_count=$rows.Count;
+-        compiler=(Inspect $compiler);linker=(Inspect $linker);dumpbin=(Inspect $dumpbin);windows_sdk=$env:WindowsSDKVersion;
++        compiler=$compilerPin;linker=$linkerPin;dumpbin=$dumpbinPin;windows_sdk=$env:WindowsSDKVersion;
+         vc_tools=$env:VCToolsVersion;bcrypt_sdk_lib=$bcrypt;h3n_manifest=$state.h3n_manifest;compile_argv=@($compiler)+$argv;
+         build_environment=[ordered]@{PATH=$env:PATH;LIB=$env:LIB;INCLUDE=$env:INCLUDE;HIP_PATH=$env:HIP_PATH;ROCM_PATH=$env:ROCM_PATH};
+         proposed_runtime_env=$proposed;runtime_executable_launched=$false}
+@@ -206,6 +253,8 @@
+     Need (-not (Test-Path -LiteralPath $exe)) 'Dry-run unexpectedly created the EXE'
+     Mark 'dry-run-validation' 'end'
+     Native 'compile' $compiler $argv 60000
++    $compileRecord=ConvertFrom-Json ([IO.File]::ReadAllText((Join-Path $log 'compile-process.json')))
++    $manifest.build_elapsed_ms=$compileRecord.elapsed_ms
+     Mark 'exe-hash' 'begin'
+     $manifest.exe=Inspect $exe
+     Mark 'exe-hash' 'end'
+@@ -221,6 +270,16 @@
+     Need ($imports -match '(?i)ggml\.dll' -and $imports -match '(?i)ggml-base\.dll' -and
+         $dependencies -match '(?i)VCRUNTIME|MSVCP|ucrt' -and
+         $imports -notmatch '(?i)(?:ggml-hip|amdhip[^\s]*|hipblas|rocblas)\.dll') 'EXE CRT or direct HIP dependency mismatch'
++    $must=@('K32EnumProcessModules','GetModuleFileNameW','GetCurrentProcessId','GetProcessTimes','QueryPerformanceCounter',
++        'QueryPerformanceFrequency','WideCharToMultiByte','bcrypt.dll','VCRUNTIME140.dll','MSVCP140.dll','api-ms-win-crt-')
++    foreach ($symbol in $must) {Need ($imports.IndexOf($symbol,[StringComparison]::OrdinalIgnoreCase) -ge 0) "Missing import $symbol"}
++    Need ($imports -notmatch '(?im)^\s*PSAPI\.dll\s*$') 'Unexpected PSAPI.dll dependency'
++    Need ($header -match '(?im)^\s*0 \[\s*0\] RVA \[size\] of Delay Import Directory') 'Delay import directory not empty'
++    $beforeDlls=@(Select-String -LiteralPath (Join-Path $old 'Build\exe-dependents.stdout') -Pattern '^    [^ ]+\.dll$' | ForEach-Object {$_.Line.Trim()})
++    $afterDlls=@(Select-String -LiteralPath (Join-Path $log 'exe-dependents.stdout') -Pattern '^    [^ ]+\.dll$' | ForEach-Object {$_.Line.Trim()})
++    Need ($beforeDlls.Count -gt 5 -and @(Compare-Object $beforeDlls $afterDlls).Count -eq 0) 'Direct DLL set differs from R9'
++    $manifest.direct_dependencies=$afterDlls
++    $manifest.r9_preserved=Check-Pin $referenceExe.path $referenceExe.bytes $referenceExe.sha256
+     $manifest.static_validation=[ordered]@{pe='PE32+ x64';headers='exe-headers.stdout';imports='exe-imports.stdout';dependents='exe-dependents.stdout';direct_hip_import=$false}
+     Save 'PP-A0-BUILD-MANIFEST.json' $manifest
+     $state.exe=$manifest.exe

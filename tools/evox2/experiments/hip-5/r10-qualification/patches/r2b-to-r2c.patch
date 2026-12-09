@@ -1,0 +1,143 @@
+--- a/candidate-source/live/connect.py
++++ b/candidate-source/live/connect.py
+@@ -28,10 +28,11 @@
+ PMODE_POLL_INTERVAL_MS = 1400
+ PMODE_RESPONSE_TIMEOUT_MS = PMODE_SPAN
+ MAX_PMODE_TASK_LIMIT = 96
++PREPARATION_MS = 12000
+ 
+ 
+ def required_pmode_task_limit(wall_ms):
+-    return 1 + math.ceil((wall_ms + RECOVERY + 12000) / PMODE_POLL_INTERVAL_MS)
++    return 1 + math.ceil((wall_ms + RECOVERY + PREPARATION_MS) / PMODE_POLL_INTERVAL_MS)
+ 
+ 
+ class Connection:
+@@ -154,6 +155,7 @@
+         self.host_data = self.probe_data = None
+         self.last_presence = None
+         self.gpu_captures = None
++        self.host_admission_capture = None
+         self.pmode_capture = None
+         self.pmode_state_write = None
+         self.pmode_captured_at = None
+@@ -285,7 +287,12 @@
+         require(not waiting, "observer initialization timeout")
+         self.confirm_host_before_probe()
+ 
+-    def confirm_host_before_probe(self):
++    def admission_fresh(self, now):
++        return (fresh(now, self.host_admission_capture, GAPS["gpu"]) and
++                fresh(now, self.pmode_capture, GAPS["pmode"]))
++
++    def confirm_host_before_probe(self, *, checkpoint=None):
++        suffix = "admission" if checkpoint is None else "admission-refresh"
+         host = self.active["gpu-host"]
+         pmode_child = self.active["pmode"]
+         host.request("sample")
+@@ -294,6 +301,8 @@
+         pmode_ok = False
+         binding = self.capsule["binding"]
+         while not (host_ok and pmode_ok):
++            if checkpoint is not None:
++                checkpoint()
+             now = r1.tick()
+             for observer in self.active.values():
+                 observer.healthy()
+@@ -305,7 +314,8 @@
+                     require(row["kind"] == "gpu_host" and row["boot"] == row["boot_end"] == binding["boot"] and
+                             row["segment"] == "local" and end - begin <= 1000,
+                             "GPU host admission sample differs from current boot or segment")
+-                    r1.exclusive_json(self.log / "gpu-host-admission.json", row)
++                    r1.exclusive_json(self.log / f"gpu-host-{suffix}.json", row)
++                    self.host_admission_capture = begin
+                     host_ok = True
+             if not pmode_ok:
+                 response = pmode_child.response(now, PMODE_RESPONSE_TIMEOUT_MS)
+@@ -317,10 +327,11 @@
+                     self.pmode_capture = frame["capture"]
+                     self.pmode_state_write = frame["state_write_utc"]
+                     self.pmode_captured_at = frame["captured_at"]
+-                    r1.exclusive_json(self.log / "pmode-admission.json", row)
++                    r1.exclusive_json(self.log / f"pmode-{suffix}.json", row)
+                     pmode_ok = True
+             if not (host_ok and pmode_ok):
+                 time.sleep(0.01)
++        require(self.admission_fresh(r1.tick()), "GPU host or P-MODE admission sample stale")
+ 
+     def stop_probe(self):
+         child = self.active.get("gpu-probe")
+@@ -541,7 +552,7 @@
+     link = Connection(cursors, modules_required=modules_required, module_evidence_mode=module_evidence_mode)
+     journal = Tail(run_dir / "journal.jsonl")
+     observations = Tail(run_dir / "observer.raw.jsonl")
+-    deadline = r1.tick() + 12000 + wall_ms + RECOVERY + 5000
++    deadline = r1.tick() + PREPARATION_MS + wall_ms + RECOVERY + 5000
+     own_memory = MemoryLimit(windows_process_metrics(-1), "connector") if os.name == "nt" else None
+     with (run_dir.parent / (run_dir.name + ".process-memory.jsonl")).open("x", encoding="utf-8") as memory_log:
+         return drive_loop(owner, sources, run_dir, link, journal, observations, deadline, qualify,
+@@ -552,17 +563,33 @@
+                *, external_lease=None):
+     reason = None
+     reserved = False
++    startup_checked = False
++    preparation_deadline = min(deadline, r1.tick() + PREPARATION_MS)
++
++    def sample_managers():
++        owner.healthy()
++        for role, guard in (("connector", own_memory), ("launch_powershell", parent)):
++            if guard is not None:
++                def emit(capture, private, working_set, handles):
++                    memory_log.write(json.dumps(dict(role=role, capture=capture, private=private,
++                                                     working_set=working_set, handles=handles)) + "\n")
++                guard.sample(r1.tick, emit=emit)
++
++    def refresh_checkpoint():
++        now = r1.tick()
++        require(now < preparation_deadline, "startup preparation deadline")
++        sample_managers()
++        if external_lease is not None:
++            ok, failure = external_lease.poll(r1.tick())
++            require(ok, failure)
++
+     try:
+         while owner.process.poll() is None:
+             now = r1.tick()
+             require(now < deadline, "connection deadline")
+-            owner.healthy()
+-            for role, guard in (("connector", own_memory), ("launch_powershell", parent)):
+-                if guard is not None:
+-                    def emit(capture, private, working_set, handles):
+-                        memory_log.write(json.dumps(dict(role=role, capture=capture, private=private,
+-                                                         working_set=working_set, handles=handles)) + "\n")
+-                    guard.sample(r1.tick, emit=emit)
++            if not startup_checked:
++                require(now < preparation_deadline, "startup preparation deadline")
++            sample_managers()
+             for row in journal.read():
+                 if row["event"] == "reserved":
+                     reserved = True
+@@ -580,11 +607,23 @@
+                 lease_ok, lease_reason = external_lease.poll(now)
+                 if external_lease.controller.revoked and link.external_stop_reason is None:
+                     link.external_stop_reason = lease_reason
++                if not startup_checked and link.external_stop_reason is not None:
++                    require(False, link.external_stop_reason)
+                 if reserved and link.external_stop_reason is not None and not link.external_stop_sent:
+                     if not link.done:
+                         owner.send({"kind": "external_stop", "reason": link.external_stop_reason, "capture": now})
+                         link.external_stop_sent = True
++            if not reserved:
++                # Polling sources also schedules probes. Only service the existing children here.
++                for child in sources.children:
++                    child.healthy()
+             if not link.done and reserved:
++                if not startup_checked:
++                    if isinstance(sources, WindowsSources) and not sources.admission_fresh(r1.tick()):
++                        sources.confirm_host_before_probe(checkpoint=refresh_checkpoint)
++                        refresh_checkpoint()
++                        now = r1.tick()
++                    startup_checked = True
+                 for row in observations.read():
+                     if row["kind"] == "ram":
+                         link.observation(row, r1.tick())

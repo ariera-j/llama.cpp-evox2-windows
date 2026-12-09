@@ -1,0 +1,3 @@
+{"observer": "pmode", "request_id": 1, "op": "ready", "issued": 5469026, "received": 5470290, "now": 5470296, "caller_now": 5470296, "timeout": 5000, "received_minus_issued": 1264, "now_minus_received": 6, "write_age": 250, "ok": true, "violations": []}
+{"observer": "pmode", "request_id": 2, "op": "sample", "issued": 5470301, "received": 5471395, "now": 5471397, "caller_now": 5471397, "timeout": 2500, "received_minus_issued": 1094, "now_minus_received": 2, "write_age": 250, "ok": true, "violations": []}
+{"observer": "pmode", "request_id": 3, "op": "sample", "issued": 5475916, "received": 5476950, "now": 5476961, "caller_now": 5476961, "timeout": 2500, "received_minus_issued": 1034, "now_minus_received": 11, "write_age": 250, "ok": true, "violations": []}

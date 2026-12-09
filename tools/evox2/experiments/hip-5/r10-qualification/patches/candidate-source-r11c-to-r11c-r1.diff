@@ -1,0 +1,1139 @@
+diff -ruN '--exclude=__pycache__' work/hip5b3b-r11c-r1/r11c-extracted/candidate-source/live/Invoke-PpConnection.ps1 work/hip5b3b-r11c-r1/candidate-source/live/Invoke-PpConnection.ps1
+--- work/hip5b3b-r11c-r1/r11c-extracted/candidate-source/live/Invoke-PpConnection.ps1	2026-12-09 21:05:06.000000000 +0900
++++ work/hip5b3b-r11c-r1/candidate-source/live/Invoke-PpConnection.ps1	2026-12-09 21:30:03.148461144 +0900
+@@ -11,6 +11,7 @@
+     [string]$ControlGeneration = '',
+     [ValidateRange(250, 2000)][int]$LeaseRenewMs = 1000,
+     [ValidateRange(1000, 5000)][int]$LeaseExpiryMs = 5000,
++    [ValidateRange(100, 4999)][int]$MaxAckRttMs = 2000,
+     [ValidateRange(30, 300)][int]$MaxWaitSeconds = 180
+ )
+ $ErrorActionPreference = 'Stop'
+@@ -43,6 +44,9 @@
+ if ($LeaseExpiryMs -lt ($LeaseRenewMs * 2)) {
+     throw 'LeaseExpiryMs must be at least 2x LeaseRenewMs'
+ }
++if ($MaxAckRttMs -ge $LeaseExpiryMs) {
++    throw 'MaxAckRttMs must be less than LeaseExpiryMs'
++}
+ 
+ $capsuleRaw = [IO.File]::ReadAllText($Capsule, $utf8NoBom)
+ $capsuleObj = ConvertFrom-Json -InputObject $capsuleRaw
+@@ -58,14 +62,18 @@
+     throw 'Invalid ControlGeneration format'
+ }
+ 
+-$tokenBytes = New-Object byte[] 32
+-$rng = [Security.Cryptography.RandomNumberGenerator]::Create()
+-try {
+-    $rng.GetBytes($tokenBytes)
+-} finally {
+-    $rng.Dispose()
++function New-RandomHex([int]$ByteLength) {
++    $buf = New-Object byte[] $ByteLength
++    $rng = [Security.Cryptography.RandomNumberGenerator]::Create()
++    try {
++        $rng.GetBytes($buf)
++    } finally {
++        $rng.Dispose()
++    }
++    return ([BitConverter]::ToString($buf)).Replace('-', '').ToLowerInvariant()
+ }
+-$leaseToken = ([BitConverter]::ToString($tokenBytes)).Replace('-', '').ToLowerInvariant()
++
++$leaseToken = New-RandomHex 32
+ 
+ $leaseDir = Join-Path $Root ($runId + '.lease-control')
+ if (Test-Path -LiteralPath $leaseDir) {
+@@ -87,8 +95,12 @@
+ 
+ $nativeType = @'
+ using System;
++using System.Collections.Concurrent;
++using System.Diagnostics;
++using System.IO;
+ using System.Runtime.InteropServices;
+ using System.Text;
++using System.Threading;
+ 
+ public static class Evox2DetachedLauncher {
+     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+@@ -149,6 +161,95 @@
+     [DllImport("kernel32.dll", SetLastError = true)]
+     public static extern bool CloseHandle(IntPtr hObject);
+ }
++
++public sealed class Evox2BoundedStdinReader {
++    private readonly Stream _stream;
++    private readonly int _maxLineBytes;
++    private readonly int _maxBufferedLines;
++    private readonly ConcurrentQueue<string> _lines = new ConcurrentQueue<string>();
++    private readonly AutoResetEvent _signal = new AutoResetEvent(false);
++    private volatile bool _eof;
++    private volatile bool _overflow;
++    private volatile string _error;
++
++    public Evox2BoundedStdinReader(int maxLineBytes, int maxBufferedLines) {
++        _stream = Console.OpenStandardInput();
++        _maxLineBytes = maxLineBytes;
++        _maxBufferedLines = maxBufferedLines;
++        Thread worker = new Thread(ReadLoop);
++        worker.IsBackground = true;
++        worker.Start();
++    }
++
++    private void ReadLoop() {
++        byte[] one = new byte[1];
++        byte[] lineBuf = new byte[_maxLineBytes];
++        int len = 0;
++        try {
++            while (true) {
++                int n = _stream.Read(one, 0, 1);
++                if (n <= 0) {
++                    _eof = true;
++                    _signal.Set();
++                    return;
++                }
++                byte b = one[0];
++                if (b == (byte)'\n') {
++                    if (_lines.Count >= _maxBufferedLines) {
++                        _overflow = true;
++                        _signal.Set();
++                        return;
++                    }
++                    string text = Encoding.UTF8.GetString(lineBuf, 0, len).TrimEnd('\r');
++                    _lines.Enqueue(text);
++                    len = 0;
++                    _signal.Set();
++                } else {
++                    if (len >= _maxLineBytes) {
++                        _overflow = true;
++                        _signal.Set();
++                        return;
++                    }
++                    lineBuf[len++] = b;
++                }
++            }
++        } catch (Exception ex) {
++            _error = ex.Message;
++            _eof = true;
++            _signal.Set();
++        }
++    }
++
++    public string PollLine(int timeoutMs, IntPtr connHandle, out string status) {
++        Stopwatch sw = Stopwatch.StartNew();
++        while (true) {
++            string line;
++            if (_lines.TryDequeue(out line)) {
++                status = "line";
++                return line;
++            }
++            if (_overflow) {
++                status = "overflow";
++                return null;
++            }
++            if (_eof) {
++                status = _error == null ? "eof" : "error";
++                return _error;
++            }
++            if (connHandle != IntPtr.Zero && Evox2DetachedLauncher.WaitForSingleObject(connHandle, 0) == 0) {
++                status = "connector_exited";
++                return null;
++            }
++            long remaining = (long)timeoutMs - sw.ElapsedMilliseconds;
++            if (remaining <= 0) {
++                status = "timeout";
++                return null;
++            }
++            int slice = remaining < 25 ? (int)remaining : 25;
++            _signal.WaitOne(slice);
++        }
++    }
++}
+ '@
+ 
+ if (-not ('Evox2DetachedLauncher' -as [type])) {
+@@ -169,7 +270,107 @@
+         [Diagnostics.Stopwatch]::Frequency)
+ }
+ 
++$stdinReader = New-Object Evox2BoundedStdinReader(512, 8)
++
++function Request-ControlHeartbeatAck(
++    [int]$SeqNum,
++    [long]$CurrentDeadline,
++    [IntPtr]$ConnHandle
++) {
++    $nonce = New-RandomHex 16
++    $challengeTick = Get-LeaseTick
++    if ($CurrentDeadline -gt 0 -and $challengeTick -ge $CurrentDeadline) {
++        return [ordered]@{ ok = $false; fatal = $true; reason = 'external control heartbeat expired'; conn_exited = $false }
++    }
++    $challenge = [ordered]@{
++        schema = 'pp-a0-control-hb-v1'
++        kind = 'challenge'
++        run_id = $runId
++        generation = $ControlGeneration
++        seq = $SeqNum
++        nonce = $nonce
++        issued_tick = $challengeTick
++    }
++    [Console]::WriteLine((ConvertTo-Json -InputObject $challenge -Depth 4 -Compress))
++    [Console]::Out.Flush()
++
++    $maxWait = $MaxAckRttMs
++    if ($CurrentDeadline -gt 0) {
++        $rem = [int]($CurrentDeadline - $challengeTick)
++        if ($rem -lt $maxWait) {
++            $maxWait = [Math]::Max(1, $rem)
++        }
++    }
++    $waitDeadline = $challengeTick + $maxWait
++    $attempts = 0
++    while ($attempts -lt 4) {
++        $attempts += 1
++        $nowTick = Get-LeaseTick
++        $sliceMs = [int]($waitDeadline - $nowTick)
++        if ($sliceMs -le 0) {
++            return [ordered]@{ ok = $false; fatal = $false; reason = 'external control heartbeat timeout'; conn_exited = $false }
++        }
++        $pollStatus = ''
++        $lineText = $stdinReader.PollLine($sliceMs, $ConnHandle, [ref]$pollStatus)
++        if ($pollStatus -ceq 'connector_exited') {
++            return [ordered]@{ ok = $false; fatal = $false; reason = 'connector exited'; conn_exited = $true }
++        }
++        if ($pollStatus -ceq 'eof') {
++            return [ordered]@{ ok = $false; fatal = $true; reason = 'external control stdin EOF'; conn_exited = $false }
++        }
++        if ($pollStatus -ceq 'overflow' -or $pollStatus -ceq 'error') {
++            return [ordered]@{ ok = $false; fatal = $true; reason = "external control stdin $pollStatus"; conn_exited = $false }
++        }
++        if ($pollStatus -ceq 'timeout') {
++            return [ordered]@{ ok = $false; fatal = $false; reason = 'external control heartbeat timeout'; conn_exited = $false }
++        }
++        $ackTick = Get-LeaseTick
++        try {
++            $ackObj = ConvertFrom-Json -InputObject $lineText
++        } catch {
++            continue
++        }
++        if ($ackObj -isnot [PSCustomObject]) {
++            continue
++        }
++        $seqValid = ($ackObj.seq -is [int] -or $ackObj.seq -is [long])
++        $tickValid = ($ackObj.echo_issued_tick -is [int] -or $ackObj.echo_issued_tick -is [long])
++        if (-not $seqValid -or -not $tickValid -or
++            $ackObj.schema -cne 'pp-a0-control-hb-v1' -or
++            $ackObj.kind -cne 'ack' -or
++            $ackObj.run_id -cne $runId -or
++            $ackObj.generation -cne $ControlGeneration -or
++            [long]$ackObj.seq -ne [long]$SeqNum -or
++            $ackObj.nonce -isnot [string] -or
++            $ackObj.nonce -cne $nonce -or
++            [long]$ackObj.echo_issued_tick -ne $challengeTick) {
++            continue
++        }
++        $rtt = $ackTick - $challengeTick
++        if ($rtt -lt 0 -or $rtt -gt $MaxAckRttMs -or $rtt -ge $LeaseExpiryMs) {
++            return [ordered]@{ ok = $false; fatal = $false; reason = 'delayed external control heartbeat ack'; conn_exited = $false }
++        }
++        if ($CurrentDeadline -gt 0 -and $ackTick -ge $CurrentDeadline) {
++            return [ordered]@{ ok = $false; fatal = $true; reason = 'external control heartbeat expired'; conn_exited = $false }
++        }
++        return [ordered]@{
++            ok = $true
++            fatal = $false
++            issued_tick = $challengeTick
++            ack_tick = $ackTick
++            conn_exited = $false
++        }
++    }
++    return [ordered]@{ ok = $false; fatal = $false; reason = 'stale control heartbeat acks exhausted'; conn_exited = $false }
++}
++
+ $seq = 1
++$initialDeadline = (Get-LeaseTick) + $LeaseExpiryMs
++$initAck = Request-ControlHeartbeatAck -SeqNum $seq -CurrentDeadline $initialDeadline -ConnHandle ([IntPtr]::Zero)
++if (-not $initAck.ok) {
++    throw ("Initial external control heartbeat failed: " + $initAck.reason)
++}
++$currentDeadline = [long]$initAck.issued_tick + $LeaseExpiryMs
+ Write-AtomicLeaseJson $leaseDir 'lease.json' ([ordered]@{
+     schema = 'pp-a0-external-lease-v1'
+     kind = 'renew'
+@@ -177,7 +378,7 @@
+     generation = $ControlGeneration
+     token = $leaseToken
+     seq = $seq
+-    issued_tick = Get-LeaseTick
++    issued_tick = [long]$initAck.issued_tick
+ })
+ 
+ $argList = @(
+@@ -204,10 +405,13 @@
+ 
+ $breakawaySucceeded = $false
+ $breakawayError = 0
+-$outcomePath = Join-Path (Join-Path $Root ($runId + '.connection')) 'outcome.json'
++$connDirPath = Join-Path $Root ($runId + '.connection')
++$outcomePath = Join-Path $connDirPath 'outcome.json'
++$lockHoldPath = Join-Path $connDirPath 'lock-release-hold.json'
+ $connHandle = [IntPtr]::Zero
+ $connExited = $false
+ $connExitCode = [uint32]1
++$revokeReason = 'external launcher exit'
+ 
+ $env:PP_A0_EXTERNAL_LEASE_TOKEN = $leaseToken
+ try {
+@@ -248,8 +452,11 @@
+             breakaway_attempted = $true
+             breakaway_succeeded = $breakawaySucceeded
+             breakaway_error = $breakawayError
++            heartbeat_mode = 'stdin_challenge'
++            control_heartbeat_schema = 'pp-a0-control-hb-v1'
+             lease_renew_ms = $LeaseRenewMs
+             lease_expiry_ms = $LeaseExpiryMs
++            max_ack_rtt_ms = $MaxAckRttMs
+         }
+     } finally {
+         $launcherProc.Dispose()
+@@ -263,23 +470,47 @@
+         if ($waitRc -eq 0) {
+             $connExited = $true
+             if (-not [Evox2DetachedLauncher]::GetExitCodeProcess($connHandle, [ref]$connExitCode)) {
+-                throw "Connector exit code unavailable"
++                throw 'Connector exit code unavailable'
+             }
+             break
+         }
+         if ($waitRc -ne 258) {
+             throw "Connector wait failed: $waitRc"
+         }
++        $nowTick = Get-LeaseTick
++        if ($nowTick -ge $currentDeadline) {
++            $revokeReason = 'external control heartbeat expired'
++            break
++        }
+         $seq += 1
+-        Write-AtomicLeaseJson $leaseDir 'lease.json' ([ordered]@{
+-            schema = 'pp-a0-external-lease-v1'
+-            kind = 'renew'
+-            run_id = $runId
+-            generation = $ControlGeneration
+-            token = $leaseToken
+-            seq = $seq
+-            issued_tick = Get-LeaseTick
+-        })
++        $ackRes = Request-ControlHeartbeatAck -SeqNum $seq -CurrentDeadline $currentDeadline -ConnHandle $connHandle
++        if ($ackRes.conn_exited) {
++            $waitTail = [Evox2DetachedLauncher]::WaitForSingleObject($connHandle, [uint32]1000)
++            if ($waitTail -eq 0) {
++                $connExited = $true
++                if (-not [Evox2DetachedLauncher]::GetExitCodeProcess($connHandle, [ref]$connExitCode)) {
++                    throw 'Connector exit code unavailable'
++                }
++            }
++            break
++        }
++        if ($ackRes.ok) {
++            $currentDeadline = [long]$ackRes.issued_tick + $LeaseExpiryMs
++            Write-AtomicLeaseJson $leaseDir 'lease.json' ([ordered]@{
++                schema = 'pp-a0-external-lease-v1'
++                kind = 'renew'
++                run_id = $runId
++                generation = $ControlGeneration
++                token = $leaseToken
++                seq = $seq
++                issued_tick = [long]$ackRes.issued_tick
++            })
++        } else {
++            if ($ackRes.fatal -or (Get-LeaseTick) -ge $currentDeadline) {
++                $revokeReason = [string]$ackRes.reason
++                break
++            }
++        }
+     }
+ } finally {
+     $env:PP_A0_EXTERNAL_LEASE_TOKEN = $null
+@@ -291,7 +522,7 @@
+                 run_id = $runId
+                 generation = $ControlGeneration
+                 token = $leaseToken
+-                reason = 'external launcher exit'
++                reason = $revokeReason
+             })
+         } catch {
+             # Best-effort revoke; Windows monotonic expiry bounds worst-case stop.
+@@ -302,6 +533,11 @@
+     }
+ }
+ 
++if (Test-Path -LiteralPath $lockHoldPath) {
++    $holdText = [IO.File]::ReadAllText($lockHoldPath, $utf8NoBom)
++    [Console]::WriteLine($holdText.Trim())
++    exit 1
++}
+ if (Test-Path -LiteralPath $outcomePath) {
+     $outcomeText = [IO.File]::ReadAllText($outcomePath, $utf8NoBom)
+     [Console]::WriteLine($outcomeText.Trim())
+diff -ruN '--exclude=__pycache__' work/hip5b3b-r11c-r1/r11c-extracted/candidate-source/live/connect.py work/hip5b3b-r11c-r1/candidate-source/live/connect.py
+--- work/hip5b3b-r11c-r1/r11c-extracted/candidate-source/live/connect.py	2026-12-09 21:06:51.000000000 +0900
++++ work/hip5b3b-r11c-r1/candidate-source/live/connect.py	2026-12-09 21:28:08.077962762 +0900
+@@ -573,6 +573,7 @@
+         return self.record["token"]
+ 
+     def verify(self):
++        r1.check_no_reparse(self.path)
+         status = self.path.stat(follow_symlinks=False)
+         require((status.st_dev, status.st_ino) == self.identity and r1.pp.read_json(self.path) == self.record,
+                 "connection lock ownership unconfirmed")
+@@ -582,13 +583,46 @@
+         self.path.unlink()
+ 
+ 
++def verify_admission_lock(path, run_id, token):
++    r1.check_no_reparse(path)
++    status = path.stat(follow_symlinks=False)
++    record = r1.pp.read_json(path)
++    require(type(record) is dict and record.get("run_id") == run_id and
++            record.get("connection_token") == token and
++            record.get("owner_mode") == "connector_deferred",
++            "R1 admission lock ownership unconfirmed")
++    return (status.st_dev, status.st_ino), record
++
++
++def release_admission_lock(path, expected_identity, expected_record):
++    r1.check_no_reparse(path)
++    status = path.stat(follow_symlinks=False)
++    require((status.st_dev, status.st_ino) == expected_identity and r1.pp.read_json(path) == expected_record,
++            "R1 admission lock identity changed before release")
++    path.unlink()
++
++
++def publish_exclusive_file(staging, target):
++    """Single terminal commit point: publish an already fsynced file without overwriting."""
++    if os.name == "nt":
++        os.rename(staging, target)
++    else:
++        os.link(staging, target)
++        try:
++            os.unlink(staging)
++        except OSError:
++            pass
++
++
+ def run_connection(root, capsule, make_sources, start_supervisor, *, parent=None, qualification=False,
+                    external_lease=None):
+     run_id = capsule["run_id"]
+     run_dir = root / run_id
+     log = root / (run_id + ".connection")
+-    admission = root / "pp-a0-admission.lock"
+-    require(not any(os.path.lexists(path) for path in (run_dir, log, admission)), "prior run or admission lock")
++    admission = root / r1.ADMISSION_LOCK
++    conn_lock_path = root / r1.CONNECTION_LOCK
++    require(not any(os.path.lexists(path) for path in (run_dir, log, admission, conn_lock_path)),
++            "prior run or admission lock")
+     lock = ConnectionLock(root, run_id)
+     log.mkdir()
+     owner = None
+@@ -653,18 +687,11 @@
+                 if reason is None:
+                     reason = f"observer cleanup: {error}"
+     result = {"state": "hold", "reason": reason, "supervisor": owner_end, "producers": cleanup,
+-              "connection_owner": lock.record, "worker_fallback": fallback}
++              "connection_owner": lock.record, "worker_fallback": fallback, "authority": "connector_outcome"}
+     if external_lease is not None:
+         lease_ok, lease_reason = external_lease.poll(r1.tick())
+         if not lease_ok and result["reason"] is None:
+             result["reason"] = lease_reason
+-        lease_summary = external_lease.controller.summary()
+-        result["external_lease"] = lease_summary
+-        try:
+-            r1.exclusive_json(log / "external-lease-summary.json", lease_summary)
+-        except OSError as error:
+-            if result["reason"] is None:
+-                result["reason"] = f"external lease summary write: {error}"
+     if link is not None and getattr(link, "external_stop_reason", None) is not None:
+         if result["reason"] is None:
+             result["reason"] = link.external_stop_reason
+@@ -679,15 +706,33 @@
+                 }
+             except (OSError, ValueError, KeyError, TypeError):
+                 pass
++
++    summary_written = False
++    committed = False
++    admission_identity = None
++    admission_record = None
++    staging = log / "outcome.staging.json"
+     try:
+         external_lost = (link is not None and getattr(link, "external_stop_reason", None) is not None) or (
+             external_lease is not None and external_lease.controller.revoked
+         )
+         if (not result["reason"] and not external_lost and link and link.done and owner_end and
+                 owner_end.get("released") is True and owner_end.get("exit") == 0):
++            r1.check_no_reparse(run_dir / "outcome.json")
+             outcome = r1.pp.read_json(run_dir / "outcome.json")
+-            require(outcome["process_released"] is True and outcome["state"] in ("pass", "perf_disturbance"),
+-                    "R1 safety outcome or worker release unconfirmed")
++            require(type(outcome) is dict, "R1 candidate outcome malformed")
++            require(outcome.get("final_authority") == "connector" and
++                    outcome.get("admission_lock_deferred") is True,
++                    "R1 outcome is not a deferred connector candidate")
++            require(outcome.get("state") in r1.R1_CANDIDATE_STATES and
++                    outcome.get("candidate_state") in r1.FINAL_PASS_STATES and
++                    outcome.get("state") == f"candidate_{outcome.get('candidate_state')}",
++                    "R1 candidate safety outcome unconfirmed")
++            require(outcome.get("process_released") is True and
++                    outcome.get("post_clean") is True and
++                    type(outcome.get("recovery_points")) is int and outcome.get("recovery_points") >= 3 and
++                    outcome.get("external_control_lost") is False,
++                    "R1 worker release or recovery unconfirmed")
+             if not qualification and mode == r1.INTERNAL_CENSUS_MODE:
+                 require(outcome.get("module_evidence_mode") == r1.INTERNAL_CENSUS_MODE and
+                         outcome.get("internal_census_verified") is True and
+@@ -698,23 +743,92 @@
+                                           and not row.get("output_error")
+                                           and (row.get("name") != "gpu-host" or row.get("shutdown_audit_ok") is True)
+                                           for row in cleanup), "observer clean release or shutdown audit unconfirmed")
+-            require(not os.path.lexists(admission), "R1 admission lock still held")
++            admission_identity, admission_record = verify_admission_lock(admission, run_id, lock.token)
+             lock.verify()
+             if external_lease is not None:
+                 lease_ok, lease_reason = external_lease.poll(r1.tick())
+                 require(lease_ok, lease_reason)
+-            result["state"] = outcome["state"]
++                lease_summary = external_lease.controller.summary()
++                result["external_lease"] = lease_summary
++                try:
++                    r1.exclusive_json(log / "external-lease-summary.json", lease_summary)
++                except OSError as error:
++                    raise ValueError(f"external lease summary write: {error}") from error
++                summary_written = True
++            commit_result = {
++                **result,
++                "state": outcome["candidate_state"],
++                "r1_candidate_state": outcome["state"],
++                "terminal_commit_point": "connector_outcome_publish",
++            }
++            r1.exclusive_json(staging, commit_result)
++            if external_lease is not None:
++                lease_ok, lease_reason = external_lease.poll(r1.tick())
++                if not lease_ok:
++                    try:
++                        staging.unlink()
++                    except OSError:
++                        pass
++                    raise ValueError(lease_reason)
++            publish_exclusive_file(staging, log / "outcome.json")
++            result = commit_result
++            committed = True
+     except (OSError, ValueError, KeyError, TypeError) as error:
++        if os.path.lexists(staging) and not committed:
++            try:
++                staging.unlink()
++            except OSError:
++                pass
++        result["state"] = "hold"
+         result["reason"] = str(error)
+-    if result["state"] == "hold" and result["reason"] is None:
+-        result["reason"] = "R1 outcome or producer cleanup unconfirmed"
+-    r1.exclusive_json(log / "outcome.json", result)
+-    if result["state"] != "hold":
++
++    if not committed:
++        if external_lease is not None and not summary_written:
++            lease_summary = external_lease.controller.summary()
++            result["external_lease"] = lease_summary
++            if not os.path.lexists(log / "external-lease-summary.json"):
++                try:
++                    r1.exclusive_json(log / "external-lease-summary.json", lease_summary)
++                except OSError as error:
++                    if result["reason"] is None:
++                        result["reason"] = f"external lease summary write: {error}"
++        result["state"] = "hold"
++        if result["reason"] is None:
++            result["reason"] = "R1 outcome or producer cleanup unconfirmed"
++        r1.exclusive_json(log / "outcome.json", result)
++        return result
++
++    admission_released = False
++    connection_released = False
++    release_errors = []
++    try:
++        release_admission_lock(admission, admission_identity, admission_record)
++        admission_released = True
++    except (OSError, ValueError, KeyError, TypeError) as error:
++        release_errors.append(f"admission lock release: {error}")
++    if admission_released:
+         try:
+             lock.release()
++            connection_released = True
+         except (OSError, ValueError, KeyError, TypeError) as error:
+-            result = {**result, "state": "hold", "reason": str(error)}
+-            r1.exclusive_json(log / "lock-release-hold.json", result)
++            release_errors.append(f"connection lock release: {error}")
++    if release_errors:
++        lock_cleanup = {
++            "admission_released": admission_released,
++            "connection_released": connection_released,
++            "admission_exists": os.path.lexists(admission),
++            "connection_exists": os.path.lexists(lock.path),
++            "partial_release": admission_released != connection_released,
++        }
++        result = {
++            **result,
++            "state": "hold",
++            "terminal_commit_state": result["state"],
++            "reason": "; ".join(release_errors),
++            "authority": "connector_lock_release_hold",
++            "lock_cleanup": lock_cleanup,
++        }
++        r1.exclusive_json(log / "lock-release-hold.json", result)
+     return result
+ 
+ 
+diff -ruN '--exclude=__pycache__' work/hip5b3b-r11c-r1/r11c-extracted/candidate-source/live/external_lease.py work/hip5b3b-r11c-r1/candidate-source/live/external_lease.py
+--- work/hip5b3b-r11c-r1/r11c-extracted/candidate-source/live/external_lease.py	2026-12-09 21:05:06.000000000 +0900
++++ work/hip5b3b-r11c-r1/candidate-source/live/external_lease.py	2026-12-09 21:28:34.371305139 +0900
+@@ -15,6 +15,7 @@
+ from supervisor import require
+ 
+ EXTERNAL_LEASE_SCHEMA = "pp-a0-external-lease-v1"
++CONTROL_HEARTBEAT_SCHEMA = "pp-a0-control-hb-v1"
+ EXTERNAL_LEASE_RENEW_MS = 1000
+ EXTERNAL_LEASE_EXPIRY_MS = 5000
+ EXTERNAL_LEASE_MIN_EXPIRY_MS = 1000
+@@ -22,8 +23,11 @@
+ EXTERNAL_LEASE_MAX_BYTES = 4096
+ EXTERNAL_LEASE_MAX_SEQ = 100000
+ EXTERNAL_LEASE_MAX_EVENTS = 64
++CONTROL_HEARTBEAT_MAX_LINE_BYTES = 512
++CONTROL_HEARTBEAT_MAX_ACK_RTT_MS = 2000
+ GENERATION_RE = re.compile(r"[A-Za-z0-9_-]{8,64}")
+ TOKEN_RE = re.compile(r"[0-9a-f]{32,128}")
++NONCE_RE = re.compile(r"[0-9a-f]{16,64}")
+ 
+ 
+ def _strict_parse_json(text):
+@@ -266,3 +270,127 @@
+         out.flush()
+         os.fsync(out.fileno())
+     os.replace(tmp, target)
++
++
++class ControlHeartbeatSession:
++    """Bounded 1:1 challenge-response state machine binding lease renewal to live SSH control."""
++
++    def __init__(self, run_id, generation, token, *, expiry_ms=EXTERNAL_LEASE_EXPIRY_MS,
++                 max_ack_rtt_ms=CONTROL_HEARTBEAT_MAX_ACK_RTT_MS, created_tick=0):
++        require(type(run_id) is str and 1 <= len(run_id) <= 80, "invalid heartbeat run_id")
++        require(type(generation) is str and GENERATION_RE.fullmatch(generation) is not None,
++                "invalid heartbeat generation")
++        require(type(token) is str and TOKEN_RE.fullmatch(token) is not None, "invalid heartbeat token")
++        require(type(expiry_ms) is int and EXTERNAL_LEASE_MIN_EXPIRY_MS <= expiry_ms <= EXTERNAL_LEASE_MAX_EXPIRY_MS,
++                "invalid heartbeat expiry_ms")
++        require(type(max_ack_rtt_ms) is int and 100 <= max_ack_rtt_ms < expiry_ms,
++                "invalid heartbeat max_ack_rtt_ms")
++        require(type(created_tick) is int and created_tick >= 0, "invalid heartbeat created_tick")
++        self.run_id = run_id
++        self.generation = generation
++        self._token = token
++        self.expiry_ms = expiry_ms
++        self.max_ack_rtt_ms = max_ack_rtt_ms
++        self.created_tick = created_tick
++        self.next_seq = 1
++        self.last_ack_seq = 0
++        self.last_issued_tick = None
++        self.deadline_tick = created_tick + expiry_ms
++        self.pending = None
++        self.stopped = False
++        self.stop_reason = None
++        self.rejected_count = 0
++
++    def check_expired(self, now):
++        require(type(now) is int and now >= self.created_tick, "non-monotonic heartbeat clock")
++        if self.stopped:
++            return True
++        if now >= self.deadline_tick:
++            self.stopped = True
++            self.pending = None
++            self.stop_reason = "external control heartbeat expired"
++            return True
++        return False
++
++    def stop(self, reason, now):
++        require(type(now) is int and now >= self.created_tick, "non-monotonic heartbeat clock")
++        if not self.stopped:
++            self.stopped = True
++            self.pending = None
++            self.stop_reason = reason
++
++    def issue_challenge(self, now, nonce):
++        require(type(now) is int and now >= self.created_tick, "non-monotonic heartbeat clock")
++        if self.check_expired(now):
++            raise ValueError(self.stop_reason)
++        require(type(nonce) is str and NONCE_RE.fullmatch(nonce) is not None, "invalid challenge nonce")
++        require(self.next_seq <= EXTERNAL_LEASE_MAX_SEQ, "heartbeat sequence limit exceeded")
++        if self.last_issued_tick is not None:
++            require(now > self.last_issued_tick, "non-increasing challenge tick")
++        seq = self.next_seq
++        self.next_seq += 1
++        self.pending = {
++            "schema": CONTROL_HEARTBEAT_SCHEMA,
++            "kind": "challenge",
++            "run_id": self.run_id,
++            "generation": self.generation,
++            "seq": seq,
++            "nonce": nonce,
++            "issued_tick": now,
++        }
++        return dict(self.pending)
++
++    def accept_ack(self, raw_line, now):
++        require(type(now) is int and now >= self.created_tick, "non-monotonic heartbeat clock")
++        if self.check_expired(now):
++            self.rejected_count += 1
++            raise ValueError(self.stop_reason)
++        if self.pending is None:
++            self.rejected_count += 1
++            raise ValueError("unsolicited control heartbeat ack")
++        if type(raw_line) is str:
++            raw_bytes = raw_line.encode("utf-8")
++        elif type(raw_line) is bytes:
++            raw_bytes = raw_line
++        else:
++            self.rejected_count += 1
++            raise ValueError("invalid control heartbeat ack payload")
++        if not (0 < len(raw_bytes) <= CONTROL_HEARTBEAT_MAX_LINE_BYTES):
++            self.rejected_count += 1
++            raise ValueError("control heartbeat ack size out of bounds")
++        try:
++            frame = _strict_parse_json(raw_bytes.decode("utf-8"))
++        except (UnicodeDecodeError, ValueError, RecursionError) as error:
++            self.rejected_count += 1
++            raise ValueError(f"malformed control heartbeat ack: {error}") from error
++        if type(frame) is not dict:
++            self.rejected_count += 1
++            raise ValueError("malformed control heartbeat ack")
++        expected = self.pending
++        if (frame.get("schema") != CONTROL_HEARTBEAT_SCHEMA or
++                frame.get("kind") != "ack" or
++                frame.get("run_id") != self.run_id or
++                frame.get("generation") != self.generation or
++                frame.get("seq") != expected["seq"] or
++                frame.get("nonce") != expected["nonce"] or
++                frame.get("echo_issued_tick") != expected["issued_tick"]):
++            self.rejected_count += 1
++            raise ValueError("stale, replayed, or foreign control heartbeat ack")
++        issued = expected["issued_tick"]
++        rtt = now - issued
++        if rtt < 0 or rtt > self.max_ack_rtt_ms or rtt >= self.expiry_ms:
++            self.rejected_count += 1
++            raise ValueError("delayed control heartbeat ack rejected")
++        self.pending = None
++        self.last_ack_seq = expected["seq"]
++        self.last_issued_tick = issued
++        self.deadline_tick = issued + self.expiry_ms
++        return {
++            "schema": EXTERNAL_LEASE_SCHEMA,
++            "kind": "renew",
++            "run_id": self.run_id,
++            "generation": self.generation,
++            "token": self._token,
++            "seq": expected["seq"],
++            "issued_tick": issued,
++        }
+diff -ruN '--exclude=__pycache__' work/hip5b3b-r11c-r1/r11c-extracted/candidate-source/live/ssh_control_driver.py work/hip5b3b-r11c-r1/candidate-source/live/ssh_control_driver.py
+--- work/hip5b3b-r11c-r1/r11c-extracted/candidate-source/live/ssh_control_driver.py	1970-01-01 09:00:00.000000000 +0900
++++ work/hip5b3b-r11c-r1/candidate-source/live/ssh_control_driver.py	2026-12-09 21:31:28.344570520 +0900
+@@ -0,0 +1,121 @@
++"""Finite single-shot outer SSH control driver for pp-a0-control-hb-v1.
++
++Spawns one command (e.g., ssh to EVO-X2 running Invoke-PpConnection.ps1 -ExternalLease),
++reads bounded stdout lines, and replies 1:1 with a bounded JSON ACK on stdin whenever
++a valid pp-a0-control-hb-v1 challenge frame is observed. No unbounded queue is kept.
++"""
++import argparse
++import json
++import subprocess
++import sys
++
++CONTROL_HEARTBEAT_SCHEMA = "pp-a0-control-hb-v1"
++MAX_STDOUT_LINE_BYTES = 4096
++MAX_ACK_BYTES = 512
++
++
++def build_ack_frame(challenge):
++    if type(challenge) is not dict:
++        return None
++    if challenge.get("schema") != CONTROL_HEARTBEAT_SCHEMA or challenge.get("kind") != "challenge":
++        return None
++    run_id = challenge.get("run_id")
++    generation = challenge.get("generation")
++    seq = challenge.get("seq")
++    nonce = challenge.get("nonce")
++    issued_tick = challenge.get("issued_tick")
++    if not (type(run_id) is str and type(generation) is str and type(seq) is int and
++            type(nonce) is str and type(issued_tick) is int):
++        return None
++    return {
++        "schema": CONTROL_HEARTBEAT_SCHEMA,
++        "kind": "ack",
++        "run_id": run_id,
++        "generation": generation,
++        "seq": seq,
++        "nonce": nonce,
++        "echo_issued_tick": issued_tick,
++    }
++
++
++def try_parse_challenge(line_bytes):
++    if not line_bytes or len(line_bytes) > MAX_STDOUT_LINE_BYTES:
++        return None
++    stripped = line_bytes.strip()
++    if not (stripped.startswith(b"{") and stripped.endswith(b"}")):
++        return None
++    try:
++        frame = json.loads(stripped.decode("utf-8"))
++    except (UnicodeDecodeError, ValueError, RecursionError):
++        return None
++    return build_ack_frame(frame)
++
++
++def run_driver(command, *, max_acks=100000, suppress_challenges=False, stdout_sink=None):
++    if stdout_sink is None:
++        stdout_sink = sys.stdout.buffer
++    proc = subprocess.Popen(
++        command,
++        stdin=subprocess.PIPE,
++        stdout=subprocess.PIPE,
++        stderr=None,
++        bufsize=0,
++    )
++    ack_count = 0
++    try:
++        assert proc.stdout is not None and proc.stdin is not None
++        while True:
++            raw_line = proc.stdout.readline(MAX_STDOUT_LINE_BYTES + 1)
++            if not raw_line:
++                break
++            ack = try_parse_challenge(raw_line)
++            if ack is not None:
++                if ack_count >= max_acks:
++                    break
++                payload = (json.dumps(ack, ensure_ascii=True, separators=(",", ":"), allow_nan=False) + "\n").encode("utf-8")
++                if len(payload) > MAX_ACK_BYTES:
++                    break
++                try:
++                    proc.stdin.write(payload)
++                    proc.stdin.flush()
++                except BrokenPipeError:
++                    break
++                ack_count += 1
++                if not suppress_challenges:
++                    stdout_sink.write(raw_line)
++                    stdout_sink.flush()
++            else:
++                stdout_sink.write(raw_line)
++                stdout_sink.flush()
++    finally:
++        if proc.stdin is not None:
++            try:
++                proc.stdin.close()
++            except OSError:
++                pass
++        if proc.stdout is not None:
++            try:
++                proc.stdout.close()
++            except OSError:
++                pass
++    return proc.wait()
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--suppress-challenges", action="store_true",
++                        help="Do not echo challenge frames to local stdout.")
++    parser.add_argument("command", nargs=argparse.REMAINDER,
++                        help="Command to execute (prefix with --).")
++    args = parser.parse_args()
++    cmd = list(args.command)
++    if cmd and cmd[0] == "--":
++        cmd = cmd[1:]
++    if not cmd:
++        print("ERROR: missing command after --", file=sys.stderr)
++        return 2
++    return run_driver(cmd, suppress_challenges=args.suppress_challenges)
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+diff -ruN '--exclude=__pycache__' work/hip5b3b-r11c-r1/r11c-extracted/candidate-source/r1/run_pp.py work/hip5b3b-r11c-r1/candidate-source/r1/run_pp.py
+--- work/hip5b3b-r11c-r1/r11c-extracted/candidate-source/r1/run_pp.py	2026-12-09 21:03:53.000000000 +0900
++++ work/hip5b3b-r11c-r1/candidate-source/r1/run_pp.py	2026-12-09 21:27:15.798282005 +0900
+@@ -26,7 +26,10 @@
+ MARKER = re.compile(r"PP-A0 start run_id=(\S+) process_index=(\d+) pid=(\d+) creation_filetime=(\d+) utc_ms=(\d+)")
+ PHASE = re.compile(r"PP-A0 phase=([a-z_]+) utc_ms=(\d+)(?: qpc=(\d+))?")
+ MAX_FRAME = 2**20
++ADMISSION_LOCK = "pp-a0-admission.lock"
+ CONNECTION_LOCK = "pp-a0-connection.lock"
++FINAL_PASS_STATES = ("pass", "perf_disturbance")
++R1_CANDIDATE_STATES = ("candidate_pass", "candidate_perf_disturbance")
+ RAM_FENCE_MS = 100
+ INTERNAL_CENSUS_MODE = "internal-census-v1"
+ LEGACY_EXTERNAL_MODE = "legacy-external-v1"
+@@ -454,6 +457,7 @@
+     if token is None:
+         require(not os.path.lexists(path), "connection lock already held")
+         return
++    check_no_reparse(path)
+     owner = pp.read_json(path)
+     require(owner["run_id"] == run_id and owner["token"] == token and owner["pid"] == os.getppid(),
+             "connection lock has a different owner")
+@@ -464,11 +468,25 @@
+     check_connection(root, run_id, connection_token)
+     directory = root / run_id
+     directory.mkdir()
++    if connection_token is not None:
++        lock_record = {
++            "run_id": run_id,
++            "connection_token": connection_token,
++            "owner_mode": "connector_deferred",
++            "pid": os.getpid(),
++            "created_utc_ns": time.time_ns(),
++            **current_process_birth(),
++        }
++    else:
++        lock_record = {"run_id": run_id}
+     try:
+-        exclusive_json(root / "pp-a0-admission.lock", {"run_id": run_id})
++        exclusive_json(root / ADMISSION_LOCK, lock_record)
+         check_connection(root, run_id, connection_token)
+     except (OSError, ValueError, KeyError, TypeError):
+-        exclusive_json(directory / "outcome.json", {"state": "hold", "reason": "admission lock unavailable"})
++        hold_record = {"state": "hold", "reason": "admission lock unavailable"}
++        if connection_token is not None:
++            hold_record.update(candidate_state="hold", final_authority="connector", admission_lock_deferred=True)
++        exclusive_json(directory / "outcome.json", hold_record)
+         raise
+     return directory
+ 
+@@ -900,10 +918,13 @@
+         except (OSError, ValueError, KeyError, TypeError) as error:
+             if file_guard is not None:
+                 file_guard.close()
+-            exclusive_json(directory / "outcome.json", {"state": "hold", "reason": str(error),
+-                                                        "module_evidence_mode": mode,
+-                                                        "audit_failure_class": "evidence_fail",
+-                                                        "internal_census_verified": False})
++            fail_outcome = {"state": "hold", "reason": str(error),
++                            "module_evidence_mode": mode,
++                            "audit_failure_class": "evidence_fail",
++                            "internal_census_verified": False}
++            if connection_token is not None:
++                fail_outcome.update(candidate_state="hold", final_authority="connector", admission_lock_deferred=True)
++            exclusive_json(directory / "outcome.json", fail_outcome)
+             raise
+     work.parent.mkdir()
+     owned = process = None
+@@ -1110,8 +1131,13 @@
+             if gate.stop_tick is not None and failure_class is None:
+                 failure_class = "monitor_fail"
+             census_info = audit_detail.get("census")
++            internal_state = gate.state if gate.state in FINAL_PASS_STATES else "hold"
++            if connection_token is not None:
++                reported_state = f"candidate_{internal_state}" if internal_state in FINAL_PASS_STATES else "hold"
++            else:
++                reported_state = internal_state
+             outcome.update(
+-                state=gate.state if gate.state in ("pass", "perf_disturbance") else "hold",
++                state=reported_state,
+                 reason=gate.stop_reason or audit_detail.get("error"),
+                 process_released=gate.release_tick is not None,
+                 post_clean=gate.post_clean,
+@@ -1122,12 +1148,159 @@
+                 internal_census_verified=bool(census_info and census_info.get("verified") is True),
+                 census_sha256=None if census_info is None else census_info.get("sidecar_sha256"),
+             )
++            if connection_token is not None:
++                outcome.update(
++                    candidate_state=internal_state,
++                    final_authority="connector",
++                    admission_lock_deferred=True,
++                )
+             exclusive_json(directory / "outcome.json", outcome)
+-        if outcome["state"] in ("pass", "perf_disturbance"):
+-            (root / "pp-a0-admission.lock").unlink()
++        if connection_token is None and outcome["state"] in FINAL_PASS_STATES:
++            (root / ADMISSION_LOCK).unlink()
+     return outcome
+ 
+ 
++def _inspect_lock_readonly(path, run_id):
++    exists = os.path.lexists(path)
++    if not exists:
++        return {"exists": False, "belongs_to_run": False, "corrupt_or_foreign": False}
++    try:
++        check_no_reparse(path)
++        doc = pp.read_json(path)
++        if type(doc) is not dict:
++            return {"exists": True, "belongs_to_run": None, "corrupt_or_foreign": True}
++        belongs = doc.get("run_id") == run_id
++        return {"exists": True, "belongs_to_run": belongs, "corrupt_or_foreign": False}
++    except (OSError, ValueError, KeyError, TypeError):
++        return {"exists": True, "belongs_to_run": None, "corrupt_or_foreign": True}
++
++
++def _read_json_readonly(path):
++    if not os.path.lexists(path):
++        return None, None
++    try:
++        check_no_reparse(path)
++        doc = pp.read_json(path)
++        require(type(doc) is dict, f"non-object JSON: {path.name}")
++        return doc, None
++    except (OSError, ValueError, KeyError, TypeError) as error:
++        return None, str(error)
++
++
++def interpret_run_outcome(root, run_id):
++    """Read-only authoritative outcome interpretation shared by recover, connector, and launcher."""
++    require(type(run_id) is str and RUN_ID.fullmatch(run_id), "invalid run ID")
++    directory = root / run_id
++    conn_dir = root / (run_id + ".connection")
++    dir_exists = os.path.lexists(directory)
++    conn_exists = os.path.lexists(conn_dir)
++    require(dir_exists or conn_exists, "run unavailable")
++    if dir_exists:
++        require(not os.path.islink(directory) and directory.is_dir() and directory.resolve() == directory,
++                "run unavailable")
++    if conn_exists:
++        require(not os.path.islink(conn_dir) and conn_dir.is_dir() and conn_dir.resolve() == conn_dir,
++                "connection log unavailable")
++
++    r1_outcome, r1_error = _read_json_readonly(directory / "outcome.json") if dir_exists else (None, None)
++    is_connector = conn_exists or (
++        isinstance(r1_outcome, dict) and (
++            r1_outcome.get("final_authority") == "connector"
++            or r1_outcome.get("state") in R1_CANDIDATE_STATES
++        )
++    )
++    if not is_connector:
++        if r1_error is not None:
++            return {"state": "hold", "reason": f"R1 outcome unreadable: {r1_error}", "authority": "r1_corrupt"}
++        return r1_outcome if r1_outcome is not None else {"state": "in_progress_or_unconfirmed"}
++
++    adm_lock = _inspect_lock_readonly(root / ADMISSION_LOCK, run_id)
++    conn_lock = _inspect_lock_readonly(root / CONNECTION_LOCK, run_id)
++    locks = {"admission": adm_lock, "connection": conn_lock}
++
++    if conn_exists and os.path.lexists(conn_dir / "lock-release-hold.json"):
++        hold_doc, hold_err = _read_json_readonly(conn_dir / "lock-release-hold.json")
++        if hold_doc is None:
++            return {
++                "state": "hold",
++                "reason": f"lock-release-hold unreadable: {hold_err}",
++                "authority": "connector_lock_release_hold",
++                "locks": locks,
++                "r1_outcome": r1_outcome,
++            }
++        return {
++            **hold_doc,
++            "state": "hold",
++            "authority": "connector_lock_release_hold",
++            "locks": locks,
++            "r1_outcome": r1_outcome,
++        }
++
++    conn_outcome, conn_err = _read_json_readonly(conn_dir / "outcome.json") if conn_exists else (None, None)
++    if conn_err is not None:
++        return {
++            "state": "hold",
++            "reason": f"connector outcome unreadable: {conn_err}",
++            "authority": "connector_corrupt",
++            "locks": locks,
++            "r1_outcome": r1_outcome,
++        }
++    if conn_outcome is None:
++        return {
++            "state": "hold",
++            "reason": "connector outcome missing or unconfirmed",
++            "in_progress_or_unconfirmed": True,
++            "authority": "connector_unconfirmed",
++            "locks": locks,
++            "r1_outcome": r1_outcome,
++        }
++
++    conn_state = conn_outcome.get("state")
++    if conn_state == "hold":
++        reported = {
++            **conn_outcome,
++            "state": "hold",
++            "authority": "connector_outcome",
++            "locks": locks,
++            "r1_outcome": r1_outcome,
++        }
++        if "post_clean" not in reported:
++            if isinstance(conn_outcome.get("r1_recovery"), dict) and "post_clean" in conn_outcome["r1_recovery"]:
++                reported["post_clean"] = conn_outcome["r1_recovery"]["post_clean"]
++            elif isinstance(r1_outcome, dict) and "post_clean" in r1_outcome:
++                reported["post_clean"] = r1_outcome["post_clean"]
++        return reported
++
++    if conn_state in FINAL_PASS_STATES:
++        adm_blocks = adm_lock["exists"] and adm_lock["belongs_to_run"] is not False
++        conn_blocks = conn_lock["exists"] and conn_lock["belongs_to_run"] is not False
++        if adm_blocks or conn_blocks:
++            return {
++                **conn_outcome,
++                "state": "hold",
++                "reason": "post-commit lock cleanup incomplete",
++                "terminal_commit_state": conn_state,
++                "authority": "connector_post_commit_cleanup_incomplete",
++                "locks": locks,
++                "r1_outcome": r1_outcome,
++            }
++        return {
++            **conn_outcome,
++            "state": conn_state,
++            "authority": "connector_outcome",
++            "locks": locks,
++            "r1_outcome": r1_outcome,
++        }
++
++    return {
++        "state": "hold",
++        "reason": f"invalid connector outcome state: {conn_state!r}",
++        "authority": "connector_corrupt",
++        "locks": locks,
++        "r1_outcome": r1_outcome,
++    }
++
++
+ def main():
+     parser = argparse.ArgumentParser(description=__doc__)
+     parser.add_argument("command", choices=["check", "live", "qualify", "recover"])
+@@ -1139,11 +1312,7 @@
+     try:
+         root = exact_path(args.root)
+         if args.command == "recover":
+-            require(RUN_ID.fullmatch(args.target), "invalid run ID")
+-            directory = root / args.target
+-            require(directory.is_dir() and directory.resolve() == directory, "run unavailable")
+-            outcome = directory / "outcome.json"
+-            print(json.dumps(pp.read_json(outcome) if outcome.exists() else {"state": "in_progress_or_unconfirmed"}))
++            print(json.dumps(interpret_run_outcome(root, args.target)))
+             return 0
+         raw = Path(args.target).read_bytes()
+         require(args.approval_sha256 and hashlib.sha256(raw).hexdigest() == args.approval_sha256,
+@@ -1155,7 +1324,7 @@
+             return 0
+         result = live(capsule, root, qualification=args.command == "qualify", connection_token=args.connection_token)
+         print(json.dumps(result))
+-        return 0 if result["state"] in ("pass", "perf_disturbance") else 1
++        return 0 if result["state"] in (*FINAL_PASS_STATES, *R1_CANDIDATE_STATES) else 1
+     except (OSError, ValueError, KeyError, TypeError) as error:
+         print(f"HOLD: {error}", file=sys.stderr)
+         return 1

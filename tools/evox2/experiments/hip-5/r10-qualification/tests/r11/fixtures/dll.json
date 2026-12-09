@@ -1,0 +1,34 @@
+{
+  "identity": {"pid": 1024, "filetime": 134411983495000001, "ppid": 512, "tick": 100},
+  "validate": 200,
+  "teardown": 300,
+  "clock": 350,
+  "snapshot": {"capture": 220, "end": 240, "received": 250},
+  "external_modules": {
+    "msvcp140.dll": "C:\\Fixture\\System32\\msvcp140.dll",
+    "vcruntime140.dll": "C:\\Fixture\\System32\\vcruntime140.dll",
+    "vcruntime140_1.dll": "C:\\Fixture\\System32\\vcruntime140_1.dll",
+    "ucrtbase.dll": "C:\\Fixture\\System32\\ucrtbase.dll",
+    "libomp140.x86_64.dll": "C:\\Fixture\\OpenMP\\libomp140.x86_64.dll"
+  },
+  "cases": [
+    {"name": "complete_snapshot", "snapshots": [{}], "current": "ACCEPT", "design": "ACCEPT"},
+    {"name": "missing_crt", "snapshots": [{"omit": ["msvcp140.dll"]}], "current": "ACCEPT", "design": "HOLD"},
+    {"name": "missing_openmp", "snapshots": [{"omit": ["libomp140.x86_64.dll"]}], "current": "ACCEPT", "design": "HOLD"},
+    {"name": "wrong_h3n_path", "snapshots": [{"wrong_path": "ggml-hip.dll"}], "current": "HOLD", "design": "HOLD", "reason": "effective module path mismatch"},
+    {"name": "wrong_openmp_path", "snapshots": [{"wrong_path": "libomp140.x86_64.dll"}], "current": "ACCEPT", "design": "HOLD"},
+    {"name": "foreign_pid", "snapshots": [{"pid": 2048}], "current": "HOLD", "design": "HOLD", "reason": "module PID / Creation FILETIME mismatch"},
+    {"name": "foreign_filetime", "snapshots": [{"filetime": "134411983495000002"}], "current": "HOLD", "design": "HOLD", "reason": "module PID / Creation FILETIME mismatch"},
+    {"name": "before_validate", "snapshots": [{"capture": 170, "end": 190, "received": 195}], "current": "HOLD", "design": "HOLD", "reason": "worker exited without effective module evidence"},
+    {"name": "after_teardown", "snapshots": [{"capture": 310, "end": 320, "received": 330}], "current": "ACCEPT", "design": "HOLD"},
+    {"name": "straddles_teardown", "snapshots": [{"capture": 290, "end": 310, "received": 320}], "current": "ACCEPT", "design": "HOLD"},
+    {"name": "ends_at_teardown_tick", "snapshots": [{"capture": 290, "end": 300, "received": 310}], "current": "ACCEPT", "design": "HOLD"},
+    {"name": "teardown_unproven", "teardown_known": false, "snapshots": [{}], "current": "ACCEPT", "design": "HOLD"},
+    {"name": "queued_reply_overtaken_by_exit", "exit_batch": 0, "snapshots": [{}], "current": "HOLD", "design": "ACCEPT", "reason": "worker exited without effective module evidence"},
+    {"name": "reply_delivered_after_exit", "exit_batch": 0, "snapshots": [{"received": 345}], "current": "HOLD", "design": "ACCEPT", "reason": "worker exited without effective module evidence"},
+    {"name": "incomplete_capture_at_exit", "exit_batch": 0, "snapshots": [null], "current": "HOLD", "design": "HOLD", "reason": "worker exited without effective module evidence"},
+    {"name": "observer_reports_missing", "snapshots": [{"kind": "missing"}], "current": "HOLD", "design": "HOLD", "reason": "short-lived worker module evidence missing"},
+    {"name": "incomplete_h3n_snapshots", "snapshots": [{"omit": ["origami.dll"]}, {"omit": ["rocsolver.dll"], "capture": 270, "end": 280, "received": 290}], "current": "HOLD", "design": "HOLD", "reason": "worker exited without effective module evidence"}
+  ],
+  "exit_tick": 340
+}
