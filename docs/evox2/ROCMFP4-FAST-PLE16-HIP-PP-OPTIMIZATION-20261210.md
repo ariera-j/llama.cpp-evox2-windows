@@ -1,0 +1,108 @@
+# ROCmFP4 FAST PLE16 HIP PP 高速化入口文書（2026-12-10）
+
+本書は、**Qwen3.8-Flash-Next ROCmFP4 FAST PLE16** の HIP Prompt Processing（PP）高速化実験（`HIP-5C-2` 以降）を再開するための単一入口である。長期間にわたった監督ツール開発・実機適格化（`HIP-5B`）の経緯をすべて読み直さなくとも、本来の高速化作業（目的、実モデル基準速度・目標、現行 PP 演算経路、初回 PP-A0 計測ベースライン、高速化候補、次工程）に直接戻れる構成としている。
+
+- **現行到達点（2026-12-10）**: `HIP-5B` 実機適格化（`R2F-B-R1` `small-2-valid`）および **`HIP-5C-1` 初回正式 PP-A0 性能計測（`balanced512-fixed`）が PASS**。**`HIP-5C-2` は未開始、PP 高速化実装は未実施、PP 高速化倍率は未評価**。
+- **関連正本**:
+  - 現行ステータス: [STATUS.md](STATUS.md)
+  - R2F-A〜HIP-5C-1 累積記録: [ROCMFP4-FAST-PLE16-HIP-5B-R2F-HIP5C1-CUMULATIVE-20261210.md](ROCMFP4-FAST-PLE16-HIP-5B-R2F-HIP5C1-CUMULATIVE-20261210.md)
+  - HIP-5A 静的分析・コストモデル: [HIP-5A-REPORT.md](../../tools/evox2/experiments/hip-5/static-pp/HIP-5A-REPORT.md)
+  - HIP-5C-1 一次報告・性能生データ: [HIP-5C-1-REPORT.md](../../tools/evox2/experiments/hip-5/r10-qualification/HIP-5C-1-REPORT.md) · [performance-metrics.json](../../tools/evox2/experiments/hip-5/r10-qualification/evidence/hip-5c-1/performance-metrics.json)
+  - TG 直接 dot 検証記録（HIP-4）: [ROCMFP4-FAST-PLE16-HIP-TG-DIRECT-DOT-VALIDATION-20261206.md](ROCMFP4-FAST-PLE16-HIP-TG-DIRECT-DOT-VALIDATION-20261206.md)
+  - 監督ツール・運用規則: [AGENT-RULES.md](automation/AGENT-RULES.md) · [BENCHMARK-RULES.md](automation/BENCHMARK-RULES.md) · [RUNBOOK.md](automation/RUNBOOK.md) · [KNOWN-ISSUES.md](automation/KNOWN-ISSUES.md)
+
+---
+
+## A. 本来の目的
+
+EVO-X2（Windows 11 / 96 GiB UMA / Radeon 8060S `gfx1151` / TheRock 10.0.0）上で **Qwen3.8-Flash-Next ROCmFP4 FAST PLE16** の HIP 演算性能を改善する。
+
+1. **HIP-1〜HIP-3（移植成果）**: ROCmFP4 FAST PLE16（約 `93.48 GB`）をほぼ全量 `ROCm0` に配置し、`UMA96GB` 環境で空き物理 RAM 約 `24.1–24.9 GiB` の安全域を維持した動作を確立（基準ソース: `ce6ce3646d7da98b028447b8f42697c78f26f897`）。
+2. **HIP-4（TG 直接 dot 成果）**: `M=1`（Token Generation）限定の wave32 直接 dot カーネル（`GGML_HIP_FAST_TG_DIRECT_DOT=1`）を実装し、単体 12 プロセス（`fixed 7.5138x` / `rotate 6.1967x`）および実モデル 32k/64k TG（`2.099x` / `2.000x`）の改善を観測。
+3. **HIP-5（PP 高速化の目的）**: TG 直接 dot は `M=1` 限定であり、PP（`ubatch` 単位の多数 token）は依然として F32 展開＋`SGEMM` 経路に留まっている。`HIP-5` はこの **PP ボトルネックを解消し、実モデル PP 速度を実用域へ引き上げること** を目的とする。
+4. **製品採用状態と実験状態（2026-12-10 時点）**:
+   - **製品ブランチ（`a650d641ee99198543697e1e3913c593059721f7`）**: 変更なし（HIP FP4 未統合）。
+   - **TG 直接 dot**: 実験版、`GGML_HIP_FAST_TG_DIRECT_DOT` は **既定 OFF** を維持（製品未統合、全 48 層個別証明・長文品質/MH 回帰・128k/256k 等は未検証）。
+   - **PP 高速化**: 設計・最適化実装ともに **未実施**。
+
+---
+
+## B. 元の実モデル性能と暫定目標
+
+保存済み原典（[HIP-4 検証記録 §4.2 / §5](ROCMFP4-FAST-PLE16-HIP-TG-DIRECT-DOT-VALIDATION-20261206.md#42-長文-32k--64k-計測phase-b-hip-4c-4--r1--r2)、[2026-12-05 引き継ぎ §1](ROCMFP4-FAST-PLE16-HIP-PERFORMANCE-HANDOFF-20261205.md#1-実測ベースラインと当面の目標)、[2026-12-06 次工程引き継ぎ §1](ROCMFP4-FAST-PLE16-HIP-PERFORMANCE-NEXT-20261206.md#1-現時点の実測到達点と残余ボトルネック)、[R5 比較記録](R5-QWEN38-TWO-BINARY-MODEL-COMPARISON-2026-10-23.md)）との照合結果は以下のとおり（単位: `tok/s`）。
+
+| 構成 | 32k PP | 32k TG | 64k PP | 64k TG | 原典・比較条件の注記 |
+|---|---:|---:|---:|---:|---|
+| 旧 IQ3 ROCm | `495.25` | `24.88` | — | — | `B1-2E-E` (`w68/build-h3n`, `UMA96GB`, `--load-mode none`)。別モデル・ロード中空き RAM `4.36 MiB` へ低下。64k は未計測 |
+| FAST Vulkan R5 | `422.08` | `27.18` | `277.50` | `26.12` | `R5` (`b11588`, 異バックエンド参考値)。32k は `R5-QWEN38-TWO-BINARY-MODEL-COMPARISON-2026-10-23.md`、64k は 12/05・12/06 引き継ぎ記録と一致 |
+| FAST HIP 移植直後 | `247.89` | `10.74` | `235.61` | `10.05` | `B1-2E-D` (`w68/build-h3n`, 別時点・別バイナリ) |
+| FAST HIP 直接 dot OFF | `260.91` | `10.75` | `236.64` | `10.08` | `HIP-4C-4` (`32k-off`, SPP HOLD) / `HIP-4C-4-R2` (`64k-off`, PASS), `r4c4/run`, `UMA96GB`, `P-MODE Performance` |
+| FAST HIP 直接 dot ON | `260.62` | `22.56` | `234.83` | `20.16` | `HIP-4C-4-R1` (`32k-on` PASS / `64k-on` HOLD + WU Defender 更新外乱可能性), `r4c4/run`, 生成長が OFF と異なる |
+
+※ 上表は運用者側復元メモの全数値について保存済み原典と一致を確認済み（未照合値なし）。ただしモデル（旧 IQ3 vs FAST）、バックエンド（Vulkan vs ROCm）、ビルド・時点・生成トークン数が異なる列が含まれるため、単純同一条件比較とは区別する。
+
+### 32k PP の暫定目標（目標・参考値であり達成可能性は未実証）
+
+- **第 1 目安**: **`350 tok/s` 程度**
+- **第 2 目安**: Vulkan R5 相当の **`422 tok/s` 程度**
+- **参考上限候補**: 旧 IQ3 ROCm 相当の **`495 tok/s` 程度**
+
+---
+
+## C. 現在の PP 演算経路と問題
+
+`HIP-5A` 静的分析（[HIP-5A-REPORT.md](../../tools/evox2/experiments/hip-5/static-pp/HIP-5A-REPORT.md)）に基づく現行 PP（`MUL_MAT_ID`）の構造：
+
+1. **非空 expert ごとの FAST 重み F32 展開**: packed FAST 重み（型 101）を逐次 F32 一時バッファへ展開。
+2. **expert ごとの SGEMM**: 展開済み F32 重みを用いて rocBLAS `SGEMM` を非空 expert ごとに実行。
+3. **ID / grouping および起動・同期処理**: expert ID の D2H 転送、CPU grouping、map H2D 転送、多数の kernel/BLAS 起動および同期処理。
+4. **モデル規模（`balanced512-fixed`: `T=1024, E=512, K=640, M=2560, slots/token=10`、全 512 expert に各 20 列）の論理アクセス量**:
+   - FAST packed payload: **`445,644,800 B/op`**（約 `425.0 MiB`）
+   - F32 展開書込み: **`3,355,443,200 B/op`**（約 `3.125 GiB`）
+   - SGEMM A 論理読取り: **`3,355,443,200 B/op`**（約 `3.125 GiB`）
+
+> **注意**: 上記 `3.355 GB/op` は論理アクセス量であり、L2/MALL キャッシュや書戻しを含む **実測 DRAM 転送量とは区別する**（実測 DRAM 転送量は未計測）。
+
+---
+
+## D. 初回実測ベースライン（HIP-5C-1）
+
+後継 EXE（`C:\llama-build\automation\d53r11c\runtime\evox2-pp-a0.exe`, SHA-256 `b7f6ccbc41768f389a1b63da0bc92e1da7a051c402d373a9e1448723c9196ff5`, `ce6ce3646` 無変更ベース）による `HIP-5C-1` 正式計測結果（`balanced512-fixed`, `seed=1`, `warmup=0`, `samples=1`, 計 3 dispatch: cold 1 + steady 欄 1 + 検証 replay 1）。
+
+| 計測区間 | 実測時間 | 備考 |
+|---|---:|---|
+| **Cold op**（初回） | **`187.2162 ms`** | 実効 **`179.23 GFLOP/s`**（`54,696 slot/s`） |
+| **Steady 欄の単発 op** | **`46.5488 ms`** | 実効 **`720.84 GFLOP/s`**（`219,984 slot/s`） |
+| 数値照合用 replay | `46.9705 ms` | FP64 参照照合用の別 dispatch |
+| Worker wall / `main_to_summary` | `1,210 ms` / `1,148.1497 ms` | setup `144.2065`, fixture 生成 `424.6557`, upload `103.2199`, readback `15.8569`, CPU 参照 `87.1198 ms` |
+
+- **計時境界**: 入力準備完了〜同一 backend stream sync 復帰までの単発 op wall。1 op の論理演算量は `2 × 640 × 2560 × 10240 = 33,554,432,000 FLOP`。
+- **数値照合・安全適格化**: FP64 参照 **`1,546 / 1,546` 点一致**（不一致 0、全 `26,214,400` 要素有限性確認・非有限 0、output hash `1cf617311d189595`）、実行中新規 System/Application イベント 0、`safety_hold=0`、回復監視 `8.715` 秒（連続 3 点成立）、両終了監査 PASS、内部 census 55 モジュール PASS。
+- **重要な解釈上の注意**:
+  - 本結果は **`warmup=0, samples=1` の初回単発計測** であり、**定常性能・再現性・高速化倍率は未評価**。
+  - **`46.5488 ms` は既存方式の基準値** であり、高速化後の結果ではない。
+  - 独立 PP-A0（単層 MoE down 相当 op）の演算時間を実モデル全体の PP `tok/s` と混同しない。
+
+---
+
+## E. 今後の高速化候補（実現可能性・精度・倍率・優先順位は未確定）
+
+1. **F32 展開経路の効率化**: 現行 F32 展開カーネルのメモリアクセス・ベクトル化・一時バッファ削減。
+2. **F16 等への展開と対応 GEMM**: 展開先を F16/BF16 に縮小して展開書込み・GEMM 読取り論理量を半減し、`hipBLAS` / `hipBLASLt` 等で実行（精度・数値契約要確認）。
+3. **Expert grouping・batched/grouped GEMM・起動回数削減**: 非空 expert ごとの逐次起動・D2H/H2D 同期・grouping オーバーヘッドの削減。
+4. **FAST 専用 MMQ / WMMA 等の融合演算**: F32/F16 展開と一時バッファを排し、packed FAST 重みのままタイル化・融合積和（WMMA / MFMA / MMQ 相当）で直接演算。
+5. **Vulkan R5 高速経路からの知見移植**: Vulkan R5（32k PP `422.08 tok/s`）におけるデータレイアウト・展開・fusion 構造の HIP 側への適用検討。
+
+---
+
+## F. 次工程（HIP-5C-2A 以降）
+
+- **`HIP-5C-2A`（次工程・オフライン静的調査）**:
+  - 既存コード（`ce6ce3646d7da98b028447b8f42697c78f26f897` の `ggml/src/ggml-cuda/` 周辺および Vulkan R5 実装）と上記高速化候補の静的調査・設計候補整理。
+  - **実機 GPU 起動なし（オフライン）** で実施可能。
+- **`HIP-5C-2B` 以降（別途承認後に実施）**:
+  - 必要最小限の区間別計測（F32 展開・SGEMM・grouping・同期待ちの内訳、実測 DRAM 転送量）。
+  - 定常性能・再現性の確認（`warmup > 0`, `samples > 1`）。
+  - 高速化方式の選定・試作、PP-A0 同形状比較（対 `46.5488 ms`）、数値照合、実モデル（32k/64k）確認。
+- **現時点の未計測項目**: 定常性能・ばらつき、F32 展開/SGEMM/grouping/同期の区間別時間、実測 DRAM 転送量、`ROCm_Host compute buffer` 警告（`435.07 MiB`）および `graph reallocs`（31/63 回）の寄与度、実モデル PP 改善率。
+- **監督ツール関連**: 詳細経緯は [R11〜R2E 累積記録](ROCMFP4-FAST-PLE16-HIP-5B-3-R11-R2E-CUMULATIVE-20261210.md) および [R2F〜HIP-5C-1 累積記録](ROCMFP4-FAST-PLE16-HIP-5B-R2F-HIP5C1-CUMULATIVE-20261210.md) を参照。

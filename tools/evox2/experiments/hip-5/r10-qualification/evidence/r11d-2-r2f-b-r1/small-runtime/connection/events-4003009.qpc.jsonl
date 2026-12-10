@@ -1,0 +1,1 @@
+{"observer": "events-4003009", "request_id": null, "op": "oneshot", "issued": 4003012, "received": 4003335, "now": 4003346, "caller_now": 4003340, "timeout": 3000, "received_minus_issued": 323, "now_minus_received": 11, "write_age": 250, "ok": true, "violations": []}

@@ -1,0 +1,31 @@
+{
+  "pid": 9944,
+  "creation_filetime": 134413791699606789,
+  "set_default_dll_dirs_ok": true,
+  "qualification_ok": true,
+  "host_memory_before": {"ok": true, "avail_phys": 25824317440, "total_phys": 33981009920, "avail_commit": 126602153984, "total_commit": 137060225024},
+  "host_memory_after_d3d12": {"ok": true, "avail_phys": 25801527296, "total_phys": 33981009920, "avail_commit": 126544748544, "total_commit": 137060225024},
+  "host_memory_after": {"ok": true, "avail_phys": 25745772544, "total_phys": 33981009920, "avail_commit": 126277222400, "total_commit": 137060225024},
+  "dxgi": {
+    "hr_factory": "0x00000000", "hr_enum": "0x00000000", "hr_desc": "0x00000000",
+    "adapter_luid_high": 0, "adapter_luid_low": 55414,
+    "vendor_id": 4098, "device_id": 5510, "flags": 0, "description": "AMD Radeon(TM) 8060S Graphics",
+    "dedicated_video_memory": 102895403008, "shared_system_memory": 16990504960,
+    "local_before": {"hr": "0x00000000", "budget": 119080601600, "current_usage": 0},
+    "nonlocal_before": {"hr": "0x00000000", "budget": 0, "current_usage": 0},
+    "local_after": {"hr": "0x00000000", "budget": 119080601600, "current_usage": 158273536},
+    "nonlocal_after": {"hr": "0x00000000", "budget": 0, "current_usage": 0}
+  },
+  "d3d12": {"hr_create": "0x00000000", "node_count": 1, "dll_path": "C:\\windows\\SYSTEM32\\d3d12.dll"},
+  "hip": {
+    "dll_loaded": true, "load_error": 0, "dll_path": "C:\\llama-build\\automation\\d53r6c\\probe\\amdhip64_7.dll",
+    "rc_runtime_version": 0, "runtime_version": 71526333,
+    "rc_device_count": 0, "device_count": 1,
+    "rc_get_device": 0, "active_device": 0,
+    "rc_properties": 0, "name": "AMD Radeon(TM) 8060S Graphics", "gcn_arch_name": "gfx1151", "integrated": 1,
+    "pci_domain": 0, "pci_bus": 197, "pci_device": 0, "total_global_mem": 115822067712,
+    "rc_pci_bus_id": 0, "pci_bus_id_raw": "0000:c5:00.0", "pci_bus_id_norm": "0000:c5:00.0",
+    "rc_mem_info": 0, "mem_free": 115659599872, "mem_total": 115822067712
+  },
+  "loaded_modules": ["C:\\llama-build\\automation\\d53r6c\\probe\\ro_gpu_qual_probe.exe", "C:\\windows\\SYSTEM32\\dxgi.dll", "C:\\windows\\SYSTEM32\\d3d12.dll", "C:\\windows\\SYSTEM32\\D3D12Core.dll", "C:\\llama-build\\automation\\d53r6c\\probe\\amdhip64_7.dll", "C:\\llama-build\\automation\\d53r6c\\probe\\rocm_kpack.dll", "C:\\llama-build\\automation\\d53r6c\\probe\\amd_comgr.dll"]
+}

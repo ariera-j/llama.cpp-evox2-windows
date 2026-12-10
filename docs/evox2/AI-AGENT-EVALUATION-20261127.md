@@ -1039,3 +1039,28 @@ R1 は 2A と同一セッションでコンテキスト表示の増分は 25K。
 
 - 運用者は 12/9 開始前に Codex CLI をアップデートした。従来は終了時の共有 ZIP 保存のみ 1 回のコマンド承認で済む工程が多かったが、今回は開始時に `/srv/evox2-handover/` の読み取り専用 `stat` でも承認を求められた例がある（例: `R11C`、`R11D-1`、`R2B`、`R2C`）。アップデートと承認増加の因果関係は未確定。
 - 次回以降の分析対象（`cli_version`、`sandbox_policy`、`approval_policy`、`sandbox_permissions`、`justification`、同一 `stat` 操作の承認有無、実効権限プロファイル、コマンド承認と運用者判断の分離集計）および同一 boot・同一承認対象の確認集約改善を [BACKLOG §7.4](BENCHMARK-AND-MONITORING-BACKLOG-20261206.md#74-hip-5b-3-r12-save-追記2026-12-10) に記録した（今回は CLI ログ解析や権限設定変更を行わない）。
+
+## 41. HIP-5B（R2F-A〜R2F-B-R1）・HIP-5C-1 のエージェント評価（2026-12-10）
+
+### 41.1 工程別の利用量・承認回数（運用者提示ログに基づく集計値）
+
+| 工程 | モデル | 判定 | 承認 | 週間枠消費 |
+|---|---|---|---:|---:|
+| `R2F-A` | Neon Medium | PASS | 3 | `1.41pt` |
+| `R2F-B` | Sol Medium | HOLD | 2 | `1pt` |
+| `R2F-B-R1` | Sol Medium | PASS | 5 | `4pt` |
+| `HIP-5C-1` | Sol Medium | PASS | 5 | `5pt` |
+
+- `R2F-A` の 5 時間枠消費は `5.63pt`。
+
+### 41.2 `HIP-5C-1` 終了時点の残量
+
+- **Codex 週間枠**: `53%`
+- **Codex コンテキスト残量**: `31%`（`331K / 475K` 使用）
+- **Antigravity Gemini 系週間枠**: `73.68%`
+- **Antigravity Claude 系週間枠**: `62.22%`
+
+### 41.3 承認・実行負荷削減と外的状態変化の区別
+
+- **同一 boot `B3-2` 資格の再利用**: `HIP-5C-1` では `R2F-B-R1` と同一 boot（`73551`）の `B3-2` 資格を再利用し、`B3-2` を再実行しなかったことで承認回数・実行負荷を削減した。
+- **外的状態変化に伴う承認の区別**: `HIP-5C-1` 開始前に検出された `Time-Service 158` および Windows Update / Microsoft Store 更新に伴う追加イベント確認・capsule 再拘束のための承認は、不必要な重複承認とは区別して記録する。

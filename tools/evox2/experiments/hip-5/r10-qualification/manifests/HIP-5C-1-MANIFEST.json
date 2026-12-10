@@ -1,0 +1,109 @@
+{
+  "id": "HIP-5C-1",
+  "date": "2026-12-10",
+  "verdict": "PASS",
+  "main": "317d2b25f92fd430e08bd7b8ddaf8c59ab97cd50",
+  "tree": "0f40ab70e9494a5b6a8fe172ffbeba82e19061cd",
+  "reused_input": {
+    "path": "/srv/evox2-handover/HIP-5B-3B-R11D-2-R2F-B-R1-REVIEW-20261210.zip",
+    "sha256": "8725984d955dc152307dbe16607a784dd0b49ec10a2fd8e3099a36821168dc29",
+    "r2f_a_offline_pass": 91,
+    "r2f_b_offline_pass": 15,
+    "prior_small_2_valid": "PASS",
+    "b3_same_boot": "reused",
+    "b3_repeated": false
+  },
+  "boot": {
+    "os": "26300.10248",
+    "record": 73551,
+    "binding": {
+      "boot": "134413751685000000",
+      "adapter": "luid_0x00000000_0x0000d876",
+      "segment": "local",
+      "pmode": "Performance"
+    },
+    "bdf": "0000:c5:00.0",
+    "driver": "32.0.32029.2010"
+  },
+  "fixture": {
+    "path": "C:\\llama-build\\automation\\d53r11d2r2fr1\\balanced512-fixed-c73783",
+    "run_id": "hip-5c-1-balanced512-fixed",
+    "capsule_sha256": "5d3b5eff628046bf739187bcc9a363d1e3d6b931a6b69bd36cafc74f3eb83a72",
+    "config_sha256": "99879377289d20476be1d26150d5cd9fbda30fac4c64bd7cc0dfe0b257e732ef",
+    "worker_limit_ms": 60000,
+    "pmode_task_limit": 74
+  },
+  "fixed_sources": {
+    "path": "C:\\llama-build\\automation\\d53r11d2r2fr1\\candidate-source",
+    "matched": 30,
+    "imports_verified": 4,
+    "events_sha256": "89644998389b4fad39dd1678d8630cb192ec86390ed547ad806b7fb1a57ac44d"
+  },
+  "exe": {
+    "path": "C:\\llama-build\\automation\\d53r11c\\runtime\\evox2-pp-a0.exe",
+    "bytes": 162304,
+    "sha256": "b7f6ccbc41768f389a1b63da0bc92e1da7a051c402d373a9e1448723c9196ff5",
+    "changed": false
+  },
+  "probe": {
+    "path": "C:\\llama-build\\automation\\d53r6c\\probe\\ro_gpu_qual_probe.exe",
+    "bytes": 200192,
+    "sha256": "e7fe46edec68437704e3ef1bc58ed8dec17d88bb1e243045130703420574ca49",
+    "changed": false
+  },
+  "cursor_before_task": {
+    "System": 73764,
+    "Application": 48557
+  },
+  "start_cursors": {
+    "System": 73783,
+    "Application": 48568
+  },
+  "end_cursors": {
+    "System": 73783,
+    "Application": 48568
+  },
+  "pre_run_events": {
+    "observed": 30,
+    "strict": {
+      "safety_hold": 28,
+      "allowed_info": 2,
+      "known_wer_repost": 0,
+      "perf_disturbance": 0
+    },
+    "disposition": "operator approved specific ranges"
+  },
+  "formal_check": {
+    "first_capsule_exit": 0,
+    "intermediate_capsule": "not run",
+    "final_capsule_exit": 0
+  },
+  "formal_run": {
+    "start_approval": "explicit",
+    "launcher_invocations": 1,
+    "worker_invocations": 1,
+    "launcher_exit": 0,
+    "worker_exit": 0,
+    "timed_ops": 2,
+    "validation_replays": 1,
+    "results": "evidence/performance-metrics.json",
+    "safety": "PASS",
+    "numeric": "PASS",
+    "performance": "adopted initial single baseline",
+    "recovery_points": 3,
+    "recovery_closed_ms": 8715,
+    "gpu_host_audit": true,
+    "pmode_audit": true,
+    "module_census": 55,
+    "required_dll_paths": 16,
+    "terminal_confirmation": true,
+    "locks_released": 2
+  },
+  "prior_pass_preserved_files": 100,
+  "prior_holds_preserved": true,
+  "rebuilt": false,
+  "pushes": 0,
+  "additional_gpu_runs": 0,
+  "hip_5c_2_launches": 0,
+  "checksummed_members": 225
+}

@@ -11,7 +11,7 @@
 | [windows-qualification](windows-qualification/HIP-5B-2B-REPORT.md) | 非GPU適格化、項目別判定、RAM 再解析と live 接続要件 |
 | [live-adapter](live-adapter/HIP-5B-3A-R1-REPORT.md) | **HIP-5B-3A / 3A-R1**：live 観測接続、run-root 排他ロック、mutex 同期とオフライン試験 |
 | [windows-live-build](windows-live-build/HIP-5B-3B-R9-REPORT.md) | **HIP-5B-3B〜R9**：Windows live 適格化経緯、Opus R3 独立調査、R9 独立 EXE ビルド・静的検査（EXE 本体は非同梱） |
-| [r10-qualification](r10-qualification/README.md) | **HIP-5B-3B-R10A〜R11D-2-R2E**：R3A/R3B（案 A PASS）、R4（HOLD）＋設計調査 4 件、R11A〜R11C（内部 census・SSH 切断対策・後継 EXE `162,304 B`）、R11D-1-R1（実 SSH 切断 PASS）、R11D-2-R2A〜R2E（**案 B** 移行・B3-2 PASS・**R2E 初 PP-A0 実 GPU 演算 exit 0**、回復中 WER により総合 **HOLD**） |
+| [r10-qualification](r10-qualification/README.md) | **HIP-5B-3B-R10A〜R11D-2-R2F-B-R1・HIP-5C-1**：R3A/R3B（案 A PASS）、R4（HOLD）＋設計調査 4 件、R11A〜R11C（後継 EXE `162,304 B`）、R11D-1-R1（実 SSH 切断 PASS）、R11D-2-R2A〜R2E（案 B・R2E 初 GPU 演算 exit 0/HOLD）、**R2F-A〜R2F-B-R1（既知 WER 限定分類・`small-2-valid` 正式適格化 PASS）**、**HIP-5C-1（`balanced512-fixed` 初回正式 PP 計測 PASS: steady 欄 `46.5488 ms`）** |
 
 ## 参照 SHA と適用関係
 

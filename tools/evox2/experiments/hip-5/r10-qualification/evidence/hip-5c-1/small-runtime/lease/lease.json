@@ -1,0 +1,9 @@
+{
+  "issued_tick": 5357148,
+  "token": "[redacted]",
+  "seq": 18,
+  "run_id": "hip-5c-1-balanced512-fixed",
+  "kind": "renew",
+  "generation": "gen-93f67c9d272b4bde",
+  "schema": "pp-a0-external-lease-v1"
+}

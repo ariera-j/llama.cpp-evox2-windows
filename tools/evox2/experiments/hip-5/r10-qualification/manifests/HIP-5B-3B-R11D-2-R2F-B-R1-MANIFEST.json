@@ -1,0 +1,170 @@
+{
+  "id": "HIP-5B-3B-R11D-2-R2F-B-R1",
+  "date": "2026-12-10",
+  "verdict": "PASS",
+  "main": "317d2b25f92fd430e08bd7b8ddaf8c59ab97cd50",
+  "tree": "0f40ab70e9494a5b6a8fe172ffbeba82e19061cd",
+  "reused_input": {
+    "path": "/srv/evox2-handover/HIP-5B-3B-R11D-2-R2F-B-REVIEW-20261210.zip",
+    "sha256": "f7a38e392fb2734caf748419d3577a0a66345798a2470147626e817db777d957",
+    "internal_hashes_ok": 69,
+    "r2f_a_tests": {
+      "pass": 91,
+      "skip": 2
+    },
+    "r2f_b_tests": {
+      "pass": 15,
+      "skip": 0
+    },
+    "tests_repeated": false
+  },
+  "windows": {
+    "os": "26300.10248",
+    "boot_record": 73551,
+    "boot_filetime": "134413751685000000",
+    "binding": {
+      "boot": "134413751685000000",
+      "adapter": "luid_0x00000000_0x0000d876",
+      "segment": "local",
+      "pmode": "Performance"
+    },
+    "pci_bdf": "0000:c5:00.0",
+    "driver": "32.0.32029.2010",
+    "run_root": "C:\\llama-build\\automation\\d53r11d2r2fr1",
+    "fixture_subdir": "small-2-valid-c73764",
+    "run_id": "r11d2r2fr1-small-2-valid",
+    "candidate_source_pin_matches": 30,
+    "verified_import_origins": 4,
+    "events_py_sha256": "89644998389b4fad39dd1678d8630cb192ec86390ed547ad806b7fb1a57ac44d",
+    "capsule_sha256": "37752db703a91341a632f055acedc945d5416c8f5e0c1c04c56a1f972fe43a0e",
+    "config_sha256": "b93166fe0455273f886540c102b8797b785f4a18ba5d5c7918c1da6ea4c2a264",
+    "boot_qualification_sha256": "6cdf54972ec4ffc44a133ce2b47bbaa90a4461be94da2a4043536f221d718fe8",
+    "start_cursors": {
+      "System": 73764,
+      "Application": 48557
+    },
+    "end_cursors": {
+      "System": 73764,
+      "Application": 48557
+    },
+    "final_memory": {
+      "Total": 33981009920,
+      "Available": 26100543488,
+      "Used": 7880466432,
+      "Commit": 10144407552,
+      "CommitLimit": 137060225024,
+      "CommitPercent": 7.4014233890420495,
+      "CommitPeak": 11179057152,
+      "Cache": 25954918400
+    },
+    "final_pmode": "Performance"
+  },
+  "fixed_exe": {
+    "path": "C:\\llama-build\\automation\\d53r11c\\runtime\\evox2-pp-a0.exe",
+    "sha256": "b7f6ccbc41768f389a1b63da0bc92e1da7a051c402d373a9e1448723c9196ff5",
+    "bytes": 162304,
+    "modified": false
+  },
+  "fixed_probe": {
+    "path": "C:\\llama-build\\automation\\d53r6c\\probe\\ro_gpu_qual_probe.exe",
+    "sha256": "e7fe46edec68437704e3ef1bc58ed8dec17d88bb1e243045130703420574ca49",
+    "bytes": 200192,
+    "modified": false
+  },
+  "inter_run": {
+    "system": 238,
+    "application": 226,
+    "total": 464,
+    "strict": {
+      "known_wer_repost": 156,
+      "safety_hold": 289,
+      "allowed_info": 19,
+      "perf_disturbance": 0
+    },
+    "operator_disposition": "approved through System 73764 and Application 48557 for this run"
+  },
+  "b3": {
+    "state": "pass",
+    "launches": 3,
+    "sample_spans": [
+      239,
+      164,
+      170
+    ],
+    "recovery_ms": [
+      2512,
+      5037,
+      7552
+    ]
+  },
+  "formal_check": {
+    "state": "PASS",
+    "exit": 0,
+    "invocations": 1
+  },
+  "formal_run": {
+    "state": "PASS",
+    "launcher_exit": 0,
+    "launcher_invocations": 1,
+    "worker_starts": 1,
+    "worker": {
+      "event": "worker_exit",
+      "tick": 4002794,
+      "code": 0,
+      "process_wall_ms": 560,
+      "stop_to_exit_ms": null,
+      "pid": 8024,
+      "filetime": 134413791706068287,
+      "ppid": 16180
+    },
+    "numeric_compared": 51200,
+    "numeric_mismatch": 0,
+    "event_counts": {
+      "safety_hold": 0,
+      "perf_disturbance": 0,
+      "allowed_info": 0,
+      "known_wer_repost": 0
+    },
+    "final_gpu": {
+      "kind": "gpu",
+      "capture": 4010051,
+      "boot": "134413751685000000",
+      "adapter": "luid_0x00000000_0x0000d876",
+      "segment": "local",
+      "budget": 119080601600,
+      "usage": 158273536,
+      "hip_free": 115659599872,
+      "dedicated": 405422080,
+      "shared": 68935680
+    },
+    "census_modules": 55,
+    "verified_dll_paths": 16,
+    "internal_census_verified": true,
+    "recovery_ms": 8042,
+    "recovery_streak": 3,
+    "gpu_host_shutdown_audit": true,
+    "pmode_shutdown_audit": true,
+    "terminal_confirmation": true,
+    "locks": {
+      "admission": {
+        "exists": false,
+        "belongs_to_run": false,
+        "corrupt_or_foreign": false
+      },
+      "connection": {
+        "exists": false,
+        "belongs_to_run": false,
+        "corrupt_or_foreign": false
+      }
+    }
+  },
+  "previous_r2e_preserved": {
+    "state": "HOLD",
+    "verified_files": 63,
+    "locks": 2
+  },
+  "previous_r2f_b_state": "HOLD",
+  "pushes": 0,
+  "hip_5c_1_launches": 0,
+  "checksummed_members": 253
+}

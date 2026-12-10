@@ -1,0 +1,14 @@
+{
+  "strict": [
+    {
+      "channel": "System",
+      "record": 73764,
+      "class": "safety_hold"
+    }
+  ],
+  "utc": "2026-12-10T12:23:27.4667407Z",
+  "provider": "Microsoft-Windows-Time-Service",
+  "event_id": 158,
+  "message": "The time provider 'VMICTimeProvider' has indicated that the current hardware and operating environment is not supported and has stopped. This behavior is expected for VMICTimeProvider on non-HyperV-guest environments. This may be the expected behavior for the current provider in the current operating environment as well.",
+  "inter_run_assessment": "TRUSTLET-TIME, same provider, ID and message as assessed System 73762. Individual cursor approval required."
+}

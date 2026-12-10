@@ -1,0 +1,464 @@
+channel	record_id	utc	provider	event_id	level	strict_class	wer_status	prior_record	inter_run_assessment	source_export
+Application	48332	2026-12-09T16:24:23.3768784Z	Microsoft-Windows-Security-SPP	16394	4	allowed_info			SPP	delta-Application-en.xml
+Application	48333	2026-12-09T16:24:55.1988071Z	Microsoft-Windows-Security-SPP	16384	4	allowed_info			SPP	delta-Application-en.xml
+Application	48334	2026-12-09T16:42:31.7114526Z	Microsoft-Windows-Winlogon	6000	4	safety_hold			SHUTDOWN-ISSUES	delta-Application-en.xml
+Application	48335	2026-12-09T16:42:32.7899764Z	VSS	13	2	safety_hold			SHUTDOWN-ISSUES	delta-Application-en.xml
+Application	48336	2026-12-09T16:42:32.7874041Z	Microsoft-Windows-User Profiles Service	1532	4	safety_hold			SHUTDOWN-AND-LOG-TRANSITION	delta-Application-en.xml
+Application	48337	2026-12-10T11:19:38.4723747Z	Microsoft-Windows-EventSystem	4625	4	safety_hold			SERVICE-START-STOP	delta-Application-en.xml
+Application	48338	2026-12-10T11:19:38.8050013Z	Service1	0	4	safety_hold			SERVICE-START-STOP	delta-Application-en.xml
+Application	48339	2026-12-10T11:19:38.3381962Z	Microsoft-Windows-User Profiles Service	1531	4	safety_hold			SERVICE-START-STOP	delta-Application-en.xml
+Application	48340	2026-12-10T11:19:38.4136854Z	Microsoft-Windows-WMI	5615	4	safety_hold			SERVICE-START-STOP	delta-Application-en.xml
+Application	48341	2026-12-10T11:19:38.5430275Z	Microsoft-Windows-WMI	5617	4	safety_hold			SERVICE-START-STOP	delta-Application-en.xml
+Application	48342	2026-12-10T11:19:45.4994516Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47400	WER-R3B	delta-Application-en.xml
+Application	48343	2026-12-10T11:19:45.5158009Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47401	WER-R3B	delta-Application-en.xml
+Application	48344	2026-12-10T11:19:45.5341073Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47402	WER-R3B	delta-Application-en.xml
+Application	48345	2026-12-10T11:19:45.5492249Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47403	WER-R3B	delta-Application-en.xml
+Application	48346	2026-12-10T11:19:45.5656563Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47404	WER-R3B	delta-Application-en.xml
+Application	48347	2026-12-10T11:19:45.5814927Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47405	WER-R3B	delta-Application-en.xml
+Application	48348	2026-12-10T11:19:45.5980409Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47406	WER-R3B	delta-Application-en.xml
+Application	48349	2026-12-10T11:19:45.6147695Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47407	WER-R3B	delta-Application-en.xml
+Application	48350	2026-12-10T11:19:45.6311515Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47408	WER-R3B	delta-Application-en.xml
+Application	48351	2026-12-10T11:19:45.6471595Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47409	WER-R3B	delta-Application-en.xml
+Application	48352	2026-12-10T11:19:45.6630808Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47410	WER-R3B	delta-Application-en.xml
+Application	48353	2026-12-10T11:19:45.6800018Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47411	WER-R3B	delta-Application-en.xml
+Application	48354	2026-12-10T11:19:45.6964364Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47412	WER-R3B	delta-Application-en.xml
+Application	48355	2026-12-10T11:19:45.7128883Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47413	WER-R3B	delta-Application-en.xml
+Application	48356	2026-12-10T11:19:45.7286318Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47414	WER-R3B	delta-Application-en.xml
+Application	48357	2026-12-10T11:19:45.7444091Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47415	WER-R3B	delta-Application-en.xml
+Application	48358	2026-12-10T11:19:45.7607697Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47416	WER-R3B	delta-Application-en.xml
+Application	48359	2026-12-10T11:19:45.7775499Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47417	WER-R3B	delta-Application-en.xml
+Application	48360	2026-12-10T11:19:45.7954634Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47418	WER-R3B	delta-Application-en.xml
+Application	48361	2026-12-10T11:19:45.8140323Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47419	WER-R3B	delta-Application-en.xml
+Application	48362	2026-12-10T11:19:45.8312465Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47420	WER-R3B	delta-Application-en.xml
+Application	48363	2026-12-10T11:19:45.8482453Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47421	WER-R3B	delta-Application-en.xml
+Application	48364	2026-12-10T11:19:45.8649025Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47422	WER-R3B	delta-Application-en.xml
+Application	48365	2026-12-10T11:19:45.8801557Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47423	WER-R3B	delta-Application-en.xml
+Application	48366	2026-12-10T11:19:45.8969642Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47424	WER-R3B	delta-Application-en.xml
+Application	48367	2026-12-10T11:19:45.9130775Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47425	WER-R3B	delta-Application-en.xml
+Application	48368	2026-12-10T11:19:45.9283218Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47426	WER-R3B	delta-Application-en.xml
+Application	48369	2026-12-10T11:19:45.9447086Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47427	WER-R3B	delta-Application-en.xml
+Application	48370	2026-12-10T11:19:45.9607602Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47428	WER-R3B	delta-Application-en.xml
+Application	48371	2026-12-10T11:19:45.9771261Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47429	WER-R3B	delta-Application-en.xml
+Application	48372	2026-12-10T11:19:45.9942123Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47430	WER-R3B	delta-Application-en.xml
+Application	48373	2026-12-10T11:19:46.0105287Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47431	WER-R3B	delta-Application-en.xml
+Application	48374	2026-12-10T11:19:46.0265969Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47432	WER-R3B	delta-Application-en.xml
+Application	48375	2026-12-10T11:19:46.0431632Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47433	WER-R3B	delta-Application-en.xml
+Application	48376	2026-12-10T11:19:46.0594897Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47434	WER-R3B	delta-Application-en.xml
+Application	48377	2026-12-10T11:19:46.0755891Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47435	WER-R3B	delta-Application-en.xml
+Application	48378	2026-12-10T11:19:46.0930666Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47436	WER-R3B	delta-Application-en.xml
+Application	48379	2026-12-10T11:19:46.1089373Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47437	WER-R3B	delta-Application-en.xml
+Application	48380	2026-12-10T11:19:46.1262720Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47438	WER-R3B	delta-Application-en.xml
+Application	48381	2026-12-10T11:20:10.4560138Z	Microsoft-Windows-Security-SPP	900	4	safety_hold			SPP	delta-Application-en.xml
+Application	48382	2026-12-10T11:20:10.5147753Z	Microsoft-Windows-Security-SPP	16394	4	allowed_info			SPP	delta-Application-en.xml
+Application	48383	2026-12-10T11:20:10.5357821Z	Microsoft-Windows-Security-SPP	1066	4	safety_hold			SPP	delta-Application-en.xml
+Application	48384	2026-12-10T11:20:10.5677401Z	Microsoft-Windows-Security-SPP	1003	4	safety_hold			SPP	delta-Application-en.xml
+Application	48385	2026-12-10T11:20:10.6096450Z	Microsoft-Windows-Security-SPP	902	0	safety_hold			SPP	delta-Application-en.xml
+Application	48386	2026-12-10T11:20:40.6999680Z	Microsoft-Windows-Security-SPP	16384	4	allowed_info			SPP	delta-Application-en.xml
+Application	48387	2026-12-10T11:20:40.7038783Z	Microsoft-Windows-Security-SPP	903	0	safety_hold			SPP	delta-Application-en.xml
+Application	48388	2026-12-10T11:21:39.8198807Z	edgeupdate	0	4	safety_hold			SERVICE-START-STOP	delta-Application-en.xml
+Application	48389	2026-12-10T11:21:40.3510935Z	Microsoft-Windows-Security-SPP	900	4	safety_hold			SPP	delta-Application-en.xml
+Application	48390	2026-12-10T11:21:40.4053154Z	Microsoft-Windows-Security-SPP	16394	4	allowed_info			SPP	delta-Application-en.xml
+Application	48391	2026-12-10T11:21:41.1208417Z	SecurityCenter	1	4	safety_hold			SECURITY-UPDATE	delta-Application-en.xml
+Application	48392	2026-12-10T11:21:41.5481306Z	Microsoft-Windows-Search	1003	4	safety_hold			SERVICE-START-STOP	delta-Application-en.xml
+Application	48393	2026-12-10T11:21:45.1183497Z	SecurityCenter	15	4	allowed_info			SECURITY-UPDATE	delta-Application-en.xml
+Application	48394	2026-12-10T11:21:47.1266598Z	SecurityCenter	15	4	allowed_info			SECURITY-UPDATE	delta-Application-en.xml
+Application	48395	2026-12-10T11:22:10.4577336Z	Microsoft-Windows-Security-SPP	16384	4	allowed_info			SPP	delta-Application-en.xml
+Application	48396	2026-12-10T11:22:38.9084092Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47400	WER-R3B	delta-Application-en.xml
+Application	48397	2026-12-10T11:22:39.1567053Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47401	WER-R3B	delta-Application-en.xml
+Application	48398	2026-12-10T11:22:39.1734149Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47402	WER-R3B	delta-Application-en.xml
+Application	48399	2026-12-10T11:22:39.1895464Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47403	WER-R3B	delta-Application-en.xml
+Application	48400	2026-12-10T11:22:39.2053384Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47404	WER-R3B	delta-Application-en.xml
+Application	48401	2026-12-10T11:22:39.2245692Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47405	WER-R3B	delta-Application-en.xml
+Application	48402	2026-12-10T11:22:39.2407383Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47406	WER-R3B	delta-Application-en.xml
+Application	48403	2026-12-10T11:22:39.2563710Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47407	WER-R3B	delta-Application-en.xml
+Application	48404	2026-12-10T11:22:39.2725720Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47408	WER-R3B	delta-Application-en.xml
+Application	48405	2026-12-10T11:22:39.2884596Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47409	WER-R3B	delta-Application-en.xml
+Application	48406	2026-12-10T11:22:39.3043931Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47410	WER-R3B	delta-Application-en.xml
+Application	48407	2026-12-10T11:22:39.3204988Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47411	WER-R3B	delta-Application-en.xml
+Application	48408	2026-12-10T11:22:39.3365185Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47412	WER-R3B	delta-Application-en.xml
+Application	48409	2026-12-10T11:22:39.3523880Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47413	WER-R3B	delta-Application-en.xml
+Application	48410	2026-12-10T11:22:39.3683161Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47414	WER-R3B	delta-Application-en.xml
+Application	48411	2026-12-10T11:22:39.3844251Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47415	WER-R3B	delta-Application-en.xml
+Application	48412	2026-12-10T11:22:39.4002892Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47416	WER-R3B	delta-Application-en.xml
+Application	48413	2026-12-10T11:22:39.4164937Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47417	WER-R3B	delta-Application-en.xml
+Application	48414	2026-12-10T11:22:39.4323482Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47418	WER-R3B	delta-Application-en.xml
+Application	48415	2026-12-10T11:22:39.4484219Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47419	WER-R3B	delta-Application-en.xml
+Application	48416	2026-12-10T11:22:39.4643590Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47420	WER-R3B	delta-Application-en.xml
+Application	48417	2026-12-10T11:22:39.4804638Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47421	WER-R3B	delta-Application-en.xml
+Application	48418	2026-12-10T11:22:39.4962808Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47422	WER-R3B	delta-Application-en.xml
+Application	48419	2026-12-10T11:22:39.5123992Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47423	WER-R3B	delta-Application-en.xml
+Application	48420	2026-12-10T11:22:39.5282528Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47424	WER-R3B	delta-Application-en.xml
+Application	48421	2026-12-10T11:22:39.5443553Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47425	WER-R3B	delta-Application-en.xml
+Application	48422	2026-12-10T11:22:39.5604214Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47426	WER-R3B	delta-Application-en.xml
+Application	48423	2026-12-10T11:22:39.5762977Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47427	WER-R3B	delta-Application-en.xml
+Application	48424	2026-12-10T11:22:39.5922739Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47428	WER-R3B	delta-Application-en.xml
+Application	48425	2026-12-10T11:22:39.6083672Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47429	WER-R3B	delta-Application-en.xml
+Application	48426	2026-12-10T11:22:39.6225121Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47430	WER-R3B	delta-Application-en.xml
+Application	48427	2026-12-10T11:22:39.6385972Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47431	WER-R3B	delta-Application-en.xml
+Application	48428	2026-12-10T11:22:39.6543279Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47432	WER-R3B	delta-Application-en.xml
+Application	48429	2026-12-10T11:22:39.6705389Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47433	WER-R3B	delta-Application-en.xml
+Application	48430	2026-12-10T11:22:39.6864323Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47434	WER-R3B	delta-Application-en.xml
+Application	48431	2026-12-10T11:22:39.7023382Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47435	WER-R3B	delta-Application-en.xml
+Application	48432	2026-12-10T11:22:39.7184318Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47436	WER-R3B	delta-Application-en.xml
+Application	48433	2026-12-10T11:22:39.7343838Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47437	WER-R3B	delta-Application-en.xml
+Application	48434	2026-12-10T11:22:39.7505713Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47438	WER-R3B	delta-Application-en.xml
+Application	48435	2026-12-10T11:22:51.3130068Z	edgeupdate	0	4	safety_hold			SERVICE-START-STOP	delta-Application-en.xml
+Application	48436	2026-12-10T11:26:11.3804757Z	Microsoft-Windows-AppXDeploymentServer/Operational	2562	4	safety_hold			APPX-STATE	delta-Application-en.xml
+Application	48437	2026-12-10T11:26:14.2532848Z	Microsoft-Windows-AppModel-State	4	4	safety_hold			APPX-STATE	delta-Application-en.xml
+Application	48438	2026-12-10T11:26:25.7975487Z	Microsoft-Windows-Security-SPP	16394	4	allowed_info			SPP	delta-Application-en.xml
+Application	48439	2026-12-10T11:27:04.3267175Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47400	WER-R3B	delta-Application-en.xml
+Application	48440	2026-12-10T11:27:04.4195195Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47401	WER-R3B	delta-Application-en.xml
+Application	48441	2026-12-10T11:27:04.4626883Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47402	WER-R3B	delta-Application-en.xml
+Application	48442	2026-12-10T11:27:04.6720372Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47403	WER-R3B	delta-Application-en.xml
+Application	48443	2026-12-10T11:27:05.1306371Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47404	WER-R3B	delta-Application-en.xml
+Application	48444	2026-12-10T11:27:05.2243651Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47405	WER-R3B	delta-Application-en.xml
+Application	48445	2026-12-10T11:27:05.3355899Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47406	WER-R3B	delta-Application-en.xml
+Application	48446	2026-12-10T11:27:05.3533749Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47407	WER-R3B	delta-Application-en.xml
+Application	48447	2026-12-10T11:27:05.3725762Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47408	WER-R3B	delta-Application-en.xml
+Application	48448	2026-12-10T11:27:05.4011893Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47409	WER-R3B	delta-Application-en.xml
+Application	48449	2026-12-10T11:27:05.4346880Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47410	WER-R3B	delta-Application-en.xml
+Application	48450	2026-12-10T11:27:05.4561129Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47411	WER-R3B	delta-Application-en.xml
+Application	48451	2026-12-10T11:27:05.4796515Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47412	WER-R3B	delta-Application-en.xml
+Application	48452	2026-12-10T11:27:05.5487946Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47413	WER-R3B	delta-Application-en.xml
+Application	48453	2026-12-10T11:27:05.5796134Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47414	WER-R3B	delta-Application-en.xml
+Application	48454	2026-12-10T11:27:05.6028187Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47415	WER-R3B	delta-Application-en.xml
+Application	48455	2026-12-10T11:27:05.6283301Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47416	WER-R3B	delta-Application-en.xml
+Application	48456	2026-12-10T11:27:05.6522066Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47417	WER-R3B	delta-Application-en.xml
+Application	48457	2026-12-10T11:27:05.7508827Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47418	WER-R3B	delta-Application-en.xml
+Application	48458	2026-12-10T11:27:05.7837235Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47419	WER-R3B	delta-Application-en.xml
+Application	48459	2026-12-10T11:27:05.8041029Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47420	WER-R3B	delta-Application-en.xml
+Application	48460	2026-12-10T11:27:05.8257777Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47421	WER-R3B	delta-Application-en.xml
+Application	48461	2026-12-10T11:27:05.8528892Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47422	WER-R3B	delta-Application-en.xml
+Application	48462	2026-12-10T11:27:05.8839352Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47423	WER-R3B	delta-Application-en.xml
+Application	48463	2026-12-10T11:27:05.9119238Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47424	WER-R3B	delta-Application-en.xml
+Application	48464	2026-12-10T11:27:05.9360395Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47425	WER-R3B	delta-Application-en.xml
+Application	48465	2026-12-10T11:27:05.9609546Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47426	WER-R3B	delta-Application-en.xml
+Application	48466	2026-12-10T11:27:05.9806440Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47427	WER-R3B	delta-Application-en.xml
+Application	48467	2026-12-10T11:27:05.9998772Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47428	WER-R3B	delta-Application-en.xml
+Application	48468	2026-12-10T11:27:06.0226350Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47429	WER-R3B	delta-Application-en.xml
+Application	48469	2026-12-10T11:27:06.0428692Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47430	WER-R3B	delta-Application-en.xml
+Application	48470	2026-12-10T11:27:06.0673233Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47431	WER-R3B	delta-Application-en.xml
+Application	48471	2026-12-10T11:27:06.0907261Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47432	WER-R3B	delta-Application-en.xml
+Application	48472	2026-12-10T11:27:06.1113692Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47433	WER-R3B	delta-Application-en.xml
+Application	48473	2026-12-10T11:27:06.1326028Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47434	WER-R3B	delta-Application-en.xml
+Application	48474	2026-12-10T11:27:06.1592381Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47435	WER-R3B	delta-Application-en.xml
+Application	48475	2026-12-10T11:27:06.1792275Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47436	WER-R3B	delta-Application-en.xml
+Application	48476	2026-12-10T11:27:06.2030621Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47437	WER-R3B	delta-Application-en.xml
+Application	48477	2026-12-10T11:27:06.2195385Z	Windows Error Reporting	1001	4	safety_hold	new_wer		EDGE-UPDATE	delta-Application-en.xml
+Application	48478	2026-12-10T11:27:06.2251315Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47438	WER-R3B	delta-Application-en.xml
+Application	48479	2026-12-10T11:27:06.2257611Z	Windows Error Reporting	1001	4	safety_hold	indeterminate_wer		EDGE-UPDATE	delta-Application-en.xml
+Application	48480	2026-12-10T11:27:18.6063316Z	SecurityCenter	15	4	allowed_info			SECURITY-UPDATE	delta-Application-en.xml
+Application	48481	2026-12-10T11:27:36.0395726Z	Microsoft-Windows-Security-SPP	16384	4	allowed_info			SPP	delta-Application-en.xml
+Application	48482	2026-12-10T11:31:01.3715518Z	SecurityCenter	15	4	allowed_info			SECURITY-UPDATE	delta-Application-en.xml
+Application	48483	2026-12-10T11:31:34.8596397Z	SecurityCenter	15	4	allowed_info			SECURITY-UPDATE	delta-Application-en.xml
+Application	48484	2026-12-10T11:31:59.4465566Z	ESENT	102	4	safety_hold			DATA-SHARING-RECOVERY	delta-Application-en.xml
+Application	48485	2026-12-10T11:31:59.4504926Z	ESENT	300	4	safety_hold			DATA-SHARING-RECOVERY	delta-Application-en.xml
+Application	48486	2026-12-10T11:31:59.4636833Z	ESENT	301	4	safety_hold			DATA-SHARING-RECOVERY	delta-Application-en.xml
+Application	48487	2026-12-10T11:31:59.4895827Z	ESENT	302	4	safety_hold			DATA-SHARING-RECOVERY	delta-Application-en.xml
+Application	48488	2026-12-10T11:31:59.4919083Z	ESENT	105	4	safety_hold			DATA-SHARING-RECOVERY	delta-Application-en.xml
+Application	48489	2026-12-10T11:31:59.5019586Z	ESENT	326	4	safety_hold			DATA-SHARING-RECOVERY	delta-Application-en.xml
+Application	48490	2026-12-10T11:32:29.6729426Z	Microsoft-Windows-AppModel-State	4	4	safety_hold			APPX-STATE	delta-Application-en.xml
+Application	48491	2026-12-10T11:32:29.6732216Z	Microsoft-Windows-AppModel-State	4	4	safety_hold			APPX-STATE	delta-Application-en.xml
+Application	48492	2026-12-10T11:32:29.6732291Z	Microsoft-Windows-AppModel-State	4	4	safety_hold			APPX-STATE	delta-Application-en.xml
+Application	48493	2026-12-10T11:32:29.6733332Z	Microsoft-Windows-AppModel-State	4	4	safety_hold			APPX-STATE	delta-Application-en.xml
+Application	48494	2026-12-10T11:32:29.6733403Z	Microsoft-Windows-AppModel-State	4	4	safety_hold			APPX-STATE	delta-Application-en.xml
+Application	48495	2026-12-10T11:32:29.6733474Z	Microsoft-Windows-AppModel-State	4	4	safety_hold			APPX-STATE	delta-Application-en.xml
+Application	48496	2026-12-10T11:32:29.6768622Z	Microsoft-Windows-AppModel-State	4	4	safety_hold			APPX-STATE	delta-Application-en.xml
+Application	48497	2026-12-10T11:41:13.1459536Z	Microsoft-Windows-Security-SPP	16394	4	allowed_info			SPP	delta-Application-en.xml
+Application	48498	2026-12-10T11:41:13.6747693Z	Microsoft-Windows-Security-SPP	1034	4	safety_hold			SPP	delta-Application-en.xml
+Application	48499	2026-12-10T11:41:13.6842454Z	Microsoft-Windows-Security-SPP	1034	4	safety_hold			SPP	delta-Application-en.xml
+Application	48500	2026-12-10T11:41:13.6937530Z	Microsoft-Windows-Security-SPP	1034	4	safety_hold			SPP	delta-Application-en.xml
+Application	48501	2026-12-10T11:41:13.7031293Z	Microsoft-Windows-Security-SPP	1034	4	safety_hold			SPP	delta-Application-en.xml
+Application	48502	2026-12-10T11:41:13.7125067Z	Microsoft-Windows-Security-SPP	1034	4	safety_hold			SPP	delta-Application-en.xml
+Application	48503	2026-12-10T11:41:13.7219710Z	Microsoft-Windows-Security-SPP	1034	4	safety_hold			SPP	delta-Application-en.xml
+Application	48504	2026-12-10T11:41:13.7314169Z	Microsoft-Windows-Security-SPP	1034	4	safety_hold			SPP	delta-Application-en.xml
+Application	48505	2026-12-10T11:41:13.7407786Z	Microsoft-Windows-Security-SPP	1034	4	safety_hold			SPP	delta-Application-en.xml
+Application	48506	2026-12-10T11:41:13.7501202Z	Microsoft-Windows-Security-SPP	1034	4	safety_hold			SPP	delta-Application-en.xml
+Application	48507	2026-12-10T11:41:13.7593705Z	Microsoft-Windows-Security-SPP	1034	4	safety_hold			SPP	delta-Application-en.xml
+Application	48508	2026-12-10T11:41:13.7685800Z	Microsoft-Windows-Security-SPP	1034	4	safety_hold			SPP	delta-Application-en.xml
+Application	48509	2026-12-10T11:41:13.7719460Z	Microsoft-Windows-Security-SPP	1034	4	safety_hold			SPP	delta-Application-en.xml
+Application	48510	2026-12-10T11:41:13.7727941Z	Microsoft-Windows-Security-SPP	1033	4	safety_hold			SPP	delta-Application-en.xml
+Application	48511	2026-12-10T11:41:43.8405342Z	Microsoft-Windows-Security-SPP	16384	4	allowed_info			SPP	delta-Application-en.xml
+Application	48512	2026-12-10T11:42:00.3164050Z	Microsoft-Windows-AppXDeploymentServer/Operational	2562	4	safety_hold			APPX-STATE	delta-Application-en.xml
+Application	48513	2026-12-10T12:04:19.4629193Z	Microsoft-Windows-Security-SPP	16394	4	allowed_info			SPP	delta-Application-en.xml
+Application	48514	2026-12-10T12:04:40.8407649Z	VSS	8231	4	safety_hold			VSS-INFORMATION	delta-Application-en.xml
+Application	48515	2026-12-10T12:04:49.6986864Z	Microsoft-Windows-Security-SPP	16384	4	allowed_info			SPP	delta-Application-en.xml
+Application	48516	2026-12-10T12:05:38.7889391Z	Microsoft-Windows-Security-SPP	16394	4	allowed_info			SPP	delta-Application-en.xml
+Application	48517	2026-12-10T12:06:16.2893049Z	Microsoft-Windows-Security-SPP	16384	4	allowed_info			SPP	delta-Application-en.xml
+Application	48518	2026-12-10T12:07:45.1187343Z	VSS	8224	4	safety_hold			VSS-INFORMATION	delta-Application-en.xml
+Application	48519	2026-12-10T12:17:40.4256617Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47400	WER-R3B	delta-Application-late-en.xml
+Application	48520	2026-12-10T12:17:40.4473176Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47401	WER-R3B	delta-Application-late-en.xml
+Application	48521	2026-12-10T12:17:40.4679500Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47402	WER-R3B	delta-Application-late-en.xml
+Application	48522	2026-12-10T12:17:40.4890454Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47403	WER-R3B	delta-Application-late-en.xml
+Application	48523	2026-12-10T12:17:40.5096875Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47404	WER-R3B	delta-Application-late-en.xml
+Application	48524	2026-12-10T12:17:40.5335949Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47405	WER-R3B	delta-Application-late-en.xml
+Application	48525	2026-12-10T12:17:40.5546945Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47406	WER-R3B	delta-Application-late-en.xml
+Application	48526	2026-12-10T12:17:40.5768344Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47407	WER-R3B	delta-Application-late-en.xml
+Application	48527	2026-12-10T12:17:40.5991350Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47408	WER-R3B	delta-Application-late-en.xml
+Application	48528	2026-12-10T12:17:40.6198329Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47409	WER-R3B	delta-Application-late-en.xml
+Application	48529	2026-12-10T12:17:40.6412098Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47410	WER-R3B	delta-Application-late-en.xml
+Application	48530	2026-12-10T12:17:40.6616981Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47411	WER-R3B	delta-Application-late-en.xml
+Application	48531	2026-12-10T12:17:40.6810393Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47412	WER-R3B	delta-Application-late-en.xml
+Application	48532	2026-12-10T12:17:40.7059656Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47413	WER-R3B	delta-Application-late-en.xml
+Application	48533	2026-12-10T12:17:40.7255768Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47414	WER-R3B	delta-Application-late-en.xml
+Application	48534	2026-12-10T12:17:40.7456605Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47415	WER-R3B	delta-Application-late-en.xml
+Application	48535	2026-12-10T12:17:40.7649428Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47416	WER-R3B	delta-Application-late-en.xml
+Application	48536	2026-12-10T12:17:40.7871557Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47417	WER-R3B	delta-Application-late-en.xml
+Application	48537	2026-12-10T12:17:40.8084562Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47418	WER-R3B	delta-Application-late-en.xml
+Application	48538	2026-12-10T12:17:40.8309230Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47419	WER-R3B	delta-Application-late-en.xml
+Application	48539	2026-12-10T12:17:40.8543186Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47420	WER-R3B	delta-Application-late-en.xml
+Application	48540	2026-12-10T12:17:40.8753487Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47421	WER-R3B	delta-Application-late-en.xml
+Application	48541	2026-12-10T12:17:40.8951425Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47422	WER-R3B	delta-Application-late-en.xml
+Application	48542	2026-12-10T12:17:40.9148794Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47423	WER-R3B	delta-Application-late-en.xml
+Application	48543	2026-12-10T12:17:40.9329878Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47424	WER-R3B	delta-Application-late-en.xml
+Application	48544	2026-12-10T12:17:40.9535463Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47425	WER-R3B	delta-Application-late-en.xml
+Application	48545	2026-12-10T12:17:40.9747350Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47426	WER-R3B	delta-Application-late-en.xml
+Application	48546	2026-12-10T12:17:40.9941604Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47427	WER-R3B	delta-Application-late-en.xml
+Application	48547	2026-12-10T12:17:41.0150755Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47428	WER-R3B	delta-Application-late-en.xml
+Application	48548	2026-12-10T12:17:41.0371974Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47429	WER-R3B	delta-Application-late-en.xml
+Application	48549	2026-12-10T12:17:41.0567382Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47430	WER-R3B	delta-Application-late-en.xml
+Application	48550	2026-12-10T12:17:41.0765244Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47431	WER-R3B	delta-Application-late-en.xml
+Application	48551	2026-12-10T12:17:41.0973876Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47432	WER-R3B	delta-Application-late-en.xml
+Application	48552	2026-12-10T12:17:41.1181737Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47433	WER-R3B	delta-Application-late-en.xml
+Application	48553	2026-12-10T12:17:41.1383319Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47434	WER-R3B	delta-Application-late-en.xml
+Application	48554	2026-12-10T12:17:41.1596550Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47435	WER-R3B	delta-Application-late-en.xml
+Application	48555	2026-12-10T12:17:41.1809735Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47436	WER-R3B	delta-Application-late-en.xml
+Application	48556	2026-12-10T12:17:41.1999274Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47437	WER-R3B	delta-Application-late-en.xml
+Application	48557	2026-12-10T12:17:41.2195294Z	Windows Error Reporting	1001	4	known_wer_repost	known_wer_repost	47438	WER-R3B	delta-Application-late-en.xml
+System	73527	2026-12-09T16:42:29.5697325Z	User32	1074	4	safety_hold			SHUTDOWN-AND-LOG-TRANSITION	delta-System-en.xml
+System	73528	2026-12-09T16:42:29.9655200Z	Microsoft-Windows-DistributedCOM	10010	2	safety_hold			SHUTDOWN-ISSUES	delta-System-en.xml
+System	73529	2026-12-09T16:42:31.7628622Z	Microsoft-Windows-Winlogon	7002	4	safety_hold			SHUTDOWN-AND-LOG-TRANSITION	delta-System-en.xml
+System	73530	2026-12-09T16:42:32.7918662Z	EventLog	6006	4	safety_hold			SHUTDOWN-AND-LOG-TRANSITION	delta-System-en.xml
+System	73531	2026-12-09T16:42:32.7516014Z	Service Control Manager	7034	2	safety_hold			SHUTDOWN-ISSUES	delta-System-en.xml
+System	73532	2026-12-09T16:42:32.7871092Z	Microsoft-Windows-Dhcp-Client	50104	4	safety_hold			SHUTDOWN-AND-LOG-TRANSITION	delta-System-en.xml
+System	73533	2026-12-09T16:42:32.7872421Z	Microsoft-Windows-Dhcp-Client	50105	4	safety_hold			SHUTDOWN-AND-LOG-TRANSITION	delta-System-en.xml
+System	73534	2026-12-09T16:42:32.7877808Z	Microsoft-Windows-DHCPv6-Client	51047	4	safety_hold			SHUTDOWN-AND-LOG-TRANSITION	delta-System-en.xml
+System	73535	2026-12-09T16:42:32.7877820Z	Microsoft-Windows-DHCPv6-Client	51057	4	safety_hold			SHUTDOWN-AND-LOG-TRANSITION	delta-System-en.xml
+System	73536	2026-12-09T16:42:32.7877974Z	Microsoft-Windows-DHCPv6-Client	51057	4	safety_hold			SHUTDOWN-AND-LOG-TRANSITION	delta-System-en.xml
+System	73537	2026-12-09T16:42:32.7878083Z	Microsoft-Windows-DHCPv6-Client	51057	4	safety_hold			SHUTDOWN-AND-LOG-TRANSITION	delta-System-en.xml
+System	73538	2026-12-09T16:42:32.7885473Z	Microsoft-Windows-Dhcp-Client	50106	4	safety_hold			SHUTDOWN-AND-LOG-TRANSITION	delta-System-en.xml
+System	73539	2026-12-09T16:42:32.7885511Z	Microsoft-Windows-Dhcp-Client	50037	4	safety_hold			SHUTDOWN-AND-LOG-TRANSITION	delta-System-en.xml
+System	73540	2026-12-10T11:19:38.4668867Z	EventLog	6009	4	safety_hold			SHUTDOWN-AND-LOG-TRANSITION	delta-System-en.xml
+System	73541	2026-12-10T11:19:38.4671120Z	EventLog	6005	4	safety_hold			SHUTDOWN-AND-LOG-TRANSITION	delta-System-en.xml
+System	73542	2026-12-10T11:19:38.4675444Z	EventLog	6013	4	safety_hold			SHUTDOWN-AND-LOG-TRANSITION	delta-System-en.xml
+System	73543	2026-12-09T16:42:33.0524659Z	mtkwecx	1033	4	safety_hold			SHUTDOWN-AND-LOG-TRANSITION	delta-System-en.xml
+System	73544	2026-12-09T16:42:33.5936577Z	Microsoft-Windows-WLAN-AutoConfig	10002	3	safety_hold			SHUTDOWN-AND-LOG-TRANSITION	delta-System-en.xml
+System	73545	2026-12-09T16:42:33.6039990Z	Microsoft-Windows-WLAN-AutoConfig	4001	4	safety_hold			SHUTDOWN-AND-LOG-TRANSITION	delta-System-en.xml
+System	73546	2026-12-09T16:42:33.7322099Z	Microsoft-Windows-HttpService	114	4	safety_hold			SHUTDOWN-AND-LOG-TRANSITION	delta-System-en.xml
+System	73547	2026-12-09T16:42:33.7323833Z	Microsoft-Windows-HttpService	117	4	safety_hold			SHUTDOWN-AND-LOG-TRANSITION	delta-System-en.xml
+System	73548	2026-12-09T16:42:37.7705931Z	Microsoft-Windows-Kernel-Power	109	4	safety_hold			SHUTDOWN-AND-LOG-TRANSITION	delta-System-en.xml
+System	73549	2026-12-09T16:42:38.8910757Z	Microsoft-Windows-Kernel-Power	577	4	safety_hold			SHUTDOWN-AND-LOG-TRANSITION	delta-System-en.xml
+System	73550	2026-12-09T16:42:39.0667675Z	Microsoft-Windows-Kernel-General	13	4	safety_hold			SHUTDOWN-AND-LOG-TRANSITION	delta-System-en.xml
+System	73551	2026-12-10T11:19:28.9413714Z	Microsoft-Windows-Kernel-General	12	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73552	2026-12-10T11:19:28.9413730Z	Microsoft-Windows-Kernel-General	25	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73553	2026-12-10T11:19:28.9416018Z	Microsoft-Windows-Kernel-Boot	153	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73554	2026-12-10T11:19:28.9416204Z	Microsoft-Windows-Kernel-Boot	18	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73555	2026-12-10T11:19:28.9416542Z	Microsoft-Windows-Kernel-Boot	32	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73556	2026-12-10T11:19:28.9416973Z	Microsoft-Windows-Kernel-Boot	20	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73557	2026-12-10T11:19:28.9417742Z	Microsoft-Windows-Kernel-Boot	238	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73558	2026-12-10T11:19:28.9418112Z	Microsoft-Windows-Kernel-Boot	25	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73559	2026-12-10T11:19:28.9418117Z	Microsoft-Windows-Kernel-Boot	27	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73560	2026-12-10T11:19:28.9580733Z	Microsoft-Windows-Hyper-V-Hypervisor	1	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73561	2026-12-10T11:19:28.9580746Z	Microsoft-Windows-Hyper-V-Hypervisor	2	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73562	2026-12-10T11:19:28.9580816Z	Microsoft-Windows-Hyper-V-Hypervisor	129	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73563	2026-12-10T11:19:28.9580858Z	Microsoft-Windows-Hyper-V-Hypervisor	156	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73564	2026-12-10T11:19:28.9580864Z	Microsoft-Windows-Hyper-V-Hypervisor	165	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73565	2026-12-10T11:19:28.9616096Z	Microsoft-Windows-IsolatedUserMode	3	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73566	2026-12-10T11:19:28.9616278Z	Microsoft-Windows-Kernel-Boot	30	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73567	2026-12-10T11:19:28.9618130Z	Microsoft-Windows-Kernel-General	20	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73568	2026-12-10T11:19:29.0058631Z	Microsoft-Windows-HAL	16	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73569	2026-12-10T11:19:29.7750404Z	Microsoft-Windows-FilterManager	6	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73570	2026-12-10T11:19:29.7755689Z	Microsoft-Windows-FilterManager	6	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73571	2026-12-10T11:19:29.7794206Z	Microsoft-Windows-FilterManager	6	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73572	2026-12-10T11:19:29.9224292Z	Microsoft-Windows-BitLocker-Driver	24641	2	safety_hold			BITLOCKER	delta-System-en.xml
+System	73573	2026-12-10T11:19:29.9225291Z	Microsoft-Windows-BitLocker-Driver	24709	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73574	2026-12-10T11:19:29.9225431Z	Microsoft-Windows-BitLocker-Driver	24641	2	safety_hold			BITLOCKER	delta-System-en.xml
+System	73575	2026-12-10T11:19:30.7469006Z	Microsoft-Windows-Ntfs	98	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73576	2026-12-10T11:19:31.6045361Z	Microsoft-Windows-FilterManager	6	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73577	2026-12-10T11:19:31.6096393Z	Microsoft-Windows-FilterManager	6	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73578	2026-12-10T11:19:31.6802454Z	VfpExt	7036	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73579	2026-12-10T11:19:31.6802454Z	VfpExt	7036	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73580	2026-12-10T11:19:31.7229682Z	Microsoft-Windows-FilterManager	6	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73581	2026-12-10T11:19:31.7592483Z	Microsoft-Windows-Kernel-Power	125	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73582	2026-12-10T11:19:31.8079960Z	Microsoft-Windows-Hyper-V-VmSwitch	277	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73583	2026-12-10T11:19:31.8103622Z	Microsoft-Windows-Hyper-V-VmSwitch	292	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73584	2026-12-10T11:19:31.8104240Z	Microsoft-Windows-Hyper-V-VmSwitch	67	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73585	2026-12-10T11:19:31.8104639Z	Microsoft-Windows-Hyper-V-VmSwitch	291	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73586	2026-12-10T11:19:31.8104651Z	Microsoft-Windows-Hyper-V-VmSwitch	233	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73587	2026-12-10T11:19:31.8104799Z	Microsoft-Windows-Hyper-V-VmSwitch	232	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73588	2026-12-10T11:19:31.8104939Z	Microsoft-Windows-Hyper-V-VmSwitch	9	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73589	2026-12-10T11:19:31.8105578Z	Microsoft-Windows-Hyper-V-VmSwitch	292	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73590	2026-12-10T11:19:31.8106153Z	Microsoft-Windows-Hyper-V-VmSwitch	264	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73591	2026-12-10T11:19:31.8108076Z	Microsoft-Windows-Hyper-V-VmSwitch	291	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73592	2026-12-10T11:19:31.8108083Z	Microsoft-Windows-Hyper-V-VmSwitch	233	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73593	2026-12-10T11:19:31.8118392Z	Microsoft-Windows-Hyper-V-VmSwitch	291	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73594	2026-12-10T11:19:31.8119318Z	Microsoft-Windows-Hyper-V-VmSwitch	7	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73595	2026-12-10T11:19:31.8129590Z	Microsoft-Windows-Hyper-V-VmSwitch	232	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73596	2026-12-10T11:19:31.8129651Z	Microsoft-Windows-Hyper-V-VmSwitch	5	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73597	2026-12-10T11:19:31.9209339Z	mtkwecx	8000	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73598	2026-12-10T11:19:32.0043688Z	Microsoft-Windows-Ntfs	98	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73599	2026-12-10T11:19:32.4930058Z	Microsoft-Windows-Kernel-General	24	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73600	2026-12-10T11:19:32.9867161Z	Microsoft-Windows-Kernel-Processor-Power	55	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73601	2026-12-10T11:19:32.9880008Z	Microsoft-Windows-Kernel-Processor-Power	55	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73602	2026-12-10T11:19:32.9889781Z	Microsoft-Windows-Kernel-Processor-Power	55	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73603	2026-12-10T11:19:32.9987769Z	Microsoft-Windows-Kernel-Processor-Power	55	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73604	2026-12-10T11:19:33.0258284Z	Microsoft-Windows-Kernel-Processor-Power	55	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73605	2026-12-10T11:19:33.0264546Z	Microsoft-Windows-Kernel-Processor-Power	55	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73606	2026-12-10T11:19:33.0269131Z	Microsoft-Windows-Kernel-Processor-Power	55	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73607	2026-12-10T11:19:33.0274411Z	Microsoft-Windows-Kernel-Processor-Power	55	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73608	2026-12-10T11:19:33.0278912Z	Microsoft-Windows-Kernel-Processor-Power	55	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73609	2026-12-10T11:19:33.0283968Z	Microsoft-Windows-Kernel-Processor-Power	55	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73610	2026-12-10T11:19:33.0288436Z	Microsoft-Windows-Kernel-Processor-Power	55	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73611	2026-12-10T11:19:33.0292896Z	Microsoft-Windows-Kernel-Processor-Power	55	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73612	2026-12-10T11:19:33.0296641Z	Microsoft-Windows-Kernel-Processor-Power	55	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73613	2026-12-10T11:19:33.0300713Z	Microsoft-Windows-Kernel-Processor-Power	55	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73614	2026-12-10T11:19:33.0304345Z	Microsoft-Windows-Kernel-Processor-Power	55	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73615	2026-12-10T11:19:33.0308592Z	Microsoft-Windows-Kernel-Processor-Power	55	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73616	2026-12-10T11:19:33.0312657Z	Microsoft-Windows-Kernel-Processor-Power	55	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73617	2026-12-10T11:19:33.0317505Z	Microsoft-Windows-Kernel-Processor-Power	55	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73618	2026-12-10T11:19:33.0321670Z	Microsoft-Windows-Kernel-Processor-Power	55	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73619	2026-12-10T11:19:33.0326379Z	Microsoft-Windows-Kernel-Processor-Power	55	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73620	2026-12-10T11:19:33.0329926Z	Microsoft-Windows-Kernel-Processor-Power	55	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73621	2026-12-10T11:19:33.0334256Z	Microsoft-Windows-Kernel-Processor-Power	55	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73622	2026-12-10T11:19:33.0337679Z	Microsoft-Windows-Kernel-Processor-Power	55	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73623	2026-12-10T11:19:33.0341861Z	Microsoft-Windows-Kernel-Processor-Power	55	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73624	2026-12-10T11:19:33.0345096Z	Microsoft-Windows-Kernel-Processor-Power	55	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73625	2026-12-10T11:19:33.0349169Z	Microsoft-Windows-Kernel-Processor-Power	55	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73626	2026-12-10T11:19:33.0352567Z	Microsoft-Windows-Kernel-Processor-Power	55	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73627	2026-12-10T11:19:33.0356805Z	Microsoft-Windows-Kernel-Processor-Power	55	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73628	2026-12-10T11:19:33.0360244Z	Microsoft-Windows-Kernel-Processor-Power	55	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73629	2026-12-10T11:19:33.0364374Z	Microsoft-Windows-Kernel-Processor-Power	55	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73630	2026-12-10T11:19:33.0367693Z	Microsoft-Windows-Kernel-Processor-Power	55	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73631	2026-12-10T11:19:33.0739751Z	Microsoft-Windows-Kernel-Processor-Power	55	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73632	2026-12-10T11:19:33.4959796Z	mtkwecx	7000	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73633	2026-12-10T11:19:34.4094136Z	mtkwecx	7500	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73634	2026-12-10T11:19:34.4094136Z	mtkwecx	7002	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73635	2026-12-10T11:19:34.4094136Z	mtkwecx	2003	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73636	2026-12-10T11:19:37.5795690Z	Microsoft-Windows-Wininit	19	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73637	2026-12-10T11:19:37.5796036Z	Microsoft-Windows-Wininit	24	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73638	2026-12-10T11:19:37.5796043Z	Microsoft-Windows-Wininit	25	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73639	2026-12-10T11:19:37.5803651Z	Microsoft-Windows-Wininit	23	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73640	2026-12-10T11:19:37.6202394Z	Microsoft-Windows-Wininit	14	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73641	2026-12-10T11:19:37.6225657Z	Microsoft-Windows-IsolatedUserMode	5	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73642	2026-12-10T11:19:37.6230350Z	Microsoft-Windows-IsolatedUserMode	1	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73643	2026-12-10T11:19:37.6233863Z	Microsoft-Windows-Wininit	18	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73644	2026-12-10T11:19:37.6243186Z	Microsoft-Windows-Wininit	12	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73645	2026-12-10T11:19:37.8828120Z	LsaSrv	6156	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73646	2026-12-10T11:19:37.9319029Z	Microsoft-Windows-IsolatedUserMode	5	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73647	2026-12-10T11:19:37.9678494Z	Microsoft-Windows-Directory-Services-SAM	16962	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73648	2026-12-10T11:19:37.9712294Z	Microsoft-Windows-Directory-Services-SAM	16977	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73649	2026-12-10T11:19:37.9712324Z	Microsoft-Windows-Directory-Services-SAM	16983	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73650	2026-12-10T11:19:38.3304894Z	Microsoft-Windows-Dhcp-Client	50036	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73651	2026-12-10T11:19:38.3305951Z	Microsoft-Windows-Dhcp-Client	50103	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73652	2026-12-10T11:19:38.3306426Z	Microsoft-Windows-Dhcp-Client	50036	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73653	2026-12-10T11:19:38.3369103Z	Microsoft-Windows-DHCPv6-Client	51046	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73654	2026-12-10T11:19:38.3656550Z	Microsoft-Windows-FilterManager	6	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73655	2026-12-10T11:19:38.3698877Z	Microsoft-Windows-FilterManager	6	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73656	2026-12-10T11:19:38.3764921Z	Microsoft-Windows-FilterManager	6	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73657	2026-12-10T11:19:38.3846066Z	Microsoft-Windows-FilterManager	6	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73658	2026-12-10T11:19:38.3846155Z	Microsoft-Windows-FilterManager	1	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73659	2026-12-10T11:19:38.3859056Z	Microsoft-Windows-FilterManager	6	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73660	2026-12-10T11:19:38.3861185Z	Microsoft-Windows-FilterManager	6	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73661	2026-12-10T11:19:38.3894067Z	Microsoft-Windows-FilterManager	6	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73662	2026-12-10T11:19:38.3934459Z	Microsoft-Windows-FilterManager	6	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73663	2026-12-10T11:19:38.6101337Z	Microsoft-Windows-HttpService	112	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73664	2026-12-10T11:19:38.6101468Z	Microsoft-Windows-HttpService	112	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73665	2026-12-10T11:19:38.6101533Z	Microsoft-Windows-HttpService	112	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73666	2026-12-10T11:19:38.6101614Z	Microsoft-Windows-HttpService	112	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73667	2026-12-10T11:19:38.6101744Z	Microsoft-Windows-HttpService	112	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73668	2026-12-10T11:19:38.6101814Z	Microsoft-Windows-HttpService	112	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73669	2026-12-10T11:19:38.6101857Z	Microsoft-Windows-HttpService	112	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73670	2026-12-10T11:19:38.6101938Z	Microsoft-Windows-HttpService	112	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73671	2026-12-10T11:19:38.6102010Z	Microsoft-Windows-HttpService	112	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73672	2026-12-10T11:19:38.6102075Z	Microsoft-Windows-HttpService	112	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73673	2026-12-10T11:19:38.6102198Z	Microsoft-Windows-HttpService	112	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73674	2026-12-10T11:19:38.6102305Z	Microsoft-Windows-HttpService	112	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73675	2026-12-10T11:19:38.6102388Z	Microsoft-Windows-HttpService	112	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73676	2026-12-10T11:19:38.6102465Z	Microsoft-Windows-HttpService	112	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73677	2026-12-10T11:19:38.6102535Z	Microsoft-Windows-HttpService	112	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73678	2026-12-10T11:19:38.6102596Z	Microsoft-Windows-HttpService	112	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73679	2026-12-10T11:19:38.6259876Z	Microsoft-Windows-DistributedCOM	10016	3	safety_hold			DCOM-ACTIVATION	delta-System-en.xml
+System	73680	2026-12-10T11:19:38.6535638Z	Service Control Manager	7000	2	safety_hold			GOOGLE-UPDATER	delta-System-en.xml
+System	73681	2026-12-10T11:19:38.6535638Z	Service Control Manager	7000	2	safety_hold			GOOGLE-UPDATER	delta-System-en.xml
+System	73682	2026-12-10T11:19:38.9026217Z	Microsoft-Windows-TPM-WMI	1041	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73683	2026-12-10T11:19:38.9027637Z	Microsoft-Windows-TPM-WMI	1038	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73684	2026-12-10T11:19:39.4512174Z	Service Control Manager	7026	4	safety_hold			BOOT-SECURITY	delta-System-en.xml
+System	73685	2026-12-10T11:19:39.4558204Z	TPM	18	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73686	2026-12-10T11:19:39.4842821Z	Microsoft-Windows-IsolatedUserMode	5	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73687	2026-12-10T11:19:39.4850656Z	Microsoft-Windows-IsolatedUserMode	1	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73688	2026-12-10T11:19:39.5170801Z	Microsoft-Windows-WLAN-AutoConfig	4000	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73689	2026-12-10T11:19:39.5346750Z	Microsoft-Windows-WLAN-AutoConfig	10001	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73690	2026-12-10T11:19:39.5648829Z	Microsoft-Windows-Windows Firewall With Advanced Security	2042	2	safety_hold			BOOT-SECURITY	delta-System-en.xml
+System	73691	2026-12-10T11:19:39.6488736Z	Microsoft-Windows-Windows Firewall With Advanced Security	2042	2	safety_hold			BOOT-SECURITY	delta-System-en.xml
+System	73692	2026-12-10T11:19:41.5799098Z	mtkwecx	1036	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73693	2026-12-10T11:19:41.7101392Z	mtkwecx	1030	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73694	2026-12-10T11:19:41.7142722Z	mtkwecx	7001	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73695	2026-12-10T11:19:41.7360212Z	mtkwecx	1035	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73696	2026-12-10T11:19:41.7437133Z	mtkwecx	1035	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73697	2026-12-10T11:19:41.7708755Z	Microsoft-Windows-Hyper-V-VmSwitch	234	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73698	2026-12-10T11:19:41.7708894Z	Microsoft-Windows-Hyper-V-VmSwitch	69	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73699	2026-12-10T11:19:41.7778101Z	Microsoft-Windows-Hyper-V-VmSwitch	234	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73700	2026-12-10T11:19:41.7778692Z	Microsoft-Windows-Hyper-V-VmSwitch	69	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73701	2026-12-10T11:19:41.7780060Z	Microsoft-Windows-Hyper-V-VmSwitch	71	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73702	2026-12-10T11:19:41.7780705Z	Microsoft-Windows-Hyper-V-VmSwitch	71	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73703	2026-12-10T11:19:41.7780886Z	Microsoft-Windows-Hyper-V-VmSwitch	233	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73704	2026-12-10T11:19:41.7782384Z	Microsoft-Windows-Hyper-V-VmSwitch	62	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73705	2026-12-10T11:19:41.7924841Z	Microsoft-Windows-Hyper-V-VmSwitch	233	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73706	2026-12-10T11:19:44.5073191Z	Microsoft-Windows-TPM-WMI	1282	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73707	2026-12-10T11:19:45.9710906Z	Microsoft-Windows-HttpService	111	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73708	2026-12-10T11:19:45.9713242Z	Microsoft-Windows-HttpService	113	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73709	2026-12-10T11:19:46.0915336Z	Microsoft-Windows-TPM-WMI	1025	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73710	2026-12-10T11:19:46.3792556Z	Microsoft-Windows-TPM-WMI	1046	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73711	2026-12-10T11:19:46.3808089Z	Microsoft-Windows-TPM-WMI	1046	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73712	2026-12-10T11:19:48.0348898Z	Microsoft-Windows-Hyper-V-VmSwitch	292	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73713	2026-12-10T11:19:48.0349174Z	Microsoft-Windows-Hyper-V-VmSwitch	67	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73714	2026-12-10T11:19:48.0349276Z	Microsoft-Windows-Hyper-V-VmSwitch	291	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73715	2026-12-10T11:19:48.0349283Z	Microsoft-Windows-Hyper-V-VmSwitch	233	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73716	2026-12-10T11:19:48.0349376Z	Microsoft-Windows-Hyper-V-VmSwitch	232	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73717	2026-12-10T11:19:48.0349968Z	Microsoft-Windows-Hyper-V-VmSwitch	9	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73718	2026-12-10T11:19:48.0698840Z	Microsoft-Windows-Hyper-V-VmSwitch	292	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73719	2026-12-10T11:19:48.0700437Z	Microsoft-Windows-Hyper-V-VmSwitch	264	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73720	2026-12-10T11:19:48.1174375Z	Microsoft-Windows-Hyper-V-VmSwitch	291	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73721	2026-12-10T11:19:48.1174386Z	Microsoft-Windows-Hyper-V-VmSwitch	233	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73722	2026-12-10T11:19:48.1184118Z	Microsoft-Windows-Hyper-V-VmSwitch	291	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73723	2026-12-10T11:19:48.1184841Z	Microsoft-Windows-Hyper-V-VmSwitch	7	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73724	2026-12-10T11:19:48.1332084Z	Microsoft-Windows-Hyper-V-VmSwitch	232	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73725	2026-12-10T11:21:40.0758229Z	Service Control Manager	7023	2	safety_hold			MAPS	delta-System-en.xml
+System	73726	2026-12-10T11:24:39.9870697Z	Microsoft-Windows-TPM-WMI	1808	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73727	2026-12-10T11:24:40.7103608Z	Microsoft-Windows-IsolatedUserMode	2	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73728	2026-12-10T11:26:10.0836117Z	Microsoft-Windows-Winlogon	7001	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73729	2026-12-10T11:26:10.8459534Z	Microsoft-Windows-IsolatedUserMode	5	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73730	2026-12-10T11:26:10.8463828Z	Microsoft-Windows-IsolatedUserMode	1	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73731	2026-12-10T11:26:11.2207622Z	Service Control Manager	7040	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73732	2026-12-10T11:26:15.9354402Z	Microsoft-Windows-DistributedCOM	10016	3	safety_hold			DCOM-ACTIVATION	delta-System-en.xml
+System	73733	2026-12-10T11:26:15.9354402Z	Microsoft-Windows-DistributedCOM	10016	3	safety_hold			DCOM-ACTIVATION	delta-System-en.xml
+System	73734	2026-12-10T11:26:15.9354402Z	Microsoft-Windows-DistributedCOM	10016	3	safety_hold			DCOM-ACTIVATION	delta-System-en.xml
+System	73735	2026-12-10T11:26:15.9354402Z	Microsoft-Windows-DistributedCOM	10016	3	safety_hold			DCOM-ACTIVATION	delta-System-en.xml
+System	73736	2026-12-10T11:26:41.2249319Z	Service Control Manager	7040	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73737	2026-12-10T11:27:12.2640992Z	Microsoft-Windows-WindowsUpdateClient	44	4	safety_hold			SECURITY-UPDATE	delta-System-en.xml
+System	73738	2026-12-10T11:27:12.2641014Z	Microsoft-Windows-WindowsUpdateClient	43	4	safety_hold			SECURITY-UPDATE	delta-System-en.xml
+System	73739	2026-12-10T11:27:16.6164580Z	Microsoft-Windows-WindowsUpdateClient	19	4	safety_hold			SECURITY-UPDATE	delta-System-en.xml
+System	73740	2026-12-10T11:30:57.7914798Z	Microsoft-Windows-Kernel-General	16	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73741	2026-12-10T11:31:59.4334140Z	Microsoft-Windows-Time-Service	158	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73742	2026-12-10T11:31:59.5381689Z	Microsoft-Windows-Time-Service	37	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73743	2026-12-10T11:32:00.3574084Z	Service Control Manager	7040	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73744	2026-12-10T11:33:20.8290366Z	Service Control Manager	7040	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73745	2026-12-10T11:33:24.7116246Z	Service Control Manager	7040	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73746	2026-12-10T11:33:24.7274748Z	Service Control Manager	7040	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73747	2026-12-10T11:33:31.4984856Z	Service Control Manager	7040	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73748	2026-12-10T11:34:35.8955591Z	Microsoft-Windows-IsolatedUserMode	2	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73749	2026-12-10T11:37:01.7357054Z	Service Control Manager	7040	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73750	2026-12-10T11:41:18.1847223Z	Microsoft-Windows-WindowsUpdateClient	44	4	safety_hold			SECURITY-UPDATE	delta-System-en.xml
+System	73751	2026-12-10T11:41:25.1000926Z	Microsoft-Windows-WindowsUpdateClient	43	4	safety_hold			SECURITY-UPDATE	delta-System-en.xml
+System	73752	2026-12-10T11:41:27.4211508Z	Microsoft-Windows-WindowsUpdateClient	19	4	safety_hold			SECURITY-UPDATE	delta-System-en.xml
+System	73753	2026-12-10T11:42:00.0494712Z	Microsoft-Windows-Kernel-General	16	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73754	2026-12-10T11:42:00.1265789Z	Microsoft-Windows-Kernel-General	16	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73755	2026-12-10T11:42:00.1663088Z	Service Control Manager	7040	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73756	2026-12-10T11:42:00.2138367Z	Microsoft-Windows-Kernel-General	16	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73757	2026-12-10T11:42:30.1784706Z	Service Control Manager	7040	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73758	2026-12-10T11:49:19.4493039Z	Microsoft-Windows-Time-Service	158	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73759	2026-12-10T11:50:47.6590379Z	Microsoft-Windows-Kernel-General	16	4	safety_hold			OS-BOOT-AND-HOST-STATE	delta-System-en.xml
+System	73760	2026-12-10T12:05:51.4493598Z	Microsoft-Windows-IsolatedUserMode	5	4	safety_hold			TRUSTLET-TIME	delta-System-en.xml
+System	73761	2026-12-10T12:05:51.4498323Z	Microsoft-Windows-IsolatedUserMode	1	4	safety_hold			TRUSTLET-TIME	delta-System-en.xml
+System	73762	2026-12-10T12:06:23.4561280Z	Microsoft-Windows-Time-Service	158	4	safety_hold			TRUSTLET-TIME	delta-System-en.xml
+System	73763	2026-12-10T12:13:51.3982974Z	Microsoft-Windows-IsolatedUserMode	2	4	safety_hold			TRUSTLET-TIME	delta-System-en.xml

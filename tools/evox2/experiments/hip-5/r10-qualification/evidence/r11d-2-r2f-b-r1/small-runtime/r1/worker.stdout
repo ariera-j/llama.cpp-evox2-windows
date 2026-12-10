@@ -1,0 +1,9 @@
+PP-A0 start run_id=r11d2r2fr1-small-2-valid process_index=1 pid=8024 creation_filetime=134413791706068287 utc_ms=1796905570616
+PP-A0 phase=backend_setup utc_ms=1796905570688
+PP-A0 phase=device_alloc utc_ms=1796905570742
+PP-A0 phase=fixture_upload utc_ms=1796905570833
+PP-A0 phase=measure utc_ms=1796905570868
+PP-A0 phase=validate utc_ms=1796905571004 qpc=40026455125
+PP-A0 phase=backend_teardown utc_ms=1796905571081 qpc=40027216423
+PP-A0 phase=file_output utc_ms=1796905571084
+PP-A0 phase=complete utc_ms=1796905571087

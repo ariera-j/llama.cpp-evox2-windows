@@ -1,15 +1,17 @@
 # Evo-X2 optimization roadmap
 
-## 2026-12-10 現行ロードマップ（HIP-5B-3-R12-SAVE 完了後）
+## 2026-12-10 現行ロードマップ（HIP-5C-1-SAVE 完了後）
 
-> 全体の現在地と 4 軸分離は [STATUS.md](STATUS.md) を参照。
+> 全体の現在地と 4 軸分離は [STATUS.md](STATUS.md)、PP 高速化再開の入口は [ROCMFP4-FAST-PLE16-HIP-PP-OPTIMIZATION-20261210.md](ROCMFP4-FAST-PLE16-HIP-PP-OPTIMIZATION-20261210.md) を参照。
 
-- **HIP-5B-3B-R11A〜R11D-2-R2E 到達点**: R11A（内部 DLL census・`PinnedFileGuard`）、R11B（SSH 切断対策）、R11C/R11C-R1（後継 EXE `162,304 B` ビルド・静的検査・終端契約）、R11D-1-R1（無害正常・実 SSH 切断試験 PASS）、R11D-2/R2-R1（案 A 同期 P-MODE `>1,000 ms` 再現）、R11D-2-R2A〜R2D（**案 B** 独立観測導入・B3-2 実機 PASS・監視欠測/native RAM/probe 起動確認）を経て、最新 **R2E `small-2-valid` で後継 EXE 初回起動・実 GPU 演算 exit 0（`548 ms`）**、保存済み実出力のオフライン `51,200/51,200` 点一致と 56 module 内部 census を確認した。ただし worker 退出後の回復中に既知 WER 再掲 27 件（`48293`–`48319`）が `safety_hold` となり **総合 `HOLD`（`unqualified event`）**。正式 run 内 census 監査未到達、**HIP-5C-1 未開始・PP 高速化効果未実証**。 [R11〜R2E 累積記録](ROCMFP4-FAST-PLE16-HIP-5B-3-R11-R2E-CUMULATIVE-20261210.md)
+- **HIP-5B / HIP-5C-1 到達点**: `R2F-A`（既知 WER 39 件限定分類、91 PASS / 2 SKIP）・`R2F-B`（実機事前確認 HOLD、限定追加修正 15 PASS）・**`R2F-B-R1`（`small-2-valid` 正式適格化 PASS、`51,200/51,200` 点一致、内部 census 55 モジュール、回復 8.042 秒、両終了監査・terminal-confirmation・両 lock 解放成立）** を経て、**`HIP-5C-1`（`balanced512-fixed` 初回正式 PP 性能計測）が PASS**（cold `187.2162 ms` / `179.23 GFLOP/s`、steady 欄単発 `46.5488 ms` / `720.84 GFLOP/s`、FP64 参照 `1,546/1,546` 一致、回復 8.715 秒）。`R2E` および `R2F-B` の旧 HOLD は保持。**`HIP-5C-2` は未開始、PP 高速化実装は未実施、PP 高速化倍率は未評価**。 [R2F〜HIP-5C-1 累積記録](ROCMFP4-FAST-PLE16-HIP-5B-R2F-HIP5C1-CUMULATIVE-20261210.md)
 - **次工程の優先項目**:
-  1. **`R11D-2-R2F-A`（Neon Medium）→ `R11D-2-R2F-B`（Codex）→ `small-2-valid` 再検証 → `HIP-5C-1`**: 事前承認済みの既知 WER 再掲の限定分類（未実装・未承認候補）を設計・実装・オフライン検証し、Codex で Windows 確認・`small-2-valid` 総合 PASS を成立させた後、別途承認を得て `HIP-5C-1`（`balanced512-fixed`, T=1024, E=512）初回 PP 性能計測へ進む。
+  1. **`HIP-5C-2A`（オフライン静的調査）→ `HIP-5C-2B` 以降**: 既存コードと PP 高速化候補（F32 展開効率化、F16 展開＋GEMM、grouping/batched GEMM、FAST 専用 MMQ/WMMA 融合演算、Vulkan R5 知見移植）を静的調査し、別途承認後に必要最小限の区間別計測・定常性能確認・試作・PP-A0 同形状比較・実モデル確認へ進む。
   2. **TG 直接 dot 残余検証 6 項目**: 全 48 層適用証明、長文品質/MH 回帰、128k/256k、既存量子化非干渉、OFF 等価性/累積回帰、製品統合・既定値判断（既定 OFF 維持）。
-  3. **BACKLOG（42 件＋R10〜R12 追記候補）**: 4 GiB RAM 床自動停止（`BL-MEM-01`/`02`）、Codex CLI 更新後の承認増加調査、既知 WER 再掲分類等の整理。
+  3. **BACKLOG（42 件＋R10〜HIP-5C-1 追記候補）**: PP 高速化に直接必要な計測・分析項目と監督ツール保守・汎用化項目を分離して管理（[BACKLOG](BENCHMARK-AND-MONITORING-BACKLOG-20261206.md)）。
   4. **HIP 完了後の Gemma 4 比較**: 条件付き方針（[PERFORMANCE-RESEARCH-LOG.md](PERFORMANCE-RESEARCH-LOG.md) §2026-11-30）に基づく r6 / b12651 MTP ON/OFF 比較。
+
+## 2026-12-10 歴史的ロードマップ（HIP-5B-3-R12-SAVE 完了後）
 
 ## 2026-12-08 現行ロードマップ（HIP-5B-3-R11-SAVE 完了後）
 

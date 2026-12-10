@@ -1,0 +1,173 @@
+{
+  "worker": {
+    "event": "worker_exit",
+    "tick": 4002794,
+    "code": 0,
+    "process_wall_ms": 560,
+    "stop_to_exit_ms": null,
+    "pid": 8024,
+    "filetime": 134413791706068287,
+    "ppid": 16180
+  },
+  "numeric": {
+    "step": 0,
+    "finite_checked": 51200,
+    "nonfinite": 0,
+    "sentinel_checked": 0,
+    "sentinel_mismatch": 0,
+    "compared": 51200,
+    "mismatch": 0,
+    "max_abs": 0.0232696533203125,
+    "max_rel_nonzero_ref": 0.08133971291866028,
+    "rms": 0.0016751962491309274,
+    "max_bound_fraction": 0.005754564664688727,
+    "output_hash": "f309abf85f6fb083",
+    "worst_abs_position": {
+      "token": 0,
+      "slot": 2,
+      "row": 1865,
+      "expert": 13
+    },
+    "first_mismatch": null
+  },
+  "main_to_summary_ms": 470.7213,
+  "placement": "ROCm0",
+  "census_count": 55,
+  "census_verified_paths": {
+    "h3n": 11,
+    "external": 5
+  },
+  "recovery_points_after_worker_exit_ms": [
+    894,
+    3455,
+    6004
+  ],
+  "recovery_close_after_worker_exit_ms": 8042,
+  "samples": {
+    "ram": 39,
+    "presence": 37,
+    "gpu": 7,
+    "events": 6,
+    "pmode": 7,
+    "lease": 9,
+    "start": 1,
+    "finish": 1
+  },
+  "ram_min_available": 25745702912,
+  "ram_peak_commit": 10917117952,
+  "finish_observations": {
+    "ram": {
+      "kind": "ram",
+      "capture": 4010665,
+      "available": 25827753984,
+      "commit": 10511589376,
+      "limit": 137060225024,
+      "sequence": 39
+    },
+    "gpu": {
+      "kind": "gpu",
+      "capture": 4010051,
+      "boot": "134413751685000000",
+      "adapter": "luid_0x00000000_0x0000d876",
+      "segment": "local",
+      "budget": 119080601600,
+      "usage": 158273536,
+      "hip_free": 115659599872,
+      "dedicated": 405422080,
+      "shared": 68935680
+    },
+    "events": {
+      "kind": "events",
+      "capture": 4008846,
+      "channels": {
+        "System": {
+          "before": 73764,
+          "after": 73764,
+          "oldest": 34949,
+          "status": "ok",
+          "count": 0,
+          "records": []
+        },
+        "Application": {
+          "before": 48557,
+          "after": 48557,
+          "oldest": 29711,
+          "status": "ok",
+          "count": 0,
+          "records": []
+        }
+      }
+    },
+    "pmode": {
+      "kind": "pmode",
+      "capture": 4010055,
+      "end": 4010573,
+      "boot": "134413751685000000",
+      "pmode": "Performance",
+      "captured_at": "2026-12-10T21:26:18.7152408+09:00",
+      "state_write_utc": "2026-12-10T12:26:18.8596930Z"
+    }
+  },
+  "event_final": {
+    "event": "event_final",
+    "tick": 4010836,
+    "rows": [],
+    "counts": {
+      "safety_hold": 0,
+      "perf_disturbance": 0,
+      "allowed_info": 0,
+      "known_wer_repost": 0
+    },
+    "cursors": {
+      "System": 73764,
+      "Application": 48557
+    }
+  },
+  "terminal": {
+    "lease": {
+      "run_id": "r11d2r2fr1-small-2-valid",
+      "generation": "gen-3bd2859c526f497b",
+      "seq": 16,
+      "issued_tick": 4010207,
+      "deadline_tick": 4015207
+    },
+    "publish_start_tick": 4011040,
+    "publish_end_tick": 4011041,
+    "revoke_checked_tick": 4011041,
+    "schema": "pp-a0-terminal-confirmation-v1",
+    "run_id": "r11d2r2fr1-small-2-valid",
+    "state": "pass",
+    "candidate": {
+      "sha256": "3d1db174227ad614230de7898ee582ac9d0f13a9201337e9d0fba844864aeb48",
+      "device": "3232582709258788272",
+      "inode": "8444249301849712"
+    }
+  },
+  "locks": {
+    "admission": {
+      "exists": false,
+      "belongs_to_run": false,
+      "corrupt_or_foreign": false
+    },
+    "connection": {
+      "exists": false,
+      "belongs_to_run": false,
+      "corrupt_or_foreign": false
+    }
+  },
+  "b3": {
+    "state": "pass",
+    "launches": 3,
+    "sample_spans": [
+      239,
+      164,
+      170
+    ],
+    "recovery_ms": [
+      2512,
+      5037,
+      7552
+    ]
+  },
+  "terminal_candidate_verified_against_private_original": true
+}

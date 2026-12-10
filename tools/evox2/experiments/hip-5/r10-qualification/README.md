@@ -1,11 +1,11 @@
-# HIP-5B-3B-R10A 〜 R11D-2-R2E 成果物・候補ソース・後継 PP-A0 ソース（2026-12-07 〜 12-10）
+# HIP-5B-3B-R10A 〜 R11D-2-R2F-B-R1・HIP-5C-1 成果物・候補ソース・後継 PP-A0 ソース（2026-12-07 〜 12-10）
 
-本ディレクトリは `HIP-5B-3B-R10A` 〜 `R10B-R4`、R4 後の限定設計調査 4 件、および `HIP-5B-3B-R11A` 〜 `HIP-5B-3B-R11D-2-R2E`（13 工程）の一次報告書、マニフェスト、パッチ差分、試験コード・fixture、主要証跡、最新 `R2E` `candidate-source`、および後継 PP-A0 の最終 `pp-source`（`R11A`〜`R11C` 同一）を保存する。
+本ディレクトリは `HIP-5B-3B-R10A` 〜 `R10B-R4`、R4 後の限定設計調査 4 件、`HIP-5B-3B-R11A` 〜 `HIP-5B-3B-R11D-2-R2F-B-R1`（`R2F-A` / `R2F-B` / `R2F-B-R1` 含む）、および `HIP-5C-1` の一次報告書、マニフェスト、パッチ差分、試験コード・fixture、主要証跡、最新 **`R2F-B` 最終適格化済み `candidate-source`**（`events.py` SHA-256 `89644998389b4fad39dd1678d8630cb192ec86390ed547ad806b7fb1a57ac44d`）、および後継 PP-A0 の最終 `pp-source`（`R11A`〜`R11C` 同一）を保存する。
 
 > **重要な境界（誤認防止）**:
-> - 本ディレクトリの `candidate-source/` は **R2E 最終候補ソース**（案 B 独立観測・SSH 切断対策・FILETIME 限定修正）である。R4・R11C・R2A 等の旧候補へ戻さない。
+> - 本ディレクトリの `candidate-source/` は **`R2F-B` 最終適格化済み候補ソース**（`R2F-A` 既知 WER 限定分類 + `R2F-B` `StorePath` 単独行・重複識別子拒否修正）である。`R2F-A` 原版（`bd012dc0...`）との差分は `patches/r11d-2-r2f-a-events.patch` / `patches/r11d-2-r2f-b-events.patch` で区別保存している。R4・R11C・R2A・R2E 等の旧候補へ戻さない。
 > - `pp-source/` は **R11A〜R11C の実ビルド入力と一致する後継 PP-A0（`evox2-pp-a0.exe`, `162,304 B`, SHA-256 `b7f6ccbc41768f389a1b63da0bc92e1da7a051c402d373a9e1448723c9196ff5`）の最終 C++ ソース**である。
-> - **R2E の総合判定は HOLD（`unqualified event`）**: `small-2-valid` で後継 EXE が初回起動・実 GPU 演算 exit 0（`548 ms`）し、保存済み実出力のオフライン 51,200 点一致および 56 module 内部 census を確認したが、回復中の既知 WER 再掲 27 件（`48293`–`48319`）により HOLD。正式 run 内 census 監査・回復 3 点・P-MODE 終了監査・`terminal-confirmation` は未成立であり、**HIP-5C-1 未開始・PP 高速化効果未実証**。
+> - **`R2E` および `R2F-B` の総合判定は HOLD**（保持、遡及変更なし）。**`R2F-B-R1`（`small-2-valid` 正式適格化）および `HIP-5C-1`（`balanced512-fixed` 初回正式 PP 性能計測）は PASS**。**`HIP-5C-2` は未開始、PP 高速化実装は未実施、PP 高速化倍率は未評価**。
 > - `r4-checkpoint/` および `r2e-checkpoint/` に保存した `*.BLOCKED.json` / `*.UNAPPROVED.json` は **BLOCKED / 非実行用履歴資料**である。
 > - EXE、DLL、レビュー ZIP 本体、生 dump、秘密情報、lease token、不要な生 XML は本ディレクトリに含めない。
 
@@ -28,7 +28,9 @@
 
 ## 関連正本文書
 
-- R11A〜R2E 累積記録: [ROCMFP4-FAST-PLE16-HIP-5B-3-R11-R2E-CUMULATIVE-20261210.md](../../../../docs/evox2/ROCMFP4-FAST-PLE16-HIP-5B-3-R11-R2E-CUMULATIVE-20261210.md)
-- R10〜R4 累積記録: [ROCMFP4-FAST-PLE16-HIP-5B-3-CUMULATIVE-20261207.md](../../../../docs/evox2/ROCMFP4-FAST-PLE16-HIP-5B-3-CUMULATIVE-20261207.md)
-- GPU 観測設計再評価: [ROCMFP4-FAST-PLE16-HIP-5B-3-R10-GPU-OBSERVATION-DESIGN-20261207.md](../../../../docs/evox2/ROCMFP4-FAST-PLE16-HIP-5B-3-R10-GPU-OBSERVATION-DESIGN-20261207.md)
-- 現行ステータス: [STATUS.md](../../../../docs/evox2/STATUS.md)
+- PP 高速化入口文書: [ROCMFP4-FAST-PLE16-HIP-PP-OPTIMIZATION-20261210.md](../../../../../docs/evox2/ROCMFP4-FAST-PLE16-HIP-PP-OPTIMIZATION-20261210.md)
+- R2F-A〜HIP-5C-1 累積記録: [ROCMFP4-FAST-PLE16-HIP-5B-R2F-HIP5C1-CUMULATIVE-20261210.md](../../../../../docs/evox2/ROCMFP4-FAST-PLE16-HIP-5B-R2F-HIP5C1-CUMULATIVE-20261210.md)
+- R11A〜R2E 累積記録: [ROCMFP4-FAST-PLE16-HIP-5B-3-R11-R2E-CUMULATIVE-20261210.md](../../../../../docs/evox2/ROCMFP4-FAST-PLE16-HIP-5B-3-R11-R2E-CUMULATIVE-20261210.md)
+- R10〜R4 累積記録: [ROCMFP4-FAST-PLE16-HIP-5B-3-CUMULATIVE-20261207.md](../../../../../docs/evox2/ROCMFP4-FAST-PLE16-HIP-5B-3-CUMULATIVE-20261207.md)
+- GPU 観測設計再評価: [ROCMFP4-FAST-PLE16-HIP-5B-3-R10-GPU-OBSERVATION-DESIGN-20261207.md](../../../../../docs/evox2/ROCMFP4-FAST-PLE16-HIP-5B-3-R10-GPU-OBSERVATION-DESIGN-20261207.md)
+- 現行ステータス: [STATUS.md](../../../../../docs/evox2/STATUS.md)

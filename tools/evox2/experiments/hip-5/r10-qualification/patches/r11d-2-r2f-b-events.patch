@@ -1,0 +1,35 @@
+--- a/tools/evox2/experiments/hip-5/r10-qualification/candidate-source/r1/events.py
++++ b/tools/evox2/experiments/hip-5/r10-qualification/candidate-source/r1/events.py
+@@ -496,13 +496,25 @@
+     if not UUID_RE.fullmatch(report_id):
+         return None, "invalid_wer_report_id"
+ 
+-    m_type = re.search(r"(?m)^Event Name:[^\S\r\n]*(.+?)[^\S\r\n]*\r?$", msg)
+-    m_p1 = re.search(r"(?m)^P1:[^\S\r\n]*(.*?)[^\S\r\n]*\r?$", msg)
+-    m_rep = re.search(r"(?m)^Report Id:[^\S\r\n]*([0-9a-fA-F-]+)[^\S\r\n]*\r?$", msg)
+-    if (not m_type or m_type.group(1) != event_type or
+-            not m_p1 or m_p1.group(1) != p1 or
+-            not m_rep or m_rep.group(1).lower() != report_id or
+-            (raw_store not in msg and store_path not in msg)):
++    fields = {}
++    lines = [line.strip() for line in msg.splitlines()]
++    for index, line in enumerate(lines):
++        label, separator, value = line.partition(":")
++        key = label.rstrip().lower()
++        if not separator or key not in ("event name", "p1", "report id", "these files may be available here"):
++            continue
++        if key in fields:
++            return None, "duplicate_wer_message_key"
++        if key == "these files may be available here":
++            if value or index + 2 >= len(lines) or lines[index + 2]:
++                return None, "invalid_wer_message_store_path"
++            value = _normalize_store_path(lines[index + 1])
++        else:
++            value = value.strip()
++        fields[key] = value
++    if (fields.get("event name") != event_type or fields.get("p1") != p1 or
++            fields.get("report id", "").lower() != report_id or
++            fields.get("these files may be available here") != store_path):
+         return None, "wer_message_mismatch"
+ 
+     return {

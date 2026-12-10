@@ -1,0 +1,270 @@
+{
+  "safe": "PASS",
+  "numeric_status": "PASS",
+  "performance_adoption": "PASS (first single baseline)",
+  "worker_exit": {
+    "event": "worker_exit",
+    "tick": 5348607,
+    "code": 0,
+    "process_wall_ms": 1210,
+    "stop_to_exit_ms": null,
+    "pid": 15372,
+    "filetime": 134413805157572658,
+    "ppid": 3472
+  },
+  "case": {
+    "schema": "pp-a0-config-v1",
+    "distribution": "balanced-fixed",
+    "tokens": 1024,
+    "active": 512,
+    "pitch": 2048,
+    "offset": 0,
+    "seed": 1,
+    "warmup": 0,
+    "samples": 1,
+    "first_step": 0,
+    "device_budget": 2147483648,
+    "host_budget": 2147483648,
+    "mode": "timing"
+  },
+  "timing_boundary": "input_ready_to_backend_stream_sync_return",
+  "timed_ops": 2,
+  "validation_dispatches": 1,
+  "total_dispatches": 3,
+  "ops": [
+    {
+      "phase": "cold",
+      "step": 0,
+      "wall_ms": 187.2162,
+      "valid_slots": 10240,
+      "experts": 512,
+      "logical_fma2_flops": 33554432000,
+      "effective_gflops": 179.22825054669414,
+      "routed_slots_per_s": 54696.12138265813
+    },
+    {
+      "phase": "steady",
+      "step": 1,
+      "wall_ms": 46.5488,
+      "valid_slots": 10240,
+      "experts": 512,
+      "logical_fma2_flops": 33554432000,
+      "effective_gflops": 720.8441893238924,
+      "routed_slots_per_s": 219984.18863644174
+    }
+  ],
+  "timing_ms": {
+    "backend_setup_ms": 144.2065,
+    "fixture_generation_ms": 424.65569999999946,
+    "fixture_upload_ms": 103.21989999999997,
+    "validation_prep_ms": 0.7179,
+    "readback_ms": 15.8569,
+    "cpu_reference_ms": 87.1198,
+    "files_ms": 5.6459,
+    "main_to_summary_ms": 1148.1497,
+    "validation_replay_ms": 46.9705
+  },
+  "logical_model": {
+    "packed_weight_payload_bytes_per_op": 445644800,
+    "f32_expand_write_bytes_per_op": 3355443200,
+    "sgemm_a_logical_read_bytes_per_op": 3355443200,
+    "gflops_formula": "2*K*M*valid_slots/(wall_ms*1e6)",
+    "routed_slots_per_s_formula": "valid_slots*1000/wall_ms"
+  },
+  "numeric": {
+    "step": 1,
+    "finite_checked": 26214400,
+    "nonfinite": 0,
+    "sentinel_checked": 0,
+    "sentinel_mismatch": 0,
+    "compared": 1546,
+    "mismatch": 0,
+    "max_abs": 0,
+    "max_rel_nonzero_ref": 0,
+    "rms": 0,
+    "max_bound_fraction": 0,
+    "output_hash": "1cf617311d189595",
+    "worst_abs_position": {
+      "token": 0,
+      "slot": 0,
+      "row": 0,
+      "expert": 0
+    },
+    "first_mismatch": null
+  },
+  "memory_plan": {
+    "payload": 578813952,
+    "arena": 578814208,
+    "scratch_maps": 81920,
+    "scratch_gather": 26214400,
+    "scratch_scatter": 104857600,
+    "scratch_expand": 6553600,
+    "pool_reserve": 67108864,
+    "blas_reserve": 268435456,
+    "device_runtime_reserve": 134217728,
+    "device_required": 1186283776,
+    "host_schedules": 4282368,
+    "host_activation": 26214400,
+    "host_weight_chunk": 870400,
+    "host_readback": 104857600,
+    "host_reference_work": 67272704,
+    "host_grouping": 2220072,
+    "host_runtime_reserve": 134217728,
+    "host_required": 339935272
+  },
+  "commit_charge": 1526219048,
+  "sampled_resources": {
+    "ram_min_available": 25506381824,
+    "commit_peak": 11938390016,
+    "gpu_local_usage_peak": 158273536,
+    "gpu_dedicated_peak": 1435217920,
+    "gpu_shared_peak": 85377024,
+    "hip_free_min": 115659599872,
+    "worker_working_set_peak": 230125568,
+    "worker_private_peak": 245248000
+  },
+  "samples": {
+    "ram": 44,
+    "presence": 42,
+    "gpu": 8,
+    "events": 7,
+    "pmode": 8,
+    "lease": 10,
+    "start": 1,
+    "finish": 1
+  },
+  "recovery_points_after_exit_ms": [
+    1589,
+    4124,
+    6669
+  ],
+  "recovery_close_after_exit_ms": 8715,
+  "finish_samples": {
+    "ram": {
+      "kind": "ram",
+      "capture": 5357282,
+      "available": 25646030848,
+      "commit": 10656415744,
+      "limit": 137060225024,
+      "sequence": 44
+    },
+    "gpu": {
+      "kind": "gpu",
+      "capture": 5356665,
+      "boot": "134413751685000000",
+      "adapter": "luid_0x00000000_0x0000d876",
+      "segment": "local",
+      "budget": 119080601600,
+      "usage": 158273536,
+      "hip_free": 115659599872,
+      "dedicated": 404897792,
+      "shared": 69001216
+    },
+    "events": {
+      "kind": "events",
+      "capture": 5355460,
+      "channels": {
+        "System": {
+          "before": 73783,
+          "after": 73783,
+          "oldest": 34949,
+          "status": "ok",
+          "count": 0,
+          "records": []
+        },
+        "Application": {
+          "before": 48568,
+          "after": 48568,
+          "oldest": 29790,
+          "status": "ok",
+          "count": 0,
+          "records": []
+        }
+      }
+    },
+    "pmode": {
+      "kind": "pmode",
+      "capture": 5356669,
+      "end": 5357182,
+      "boot": "134413751685000000",
+      "pmode": "Performance",
+      "captured_at": "2026-12-10T21:48:45.3150286+09:00",
+      "state_write_utc": "2026-12-10T12:48:45.4600080Z"
+    }
+  },
+  "events": {
+    "event": "event_final",
+    "tick": 5357322,
+    "rows": [],
+    "counts": {
+      "safety_hold": 0,
+      "perf_disturbance": 0,
+      "allowed_info": 0,
+      "known_wer_repost": 0
+    },
+    "cursors": {
+      "System": 73783,
+      "Application": 48568
+    }
+  },
+  "shutdown_audits": {
+    "gpu_host": true,
+    "pmode": true
+  },
+  "external_lease_seq": 18,
+  "census_count": 55,
+  "verified_paths": {
+    "h3n": 11,
+    "external": 5
+  },
+  "internal_census_verified": true,
+  "terminal_confirmation": {
+    "lease": {
+      "run_id": "hip-5c-1-balanced512-fixed",
+      "generation": "gen-93f67c9d272b4bde",
+      "seq": 18,
+      "issued_tick": 5357148,
+      "deadline_tick": 5362148
+    },
+    "publish_start_tick": 5357690,
+    "publish_end_tick": 5357690,
+    "revoke_checked_tick": 5357690,
+    "schema": "pp-a0-terminal-confirmation-v1",
+    "run_id": "hip-5c-1-balanced512-fixed",
+    "state": "pass",
+    "candidate": {
+      "sha256": "9fff8daee2a477c4006f9e10d6b2426cb1c59be7e68702c45dce963c1c99eb7e",
+      "device": "3232582709258788272",
+      "inode": "2251799816601850"
+    }
+  },
+  "locks": {
+    "admission": {
+      "exists": false,
+      "belongs_to_run": false,
+      "corrupt_or_foreign": false
+    },
+    "connection": {
+      "exists": false,
+      "belongs_to_run": false,
+      "corrupt_or_foreign": false
+    }
+  },
+  "end": {
+    "boot": 73551,
+    "boot_filetime": "134413751685000000",
+    "system": 73783,
+    "application": 48568,
+    "memory": {
+      "Total": 33981009920,
+      "Available": 25939660800,
+      "Used": 8041349120,
+      "Commit": 10262499328,
+      "CommitLimit": 137060225024,
+      "CommitPercent": 7.487583889639011,
+      "CommitPeak": 12233568256,
+      "Cache": 25641644032
+    },
+    "update_service": "Running"
+  }
+}

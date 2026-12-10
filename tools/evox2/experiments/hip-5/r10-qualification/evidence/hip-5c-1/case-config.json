@@ -1,0 +1,15 @@
+{
+  "schema": "pp-a0-config-v1",
+  "distribution": "balanced-fixed",
+  "tokens": 1024,
+  "active": 512,
+  "pitch": 2048,
+  "offset": 0,
+  "seed": 1,
+  "warmup": 0,
+  "samples": 1,
+  "first_step": 0,
+  "device_budget": 2147483648,
+  "host_budget": 2147483648,
+  "mode": "timing"
+}

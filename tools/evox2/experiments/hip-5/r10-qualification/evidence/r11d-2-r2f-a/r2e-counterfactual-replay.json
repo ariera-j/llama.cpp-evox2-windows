@@ -1,0 +1,44 @@
+{
+  "r2e_official_verdict": "HOLD (unchanged; counterfactual offline replay only)",
+  "inflight_replay": {
+    "frames": [
+      "events-6294205.stdout",
+      "events-6295612.stdout"
+    ],
+    "cursors_after": {
+      "System": 73526,
+      "Application": 48319
+    },
+    "totals": {
+      "safety_hold": 0,
+      "perf_disturbance": 0,
+      "allowed_info": 1,
+      "known_wer_repost": 27
+    },
+    "disturbed": false,
+    "tail": [],
+    "unqualified_event_hold_resolved": true
+  },
+  "full_after_small_replay": {
+    "frame": "after-small-events.stdout",
+    "cursors_after": {
+      "System": 73526,
+      "Application": 48331
+    },
+    "totals": {
+      "safety_hold": 0,
+      "perf_disturbance": 0,
+      "allowed_info": 1,
+      "known_wer_repost": 39
+    },
+    "disturbed": false,
+    "tail": [],
+    "unqualified_event_hold_resolved": true
+  },
+  "remaining_unverified_in_r2e_evidence": [
+    "post_exit_3_point_recovery_5000ms (0 points recorded; aborted at +650 ms on unqualified event)",
+    "pmode_shutdown_audit (pmode closed on EOF before shutdown audit)",
+    "online_internal_census_and_terminal_confirmation (internal_census_verified=false in r1/outcome.json; offline 56-module census & 51,200 numeric check passed separately)"
+  ],
+  "counterfactual_replay_verdict": "UNQUALIFIED_EVENT_HOLD_RESOLVED_INCOMPLETE_RECOVERY_AUDIT"
+}
