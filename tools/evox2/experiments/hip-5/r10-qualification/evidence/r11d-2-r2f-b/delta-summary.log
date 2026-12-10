@@ -1,0 +1,32 @@
+{
+  "before": {
+    "System": 73526,
+    "Application": 48331
+  },
+  "after": {
+    "System": 73759,
+    "Application": 48512
+  },
+  "source": "bounded event export with en-US rendering, evaluated offline; cursor continuity verified against both saved endpoints",
+  "totals": {
+    "safety_hold": 282,
+    "perf_disturbance": 0,
+    "allowed_info": 15,
+    "known_wer_repost": 117
+  },
+  "by_channel": {
+    "System": {
+      "safety_hold": 233
+    },
+    "Application": {
+      "allowed_info": 15,
+      "safety_hold": 49,
+      "known_wer_repost": 117
+    }
+  },
+  "wer": {
+    "known_wer_repost": 117,
+    "new_wer": 1,
+    "indeterminate_wer": 1
+  }
+}

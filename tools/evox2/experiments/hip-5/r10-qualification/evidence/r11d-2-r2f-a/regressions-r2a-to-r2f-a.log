@@ -1,0 +1,76 @@
+
+Formal replay: GPU capture 5476972, start at 5478042, mocked Popen once
+
+R2D: capture / processing sequence [(1, 14600, 14600), (2, 14850, 14850), (3, 15100, 15100), (4, 15350, 15350), (5, 15600, 15600), (6, 15850, 15850)]; probe boundary=15850
+
+test_01_r2e_all_39_wer_reposts_match_r3b_and_classify_cleanly (test_r2f_a_wer_repost.KnownWerRepostTests.test_01_r2e_all_39_wer_reposts_match_r3b_and_classify_cleanly) ... ok
+test_02_r2e_counterfactual_connection_and_gate_replay (test_r2f_a_wer_repost.KnownWerRepostTests.test_02_r2e_counterfactual_connection_and_gate_replay) ... ok
+test_03_reject_report_id_only_match_with_different_store_path (test_r2f_a_wer_repost.KnownWerRepostTests.test_03_reject_report_id_only_match_with_different_store_path) ... ok
+test_04_reject_store_path_only_match_with_different_report_id (test_r2f_a_wer_repost.KnownWerRepostTests.test_04_reject_store_path_only_match_with_different_report_id) ... ok
+test_05_reject_event_type_or_p1_mismatch (test_r2f_a_wer_repost.KnownWerRepostTests.test_05_reject_event_type_or_p1_mismatch) ... ok
+test_06_reject_missing_required_identifiers (test_r2f_a_wer_repost.KnownWerRepostTests.test_06_reject_missing_required_identifiers) ... ok
+test_07_reject_new_wer_without_historical_evidence (test_r2f_a_wer_repost.KnownWerRepostTests.test_07_reject_new_wer_without_historical_evidence) ... ok
+test_08_reject_ambiguous_or_contradictory_baseline_or_payload (test_r2f_a_wer_repost.KnownWerRepostTests.test_08_reject_ambiguous_or_contradictory_baseline_or_payload) ... ok
+test_09_reject_incompatible_timestamp_channel_or_level (test_r2f_a_wer_repost.KnownWerRepostTests.test_09_reject_incompatible_timestamp_channel_or_level) ... ok
+test_10_reject_known_wer_mixed_with_new_wer_or_system_fault (test_r2f_a_wer_repost.KnownWerRepostTests.test_10_reject_known_wer_mixed_with_new_wer_or_system_fault) ... ok
+test_11_reject_wer_parse_failure_and_cursor_mismatch (test_r2f_a_wer_repost.KnownWerRepostTests.test_11_reject_wer_parse_failure_and_cursor_mismatch) ... ok
+test_12_independent_safety_violations_still_hold_despite_known_wer_repost (test_r2f_a_wer_repost.KnownWerRepostTests.test_12_independent_safety_violations_still_hold_despite_known_wer_repost) ... ok
+test_canonical_string_accepted (test_r2e_probe_replay.RecordedProbeTests.test_canonical_string_accepted) ... ok
+test_exit_and_release_fail_closed (test_r2e_probe_replay.RecordedProbeTests.test_exit_and_release_fail_closed) ... ok
+test_filetime_range_and_wire_type (test_r2e_probe_replay.RecordedProbeTests.test_filetime_range_and_wire_type) ... ok
+test_finish_fence_waits_for_pending_sample (test_r2e_probe_replay.RecordedProbeTests.test_finish_fence_waits_for_pending_sample) ... ok
+test_formal_pairing_rejects_bad_binding (test_r2e_probe_replay.RecordedProbeTests.test_formal_pairing_rejects_bad_binding) ... ok
+test_formal_pairing_rejects_stale_capture (test_r2e_probe_replay.RecordedProbeTests.test_formal_pairing_rejects_stale_capture) ... ok
+test_formal_wire_reaches_r1_spawn (test_r2e_probe_replay.RecordedProbeTests.test_formal_wire_reaches_r1_spawn) ... ok
+test_no_owner (test_r2e_probe_replay.RecordedProbeTests.test_no_owner) ... ok
+test_one_tick_handle_mismatch (test_r2e_probe_replay.RecordedProbeTests.test_one_tick_handle_mismatch) ... ok
+test_original_reproduction (test_r2e_probe_replay.RecordedProbeTests.test_original_reproduction) ... skipped 'R2D_CONNECT must point to verified R2D connect.py'
+test_pid_type_and_mismatch (test_r2e_probe_replay.RecordedProbeTests.test_pid_type_and_mismatch) ... ok
+test_r1_gpu_budget_refuses_worker_spawn (test_r2e_probe_replay.RecordedProbeTests.test_r1_gpu_budget_refuses_worker_spawn) ... ok
+test_raw_integer_accepted_without_precision_loss (test_r2e_probe_replay.RecordedProbeTests.test_raw_integer_accepted_without_precision_loss) ... ok
+test_response_queue_age_is_checked (test_r2e_probe_replay.RecordedProbeTests.test_response_queue_age_is_checked) ... ok
+test_commit_floor (test_r2d_native_ram.NativeRamRefreshTests.test_commit_floor) ... ok
+test_duplicate_capture (test_r2d_native_ram.NativeRamRefreshTests.test_duplicate_capture) ... ok
+test_lease_expiration_during_refresh (test_r2d_native_ram.NativeRamRefreshTests.test_lease_expiration_during_refresh) ... ok
+test_native_sequence_duplicate (test_r2d_native_ram.NativeRamRefreshTests.test_native_sequence_duplicate) ... ok
+test_observer_failure_during_refresh (test_r2d_native_ram.NativeRamRefreshTests.test_observer_failure_during_refresh) ... ok
+test_old_r2c_reproduction (test_r2d_native_ram.NativeRamRefreshTests.test_old_r2c_reproduction) ... skipped 'Set R2C_CONNECT to verified R2C candidate-source/live/connect.py'
+test_out_of_order_capture (test_r2d_native_ram.NativeRamRefreshTests.test_out_of_order_capture) ... ok
+test_pmode_response_deadline (test_r2d_native_ram.NativeRamRefreshTests.test_pmode_response_deadline) ... ok
+test_preparation_deadline_during_refresh (test_r2d_native_ram.NativeRamRefreshTests.test_preparation_deadline_during_refresh) ... ok
+test_r1_stop_during_refresh (test_r2d_native_ram.NativeRamRefreshTests.test_r1_stop_during_refresh) ... ok
+test_ram_floor (test_r2d_native_ram.NativeRamRefreshTests.test_ram_floor) ... ok
+test_ram_missing (test_r2d_native_ram.NativeRamRefreshTests.test_ram_missing) ... ok
+test_stale_capture (test_r2d_native_ram.NativeRamRefreshTests.test_stale_capture) ... ok
+test_timely_contiguous_processing_then_start (test_r2d_native_ram.NativeRamRefreshTests.test_timely_contiguous_processing_then_start) ... ok
+test_01_independent_gpu_and_pmode_normal_observation (test_r11d_2_r2a_plan_b.PlanBOfflineTests.test_01_independent_gpu_and_pmode_normal_observation) ... ok
+test_02_gpu_completes_within_1000ms_while_pmode_takes_1100ms (test_r11d_2_r2a_plan_b.PlanBOfflineTests.test_02_gpu_completes_within_1000ms_while_pmode_takes_1100ms) ... ok
+test_03_gpu_safety_violation_stops_during_pmode_delay (test_r11d_2_r2a_plan_b.PlanBOfflineTests.test_03_gpu_safety_violation_stops_during_pmode_delay) ... ok
+test_04_pmode_timeout_or_staleness_stops_even_when_gpu_healthy (test_r11d_2_r2a_plan_b.PlanBOfflineTests.test_04_pmode_timeout_or_staleness_stops_even_when_gpu_healthy) ... ok
+test_05_pmode_non_performance_triggers_irreversible_latch (test_r11d_2_r2a_plan_b.PlanBOfflineTests.test_05_pmode_non_performance_triggers_irreversible_latch) ... ok
+test_06_worker_launch_refused_without_initial_fresh_pmode (test_r11d_2_r2a_plan_b.PlanBOfflineTests.test_06_worker_launch_refused_without_initial_fresh_pmode) ... ok
+test_07_rejects_stale_state_delayed_duplicate_and_wrong_boot (test_r11d_2_r2a_plan_b.PlanBOfflineTests.test_07_rejects_stale_state_delayed_duplicate_and_wrong_boot) ... ok
+test_08_pmode_freshness_exact_boundary_4499_vs_4500 (test_r11d_2_r2a_plan_b.PlanBOfflineTests.test_08_pmode_freshness_exact_boundary_4499_vs_4500) ... ok
+test_09_independent_pmode_observer_exit_stops_connection (test_r11d_2_r2a_plan_b.PlanBOfflineTests.test_09_independent_pmode_observer_exit_stops_connection) ... ok
+test_10_overlapping_pmode_task_launch_rejected (test_r11d_2_r2a_plan_b.PlanBOfflineTests.test_10_overlapping_pmode_task_launch_rejected) ... ok
+test_11_recovery_pmode_missing_or_non_performance_holds (test_r11d_2_r2a_plan_b.PlanBOfflineTests.test_11_recovery_pmode_missing_or_non_performance_holds) ... ok
+test_12_pmode_shutdown_audit_failure_holds_and_preserves_both_locks (test_r11d_2_r2a_plan_b.PlanBOfflineTests.test_12_pmode_shutdown_audit_failure_holds_and_preserves_both_locks) ... ok
+test_13_external_ssh_disconnect_independent_stop_and_recovery_with_pmode (test_r11d_2_r2a_plan_b.PlanBOfflineTests.test_13_external_ssh_disconnect_independent_stop_and_recovery_with_pmode) ... ok
+test_14_both_locks_released_only_when_gpu_host_and_pmode_audits_pass (test_r11d_2_r2a_plan_b.PlanBOfflineTests.test_14_both_locks_released_only_when_gpu_host_and_pmode_audits_pass) ... ok
+test_15_internal_dll_census_missing_still_holds_under_plan_b (test_r11d_2_r2a_plan_b.PlanBOfflineTests.test_15_internal_dll_census_missing_still_holds_under_plan_b) ... ok
+test_16_option_b_approval_gate_and_powershell_static_contracts (test_r11d_2_r2a_plan_b.PlanBOfflineTests.test_16_option_b_approval_gate_and_powershell_static_contracts) ... ok
+test_final_sample_never_reissues_after_slow_accepted_response (test_r11d_2_r2b_review.ReviewTests.test_final_sample_never_reissues_after_slow_accepted_response) ... ok
+test_shutdown_evidence_write_fault_holds_for_either_observer (test_r11d_2_r2b_review.ReviewTests.test_shutdown_evidence_write_fault_holds_for_either_observer) ... ok
+test_memory_growth_holds (test_r11d_2_r2c_preparation.PreparationTests.test_memory_growth_holds) ... ok
+test_observer_exit_or_output_failure_holds (test_r11d_2_r2c_preparation.PreparationTests.test_observer_exit_or_output_failure_holds) ... ok
+test_output_failure_holds (test_r11d_2_r2c_preparation.PreparationTests.test_output_failure_holds) ... ok
+test_pin_failure_after_real_reserve_preserves_both_locks (test_r11d_2_r2c_preparation.PreparationTests.test_pin_failure_after_real_reserve_preserves_both_locks) ... ok
+test_real_missing_sample_boundary_holds (test_r11d_2_r2c_preparation.PreparationTests.test_real_missing_sample_boundary_holds) ... ok
+test_revoked_lease_before_reserve_prevents_start (test_r11d_2_r2c_preparation.PreparationTests.test_revoked_lease_before_reserve_prevents_start) ... ok
+test_same_baseline_and_continuous_sampling_through_pin_delay_then_fresh_start (test_r11d_2_r2c_preparation.PreparationTests.test_same_baseline_and_continuous_sampling_through_pin_delay_then_fresh_start) ... ok
+test_stale_admission_is_reacquired_before_first_probe_poll (test_r11d_2_r2c_preparation.PreparationTests.test_stale_admission_is_reacquired_before_first_probe_poll) ... ok
+
+----------------------------------------------------------------------
+Ran 66 tests in 5.448s
+
+OK (skipped=2)

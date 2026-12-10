@@ -1,0 +1,20 @@
+test_01_r2e_all_39_wer_reposts_match_r3b_and_classify_cleanly (test_r2f_a_wer_repost.KnownWerRepostTests.test_01_r2e_all_39_wer_reposts_match_r3b_and_classify_cleanly) ... ok
+test_02_r2e_counterfactual_connection_and_gate_replay (test_r2f_a_wer_repost.KnownWerRepostTests.test_02_r2e_counterfactual_connection_and_gate_replay) ... ok
+test_03_reject_report_id_only_match_with_different_store_path (test_r2f_a_wer_repost.KnownWerRepostTests.test_03_reject_report_id_only_match_with_different_store_path) ... ok
+test_04_reject_store_path_only_match_with_different_report_id (test_r2f_a_wer_repost.KnownWerRepostTests.test_04_reject_store_path_only_match_with_different_report_id) ... ok
+test_05_reject_event_type_or_p1_mismatch (test_r2f_a_wer_repost.KnownWerRepostTests.test_05_reject_event_type_or_p1_mismatch) ... ok
+test_06_reject_missing_required_identifiers (test_r2f_a_wer_repost.KnownWerRepostTests.test_06_reject_missing_required_identifiers) ... ok
+test_07_reject_new_wer_without_historical_evidence (test_r2f_a_wer_repost.KnownWerRepostTests.test_07_reject_new_wer_without_historical_evidence) ... ok
+test_08_reject_ambiguous_or_contradictory_baseline_or_payload (test_r2f_a_wer_repost.KnownWerRepostTests.test_08_reject_ambiguous_or_contradictory_baseline_or_payload) ... ok
+test_09_reject_incompatible_timestamp_channel_or_level (test_r2f_a_wer_repost.KnownWerRepostTests.test_09_reject_incompatible_timestamp_channel_or_level) ... ok
+test_10_reject_known_wer_mixed_with_new_wer_or_system_fault (test_r2f_a_wer_repost.KnownWerRepostTests.test_10_reject_known_wer_mixed_with_new_wer_or_system_fault) ... ok
+test_11_reject_wer_parse_failure_and_cursor_mismatch (test_r2f_a_wer_repost.KnownWerRepostTests.test_11_reject_wer_parse_failure_and_cursor_mismatch) ... ok
+test_12_independent_safety_violations_still_hold_despite_known_wer_repost (test_r2f_a_wer_repost.KnownWerRepostTests.test_12_independent_safety_violations_still_hold_despite_known_wer_repost) ... ok
+test_store_path_suffix (test_r2f_b_wer_message.WerMessageTests.test_store_path_suffix) ... ok
+test_conflicting_duplicate_p1 (test_r2f_b_wer_message.WerMessageTests.test_conflicting_duplicate_p1) ... ok
+test_other_duplicate_message_identifiers (test_r2f_b_wer_message.WerMessageTests.test_other_duplicate_message_identifiers) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.036s
+
+OK
