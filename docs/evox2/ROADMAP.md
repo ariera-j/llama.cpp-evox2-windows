@@ -1,15 +1,17 @@
 # Evo-X2 optimization roadmap
 
-## 2026-12-10 現行ロードマップ（HIP-5C-1-SAVE 完了後）
+## 2026-12-10 現行ロードマップ（HIP-5C-2A-SAVE 完了後）
 
 > 全体の現在地と 4 軸分離は [STATUS.md](STATUS.md)、PP 高速化再開の入口は [ROCMFP4-FAST-PLE16-HIP-PP-OPTIMIZATION-20261210.md](ROCMFP4-FAST-PLE16-HIP-PP-OPTIMIZATION-20261210.md) を参照。
 
-- **HIP-5B / HIP-5C-1 到達点**: `R2F-A`（既知 WER 39 件限定分類、91 PASS / 2 SKIP）・`R2F-B`（実機事前確認 HOLD、限定追加修正 15 PASS）・**`R2F-B-R1`（`small-2-valid` 正式適格化 PASS、`51,200/51,200` 点一致、内部 census 55 モジュール、回復 8.042 秒、両終了監査・terminal-confirmation・両 lock 解放成立）** を経て、**`HIP-5C-1`（`balanced512-fixed` 初回正式 PP 性能計測）が PASS**（cold `187.2162 ms` / `179.23 GFLOP/s`、steady 欄単発 `46.5488 ms` / `720.84 GFLOP/s`、FP64 参照 `1,546/1,546` 一致、回復 8.715 秒）。`R2E` および `R2F-B` の旧 HOLD は保持。**`HIP-5C-2` は未開始、PP 高速化実装は未実施、PP 高速化倍率は未評価**。 [R2F〜HIP-5C-1 累積記録](ROCMFP4-FAST-PLE16-HIP-5B-R2F-HIP5C1-CUMULATIVE-20261210.md)
+- **HIP-5B / HIP-5C-1 / HIP-5C-2A 到達点**: `R2F-B-R1`（`small-2-valid` 正式適格化 PASS）・`HIP-5C-1`（`balanced512-fixed` 初回正式 PP 計測 PASS: cold `187.2162 ms` / steady 欄単発 `46.5488 ms`）に続き、**`HIP-5C-2A`（オフライン静的調査）が PASS**。最有力候補を既存 `MXFP4` MMQ 骨格流用の FAST 専用 MMQ（C-4/C-5 統合）、代替候補を混合精度 `hipblasGemmEx`（C-1）、低リスク先行パッチ候補を CPU grouping `O(E+R)` 化（C-2 最小）と整理した。**`HIP-5C-2B` 未開始、PP 高速化実装未実施、PP 高速化倍率未評価**。 [HIP-5C-2A 報告](../../tools/evox2/experiments/hip-5/pp-optimization-2a/REPORT.md)
 - **次工程の優先項目**:
-  1. **`HIP-5C-2A`（オフライン静的調査）→ `HIP-5C-2B` 以降**: 既存コードと PP 高速化候補（F32 展開効率化、F16 展開＋GEMM、grouping/batched GEMM、FAST 専用 MMQ/WMMA 融合演算、Vulkan R5 知見移植）を静的調査し、別途承認後に必要最小限の区間別計測・定常性能確認・試作・PP-A0 同形状比較・実モデル確認へ進む。
+  1. **`HIP-5C-2B`（定常ベースライン計測: 無変更後継 EXE, `warmup=5, samples=20`, 独立 3 プロセス）→ `HIP-5C-2C`（区間別計測）→ `HIP-5C-3`/`4`（選定方式の実装・PP-A0 同形状比較）→ `HIP-5D`（実モデル確認）**。
   2. **TG 直接 dot 残余検証 6 項目**: 全 48 層適用証明、長文品質/MH 回帰、128k/256k、既存量子化非干渉、OFF 等価性/累積回帰、製品統合・既定値判断（既定 OFF 維持）。
   3. **BACKLOG（42 件＋R10〜HIP-5C-1 追記候補）**: PP 高速化に直接必要な計測・分析項目と監督ツール保守・汎用化項目を分離して管理（[BACKLOG](BENCHMARK-AND-MONITORING-BACKLOG-20261206.md)）。
   4. **HIP 完了後の Gemma 4 比較**: 条件付き方針（[PERFORMANCE-RESEARCH-LOG.md](PERFORMANCE-RESEARCH-LOG.md) §2026-11-30）に基づく r6 / b12651 MTP ON/OFF 比較。
+
+## 2026-12-10 歴史的ロードマップ（HIP-5C-1-SAVE 完了後）
 
 ## 2026-12-10 歴史的ロードマップ（HIP-5B-3-R12-SAVE 完了後）
 

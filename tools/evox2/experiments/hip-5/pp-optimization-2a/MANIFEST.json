@@ -1,0 +1,53 @@
+{
+  "schema": "evox2-review-manifest-v1",
+  "stage": "HIP-5C-2A",
+  "title": "FAST HIP PP optimization static investigation and next-stage selection",
+  "verdict": "PASS",
+  "mode": "offline-static-analysis",
+  "created_at_jst": "2026-12-10T22:38:00+09:00",
+  "fixed_inputs": {
+    "repository": "https://github.com/ariera-j/llama.cpp-evox2-windows/",
+    "main_commit": "36913ed92a840b62c28ddece5c1702494c0047e8",
+    "main_tree": "c31b61933b87763b1932828844a79a57e1b9635a",
+    "verified_local_clone": "work/hip5c-1-save-20261210/repo",
+    "rules_main_commit_observed": "317d2b25f92fd430e08bd7b8ddaf8c59ab97cd50",
+    "rules_main_tree_observed": "0f40ab70e9494a5b6a8fe172ffbeba82e19061cd",
+    "hip5c1_save_zip_sha256_ref": "46aa01d8a2418ee163f5df0b809dd9622be9fdebd1aa04a958d301985ec4b401",
+    "hip5c1_review_zip_sha256_ref": "1bddbd28af7fe5516860bd9bcac2cc15483828360662755f8c43d35989a35e15"
+  },
+  "operations_performed": {
+    "ssh_scp_remote": 0,
+    "windows_host_ops": 0,
+    "gpu_launch_or_benchmark": 0,
+    "build": 0,
+    "source_code_edits": 0,
+    "github_push": 0
+  },
+  "files": [
+    {
+      "path": "REPORT.md",
+      "bytes": 10587,
+      "sha256": "06d15d720718e9f91304f18f804fb09027f7a601382a1da3a695ad498b898093"
+    },
+    {
+      "path": "CODE-PATHS.md",
+      "bytes": 13589,
+      "sha256": "ff4632d4f0f4014841385b1e5c55f68e9ceb81ba18f969c0ceba81027d9e18d0"
+    },
+    {
+      "path": "OPTIMIZATION-CANDIDATES.md",
+      "bytes": 13419,
+      "sha256": "2133160a10bc7c8c73dfb0daaae14e0159608790d337f46ded88d47e6b121fc0"
+    },
+    {
+      "path": "MEASUREMENT-PLAN.md",
+      "bytes": 8810,
+      "sha256": "1ab34232f4e1167716d109d4ebeaa4469026f224e825c889f6ec29ae54cfe22d"
+    },
+    {
+      "path": "HANDOVER-HIP-5C-2B.md",
+      "bytes": 5794,
+      "sha256": "c90b2b4446050c4df189f8fc4e2d63ab7415752483942521be107d11d6e875af"
+    }
+  ]
+}

@@ -2,9 +2,10 @@
 
 本書は、**Qwen3.8-Flash-Next ROCmFP4 FAST PLE16** の HIP Prompt Processing（PP）高速化実験（`HIP-5C-2` 以降）を再開するための単一入口である。長期間にわたった監督ツール開発・実機適格化（`HIP-5B`）の経緯をすべて読み直さなくとも、本来の高速化作業（目的、実モデル基準速度・目標、現行 PP 演算経路、初回 PP-A0 計測ベースライン、高速化候補、次工程）に直接戻れる構成としている。
 
-- **現行到達点（2026-12-10）**: `HIP-5B` 実機適格化（`R2F-B-R1` `small-2-valid`）および **`HIP-5C-1` 初回正式 PP-A0 性能計測（`balanced512-fixed`）が PASS**。**`HIP-5C-2` は未開始、PP 高速化実装は未実施、PP 高速化倍率は未評価**。
+- **現行到達点（2026-12-10）**: `HIP-5B` 実機適格化（`R2F-B-R1` `small-2-valid`）および `HIP-5C-1` 初回正式 PP-A0 性能計測（`balanced512-fixed`）に加え、**`HIP-5C-2A` オフライン静的調査が PASS**。**`HIP-5C-2B` は未開始、PP 高速化実装は未実施、PP 高速化倍率は未評価**。
 - **関連正本**:
   - 現行ステータス: [STATUS.md](STATUS.md)
+  - HIP-5C-2A 静的調査報告・詳細: [REPORT.md](../../tools/evox2/experiments/hip-5/pp-optimization-2a/REPORT.md) · [CODE-PATHS.md](../../tools/evox2/experiments/hip-5/pp-optimization-2a/CODE-PATHS.md) · [OPTIMIZATION-CANDIDATES.md](../../tools/evox2/experiments/hip-5/pp-optimization-2a/OPTIMIZATION-CANDIDATES.md) · [MEASUREMENT-PLAN.md](../../tools/evox2/experiments/hip-5/pp-optimization-2a/MEASUREMENT-PLAN.md) · [HANDOVER-HIP-5C-2B.md](../../tools/evox2/experiments/hip-5/pp-optimization-2a/HANDOVER-HIP-5C-2B.md)
   - R2F-A〜HIP-5C-1 累積記録: [ROCMFP4-FAST-PLE16-HIP-5B-R2F-HIP5C1-CUMULATIVE-20261210.md](ROCMFP4-FAST-PLE16-HIP-5B-R2F-HIP5C1-CUMULATIVE-20261210.md)
   - HIP-5A 静的分析・コストモデル: [HIP-5A-REPORT.md](../../tools/evox2/experiments/hip-5/static-pp/HIP-5A-REPORT.md)
   - HIP-5C-1 一次報告・性能生データ: [HIP-5C-1-REPORT.md](../../tools/evox2/experiments/hip-5/r10-qualification/HIP-5C-1-REPORT.md) · [performance-metrics.json](../../tools/evox2/experiments/hip-5/r10-qualification/evidence/hip-5c-1/performance-metrics.json)
@@ -95,14 +96,36 @@ EVO-X2（Windows 11 / 96 GiB UMA / Radeon 8060S `gfx1151` / TheRock 10.0.0）上
 
 ---
 
-## F. 次工程（HIP-5C-2A 以降）
+## F. 次工程（HIP-5C-2A 完了 → HIP-5C-2B 以降）
 
-- **`HIP-5C-2A`（次工程・オフライン静的調査）**:
-  - 既存コード（`ce6ce3646d7da98b028447b8f42697c78f26f897` の `ggml/src/ggml-cuda/` 周辺および Vulkan R5 実装）と上記高速化候補の静的調査・設計候補整理。
-  - **実機 GPU 起動なし（オフライン）** で実施可能。
-- **`HIP-5C-2B` 以降（別途承認後に実施）**:
-  - 必要最小限の区間別計測（F32 展開・SGEMM・grouping・同期待ちの内訳、実測 DRAM 転送量）。
-  - 定常性能・再現性の確認（`warmup > 0`, `samples > 1`）。
-  - 高速化方式の選定・試作、PP-A0 同形状比較（対 `46.5488 ms`）、数値照合、実モデル（32k/64k）確認。
+### F.1 `HIP-5C-2A` 静的調査結果（PASS、2026-12-10）
+
+一次調査報告は [pp-optimization-2a/REPORT.md](../../tools/evox2/experiments/hip-5/pp-optimization-2a/REPORT.md) に原文のまま保存している。要点は以下のとおり：
+
+- **現行 HIP 経路**: `balanced512-fixed` において、**512 回の F32 展開と 512 回の `hipblasSgemm` API 呼出**、CPU `O(E·R)` grouping、**2 回の中間ホスト同期**（`ids` D2H 後、`map` H2D 後）を伴う（同時生存 scratch 約 `131.33 MiB`）。
+- **Vulkan R5 高速経路の設計**: GPU grouping（`count_experts.comp`）、`Q8_1` 量子化、圧縮重み（17 B/32 要素）のタイル内復号、融合整数演算（`dotPacked4x8EXT`）、直接 writeback を使用する設計。
+- **高速化候補の整理**:
+  - **最有力候補（C-4/C-5 統合）**: 既存 `MXFP4` MMQ 骨格（`ggml/src/ggml-cuda/` の RDNA3.5 `gfx1151` `int8` WMMA 含む）を流用した FAST 専用 MMQ。ただし既存 MMQ の **負 ID（`-1` sentinel）処理、FAST 固有 LUT/UE4M3 スケール復号、K 境界、`Q8_1` 数値参照および実モデル品質検証** が必要。
+  - **代替候補（C-1）**: F16 展開＋F32 累積・出力の混合精度 `hipblasGemmEx`。
+  - **低リスク先行パッチ候補（C-2 最小）**: CPU grouping の `O(E+R)` 化。
+- **未確認事項の境界（設計値と実測値の区別）**:
+  - Vulkan 実測時の pipeline 発火トレース、HIP MMQ の実機性能、高速化倍率は **未確認**。
+  - MMQ の `3 dispatch`、約 `11.3 MiB` scratch 等は **設計上の値** であり、実装・実測済みの値として扱わない。
+
+### F.2 運用者側レビュー補足（次工程への引き継ぎ制約）
+
+1. **CPU grouping と ID D2H の区別**: CPU grouping の `O(E+R)` 化が直接改善するのは CPU grouping 時間であり、ID D2H 転送自体や同期待ちを削減するものではない。両者を区別して計測・評価する。
+2. **15% 基準の扱い**: CPU grouping が全体の 15% 以上という選択基準は暫定判断基準であり、実証済みの閾値ではない。
+3. **数値検証の二段階分離**: `Q8_1` 参照との一致による実装検証と、元の F32 参照に対する量子化誤差の評価を分離し、既存 F32 契約を無条件に緩和しない。
+4. **MXFP4 と FAST の復号差**: 既存 `MXFP4` と FAST はブロックサイズ等（17 B / 32 要素）が共通するが、スケール・LUT の復号は異なる。型登録だけで正しく動作するとみなさない。
+5. **計測と試作の進行選択肢**: 定常ベースライン確定を優先する。一方、区間別計測の準備が長期化する場合は、限定 MMQ 試作と直接 A/B 比較を優先する選択肢を残す（安全契約の緩和は行わない）。
+6. **ソース差分の事前照合**: 実装対象の clean base（`ce6ce3646d7da98b028447b8f42697c78f26f897`）と、調査で流用元を確認した `main`（`36913ed...`）のソース差を次回実装前に照合する。
+
+### F.3 次工程 `HIP-5C-2B`（定常ベースライン計測）の条件
+
+- **使用バイナリ**: 既存後継 EXE（`evox2-pp-a0.exe`, SHA-256 `b7f6ccbc41768f389a1b63da0bc92e1da7a051c402d373a9e1448723c9196ff5`）を **無変更で使用（新規ビルドなし）**。
+- **計測条件**: `case=balanced512-fixed`, `seed=1`, `T=1024`, `E=512`, `cold=1`, `warmup=5`, `samples=20`, 数値照合用 `replay=1`（計 **27 dispatch/プロセス**）。
+- **実行・保存**: 独立 3 プロセス（**最初の 1 回が正式 PASS した後に残り 2 回**）、worker 上限 60 秒、`PModeTaskLimit=74`。中央値、min/max、IQR、全生値を保存。FP64 参照 `1,546` 点および全出力有限性の既存契約を維持。
+- **実機開始前確認**: 次回実機起動時は boot、binding、イベントカーソル、状態を再確認する（同一 boot の資格再利用は既存契約に従い、boot 変化時は必要な適格化を実施）。
 - **現時点の未計測項目**: 定常性能・ばらつき、F32 展開/SGEMM/grouping/同期の区間別時間、実測 DRAM 転送量、`ROCm_Host compute buffer` 警告（`435.07 MiB`）および `graph reallocs`（31/63 回）の寄与度、実モデル PP 改善率。
 - **監督ツール関連**: 詳細経緯は [R11〜R2E 累積記録](ROCMFP4-FAST-PLE16-HIP-5B-3-R11-R2E-CUMULATIVE-20261210.md) および [R2F〜HIP-5C-1 累積記録](ROCMFP4-FAST-PLE16-HIP-5B-R2F-HIP5C1-CUMULATIVE-20261210.md) を参照。

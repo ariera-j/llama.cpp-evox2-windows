@@ -2,6 +2,8 @@
 
 > **現行ステータス入口（2026-12-10）:** 4 軸別の最新状態・製品/実験分離・最小読解セットは **[STATUS.md](STATUS.md)** を参照。PP 高速化再開の入口は **[ROCMFP4-FAST-PLE16-HIP-PP-OPTIMIZATION-20261210.md](ROCMFP4-FAST-PLE16-HIP-PP-OPTIMIZATION-20261210.md)** を参照。
 
+> **HIP-5C-2A-SAVE（2026-12-10）:** `HIP-5C-2A`（FAST HIP PP 高速化候補のオフライン静的調査）**PASS** を保存。最有力候補は既存 `MXFP4` 骨格流用 FAST 専用 MMQ（設計値であり実機未検証）、代替候補は混合精度 GemmEx、低リスク先行パッチ候補は CPU grouping `O(E+R)` 化。**`HIP-5C-2B` 未開始、PP 高速化実装未実施・倍率未評価**。 [PP 高速化入口](ROCMFP4-FAST-PLE16-HIP-PP-OPTIMIZATION-20261210.md) · [HIP-5C-2A 報告](../../tools/evox2/experiments/hip-5/pp-optimization-2a/REPORT.md)
+
 > **HIP-5C-1-SAVE 累積保存（2026-12-10）:** `R2F-A`（既知 WER 限定分類 91 PASS / 2 SKIP）・`R2F-B`（実機事前確認 HOLD、限定追加修正 15 PASS）・**`R2F-B-R1`（`small-2-valid` 正式適格化 PASS）**・**`HIP-5C-1`（`balanced512-fixed` 初回正式 PP 性能計測 PASS: cold `187.2162 ms` / steady 欄単発 `46.5488 ms` / `720.84 GFLOP/s`）** を保存（`R2E`・`R2F-B` の旧 HOLD は保持）。**`HIP-5C-2` 未開始、PP 高速化実装未実施・倍率未評価**。 [PP 高速化入口](ROCMFP4-FAST-PLE16-HIP-PP-OPTIMIZATION-20261210.md) · [R2F〜HIP-5C-1 累積記録](ROCMFP4-FAST-PLE16-HIP-5B-R2F-HIP5C1-CUMULATIVE-20261210.md) · [r10-qualification](../../tools/evox2/experiments/hip-5/r10-qualification/README.md)
 
 > **HIP-5B-3-R12-SAVE 累積保存（2026-12-10）:** `R11A`〜`R11D-2-R2E`（13 工程）の累積成果を保存。R11C 後継 EXE（`162,304 B`, `b7f6ccbc...`）ビルド・R11D-1-R1 実 SSH 切断 PASS・案 B（GPU/P-MODE 独立観測）移行・R2B B3-2 実機 PASS を経て、最新 **R2E `small-2-valid` で初の正式 PP-A0 実 GPU 演算 exit 0**（オフライン `51,200/51,200` 点一致・56 module census 照合）を確認。ただし回復中の既知 WER 再掲により **総合 `HOLD`（`unqualified event`）**、**HIP-5C-1 未開始・PP 高速化未実証**。 [R11〜R2E 累積記録](ROCMFP4-FAST-PLE16-HIP-5B-3-R11-R2E-CUMULATIVE-20261210.md) · [r10-qualification](../../tools/evox2/experiments/hip-5/r10-qualification/README.md)
