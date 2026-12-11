@@ -1,0 +1,126 @@
+{
+  "schema_version": "evox2-startup-check-package-v1",
+  "package_name": "tools/evox2/startup-check",
+  "created_at_utc": "2026-12-11T12:59:39.414114+00:00",
+  "dev_baseline_main_sha": "b22116588463ac76ea1238bfc5cfa5ba7a162802",
+  "save_target_parent_main_sha": "c1afcc2bf6ee1dd8fc917e0005a0fc73321b9921",
+  "adopted_review_zip_sha256": "22c49d0d9719c3c5cf6849f63d9bbc02b6d33d778282fe80ba12e5a5d140906b",
+  "file_count_excluding_manifest_and_sums": 23,
+  "files": [
+    {
+      "path": "Build-Evox2StartupManifest.py",
+      "bytes": 5244,
+      "sha256": "07c2e058c59c00d0f9f4585507a6622ed5734ee9716fad1b1721a86d1811f04d"
+    },
+    {
+      "path": "Convert-Evox2StartupEvents.py",
+      "bytes": 3762,
+      "sha256": "c3dd11a954b5b5fdcb7e0680c00c7c0094edb59d4825cca38ea4854e1998579c"
+    },
+    {
+      "path": "Evox2.StartupCheck.psm1",
+      "bytes": 30848,
+      "sha256": "7e28ea3de1180c9b68d0f1edde7f3474632b134fe43ed0bba39abd988794d4bc"
+    },
+    {
+      "path": "Invoke-Evox2StartupCheck.ps1",
+      "bytes": 48790,
+      "sha256": "d67537cb9095e4ecd80ed2ed4f0a6a6bb6c7418c069fdd7ca9d2ca43a9eed8b8"
+    },
+    {
+      "path": "REPORT.md",
+      "bytes": 4321,
+      "sha256": "997cb11a61e81585b89b5e59b8ee3a4a2c1f5d9563395f1bd9e23cb6a0d3f1d3"
+    },
+    {
+      "path": "Read-Evox2WerLimited.ps1",
+      "bytes": 18552,
+      "sha256": "7394a32ca90ee7d4bc72bc73c8c7579b31f77c7f25bb0934fab02c5cdd4d03f8"
+    },
+    {
+      "path": "Verify-Evox2StartupPackage.py",
+      "bytes": 9412,
+      "sha256": "845a1dc5724ca0912e317bf765280e99391529d78e469d59063d7af54e13b396"
+    },
+    {
+      "path": "configs/startup-manifest.example.json",
+      "bytes": 3500,
+      "sha256": "b1885c6281b429239bbbcfbf5b0b123c51ff54c217413720c2bedb32376212c4"
+    },
+    {
+      "path": "configs/startup-manifest.hip5c2b-53files.example.json",
+      "bytes": 15541,
+      "sha256": "531dd88049787ff605966b34cdbb62a45c2463ed48bfa67d81c5ca218d83771d"
+    },
+    {
+      "path": "configs/startup-manifest.hip5c2b-r4-daily.json",
+      "bytes": 15092,
+      "sha256": "355f0532b173c5cdb15b8a2b6e290d530a2e1014ba82f1f1b55aee2d929cfecf"
+    },
+    {
+      "path": "deps/Evox2.Common.psm1",
+      "bytes": 39364,
+      "sha256": "9bd42a69415cb17e59cc4b5f8005268f7586e98646074f040e697464c0871812"
+    },
+    {
+      "path": "deps/Evox2.Memory.psm1",
+      "bytes": 2459,
+      "sha256": "3ff38634c7d7b5572cc300a019d89dc3eb9183e7ff10f25a1043ade73ffa80fe"
+    },
+    {
+      "path": "deps/Evox2.OsStartup.psm1",
+      "bytes": 5567,
+      "sha256": "180addae0c541d11cf903eefb7eb4cfc8f31a9d6b161361e77f1e01f2acff658"
+    },
+    {
+      "path": "deps/Evox2.RuntimeDependencies.psm1",
+      "bytes": 16785,
+      "sha256": "1af296d0ade1d0164cab77714734ec0c37b4416662e3d34900504ad51c335e2e"
+    },
+    {
+      "path": "docs/CODEX-READ-GUIDE.md",
+      "bytes": 1699,
+      "sha256": "f12ee55ccfcd3c6d1434f6d9136bcfcf063b1aefd1fb293ee0193b48dfe4c589"
+    },
+    {
+      "path": "docs/FAILURE-MITIGATION-MATRIX.md",
+      "bytes": 2761,
+      "sha256": "cab94b59f87cccd4e49bc8662b5807f10a461730981f874f3ea4e44a6792f8e5"
+    },
+    {
+      "path": "docs/MANIFEST-SPEC.md",
+      "bytes": 1823,
+      "sha256": "4ec75ee19d1490a0a12b42190226290fad3ab9ac59b03108c16f2586d10bdae1"
+    },
+    {
+      "path": "docs/OPERATOR-RUNBOOK.md",
+      "bytes": 2727,
+      "sha256": "ad22523bba869d78f59dfbf5bee8486e99f03dcc1654ed4b1a1ce3858e9e2083"
+    },
+    {
+      "path": "docs/PROPOSED-DOC-REVISIONS.md",
+      "bytes": 2358,
+      "sha256": "f93df9d52c42d70e513a2511ced8a4b261c9768e5b3db3d5da0522986290f7dd"
+    },
+    {
+      "path": "docs/REUSE-INVENTORY.md",
+      "bytes": 1977,
+      "sha256": "7097fa143e76aa7a5e3022870024e1814ad22894890a1429e542908714a993b2"
+    },
+    {
+      "path": "tests/Test-StartupCheck.ps1",
+      "bytes": 8374,
+      "sha256": "a7d66775b2e06646e4b127dc4b6ed534013bc607027a7eb7c4ff7baff2146d87"
+    },
+    {
+      "path": "tests/results/offline-verification-results.json",
+      "bytes": 336,
+      "sha256": "bbf75ce0ee22d721b00fc2137796c6dbf395876bba070c4bbafcc7071a74055d"
+    },
+    {
+      "path": "tests/test_startup_check.py",
+      "bytes": 22749,
+      "sha256": "4b20cfce51a60cda9b43b3fdff138f03fe3df4241c2f40c191bb9d1bf929b8be"
+    }
+  ]
+}

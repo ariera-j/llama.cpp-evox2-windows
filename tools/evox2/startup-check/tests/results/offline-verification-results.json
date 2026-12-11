@@ -1,0 +1,14 @@
+{
+  "python_offline_tests": {
+    "ran": 27,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": true
+  },
+  "powershell_51_static_hygiene": "PASS (verified by test_01)",
+  "windows_powershell_51_runtime_tests": {
+    "script": "tests/Test-StartupCheck.ps1",
+    "status": "NOT_EXECUTED_OFFLINE_LINUX_ENVIRONMENT"
+  }
+}

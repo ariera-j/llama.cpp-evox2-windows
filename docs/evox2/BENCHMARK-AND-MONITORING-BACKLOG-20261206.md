@@ -201,3 +201,16 @@
 - **新規 BACKLOG 候補**:
   - **system commit 超過フレームの実測値保全（`HIP-5C-2B-R1/R2`）**: `supervisor.py` / `NativeRam` がシステム全体の commit 増加上限超過を検知した際、当該サンプルの `capture/commit/limit/available` 実測バイト値が停止通知（`monitor_stop`）に置換されて欠測となる点の診断保全（閾値・停止順序・回復契約は維持したまま有界診断項目として残す案を R2 で整理済み、未実装）。
   - **Edge Update / Store 更新等の実験間イベント処置手順の整備**: 再起動後の WER 原報告（`48866/48867` 等）および Windows Update 関連イベントの個別照合・処置負担の整理。
+
+### 7.7 STARTUP-CHECK-1-SAVE 追記（2026-12-11）
+
+[STARTUP-CHECK-1〜R3B 累積記録](STARTUP-CHECK-1-CUMULATIVE-20261211.md) および `tools/evox2/startup-check/` の保存に伴い、以下の未完了事項を BACKLOG として記録する（既存 42 件の件数・状態は変更せず、本ツールは通常権限の手動情報収集補助としてのみ採用し正式監督資格を意味しない）。
+
+- **WER `event_type` / `EventName` 抽出**: R3B 実機結果の 43 候補すべてで `event_type` が `null` となった問題の解消（原 XML の `EventName` 抽出）。
+- **管理者 WER 一括読み取りの適格化・運用規則承認**: `Read-Evox2WerLimited.ps1` の運用規則改訂承認・実機検証（現時点 HOLD）。
+- **正式 `EventAudit` との接続**: 点検結果のイベント差分を正式 `EventAudit` へ接続する運用・変換の整備（現行 `Convert-Evox2StartupEvents.py` は完全デルタのみ許容）。
+- **`SetupAPI` 取得**: 現在 `not_implemented_in_startup_check` となっている SetupAPI (`SetupDiGetClassDevsW`) 情報の統合。
+- **メッセージ欠測時の追加取得**: `AppXDeploymentServer` 2562 等のメッセージ欠測時に既存追加経路で補完する運用整理。
+- **孫プロセスの終了保証**: タイムアウト時に子 PowerShell が起動した孫プロセスの残留を確実に防ぐ仕組み。
+- **正式終了カーソル更新手順の簡素化**: 正式 PASS 後の日常用マニフェスト更新手順の省力化。
+- **PowerShell 未承認動詞の警告**: `Append-Evox2JsonLine` 等のモジュール Import 時警告の整理。

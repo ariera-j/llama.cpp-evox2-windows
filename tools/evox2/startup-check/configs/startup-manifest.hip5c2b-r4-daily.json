@@ -1,0 +1,359 @@
+{
+  "schema_version": "evox2-startup-manifest-v1",
+  "experiment_id": "DAILY-HIP-5C-2B-R4-BASELINE",
+  "repo_root": "C:\\llama-build\\automation\\llama.cpp-evox2-windows",
+  "output_root": "C:\\llama-build\\_logs\\codex\\startup-checks",
+  "event_limits": {
+    "max_events_per_channel": 2000,
+    "max_xml_chars": 16384,
+    "max_message_chars": 8192
+  },
+  "tool_paths": {
+    "common_module": {
+      "path": "deps\\Evox2.Common.psm1",
+      "expected_sha256": "9bd42a69415cb17e59cc4b5f8005268f7586e98646074f040e697464c0871812"
+    },
+    "memory_module": {
+      "path": "deps\\Evox2.Memory.psm1",
+      "expected_sha256": "3ff38634c7d7b5572cc300a019d89dc3eb9183e7ff10f25a1043ade73ffa80fe"
+    },
+    "os_startup_module": {
+      "path": "deps\\Evox2.OsStartup.psm1",
+      "expected_sha256": "180addae0c541d11cf903eefb7eb4cfc8f31a9d6b161361e77f1e01f2acff658"
+    },
+    "dxgi_script": {
+      "path": "C:\\llama-build\\automation\\d53r6c\\dxgi.ps1",
+      "expected_sha256": "dbd4e7eff12c804cc4e8059068d5d82a460c968dc7085e813a7b142ba60ec415"
+    },
+    "gpu_host_script": {
+      "path": "C:\\llama-build\\automation\\d53pmf2\\candidate-source\\live\\Read-PpGpuHost.ps1",
+      "expected_sha256": "f85ddf908bf3b8c70948071f34c4334effc2e7b9384c66039c09f167b744642c"
+    },
+    "pdh_cs": {
+      "path": "C:\\llama-build\\automation\\d53pmf2\\candidate-source\\live\\PpGpuPdh.cs",
+      "expected_sha256": "790d69ba15d69082f4174888ff0a3eb56d2f9c15419619820fe46a4b5f7ee261"
+    },
+    "runtime_dependencies_module": {
+      "path": "deps\\Evox2.RuntimeDependencies.psm1",
+      "expected_sha256": "1af296d0ade1d0164cab77714734ec0c37b4416662e3d34900504ad51c335e2e"
+    }
+  },
+  "services_to_check": [
+    "wuauserv",
+    "WinDefend",
+    "InstallService",
+    "TrustedInstaller",
+    "bits",
+    "DoSvc",
+    "AppXSvc",
+    "ClipSVC",
+    "sshd",
+    "ssh-agent"
+  ],
+  "competitor_process_names": [
+    "evox2-pp-a0",
+    "evox2-tg-a0",
+    "llama-cli",
+    "llama-server",
+    "llama-bench",
+    "evox2-model-load-diag",
+    "evox2-limited-gpu-probe",
+    "evox2-adlx-gpu-monitor",
+    "ninja",
+    "cmake",
+    "clang",
+    "cl",
+    "test-backend-ops",
+    "MsMpEng",
+    "TiWorker",
+    "TrustedInstaller",
+    "MoUsoCoreWorker",
+    "UsoClient",
+    "WaaSMedicAgent",
+    "MicrosoftEdgeUpdate",
+    "setup",
+    "WinStore.App",
+    "StoreExperienceHost"
+  ],
+  "update_pending_reboot_keys": [
+    "HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Component Based Servicing\\RebootPending",
+    "HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\WindowsUpdate\\Auto Update\\RebootRequired",
+    "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\PendingFileRenameOperations",
+    "HKLM:\\SOFTWARE\\Microsoft\\Updates\\UpdateExeVolatile"
+  ],
+  "fixed_files": [
+    {
+      "label": "Measure-Pdh.ps1",
+      "path": "C:\\llama-build\\automation\\d53pmf2\\candidate-source\\diagnostic\\Measure-Pdh.ps1",
+      "expected_sha256": "152672187e873e04d043111483a4b2a0aa74b94c3890776d788759033cff7eb3"
+    },
+    {
+      "label": "Read-DxgiOnce.ps1",
+      "path": "C:\\llama-build\\automation\\d53pmf2\\candidate-source\\diagnostic\\Read-DxgiOnce.ps1",
+      "expected_sha256": "0a752545b8d763ec8df5da6ae6f17e27ea860b848eac7b1776007ea0356348de"
+    },
+    {
+      "label": "Read-PModeOnce.ps1",
+      "path": "C:\\llama-build\\automation\\d53pmf2\\candidate-source\\diagnostic\\Read-PModeOnce.ps1",
+      "expected_sha256": "f5e9ffcaf55245b7d03522edbf7470b13fd32dfef23cf903ad1cabdd18f344da"
+    },
+    {
+      "label": "Wait-PastDeadline.ps1",
+      "path": "C:\\llama-build\\automation\\d53pmf2\\candidate-source\\diagnostic\\Wait-PastDeadline.ps1",
+      "expected_sha256": "3b781db273b0e9d41355f7175f2e9bd4f7946bd105e6d0ee1058d655accbec0d"
+    },
+    {
+      "label": "b3-pins.json",
+      "path": "C:\\llama-build\\automation\\d53pmf2\\candidate-source\\diagnostic\\b3-pins.json",
+      "expected_sha256": "9affe38fb2f2a2bb791261d23054aae1cb492ecc8e3c6238f02067eb542821c6"
+    },
+    {
+      "label": "host-ready.py",
+      "path": "C:\\llama-build\\automation\\d53pmf2\\candidate-source\\diagnostic\\host-ready.py",
+      "expected_sha256": "012f1ec989917affdf8062812ea6da476f0d76149ebedacce9a94809eb9f5b52"
+    },
+    {
+      "label": "host-task.py",
+      "path": "C:\\llama-build\\automation\\d53pmf2\\candidate-source\\diagnostic\\host-task.py",
+      "expected_sha256": "47a29f72bf2e44178bc812137363c9e8685e4b924acda43a2a1bbdb08a462751"
+    },
+    {
+      "label": "read.py",
+      "path": "C:\\llama-build\\automation\\d53pmf2\\candidate-source\\diagnostic\\read.py",
+      "expected_sha256": "b66ffb30aa74c3d194589ed4be7af33ad458f90e147c9f726029af44f833cb65"
+    },
+    {
+      "label": "single-probe.py",
+      "path": "C:\\llama-build\\automation\\d53pmf2\\candidate-source\\diagnostic\\single-probe.py",
+      "expected_sha256": "e7b9b7f93721bb146fd9c1159c13651b6d874a00ccd99e127ca4371f222a6ce9"
+    },
+    {
+      "label": "Invoke-PpConnection.ps1",
+      "path": "C:\\llama-build\\automation\\d53pmf2\\candidate-source\\live\\Invoke-PpConnection.ps1",
+      "expected_sha256": "25f2fc8c1204fc4312ce62dac6ce66fdc5711e4215ce4df6bd5499b42ffcec0b"
+    },
+    {
+      "label": "Observe-PpPresence.ps1",
+      "path": "C:\\llama-build\\automation\\d53pmf2\\candidate-source\\live\\Observe-PpPresence.ps1",
+      "expected_sha256": "86ff160484263946558bc05910e1cf35a25f5ccff6a35956a449acbf8d4e23a1"
+    },
+    {
+      "label": "PModeTaskObservation.ps1",
+      "path": "C:\\llama-build\\automation\\d53pmf2\\candidate-source\\live\\PModeTaskObservation.ps1",
+      "expected_sha256": "8b21eb37e8483447f7c6ef3a3d51b1fd6cc4b7c8878c15af505be02d7da92b32"
+    },
+    {
+      "label": "PpGpuPdh.cs",
+      "path": "C:\\llama-build\\automation\\d53pmf2\\candidate-source\\live\\PpGpuPdh.cs",
+      "expected_sha256": "790d69ba15d69082f4174888ff0a3eb56d2f9c15419619820fe46a4b5f7ee261"
+    },
+    {
+      "label": "Read-PpGpuHost.ps1",
+      "path": "C:\\llama-build\\automation\\d53pmf2\\candidate-source\\live\\Read-PpGpuHost.ps1",
+      "expected_sha256": "f85ddf908bf3b8c70948071f34c4334effc2e7b9384c66039c09f167b744642c"
+    },
+    {
+      "label": "Read-PpPModeObserver.ps1",
+      "path": "C:\\llama-build\\automation\\d53pmf2\\candidate-source\\live\\Read-PpPModeObserver.ps1",
+      "expected_sha256": "0fbb2a68ace407c524aa09975130398d74cf2c9942b1b6b6753b5edbd48fd15e"
+    },
+    {
+      "label": "adapters.py",
+      "path": "C:\\llama-build\\automation\\d53pmf2\\candidate-source\\live\\adapters.py",
+      "expected_sha256": "4eb7650245280d93850fe95175fa5f4943a73958e87b68a99046693f09262b17"
+    },
+    {
+      "label": "connect.py",
+      "path": "C:\\llama-build\\automation\\d53pmf2\\candidate-source\\live\\connect.py",
+      "expected_sha256": "7143dc7af6d76cb78226f24b048c2a45b1405d05689664756ce68ce2c1e3b875"
+    },
+    {
+      "label": "external_lease.py",
+      "path": "C:\\llama-build\\automation\\d53pmf2\\candidate-source\\live\\external_lease.py",
+      "expected_sha256": "427d3c947b390244f6b731c3bebefbf2ed81181af6bf778871961d8eeef5ecf8"
+    },
+    {
+      "label": "ssh_control_driver.py",
+      "path": "C:\\llama-build\\automation\\d53pmf2\\candidate-source\\live\\ssh_control_driver.py",
+      "expected_sha256": "f33d6a44488d71109e9fed25037e50d89867a8972f92befad8655cb346dc59f4"
+    },
+    {
+      "label": "transport.py",
+      "path": "C:\\llama-build\\automation\\d53pmf2\\candidate-source\\live\\transport.py",
+      "expected_sha256": "c44124ca9e5339127225c12401888190b87e231232412cca955a3cfc1c0255f9"
+    },
+    {
+      "label": "Read-PpEventDelta.ps1",
+      "path": "C:\\llama-build\\automation\\d53pmf2\\candidate-source\\r1\\Read-PpEventDelta.ps1",
+      "expected_sha256": "45a07fae6c7cf4cee7d5b770116b60b2994ddb8cd7803c35bbb82d84d138750c"
+    },
+    {
+      "label": "events.py",
+      "path": "C:\\llama-build\\automation\\d53pmf2\\candidate-source\\r1\\events.py",
+      "expected_sha256": "89644998389b4fad39dd1678d8630cb192ec86390ed547ad806b7fb1a57ac44d"
+    },
+    {
+      "label": "h3n-expected-runtime.tsv",
+      "path": "C:\\llama-build\\automation\\d53pmf2\\candidate-source\\r1\\pp-a0\\h3n-expected-runtime.tsv",
+      "expected_sha256": "2c57e1b631edc1a75a843cedfdfc0ada2fc236382eb8e8b75480fb0a615cfeba"
+    },
+    {
+      "label": "pp_a0_io.py",
+      "path": "C:\\llama-build\\automation\\d53pmf2\\candidate-source\\r1\\pp-a0\\pp_a0_io.py",
+      "expected_sha256": "1343a71c97c0997ca3615c1a0d5e3fc58284852d02848a08d4063e4eee0eb565"
+    },
+    {
+      "label": "run_limits.py",
+      "path": "C:\\llama-build\\automation\\d53pmf2\\candidate-source\\r1\\run_limits.py",
+      "expected_sha256": "699dcb0d46a3098d35320095f40aa5d0d52d7de238f8f7c3114cc03cc3a4e1e9"
+    },
+    {
+      "label": "run_pp.py",
+      "path": "C:\\llama-build\\automation\\d53pmf2\\candidate-source\\r1\\run_pp.py",
+      "expected_sha256": "bb1557f166f519b4278b6ca5eedfc7132be1173e8118894586680e519ae63c9c"
+    },
+    {
+      "label": "supervisor.py",
+      "path": "C:\\llama-build\\automation\\d53pmf2\\candidate-source\\r1\\supervisor.py",
+      "expected_sha256": "179e25a6da1b203506dfcdd7aac9ce6632ed4d3868baf5d28f914012c24c3c99"
+    },
+    {
+      "label": "Evox2.Common.psm1",
+      "path": "C:\\llama-build\\automation\\d53pmf2\\candidate-source\\standard\\Evox2.Common.psm1",
+      "expected_sha256": "fcad659cf839a6bc8406e4d4712253cef23af262cf59e297f669a43d2501029d"
+    },
+    {
+      "label": "Evox2.OsStartup.psm1",
+      "path": "C:\\llama-build\\automation\\d53pmf2\\candidate-source\\standard\\Evox2.OsStartup.psm1",
+      "expected_sha256": "180addae0c541d11cf903eefb7eb4cfc8f31a9d6b161361e77f1e01f2acff658"
+    },
+    {
+      "label": "Evox2.RuntimeDependencies.psm1",
+      "path": "C:\\llama-build\\automation\\d53pmf2\\candidate-source\\standard\\Evox2.RuntimeDependencies.psm1",
+      "expected_sha256": "1af296d0ade1d0164cab77714734ec0c37b4416662e3d34900504ad51c335e2e"
+    },
+    {
+      "label": "amdhip64_7.dll",
+      "path": "C:\\llama-build\\automation\\d53r6c\\probe\\amdhip64_7.dll",
+      "expected_sha256": "546fb3d6e2d2194a9526fb94ec2fd3aa5b92a48a7595f04efece80162047ef69"
+    },
+    {
+      "label": "amd_comgr.dll",
+      "path": "C:\\llama-build\\automation\\d53r6c\\probe\\amd_comgr.dll",
+      "expected_sha256": "213db0bedaa07027ce136ba1797299a2b0cfa2c6bb33584ce3861be8be067937"
+    },
+    {
+      "label": "rocm_kpack.dll",
+      "path": "C:\\llama-build\\automation\\d53r6c\\probe\\rocm_kpack.dll",
+      "expected_sha256": "97b59ca4e7b5edfcda72d66c5b6643f557168b3c60091cf5c6fe9bb226597bf1"
+    },
+    {
+      "label": "powershell.exe",
+      "path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "expected_sha256": "95ce2acbc6cd9d7f4a22759d39a8d40fc2a53ceeecf068ef856849f0d2076961"
+    },
+    {
+      "label": "ro_gpu_qual_probe.exe",
+      "path": "C:\\llama-build\\automation\\d53r6c\\probe\\ro_gpu_qual_probe.exe",
+      "expected_sha256": "e7fe46edec68437704e3ef1bc58ed8dec17d88bb1e243045130703420574ca49"
+    },
+    {
+      "label": "evox2-pp-a0.exe",
+      "path": "C:\\llama-build\\automation\\d53r11c\\runtime\\evox2-pp-a0.exe",
+      "expected_sha256": "b7f6ccbc41768f389a1b63da0bc92e1da7a051c402d373a9e1448723c9196ff5"
+    },
+    {
+      "label": "msvcp140.dll",
+      "path": "C:\\windows\\system32\\msvcp140.dll",
+      "expected_sha256": "7c26614e1d733892c2deac7e245ce115504b1d80592dd0a01b08e3e5a55f89ca"
+    },
+    {
+      "label": "vcruntime140.dll",
+      "path": "C:\\windows\\system32\\vcruntime140.dll",
+      "expected_sha256": "d1f4225df2cd877dbf130d5668a021dce3f94118455ff5ec952061c30afc9ce7"
+    },
+    {
+      "label": "vcruntime140_1.dll",
+      "path": "C:\\windows\\system32\\vcruntime140_1.dll",
+      "expected_sha256": "a7146c08f89fe5b04541ab507cdb59ff7b44534d4ba3c668a426c6450a03434e"
+    },
+    {
+      "label": "ucrtbase.dll",
+      "path": "C:\\windows\\system32\\ucrtbase.dll",
+      "expected_sha256": "451c810612d344d6727d165bf859ac11b5519cd0b771d6adbad38abea30d06a2"
+    },
+    {
+      "label": "libomp140.x86_64.dll",
+      "path": "C:\\windows\\system32\\libomp140.x86_64.dll",
+      "expected_sha256": "4a20c1e5c115c29771a12324513eb109badac72180f79481527ad79d996ffb33"
+    },
+    {
+      "label": "ggml-hip.dll",
+      "path": "C:\\llama-build\\automation\\d53r11c\\runtime\\ggml-hip.dll",
+      "expected_sha256": "0011aa3b85dd62cd117a65789e00a1156b70388c312f88bbf5495caeefbb0d37"
+    },
+    {
+      "label": "ggml-base.dll",
+      "path": "C:\\llama-build\\automation\\d53r11c\\runtime\\ggml-base.dll",
+      "expected_sha256": "d653c5552eaaeb4682f157cc8fe3e8f1450bdf0121bd8977339bd1ddbe65df5c"
+    },
+    {
+      "label": "ggml.dll",
+      "path": "C:\\llama-build\\automation\\d53r11c\\runtime\\ggml.dll",
+      "expected_sha256": "8d5e4c78cf62f9a5cb12bbf7f4384aa89a711cd7cf2618086ead4bfcca713c92"
+    },
+    {
+      "label": "amd_comgr.dll",
+      "path": "C:\\llama-build\\automation\\d53r11c\\runtime\\amd_comgr.dll",
+      "expected_sha256": "213db0bedaa07027ce136ba1797299a2b0cfa2c6bb33584ce3861be8be067937"
+    },
+    {
+      "label": "amdhip64_7.dll",
+      "path": "C:\\llama-build\\automation\\d53r11c\\runtime\\amdhip64_7.dll",
+      "expected_sha256": "546fb3d6e2d2194a9526fb94ec2fd3aa5b92a48a7595f04efece80162047ef69"
+    },
+    {
+      "label": "hipblas.dll",
+      "path": "C:\\llama-build\\automation\\d53r11c\\runtime\\hipblas.dll",
+      "expected_sha256": "343bd57671dc96d035ff0e7591ecce926a102df1d52b50025f4a41a45cdf9581"
+    },
+    {
+      "label": "libhipblaslt.dll",
+      "path": "C:\\llama-build\\automation\\d53r11c\\runtime\\libhipblaslt.dll",
+      "expected_sha256": "746fa2f7e037b3d03a0b904659bfc21bfbf0fe1a86f127564ac2dee38b85442e"
+    },
+    {
+      "label": "origami.dll",
+      "path": "C:\\llama-build\\automation\\d53r11c\\runtime\\origami.dll",
+      "expected_sha256": "f10a142efc441e90f4ba116f2f901a9433899d0f74860c20b58bf4f1381e2b56"
+    },
+    {
+      "label": "rocblas.dll",
+      "path": "C:\\llama-build\\automation\\d53r11c\\runtime\\rocblas.dll",
+      "expected_sha256": "8ecbe340d8052e5292a47b96f3c93c20767ced0032db47851b792da7039d1e0b"
+    },
+    {
+      "label": "rocm_kpack.dll",
+      "path": "C:\\llama-build\\automation\\d53r11c\\runtime\\rocm_kpack.dll",
+      "expected_sha256": "97b59ca4e7b5edfcda72d66c5b6643f557168b3c60091cf5c6fe9bb226597bf1"
+    },
+    {
+      "label": "rocsolver.dll",
+      "path": "C:\\llama-build\\automation\\d53r11c\\runtime\\rocsolver.dll",
+      "expected_sha256": "9eedf3904e548f6b9b049abb41728ce6dc25a3b26266a5e1e94af55be1e779bd"
+    },
+    {
+      "label": "python.exe",
+      "path": "C:\\Python314\\python.exe",
+      "expected_sha256": "e67f33a86fc64a07798a136af126f38a8e0d3c0a25787c635fb1678c2b66b12a"
+    }
+  ],
+  "official_previous_cursors": {
+    "System": 74533,
+    "Application": 48988,
+    "boot_record": 74315,
+    "boot_filetime": "134414579665000000",
+    "official_verdict": "PASS",
+    "source_evidence_ref": "HIP-5C-2B-R4-REVIEW-20261211.zip (SHA-256: cda5edceed35137b980c3cbd653883c1fcb018e40cf891ece0e1c799a255de8b)"
+  }
+}

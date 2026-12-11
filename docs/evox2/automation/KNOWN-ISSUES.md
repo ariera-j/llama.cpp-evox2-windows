@@ -169,3 +169,10 @@ host配置制限付きROCM-002を採用した。旧D0でOriginalのjoined PLEが
 - **実験間イベントと WER 限定読み取り**: 再起動後の WER 原報告 4 組の限定読み取りを実施（3 組は現 boot 前、`48866/48867` は現 boot 後の Edge Update 新規障害 `0x80070002` で個別承認処置）。追加 WER 39 件は既存 `EventAudit` で固定台帳一致の再掲。実行中新規イベントは全正式 run で `0`。
 - **R1 system commit 増加上限超過 HOLD**: R1 第 1 プロセスで `system commit growth limit exceeded` により停止（閾値 `10,753,970,472 B` 超、stop latch から 50 ms で退出）。逸脱フレームは停止通知に置換され実測バイト値欠測（増加分の帰属未確定）。R2 オフライン調査後、上限・メモリ計画を変更せず R3/R4 で再開し、正式 3 プロセスで再発なし。超過フレームの実測値保全は BACKLOG へ記録。
 - **P-MODE `LastRunTime` 秒単位衝突と限定修正（`PMODE-FRESHNESS-1/2`）**: R3 第 2 プロセスで `connect.py` の `confirm_host_before_probe()` が `self.due["pmode"]` を設定しないため admission 観測直後に即時再発行（`635.801 ms` 後）し、`IRegisteredTask.LastRunTime` の秒未満切り捨てにより同一秒（`20:53:32`）衝突が発生して HOLD となった。`connect.py`（`self.due["pmode"] = r1.tick() + PMODE_POLL_INTERVAL_MS` による通常 `1,400 ms` 周期維持）および `PModeTaskObservation.ps1`（同一秒時のみ秒境界待機 `+20 ms`、残余予算 `< 500 ms` 拒否、`Get-PModeDynamicPreCheck` 再取得）を限定修正し、`PMODE-FRESHNESS-2`（同一秒待機 `467.9 ms`・応答 `1,013 ms`、実 connector `1,401 ms` 間隔、現 boot B3-2 3 起動再取得）で適格化 PASS・正式採用した（先行 2 セッションのハーネス起因 HOLD も保全）。既存 `2,500 ms` 期限・`4,500 ms` 欠落上限・鮮度判定・安全契約・保護済みタスク/ACL は無変更。
+
+## 2026-12-11 STARTUP-CHECK-1-R3B 起動時点検ツールで確認された既知制約
+
+- **WER 候補抽出の `event_type` 欠測**: `tools/evox2/startup-check/` R3B の実機確認で、43 件の WER 原報告候補すべてについて `event_type` が `null` となることを確認済み（原 XML の `EventName` 抽出改善は BACKLOG）。WER 候補統合結果を正式な同一性証明・既知再掲判定・管理者読み取り許可として扱わない。
+- **OS レジストリ `ProductName` 表記差**: Windows 11 26H2（実 build `26300.10251`）でもレジストリ `ProductName` は `Windows 10 Pro` を返すため、原値を保持し `CurrentBuild`/`UBR` と併記する。
+- **`AppXDeploymentServer` 2562 のメッセージ欠測**: 通常権限 `ai` で `Application 48938–48943` のメッセージが取得不能（`missing_msg_count=6`）となり `is_complete_clean_delta=false` となる。原 XML は取得済みだが、`Convert-Evox2StartupEvents.py` は不完全入力として拒否する。
+- **別ユーザー実行時の Git `dubious ownership`**: 実行ユーザー `ai` と clone 所有者 `evox2-runner` が異なるため `git status` は exit 128 となる（`safe.directory` や ACL 変更は禁止し、`skipped_ownership_mismatch` として扱う）。

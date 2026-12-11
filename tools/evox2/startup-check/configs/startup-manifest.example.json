@@ -1,0 +1,104 @@
+{
+  "schema_version": "evox2-startup-manifest-v1",
+  "experiment_id": "EXAMPLE-HIP-5C-2B",
+  "repo_root": "C:\\llama-build\\automation\\llama.cpp-evox2-windows",
+  "output_root": "C:\\llama-build\\_logs\\codex\\startup-checks",
+  "event_limits": {
+    "max_events_per_channel": 2000,
+    "max_xml_chars": 16384,
+    "max_message_chars": 8192
+  },
+  "tool_paths": {
+    "common_module": {
+      "path": "deps\\Evox2.Common.psm1",
+      "expected_sha256": "9bd42a69415cb17e59cc4b5f8005268f7586e98646074f040e697464c0871812"
+    },
+    "memory_module": {
+      "path": "deps\\Evox2.Memory.psm1",
+      "expected_sha256": "3ff38634c7d7b5572cc300a019d89dc3eb9183e7ff10f25a1043ade73ffa80fe"
+    },
+    "os_startup_module": {
+      "path": "deps\\Evox2.OsStartup.psm1",
+      "expected_sha256": "180addae0c541d11cf903eefb7eb4cfc8f31a9d6b161361e77f1e01f2acff658"
+    },
+    "dxgi_script": {
+      "path": "C:\\llama-build\\automation\\d53r6c\\dxgi.ps1",
+      "expected_sha256": "dbd4e7eff12c804cc4e8059068d5d82a460c968dc7085e813a7b142ba60ec415"
+    },
+    "gpu_host_script": {
+      "path": "C:\\llama-build\\automation\\d53r11d2r2fr1\\candidate-source\\live\\Read-PpGpuHost.ps1",
+      "expected_sha256": "f85ddf908bf3b8c70948071f34c4334effc2e7b9384c66039c09f167b744642c"
+    },
+    "pdh_cs": {
+      "path": "C:\\llama-build\\automation\\d53r11d2r2fr1\\candidate-source\\live\\PpGpuPdh.cs",
+      "expected_sha256": "790d69ba15d69082f4174888ff0a3eb56d2f9c15419619820fe46a4b5f7ee261"
+    },
+    "runtime_dependencies_module": {
+      "path": "deps\\Evox2.RuntimeDependencies.psm1",
+      "expected_sha256": "1af296d0ade1d0164cab77714734ec0c37b4416662e3d34900504ad51c335e2e"
+    }
+  },
+  "services_to_check": [
+    "wuauserv",
+    "WinDefend",
+    "InstallService",
+    "TrustedInstaller",
+    "bits",
+    "DoSvc",
+    "AppXSvc",
+    "ClipSVC",
+    "sshd",
+    "ssh-agent"
+  ],
+  "competitor_process_names": [
+    "evox2-pp-a0",
+    "evox2-tg-a0",
+    "llama-cli",
+    "llama-server",
+    "llama-bench",
+    "evox2-model-load-diag",
+    "evox2-limited-gpu-probe",
+    "evox2-adlx-gpu-monitor",
+    "ninja",
+    "cmake",
+    "clang",
+    "cl",
+    "test-backend-ops",
+    "MsMpEng",
+    "TiWorker",
+    "TrustedInstaller",
+    "MoUsoCoreWorker",
+    "UsoClient",
+    "WaaSMedicAgent",
+    "MicrosoftEdgeUpdate",
+    "setup",
+    "WinStore.App",
+    "StoreExperienceHost"
+  ],
+  "update_pending_reboot_keys": [
+    "HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Component Based Servicing\\RebootPending",
+    "HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\WindowsUpdate\\Auto Update\\RebootRequired",
+    "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\PendingFileRenameOperations",
+    "HKLM:\\SOFTWARE\\Microsoft\\Updates\\UpdateExeVolatile"
+  ],
+  "fixed_files": [
+    {
+      "label": "evox2-pp-a0.exe",
+      "path": "C:\\llama-build\\automation\\d53r11c\\runtime\\evox2-pp-a0.exe",
+      "expected_sha256": "b7f6ccbc41768f389a1b63da0bc92e1da7a051c402d373a9e1448723c9196ff5"
+    },
+    {
+      "label": "ggml-hip.dll",
+      "path": "C:\\llama-build\\automation\\d53r11c\\runtime\\ggml-hip.dll",
+      "expected_sha256": "0011aa3b85dd62cd117a65789e00a1156b70388c312f88bbf5495caeefbb0d37"
+    }
+  ],
+  "official_previous_cursors": {
+    "System": 73783,
+    "Application": 48568,
+    "boot_record": 73551,
+    "boot_filetime": "134413751685000000",
+    "official_verdict": "PASS",
+    "source_evidence_ref": "HIP-5C-1 (STATUS.md / HIP-5C-2B-REVIEW-20261211.zip REPORT.md)"
+  }
+}
