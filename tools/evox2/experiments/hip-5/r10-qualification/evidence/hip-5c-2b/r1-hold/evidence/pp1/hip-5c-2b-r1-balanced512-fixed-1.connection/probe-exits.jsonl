@@ -1,0 +1,2 @@
+{"name": "gpu-probe-3402714", "pid": 19372, "exit": 0, "forced": false, "released": true, "output_error": null, "identity_release": {"pid": 19372, "filetime": 134414613690747977, "ppid": 12748, "signal": true, "exit": 0, "handle_closed": true, "pid_open_error": 0, "reopened_filetime": 134414613690747977, "reopened_signal": true, "pid_state": "exited_object"}}
+{"name": "events-3402714", "pid": 8172, "exit": 0, "forced": false, "released": true, "output_error": null}

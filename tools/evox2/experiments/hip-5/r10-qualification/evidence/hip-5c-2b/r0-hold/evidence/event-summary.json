@@ -1,0 +1,42 @@
+{
+  "cursors": {
+    "System": 74505,
+    "Application": 48928
+  },
+  "totals": {
+    "safety_hold": 824,
+    "perf_disturbance": 0,
+    "allowed_info": 24,
+    "known_wer_repost": 234
+  },
+  "table_rows": 1082,
+  "record_ids_not_yet_read_after_observation": {
+    "Application": [
+      48929,
+      48930,
+      48931,
+      48932,
+      48933
+    ]
+  },
+  "normal_user_wer_reads": [
+    {
+      "error": "ProcessingFile,Microsoft.PowerShell.Commands.SelectStringCommand",
+      "record": 48719
+    },
+    {
+      "error": "ProcessingFile,Microsoft.PowerShell.Commands.SelectStringCommand",
+      "record": 48727
+    },
+    {
+      "error": "ProcessingFile,Microsoft.PowerShell.Commands.SelectStringCommand",
+      "record": 48804
+    },
+    {
+      "error": "ProcessingFile,Microsoft.PowerShell.Commands.SelectStringCommand",
+      "record": 48866
+    }
+  ],
+  "start_cursors_bound": false,
+  "operator_event_approval": false
+}

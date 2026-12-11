@@ -1,0 +1,10 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+new events before B3-2
+î≠ê∂èÍèä çs:1 ï∂éö:524
++ ... xEvents 1).RecordId -ne 48943){throw 'new events before B3-2'}; $prob ...
++                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (new events before B3-2:String) [], RuntimeException
+    + FullyQualifiedErrorId : new events before B3-2
+ 

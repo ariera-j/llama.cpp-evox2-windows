@@ -1,0 +1,22 @@
+{
+  "task": "HIP-5C-2B-R4",
+  "date_jst": "2026-12-11",
+  "status": "PASS",
+  "github_main": "b22116588463ac76ea1238bfc5cfa5ba7a162802",
+  "github_main_tree": "819ddb538288fdcd4434410402f49893efe3889a",
+  "pmode_freshness_2_zip_sha256": "b04ff659b7aa7b9b9cfbffc86c1af9e94a031fc1de04ccdd149574e9b1a5ce13",
+  "r3_review_zip_sha256": "733babd6c0f448da90907ef2562c4ea95a3f9305142e4c37d446e00a6e6a9555",
+  "boot": 74315,
+  "binding": "luid_0x00000000_0x0000d880",
+  "final_event_cursors": {"System": 74533, "Application": 48988},
+  "r4_formal_check_passes": 2,
+  "r4_workers_launched": 2,
+  "r4_formal_passes": 2,
+  "r4_adopted_steady": 40,
+  "r3_adopted_steady": 20,
+  "combined_steady": 60,
+  "reference_median_ms": 46.4916,
+  "combined_sample_median_ms": 46.45225,
+  "old_hold_files_verified": {"R1": 58, "R3": 51},
+  "git_commit_or_push": false
+}

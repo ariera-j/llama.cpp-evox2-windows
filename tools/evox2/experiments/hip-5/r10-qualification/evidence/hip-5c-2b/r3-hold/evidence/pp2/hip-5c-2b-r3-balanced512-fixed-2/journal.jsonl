@@ -1,0 +1,8 @@
+{"event": "reserved", "tick": 5645799, "run_id": "hip-5c-2b-r3-balanced512-fixed-2"}
+{"event": "process_memory", "role": "supervisor", "pid": 6920, "tick": 5645894, "private": 29347840, "working_set": 38244352, "handles": 143}
+{"event": "process_memory", "role": "supervisor", "pid": 6920, "tick": 5646146, "private": 29347840, "working_set": 38248448, "handles": 143}
+{"event": "process_memory", "role": "supervisor", "pid": 6920, "tick": 5646402, "private": 29347840, "working_set": 38252544, "handles": 143}
+{"event": "process_memory", "role": "supervisor", "pid": 6920, "tick": 5646669, "private": 29347840, "working_set": 38252544, "handles": 143}
+{"event": "event_classification", "tick": 5646734, "rows": [], "counts": {"safety_hold": 0, "perf_disturbance": 0, "allowed_info": 0, "known_wer_repost": 0}, "cursors": {"System": 74533, "Application": 48947}}
+{"event": "process_memory", "role": "supervisor", "pid": 6920, "tick": 5646921, "private": 29347840, "working_set": 38256640, "handles": 143}
+{"event": "stop_latch", "tick": 5646972, "reason": "pmode: producer pipe EOF", "capture": null, "detection_ms": null}

@@ -1,0 +1,2 @@
+run_id,n,median_ms,min_ms,max_ms,q1_ms,q3_ms,iqr_ms,mean_ms,sample_sd_ms,cv_pct,gflop_s_at_median,routed_slots_s_at_median
+hip-5c-2b-r3-balanced512-fixed-1,20,46.6083,45.7536,47.1208,46.494525,46.66955,0.175024999999998,46.565185,0.2970263239707535,0.6378721011647511,719.9239620410957,219703.35755648674

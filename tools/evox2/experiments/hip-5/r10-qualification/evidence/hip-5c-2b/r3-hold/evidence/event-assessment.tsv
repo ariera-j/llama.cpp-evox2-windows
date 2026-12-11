@@ -1,0 +1,9 @@
+channel	record	utc	provider	event_id	level	strict_class	assessment	proposed_disposition
+System	74530	2026-12-11T11:24:33.4483111Z	Microsoft-Windows-Time-Service	158	4	safety_hold	VMIC時刻プロバイダーの非対応環境での停止通知。既承認74528と同型。	R3の開始前に限定して個別承認
+System	74531	2026-12-11T11:29:42.7336845Z	Microsoft-Windows-Kernel-General	16	4	safety_hold	Windows Terminal User.datハイブのアクセス履歴更新。	R3の開始前に限定して個別承認
+System	74532	2026-12-11T11:29:42.7364363Z	Microsoft-Windows-Kernel-General	16	4	safety_hold	Windows Terminal UserClasses.datハイブのアクセス履歴更新。	R3の開始前に限定して個別承認
+System	74533	2026-12-11T11:41:37.4539711Z	Microsoft-Windows-Time-Service	158	4	safety_hold	VMIC時刻プロバイダーの通知。74530と同型。	R3の開始前に限定して個別承認
+Application	48944	2026-12-11T11:22:12.6826589Z	VSS	8231	4	safety_hold	VSSがtaskhostw経由でスナップショット作成開始。48947でVSSのアイドル停止を確認。	R3の開始前に限定して個別承認
+Application	48945	2026-12-11T11:22:24.9472242Z	Microsoft-Windows-Security-SPP	16394	4	allowed_info	Security-SPPのオフライン移行成功。	既存許可条件を適用
+Application	48946	2026-12-11T11:22:55.1741088Z	Microsoft-Windows-Security-SPP	16384	4	allowed_info	Security-SPPのRulesEngineによる再起動予約。	既存許可条件を適用
+Application	48947	2026-12-11T11:25:15.1592186Z	VSS	8224	4	safety_hold	VSSサービスがアイドルタイムアウトで停止。	R3の開始前に限定して個別承認

@@ -163,3 +163,8 @@ GPU メモリ値は CLI 終了時の内訳で、ピーク値は未計測。ADLX 
 
 - **最新確認済み実機基準（R2E 終了時点）**: OS `26300.10248` / boot RecordID `73337`（FILETIME `134413002185000000`）/ LUID `luid_0x00000000_0x0000d831` / System `73526` / Application `48331`。次回開始時は現在値を再確認し、boot 変化時に旧 binding・カーソル・承認を流用しない。
 - **WER 読み取り専用補完の限定方針**: 必要な管理者による読み取り専用 WER 確認は、既存証跡（[R11〜R2E 累積記録 §3](../ROCMFP4-FAST-PLE16-HIP-5B-3-R11-R2E-CUMULATIVE-20261210.md#3-wer-再掲の記録と次工程の未承認方針候補)）で解決できない対象に限定する。WER キュー削除や設定変更は行わない。
+
+## HIP-5C-2B-SAVE 時点の固定状態（2026-12-11 追記）
+
+- **最新確認済み実機基準（HIP-5C-2B-R4 終了時点）**: OS `26300.10251`（`KB5143579` 適用後） / boot RecordID `74315`（FILETIME `134414579665000000`）/ LUID `luid_0x00000000_0x0000d880` / System `74533` / Application `48988`。次回開始時は現在値を再確認し、boot 変化時に旧 binding・カーソル・承認を流用しない。
+- **P-MODE 正式採用版（`PMODE-FRESHNESS-1/2`）**: `tools/evox2/experiments/hip-5/r10-qualification/candidate-source/live/` の `connect.py`（SHA-256 `7143dc7af6d76cb78226f24b048c2a45b1405d05689664756ce68ce2c1e3b875`）および `PModeTaskObservation.ps1`（SHA-256 `8b21eb37e8483447f7c6ef3a3d51b1fd6cc4b7c8878c15af505be02d7da92b32`）を正本とする。保護済み `\Evox2\PModeProbe` / `C:\Program Files\Evox2\PModeProbe` / ACL は無変更。

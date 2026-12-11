@@ -1,0 +1,32 @@
+[
+  {
+    "path": "/home/agent/codex-evox2-controller/PMODE-FRESHNESS-2-20261211.SGdA6z/phase-b-cadence.raw.jsonl",
+    "sha256": "f962d595d134f7d1b781343cf38da5a3f537c78cf0af72767d8112e023e07952",
+    "bytes": 4645
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/PMODE-FRESHNESS-2-20261211.SGdA6z/phase-b.raw.jsonl",
+    "sha256": "79bdd578967d3cf67cb85a8f11981f2330b73575765d8b502c3d7ff133888b77",
+    "bytes": 3058
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/PMODE-FRESHNESS-2-20261211.SGdA6z/phase-b-r1.raw.jsonl",
+    "sha256": "cb2c04ef6fbff338290963fa9ccfe9a44a5443ab9c372f1a9d34b2b75e2a467b",
+    "bytes": 3754
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/PMODE-FRESHNESS-2-20261211.SGdA6z/old-holds.raw.jsonl",
+    "sha256": "3135fc977b72c7e575eba1cf7f8a7e799c3d28a671f767129b6bb1f8e64f1f7e",
+    "bytes": 28409
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/PMODE-FRESHNESS-2-20261211.SGdA6z/delta.raw.jsonl",
+    "sha256": "262fca5cbf1203e3418cc240e5c9c4316316414ff6e70ae532411bba4f69afc1",
+    "bytes": 155635
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/PMODE-FRESHNESS-2-20261211.SGdA6z/b3-accepted.json",
+    "sha256": "c358db0632138f2840d86009e9f85c38755bd0cc5b59c642992c824cdd3c5335",
+    "bytes": 32714
+  }
+]

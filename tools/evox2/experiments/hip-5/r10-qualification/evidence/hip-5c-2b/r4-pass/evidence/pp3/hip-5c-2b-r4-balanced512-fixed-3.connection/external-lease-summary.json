@@ -1,0 +1,132 @@
+{
+  "schema": "pp-a0-external-lease-v1",
+  "run_id": "hip-5c-2b-r4-balanced512-fixed-3",
+  "generation": "[redacted]",
+  "expiry_ms": 5000,
+  "created_tick": 7941651,
+  "active": true,
+  "revoked": false,
+  "expired": false,
+  "last_seq": 20,
+  "last_renew_tick": 7960480,
+  "deadline_tick": 7965480,
+  "revoke_tick": null,
+  "revoke_reason": null,
+  "rejected_count": 0,
+  "events": [
+    {
+      "event": "renewed",
+      "tick": 7942928,
+      "seq": 2,
+      "deadline": 7947153
+    },
+    {
+      "event": "renewed",
+      "tick": 7943186,
+      "seq": 3,
+      "deadline": 7948175
+    },
+    {
+      "event": "renewed",
+      "tick": 7944206,
+      "seq": 4,
+      "deadline": 7949187
+    },
+    {
+      "event": "renewed",
+      "tick": 7945227,
+      "seq": 5,
+      "deadline": 7950214
+    },
+    {
+      "event": "renewed",
+      "tick": 7946248,
+      "seq": 6,
+      "deadline": 7951237
+    },
+    {
+      "event": "renewed",
+      "tick": 7947269,
+      "seq": 7,
+      "deadline": 7952259
+    },
+    {
+      "event": "renewed",
+      "tick": 7948289,
+      "seq": 8,
+      "deadline": 7953273
+    },
+    {
+      "event": "renewed",
+      "tick": 7949315,
+      "seq": 9,
+      "deadline": 7954292
+    },
+    {
+      "event": "renewed",
+      "tick": 7950321,
+      "seq": 10,
+      "deadline": 7955317
+    },
+    {
+      "event": "renewed",
+      "tick": 7951331,
+      "seq": 11,
+      "deadline": 7956328
+    },
+    {
+      "event": "renewed",
+      "tick": 7952357,
+      "seq": 12,
+      "deadline": 7957343
+    },
+    {
+      "event": "renewed",
+      "tick": 7953371,
+      "seq": 13,
+      "deadline": 7958361
+    },
+    {
+      "event": "renewed",
+      "tick": 7954388,
+      "seq": 14,
+      "deadline": 7959363
+    },
+    {
+      "event": "renewed",
+      "tick": 7955398,
+      "seq": 15,
+      "deadline": 7960383
+    },
+    {
+      "event": "renewed",
+      "tick": 7956406,
+      "seq": 16,
+      "deadline": 7961396
+    },
+    {
+      "event": "renewed",
+      "tick": 7957425,
+      "seq": 17,
+      "deadline": 7962408
+    },
+    {
+      "event": "renewed",
+      "tick": 7958455,
+      "seq": 18,
+      "deadline": 7963422
+    },
+    {
+      "event": "renewed",
+      "tick": 7959480,
+      "seq": 19,
+      "deadline": 7964462
+    },
+    {
+      "event": "renewed",
+      "tick": 7960495,
+      "seq": 20,
+      "deadline": 7965480
+    }
+  ]
+}

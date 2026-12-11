@@ -1,0 +1,314 @@
+{
+  "state": "pass",
+  "reason": null,
+  "supervisor": {
+    "released": true,
+    "exit": 0
+  },
+  "producers": [
+    {
+      "name": "presence",
+      "pid": 15496,
+      "exit": 0,
+      "forced": false,
+      "released": true,
+      "output_error": null,
+      "qpc_diagnostics": {
+        "recorded": 52,
+        "dropped": 0,
+        "rejected": 0,
+        "truncated": false,
+        "last": {
+          "observer": "presence",
+          "request_id": 52,
+          "op": "sample",
+          "issued": 7859686,
+          "received": 7859692,
+          "now": 7859698,
+          "caller_now": 7859696,
+          "timeout": 900,
+          "received_minus_issued": 6,
+          "now_minus_received": 6,
+          "write_age": 250,
+          "ok": true,
+          "violations": []
+        }
+      }
+    },
+    {
+      "name": "gpu-host",
+      "pid": 8992,
+      "exit": 0,
+      "forced": false,
+      "released": true,
+      "output_error": null,
+      "identity_release": {
+        "pid": 8992,
+        "filetime": 134414658068609226,
+        "ppid": 9084,
+        "signal": true,
+        "exit": 0,
+        "handle_closed": true,
+        "pid_open_error": 87,
+        "pid_state": "absent"
+      },
+      "qpc_diagnostics": {
+        "recorded": 13,
+        "dropped": 0,
+        "rejected": 0,
+        "truncated": false,
+        "last": {
+          "observer": "gpu-host",
+          "request_id": 13,
+          "op": "shutdown",
+          "issued": 7859948,
+          "received": 7859983,
+          "now": 7859990,
+          "caller_now": 7859990,
+          "timeout": 2000,
+          "received_minus_issued": 35,
+          "now_minus_received": 7,
+          "write_age": 250,
+          "ok": true,
+          "violations": []
+        }
+      },
+      "shutdown_audit_ok": true
+    },
+    {
+      "name": "pmode",
+      "pid": 8460,
+      "exit": 0,
+      "forced": false,
+      "released": true,
+      "output_error": null,
+      "identity_release": {
+        "pid": 8460,
+        "filetime": 134414658068674742,
+        "ppid": 9084,
+        "signal": true,
+        "exit": 0,
+        "handle_closed": true,
+        "pid_open_error": 87,
+        "pid_state": "absent"
+      },
+      "qpc_diagnostics": {
+        "recorded": 13,
+        "dropped": 0,
+        "rejected": 0,
+        "truncated": false,
+        "last": {
+          "observer": "pmode",
+          "request_id": 13,
+          "op": "shutdown",
+          "issued": 7860000,
+          "received": 7860054,
+          "now": 7860062,
+          "caller_now": 7860062,
+          "timeout": 2000,
+          "received_minus_issued": 54,
+          "now_minus_received": 8,
+          "write_age": 250,
+          "ok": true,
+          "violations": []
+        }
+      },
+      "shutdown_audit_ok": true
+    }
+  ],
+  "connection_owner": {
+    "run_id": "hip-5c-2b-r4-balanced512-fixed-2",
+    "pid": 9084,
+    "token": "[redacted]",
+    "created_utc_ns": 1796992206759861800,
+    "creation_filetime": 134414658062478585
+  },
+  "worker_fallback": {
+    "pid": 8300,
+    "forced": false,
+    "worker_exit_confirmed": true
+  },
+  "authority": "connector_outcome",
+  "external_lease": {
+    "schema": "pp-a0-external-lease-v1",
+    "run_id": "hip-5c-2b-r4-balanced512-fixed-2",
+    "generation": "[redacted]",
+    "expiry_ms": 5000,
+    "created_tick": 7840401,
+    "active": true,
+    "revoked": false,
+    "expired": false,
+    "last_seq": 20,
+    "last_renew_tick": 7859275,
+    "deadline_tick": 7864275,
+    "revoke_tick": null,
+    "revoke_reason": null,
+    "rejected_count": 0,
+    "events": [
+      {
+        "event": "renewed",
+        "tick": 7841682,
+        "seq": 2,
+        "deadline": 7845920
+      },
+      {
+        "event": "renewed",
+        "tick": 7841963,
+        "seq": 3,
+        "deadline": 7846944
+      },
+      {
+        "event": "renewed",
+        "tick": 7842990,
+        "seq": 4,
+        "deadline": 7847971
+      },
+      {
+        "event": "renewed",
+        "tick": 7844015,
+        "seq": 5,
+        "deadline": 7848996
+      },
+      {
+        "event": "renewed",
+        "tick": 7845031,
+        "seq": 6,
+        "deadline": 7850018
+      },
+      {
+        "event": "renewed",
+        "tick": 7846050,
+        "seq": 7,
+        "deadline": 7851039
+      },
+      {
+        "event": "renewed",
+        "tick": 7847079,
+        "seq": 8,
+        "deadline": 7852061
+      },
+      {
+        "event": "renewed",
+        "tick": 7848099,
+        "seq": 9,
+        "deadline": 7853082
+      },
+      {
+        "event": "renewed",
+        "tick": 7849118,
+        "seq": 10,
+        "deadline": 7854110
+      },
+      {
+        "event": "renewed",
+        "tick": 7850137,
+        "seq": 11,
+        "deadline": 7855121
+      },
+      {
+        "event": "renewed",
+        "tick": 7851152,
+        "seq": 12,
+        "deadline": 7856132
+      },
+      {
+        "event": "renewed",
+        "tick": 7852165,
+        "seq": 13,
+        "deadline": 7857154
+      },
+      {
+        "event": "renewed",
+        "tick": 7853191,
+        "seq": 14,
+        "deadline": 7858171
+      },
+      {
+        "event": "renewed",
+        "tick": 7854209,
+        "seq": 15,
+        "deadline": 7859188
+      },
+      {
+        "event": "renewed",
+        "tick": 7855211,
+        "seq": 16,
+        "deadline": 7860196
+      },
+      {
+        "event": "renewed",
+        "tick": 7856236,
+        "seq": 17,
+        "deadline": 7861217
+      },
+      {
+        "event": "renewed",
+        "tick": 7857260,
+        "seq": 18,
+        "deadline": 7862231
+      },
+      {
+        "event": "renewed",
+        "tick": 7858284,
+        "seq": 19,
+        "deadline": 7863266
+      },
+      {
+        "event": "renewed",
+        "tick": 7859294,
+        "seq": 20,
+        "deadline": 7864275
+      }
+    ]
+  },
+  "run_id": "hip-5c-2b-r4-balanced512-fixed-2",
+  "r1_candidate_state": "candidate_pass",
+  "terminal_commit_point": "terminal_confirmation_publish",
+  "terminal_confirmation": {
+    "lease": {
+      "run_id": "hip-5c-2b-r4-balanced512-fixed-2",
+      "generation": "[redacted]",
+      "seq": 20,
+      "issued_tick": 7859275,
+      "deadline_tick": 7864275
+    },
+    "publish_start_tick": 7860093,
+    "publish_end_tick": 7860093,
+    "revoke_checked_tick": 7860093,
+    "schema": "pp-a0-terminal-confirmation-v1",
+    "run_id": "hip-5c-2b-r4-balanced512-fixed-2",
+    "state": "pass",
+    "candidate": {
+      "sha256": "3099a2b90951820bd04c9d948ebb35b334fc375cae13479ea446cf1d25a53618",
+      "device": "3232582709258788272",
+      "inode": "2814749770560522"
+    }
+  },
+  "locks": {
+    "admission": {
+      "exists": false,
+      "belongs_to_run": false,
+      "corrupt_or_foreign": false
+    },
+    "connection": {
+      "exists": false,
+      "belongs_to_run": false,
+      "corrupt_or_foreign": false
+    }
+  },
+  "r1_outcome": {
+    "state": "candidate_pass",
+    "reason": null,
+    "process_released": true,
+    "post_clean": true,
+    "recovery_points": 3,
+    "external_control_lost": false,
+    "module_evidence_mode": "internal-census-v1",
+    "audit_failure_class": null,
+    "internal_census_verified": true,
+    "census_sha256": "074b8134cbe5cc66b561e3735f795c110abf55861611d48917b781e31df728ff",
+    "candidate_state": "pass",
+    "final_authority": "connector",
+    "admission_lock_deferred": true
+  }
+}

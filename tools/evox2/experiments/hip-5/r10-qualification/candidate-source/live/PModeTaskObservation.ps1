@@ -201,10 +201,35 @@ function Read-PModeTaskObservation {
         [ValidateRange(500, 7500)][int]$TaskTimeoutMs = 2500
     )
     $pre = Get-PModeDynamicPreCheck
+    $boundaryWaitMs = 0.0
+    $effectiveTimeoutMs = $TaskTimeoutMs
+    $lastRunLocal = [DateTime]::Parse($pre.task.last_run)
+    $nextSecondLocal = $lastRunLocal.AddSeconds(1)
+    $nowLocal = [DateTime]::Now
+    if ($nowLocal -ge $lastRunLocal -and $nowLocal -lt $nextSecondLocal) {
+        $remainingMs = ($nextSecondLocal - $nowLocal).TotalMilliseconds
+        $sleepMs = [int][Math]::Ceiling($remainingMs) + 20
+        $effectiveTimeoutMs = $TaskTimeoutMs - $sleepMs
+        if ($effectiveTimeoutMs -lt 500) {
+            throw "Insufficient P-MODE timeout budget (${TaskTimeoutMs}ms) for second-boundary wait (${sleepMs}ms)"
+        }
+        $boundaryWatch = [Diagnostics.Stopwatch]::StartNew()
+        Start-Sleep -Milliseconds $sleepMs
+        while ([DateTime]::Now -lt $nextSecondLocal -and $boundaryWatch.ElapsedMilliseconds -lt ($sleepMs + 100)) {
+            Start-Sleep -Milliseconds 10
+        }
+        $boundaryWatch.Stop()
+        $boundaryWaitMs = $boundaryWatch.Elapsed.TotalMilliseconds
+        $effectiveTimeoutMs = $TaskTimeoutMs - [int][Math]::Ceiling($boundaryWaitMs)
+        if ($effectiveTimeoutMs -lt 500) {
+            throw "Insufficient P-MODE timeout budget (${TaskTimeoutMs}ms) after second-boundary wait ($([int][Math]::Ceiling($boundaryWaitMs))ms)"
+        }
+        $pre = Get-PModeDynamicPreCheck
+    }
     $global:R10BR2Trace = [ordered]@{}
     $utcStart = [DateTimeOffset]::UtcNow
     $qpcStart = [Diagnostics.Stopwatch]::GetTimestamp()
-    $mode = Get-Evox2PModeMetadata -ScheduledTaskOnly -TaskTimeoutMs $TaskTimeoutMs
+    $mode = Get-Evox2PModeMetadata -ScheduledTaskOnly -TaskTimeoutMs $effectiveTimeoutMs
     $qpcEnd = [Diagnostics.Stopwatch]::GetTimestamp()
     $utcEnd = [DateTimeOffset]::UtcNow
     $trace = $global:R10BR2Trace
@@ -241,6 +266,6 @@ function Read-PModeTaskObservation {
         qpc_start=$qpcStart; qpc_end=$qpcEnd; frequency=$frequency
         task_before=$pre.task; task_after=$after; task_ready_ms=$postWait.Elapsed.TotalMilliseconds
         state_before=$pre.state_before; state_after=$file.LastWriteTimeUtc.ToString('o')
-        capture_ok=$captureOk; write_ok=$writeOk
+        capture_ok=$captureOk; write_ok=$writeOk; boundary_wait_ms=$boundaryWaitMs
     }
 }

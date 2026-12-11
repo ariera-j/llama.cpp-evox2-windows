@@ -1,0 +1,12 @@
+36390a6b4ad6dd96da2557d95bcde4141ea1f553 AGENTS.md
+98f6f10703dcafe9bbe5b08983f9e6dabc040cdb docs/evox2/STATUS.md
+d7b23c0bf0512f97033105e3c89732d620b36253 docs/evox2/automation/BENCHMARK-RULES.md
+4d38f08ad29b1f48f745804d05fa7106f94f1913 docs/evox2/automation/EVOX2-ENVIRONMENT.md
+4a11c783e156b07d3ef9ceaf8057d35c57bb188d docs/evox2/automation/RUNBOOK.md
+d9c8e10b1e0b9dc17456ee1e60176d56750f248d docs/evox2/automation/KNOWN-ISSUES.md
+ac8c95d7f2234a206a191ecab9e8b93c00fd01b4 docs/evox2/ROCMFP4-FAST-PLE16-HIP-PP-OPTIMIZATION-20261210.md
+b5fb18d4802fcffa104ca13de26aa10cb0b35856 tools/evox2/experiments/hip-5/pp-optimization-2a/HANDOVER-HIP-5C-2B.md
+360153214dcbf57f46df0dde13b5dd9ce1b6da00 tools/evox2/experiments/hip-5/pp-optimization-2a/MEASUREMENT-PLAN.md
+67219983f6c52b36d856cfe05eef7b93065936c3 tools/evox2/experiments/hip-5/r10-qualification/HIP-5C-1-REPORT.md
+c73df63276b907dbd11191ca010b7cd12eaf9cfd docs/evox2/ROCMFP4-FAST-PLE16-HIP-5B-R2F-HIP5C1-CUMULATIVE-20261210.md
+fa92a956a8a4b524fa826b3fcbf455c178c39748 docs/evox2/automation/AGENT-RULES.md

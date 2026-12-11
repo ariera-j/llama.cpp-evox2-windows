@@ -1,6 +1,17 @@
 # Evo-X2 optimization roadmap
 
-## 2026-12-10 現行ロードマップ（HIP-5C-2A-SAVE 完了後）
+## 2026-12-11 現行ロードマップ（HIP-5C-2B-SAVE 完了後）
+
+> 全体の現在地と 4 軸分離は [STATUS.md](STATUS.md)、PP 高速化再開の入口は [ROCMFP4-FAST-PLE16-HIP-PP-OPTIMIZATION-20261210.md](ROCMFP4-FAST-PLE16-HIP-PP-OPTIMIZATION-20261210.md) を参照。
+
+- **HIP-5B / HIP-5C-1 / HIP-5C-2A / PMODE-FRESHNESS-1/2 / HIP-5C-2B 到達点**: `PMODE-FRESHNESS-1/2`（`connect.py` / `PModeTaskObservation.ps1` の `LastRunTime` 秒単位衝突限定修正＋実機適格化 PASS・正式採用）および **`HIP-5C-2B`（`balanced512-fixed`, `warmup=5, samples=20`, 独立 3 プロセス steady 60 サンプル）が PASS**。後続 A/B 比較用代表値は **`46.4916 ms`**（`721.73 GFLOP/s`）。**`HIP-5C-2C` 未開始、PP 高速化実装未実施、PP 高速化倍率未評価**。 [HIP-5C-2B 報告](../../tools/evox2/experiments/hip-5/r10-qualification/HIP-5C-2B-REPORT.md) · [HIP-5C-2C 引き継ぎ](../../tools/evox2/experiments/hip-5/r10-qualification/handover/HIP-5C-2B-HANDOVER-HIP-5C-2C.md)
+- **次工程の優先項目**:
+  1. **`HIP-5C-2C`（最小限区間別計測、または運用者判断による限定 FAST MMQ 直接 A/B 先行）→ `HIP-5C-3`/`4`（選定方式の実装・PP-A0 同形状比較）→ `HIP-5D`（実モデル確認）**。
+  2. **TG 直接 dot 残余検証 6 項目**: 全 48 層適用証明、長文品質/MH 回帰、128k/256k、既存量子化非干渉、OFF 等価性/累積回帰、製品統合・既定値判断（既定 OFF 維持）。
+  3. **BACKLOG（42 件＋R10〜HIP-5C-2B 追記候補）**: PP 高速化に直接必要な計測・分析項目と監督ツール保守・汎用化項目を分離して管理（[BACKLOG](BENCHMARK-AND-MONITORING-BACKLOG-20261206.md)）。
+  4. **HIP 完了後の Gemma 4 比較**: 条件付き方針（[PERFORMANCE-RESEARCH-LOG.md](PERFORMANCE-RESEARCH-LOG.md) §2026-11-30）に基づく r6 / b12651 MTP ON/OFF 比較。
+
+## 2026-12-10 歴史的ロードマップ（HIP-5C-2A-SAVE 完了後）
 
 > 全体の現在地と 4 軸分離は [STATUS.md](STATUS.md)、PP 高速化再開の入口は [ROCMFP4-FAST-PLE16-HIP-PP-OPTIMIZATION-20261210.md](ROCMFP4-FAST-PLE16-HIP-PP-OPTIMIZATION-20261210.md) を参照。
 

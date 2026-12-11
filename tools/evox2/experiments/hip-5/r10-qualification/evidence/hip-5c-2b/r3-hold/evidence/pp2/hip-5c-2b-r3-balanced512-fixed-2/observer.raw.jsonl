@@ -1,0 +1,11 @@
+{"kind": "ram", "capture": 5645866, "available": 26589978624, "commit": 9330515968, "limit": 137060225024, "sequence": 1}
+{"kind": "ram", "capture": 5646131, "available": 26536001536, "commit": 9411395584, "limit": 137060225024, "sequence": 2}
+{"kind": "ram", "capture": 5646386, "available": 26589900800, "commit": 9327611904, "limit": 137060225024, "sequence": 3}
+{"kind": "presence", "capture": 5646407, "competitors": [], "named_events": []}
+{"kind": "gpu", "capture": 5646391, "boot": "134414579665000000", "adapter": "luid_0x00000000_0x0000d880", "segment": "local", "budget": 119080601600, "usage": 158273536, "hip_free": 115659599872, "dedicated": 486014976, "shared": 76115968}
+{"kind": "ram", "capture": 5646637, "available": 26523533312, "commit": 9480196096, "limit": 137060225024, "sequence": 4}
+{"kind": "presence", "capture": 5646659, "competitors": [], "named_events": []}
+{"kind": "events", "capture": 5646599, "channels": {"System": {"before": 74533, "after": 74533, "oldest": 36067, "status": "ok", "count": 0, "records": []}, "Application": {"before": 48947, "after": 48947, "oldest": 30182, "status": "ok", "count": 0, "records": []}}}
+{"kind": "ram", "capture": 5646890, "available": 26538532864, "commit": 9416187904, "limit": 137060225024, "sequence": 5}
+{"kind": "presence", "capture": 5646916, "competitors": [], "named_events": []}
+{"kind": "monitor_stop", "source": "connection", "error": "pmode: producer pipe EOF"}

@@ -1,0 +1,82 @@
+{
+  "identities": [
+    {
+      "expected": "134414613638670323",
+      "state": "absent",
+      "pid": 9272,
+      "kind": "identity"
+    },
+    {
+      "expected": "134414613620762052",
+      "state": "absent",
+      "pid": 12748,
+      "kind": "identity"
+    },
+    {
+      "expected": "134414636063035386",
+      "state": "absent",
+      "pid": 6744,
+      "kind": "identity"
+    },
+    {
+      "expected": "134414613696497661",
+      "state": "absent",
+      "pid": 8188,
+      "kind": "identity"
+    },
+    {
+      "expected": "134414636056872906",
+      "state": "absent",
+      "pid": 3192,
+      "kind": "identity"
+    },
+    {
+      "expected": "134414636074779796",
+      "state": "absent",
+      "pid": 6920,
+      "kind": "identity"
+    },
+    {
+      "expected": "134414636063098720",
+      "state": "absent",
+      "pid": 6808,
+      "kind": "identity"
+    }
+  ],
+  "r1_originals": 58,
+  "r3_originals": 51,
+  "holds": [
+    {
+      "state": "hold",
+      "reason": "R1 stop latch: system commit growth limit exceeded",
+      "locks": {
+        "admission": {
+          "exists": true,
+          "belongs_to_run": true,
+          "corrupt_or_foreign": false
+        },
+        "connection": {
+          "exists": true,
+          "belongs_to_run": true,
+          "corrupt_or_foreign": false
+        }
+      }
+    },
+    {
+      "state": "hold",
+      "reason": "pmode: producer pipe EOF",
+      "locks": {
+        "admission": {
+          "exists": true,
+          "belongs_to_run": true,
+          "corrupt_or_foreign": false
+        },
+        "connection": {
+          "exists": true,
+          "belongs_to_run": true,
+          "corrupt_or_foreign": false
+        }
+      }
+    }
+  ]
+}

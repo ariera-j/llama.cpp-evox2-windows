@@ -1,0 +1,147 @@
+[
+  {
+    "path": "/home/agent/codex-evox2-controller/HIP-5C-2B-R1-20261211.JXuVf7/observation.raw.jsonl",
+    "bytes": 11656,
+    "sha256": "9da5f060fcc18993caafeba0205ff666a78c2e2b2a4ff117a5d3224905f76a11"
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/HIP-5C-2B-R1-20261211.JXuVf7/observation.stderr",
+    "bytes": 222,
+    "sha256": "048e2ba89ae430962e02f5341cf60c694fb7e131cb417790075a56b32ca09992"
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/HIP-5C-2B-R1-20261211.JXuVf7/delta.raw.jsonl",
+    "bytes": 58072,
+    "sha256": "50d28362a5f26acc505a3b66f4b65199e512ad5de9ff72b680acb12cf6de0c26"
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/HIP-5C-2B-R1-20261211.JXuVf7/delta.stderr",
+    "bytes": 222,
+    "sha256": "048e2ba89ae430962e02f5341cf60c694fb7e131cb417790075a56b32ca09992"
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/HIP-5C-2B-R1-20261211.JXuVf7/targeted.raw.jsonl",
+    "bytes": 3399,
+    "sha256": "d145a91e2ef4de142607046bcc49a562f1b236cb558d4e1b4e9583a201a69fed"
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/HIP-5C-2B-R1-20261211.JXuVf7/targeted.stderr",
+    "bytes": 222,
+    "sha256": "048e2ba89ae430962e02f5341cf60c694fb7e131cb417790075a56b32ca09992"
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/HIP-5C-2B-R1-20261211.JXuVf7/pins.raw.jsonl",
+    "bytes": 15325,
+    "sha256": "e8c5f8e1e0e61d9e305118dc632490cb4a342cd8e44ae77e5abaeb80684af0a0"
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/HIP-5C-2B-R1-20261211.JXuVf7/stage.raw.jsonl",
+    "bytes": 5678,
+    "sha256": "2ead67f2dc313e8be07abcaaf9f6ac61ce8aa058b985a79d5642fc16febaa2ba"
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/HIP-5C-2B-R1-20261211.JXuVf7/b3-before.json",
+    "bytes": 1148,
+    "sha256": "e8d05b930a002959b8fb2c06e0a9e9b4fe18d0e557f02cbbd788428a95e79e7d"
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/HIP-5C-2B-R1-20261211.JXuVf7/b3-repeat.json",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/HIP-5C-2B-R1-20261211.JXuVf7/b3-repeat.stderr",
+    "bytes": 579,
+    "sha256": "de7633a7ccaa0d0099813cad93996bbfb3714baaa0156aab45857d587d8f0ac0"
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/HIP-5C-2B-R1-20261211.JXuVf7/admission-delta.raw.jsonl",
+    "bytes": 1459,
+    "sha256": "dd84dbb8eab106ae0172c241e992e3f36aaf19b45bda0d054167df1f425c1668"
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/HIP-5C-2B-R1-20261211.JXuVf7/admission-delta.stderr",
+    "bytes": 222,
+    "sha256": "048e2ba89ae430962e02f5341cf60c694fb7e131cb417790075a56b32ca09992"
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/HIP-5C-2B-R1-20261211.JXuVf7/b3-accepted.json",
+    "bytes": 33093,
+    "sha256": "50f2371efc33c79200ebd7d36d67b7af5105c0600119245cd4efb45fa3ca3698"
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/HIP-5C-2B-R1-20261211.JXuVf7/b3-accepted.stderr",
+    "bytes": 222,
+    "sha256": "048e2ba89ae430962e02f5341cf60c694fb7e131cb417790075a56b32ca09992"
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/HIP-5C-2B-R1-20261211.JXuVf7/b3-after.json",
+    "bytes": 1146,
+    "sha256": "96f9979a5ad318067d96ab6b62c5c98bfe80e6322e7c290d4e5e7bf1a37a0442"
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/HIP-5C-2B-R1-20261211.JXuVf7/windows-cpu-plan.json",
+    "bytes": 1052643,
+    "sha256": "03d52931db3fb6736636784dd07ff4de7fc8f9938b55fadfae2b2620e11dc996"
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/HIP-5C-2B-R1-20261211.JXuVf7/windows-cpu-plan.stderr",
+    "bytes": 222,
+    "sha256": "048e2ba89ae430962e02f5341cf60c694fb7e131cb417790075a56b32ca09992"
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/HIP-5C-2B-R1-20261211.JXuVf7/pp1-check.stdout",
+    "bytes": 80,
+    "sha256": "7be96b05cfa5008986840bc5182c1c7b05474db69a5c635458b9854c38e38b98"
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/HIP-5C-2B-R1-20261211.JXuVf7/pp1-check.stderr",
+    "bytes": 222,
+    "sha256": "048e2ba89ae430962e02f5341cf60c694fb7e131cb417790075a56b32ca09992"
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/HIP-5C-2B-R1-20261211.JXuVf7/pp1-before.json",
+    "bytes": 1147,
+    "sha256": "669bbf8352923fd66ba40ccfa74cb9f9ddc686e6f146eea3eba6af5d7ab77bc7"
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/HIP-5C-2B-R1-20261211.JXuVf7/pp1-run.raw.stdout",
+    "bytes": 4067,
+    "sha256": "b22658186f9c9754864b53b3d9d2e23006e332e0c7d6e4fd53f96049cb52a1fc"
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/HIP-5C-2B-R1-20261211.JXuVf7/pp1-run.stderr",
+    "bytes": 222,
+    "sha256": "048e2ba89ae430962e02f5341cf60c694fb7e131cb417790075a56b32ca09992"
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/HIP-5C-2B-R1-20261211.JXuVf7/pp1-after.json",
+    "bytes": 1147,
+    "sha256": "5bbb8a5278da8348c3ccce05068442215ac0c2b2791f9f5202eca440fcd7f819"
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/HIP-5C-2B-R1-20261211.JXuVf7/pp1-recover.raw.jsonl",
+    "bytes": 8134,
+    "sha256": "cdec034c7e02d8ac3df3b999f35a1f597f3901db28636781488d64fb074ddff0"
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/HIP-5C-2B-R1-20261211.JXuVf7/pp1-recover.stderr",
+    "bytes": 222,
+    "sha256": "048e2ba89ae430962e02f5341cf60c694fb7e131cb417790075a56b32ca09992"
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/HIP-5C-2B-R1-20261211.JXuVf7/pp1-windows-files.jsonl",
+    "bytes": 9158,
+    "sha256": "fea9f5755b284cd4a24403c170379397a28a457993b25bb47dacd8fa3996c50d"
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/HIP-5C-2B-20261211.zDb585/phase-a-3.raw.jsonl",
+    "bytes": 2406983,
+    "sha256": "f3ed01cf4c558605395c7ba5d102008fec9b05b689168eb39e5bffb60ccdd141"
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/HIP-5C-2B-20261211.zDb585/review/evidence/source-evidence.json",
+    "bytes": 2060,
+    "sha256": "af540d5c69bc1f676d0a67a8bfb36da438aca0381fac0ec5198313bc1c018c18"
+  }
+]

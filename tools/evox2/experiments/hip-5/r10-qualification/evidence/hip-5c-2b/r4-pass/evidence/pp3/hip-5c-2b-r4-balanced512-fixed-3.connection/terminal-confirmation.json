@@ -1,0 +1,20 @@
+{
+  "lease": {
+    "run_id": "hip-5c-2b-r4-balanced512-fixed-3",
+    "generation": "[redacted]",
+    "seq": 20,
+    "issued_tick": 7960480,
+    "deadline_tick": 7965480
+  },
+  "publish_start_tick": 7961412,
+  "publish_end_tick": 7961412,
+  "revoke_checked_tick": 7961412,
+  "schema": "pp-a0-terminal-confirmation-v1",
+  "run_id": "hip-5c-2b-r4-balanced512-fixed-3",
+  "state": "pass",
+  "candidate": {
+    "sha256": "c6060d923fd125124ddfdb65911a72e7e14b1268ffb04be338edcbb6ffd3665e",
+    "device": "3232582709258788272",
+    "inode": "2533274793850100"
+  }
+}

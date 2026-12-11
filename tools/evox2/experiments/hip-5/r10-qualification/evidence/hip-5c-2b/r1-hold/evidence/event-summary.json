@@ -1,0 +1,27 @@
+{
+  "totals": {
+    "safety_hold": 855,
+    "perf_disturbance": 0,
+    "allowed_info": 32,
+    "known_wer_repost": 234
+  },
+  "cursors": {
+    "System": 74529,
+    "Application": 48943
+  },
+  "before_r1": {
+    "System": 74505,
+    "Application": 48928
+  },
+  "added_system": 24,
+  "added_application": 15,
+  "added_wer": 0,
+  "newest_approved": {
+    "System": 74529,
+    "Application": 48943
+  },
+  "formal_postflight_cursors": {
+    "System": 74529,
+    "Application": 48943
+  }
+}

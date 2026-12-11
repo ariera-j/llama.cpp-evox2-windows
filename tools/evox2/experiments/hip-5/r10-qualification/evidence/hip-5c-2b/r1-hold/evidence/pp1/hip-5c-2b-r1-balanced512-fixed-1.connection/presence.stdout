@@ -1,0 +1,8 @@
+{"id":1,"kind":"ready"}
+{"kind":"presence","capture":3402732,"competitors":[],"named_events":[],"end":3402770,"id":2}
+{"kind":"presence","capture":3402982,"competitors":[],"named_events":[],"end":3402987,"id":3}
+{"kind":"presence","capture":3403234,"competitors":[],"named_events":[],"end":3403239,"id":4}
+{"kind":"presence","capture":3403487,"competitors":[{"pid":8188,"creation_filetime":"134414613696497661","name":"evox2-pp-a0"}],"named_events":[],"end":3403509,"id":5}
+{"kind":"presence","capture":3403743,"competitors":[{"pid":8188,"creation_filetime":"134414613696497661","name":"evox2-pp-a0"}],"named_events":[],"end":3403748,"id":6}
+{"kind":"presence","capture":3404001,"competitors":[{"pid":8188,"creation_filetime":"134414613696497661","name":"evox2-pp-a0"}],"named_events":[],"end":3404006,"id":7}
+{"kind":"presence","capture":3404256,"competitors":[{"pid":8188,"creation_filetime":"134414613696497661","name":"evox2-pp-a0"}],"named_events":[],"end":3404261,"id":8}

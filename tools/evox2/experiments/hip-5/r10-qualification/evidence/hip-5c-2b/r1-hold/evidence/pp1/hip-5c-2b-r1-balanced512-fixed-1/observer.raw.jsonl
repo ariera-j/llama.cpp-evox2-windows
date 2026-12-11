@@ -1,0 +1,22 @@
+{"kind": "ram", "capture": 3402295, "available": 26734166016, "commit": 9176363008, "limit": 137060225024, "sequence": 1}
+{"kind": "ram", "capture": 3402553, "available": 26719027200, "commit": 9252786176, "limit": 137060225024, "sequence": 2}
+{"kind": "presence", "capture": 3402732, "competitors": [], "named_events": []}
+{"kind": "ram", "capture": 3402808, "available": 26721161216, "commit": 9256427520, "limit": 137060225024, "sequence": 3}
+{"kind": "gpu", "capture": 3402714, "boot": "134414579665000000", "adapter": "luid_0x00000000_0x0000d880", "segment": "local", "budget": 119080601600, "usage": 158273536, "hip_free": 115659599872, "dedicated": 453828608, "shared": 75984896}
+{"kind": "presence", "capture": 3402982, "competitors": [], "named_events": []}
+{"kind": "events", "capture": 3402936, "channels": {"System": {"before": 74529, "after": 74529, "oldest": 36067, "status": "ok", "count": 0, "records": []}, "Application": {"before": 48943, "after": 48943, "oldest": 30182, "status": "ok", "count": 0, "records": []}}}
+{"kind": "ram", "capture": 3403061, "available": 26703339520, "commit": 9267568640, "limit": 137060225024, "sequence": 4}
+{"kind": "presence", "capture": 3403234, "competitors": [], "named_events": []}
+{"kind": "pmode", "capture": 3402720, "end": 3403267, "boot": "134414579665000000", "pmode": "Performance", "captured_at": "2026-12-11T20:16:09.3993514+09:00", "state_write_utc": "2026-12-11T11:16:09.5471403Z"}
+{"kind": "lease", "capture": 3403270}
+{"kind": "start"}
+{"kind": "ram", "capture": 3403312, "available": 26745118720, "commit": 9184059392, "limit": 137060225024, "sequence": 5}
+{"kind": "presence", "capture": 3403487, "competitors": [{"pid": 8188, "creation_filetime": "134414613696497661", "name": "evox2-pp-a0"}], "named_events": []}
+{"kind": "ram", "capture": 3403563, "available": 26608885760, "commit": 9530658816, "limit": 137060225024, "sequence": 6}
+{"kind": "presence", "capture": 3403743, "competitors": [{"pid": 8188, "creation_filetime": "134414613696497661", "name": "evox2-pp-a0"}], "named_events": []}
+{"kind": "ram", "capture": 3403815, "available": 26603200512, "commit": 10154266624, "limit": 137060225024, "sequence": 7}
+{"kind": "presence", "capture": 3404001, "competitors": [{"pid": 8188, "creation_filetime": "134414613696497661", "name": "evox2-pp-a0"}], "named_events": []}
+{"kind": "ram", "capture": 3404066, "available": 26602201088, "commit": 10148986880, "limit": 137060225024, "sequence": 8}
+{"kind": "presence", "capture": 3404256, "competitors": [{"pid": 8188, "creation_filetime": "134414613696497661", "name": "evox2-pp-a0"}], "named_events": []}
+{"kind": "lease", "capture": 3404282}
+{"kind": "monitor_stop", "source": "native_ram", "capture": 3404319, "error": "system commit growth limit exceeded", "sequence": 9}

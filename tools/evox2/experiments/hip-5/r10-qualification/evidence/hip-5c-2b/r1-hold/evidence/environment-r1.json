@@ -1,0 +1,716 @@
+[
+  {
+    "kind": "os",
+    "data": {
+      "DisplayVersion": "26H2",
+      "CurrentBuild": "26300",
+      "UBR": 10251,
+      "BuildLabEx": "26100.1.amd64fre.ge_release.240331-1435"
+    }
+  },
+  {
+    "kind": "boot",
+    "data": {
+      "record": 74315,
+      "utc": "2026-12-11T10:19:26.5000000Z",
+      "filetime": "134414579665000000"
+    }
+  },
+  {
+    "kind": "pending",
+    "data": []
+  },
+  {
+    "kind": "dxgi",
+    "data": {
+      "index": 0,
+      "description": "AMD Radeon(TM) 8060S Graphics",
+      "vendor_id": 4098,
+      "device_id": 5510,
+      "subsys_id": 2149392404,
+      "revision": 193,
+      "dedicated_vram_bytes": 102895403008,
+      "dedicated_sys_bytes": 0,
+      "shared_sys_bytes": 16990504960,
+      "luid_high": 0,
+      "luid_low": 55424,
+      "luid_str": "luid_0x00000000_0x0000d880",
+      "flags": 0
+    }
+  },
+  {
+    "kind": "setupapi-driver",
+    "data": {
+      "instance": "PCI\\VEN_1002&DEV_1586&SUBSYS_801D2014&REV_C1\\4&35FE04F8&0&0041",
+      "key": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000",
+      "description": "AMD Radeon(TM) 8060S Graphics",
+      "version": "32.0.32029.2010",
+      "date": "11-18-2026",
+      "release": "26.20.29.02-261116a-206168C-AMD-Software-Adrenalin-Edition",
+      "matching_id": "PCI\\VEN_1002&DEV_1586&SUBSYS_801D2014&REV_C1",
+      "uma_bytes": 103079215104,
+      "video_reported_uma": 103079215104
+    }
+  },
+  {
+    "kind": "gpu_host",
+    "data": {
+      "frames": [
+        {
+          "id": 1,
+          "kind": "ready",
+          "pdh_init": {
+            "compile_ms": 104,
+            "open_ms": 424
+          },
+          "startup_audit": {
+            "ok": true,
+            "audited_utc": "2026-12-11T11:08:58.2940849+00:00",
+            "boot": {
+              "record": 74315,
+              "filetime": "134414579665000000"
+            },
+            "audit_ms": 66
+          }
+        },
+        {
+          "id": 2,
+          "kind": "gpu_host",
+          "capture": 2971945,
+          "end": 2971962,
+          "boot": "134414579665000000",
+          "boot_end": "134414579665000000",
+          "boot_record": 74315,
+          "boot_end_record": 74315,
+          "segment": "local",
+          "counters": [
+            {
+              "counter_type": 65792,
+              "path": "\\GPU Adapter Memory(luid_0x00000000_0x0000F3C7_phys_0)\\Dedicated Usage",
+              "utc": "2026-12-11T11:08:58.2940849Z",
+              "status": 0,
+              "value": 0
+            },
+            {
+              "counter_type": 65792,
+              "path": "\\GPU Adapter Memory(luid_0x00000000_0x0000D880_phys_0)\\Dedicated Usage",
+              "utc": "2026-12-11T11:08:58.2940849Z",
+              "status": 0,
+              "value": 453828608
+            },
+            {
+              "counter_type": 65792,
+              "path": "\\GPU Adapter Memory(luid_0x00000000_0x0000D817_phys_0)\\Dedicated Usage",
+              "utc": "2026-12-11T11:08:58.2940849Z",
+              "status": 0,
+              "value": 0
+            },
+            {
+              "counter_type": 65792,
+              "path": "\\GPU Adapter Memory(luid_0x00000000_0x0000F3C7_phys_0)\\Shared Usage",
+              "utc": "2026-12-11T11:08:58.2940849Z",
+              "status": 0,
+              "value": 0
+            },
+            {
+              "counter_type": 65792,
+              "path": "\\GPU Adapter Memory(luid_0x00000000_0x0000D880_phys_0)\\Shared Usage",
+              "utc": "2026-12-11T11:08:58.2940849Z",
+              "status": 0,
+              "value": 70684672
+            },
+            {
+              "counter_type": 65792,
+              "path": "\\GPU Adapter Memory(luid_0x00000000_0x0000D817_phys_0)\\Shared Usage",
+              "utc": "2026-12-11T11:08:58.2940849Z",
+              "status": 0,
+              "value": 16384
+            }
+          ],
+          "pdh_capture": 2971945,
+          "pdh_end": 2971948,
+          "utc_start": "2026-12-11T11:08:58.2940849Z",
+          "utc_end": "2026-12-11T11:08:58.2940849Z"
+        },
+        {
+          "id": 3,
+          "kind": "closed",
+          "shutdown_audit": {
+            "ok": true,
+            "matched_startup": true,
+            "audited_utc": "2026-12-11T11:08:58.3417245+00:00",
+            "boot": {
+              "record": 74315,
+              "filetime": "134414579665000000"
+            },
+            "audit_ms": 33
+          }
+        }
+      ],
+      "exit": 0
+    }
+  },
+  {
+    "kind": "pmode",
+    "data": {
+      "frames": [
+        {
+          "id": 1,
+          "kind": "ready",
+          "startup_audit": {
+            "ok": true,
+            "fixed": {
+              "ok": true,
+              "audited_utc": "2026-12-11T11:08:58.9003081+00:00",
+              "task": {
+                "state": 3,
+                "instances": 0,
+                "last_run": "2026-12-11T19:38:34.0000000",
+                "last_result": 0
+              },
+              "task_path": "\\Evox2\\PModeProbe",
+              "caller": "NUCBOX_EVO-X2\\evox2-runner",
+              "caller_sid": "S-1-5-21-2646714695-1461090815-2049974805-1003",
+              "runner_ace": "0x1200a9",
+              "task_user": "ai",
+              "logon_type": 3,
+              "run_level": 1,
+              "multiple_instances": 2,
+              "triggers_count": 0,
+              "task_action": {
+                "path": "C:\\windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+                "arguments": "-NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"C:\\Program Files\\Evox2\\PModeProbe\\pmode\\Read-Evox2PMode.ps1\" -OutputPath \"C:\\ProgramData\\Evox2\\PMode\\state.json\""
+              },
+              "protected_pins": {
+                "C:\\Program Files\\Evox2\\PModeProbe\\pmode\\Read-Evox2PMode.ps1": "b1084489b21c1925febd459e0dff2a2fee622182c7af699727f098d85db2d031",
+                "C:\\Program Files\\Evox2\\PModeProbe\\lib\\Evox2.Common.psm1": "7c960bebff3607b065c0ff08d4f0f0dbd801ac3b453089c76e7c619e257593b9"
+              },
+              "state_checked": "2026-12-11T10:38:35.0797038Z",
+              "boot": {
+                "record": 74315,
+                "filetime": "134414579665000000"
+              }
+            },
+            "boot": {
+              "record": 74315,
+              "filetime": "134414579665000000"
+            },
+            "direct_probe_check": {
+              "checked": true,
+              "probe_succeeded": false,
+              "transport": "Direct",
+              "method_id": 2,
+              "elevated": false,
+              "open_result": 5,
+              "error": "WmiOpenBlock failed with Win32 error 5.",
+              "elapsed_ms": 119.5842
+            },
+            "residual_risk": "Fixed task/file/DACL/boot audit runs at host startup and shutdown; transient modification and restoration during the run is not detected.",
+            "audit_ms": 329
+          }
+        },
+        {
+          "id": 2,
+          "kind": "pmode_observation",
+          "capture": 2972679,
+          "end": 2973196,
+          "boot": "134414579665000000",
+          "boot_end": "134414579665000000",
+          "boot_record": 74315,
+          "boot_end_record": 74315,
+          "pmode": "Performance",
+          "pmode_observation": {
+            "ok": true,
+            "direct_skipped": true,
+            "timings": {
+              "direct_skipped": true,
+              "request_utc": "2026-12-11T11:08:59.0535228+00:00",
+              "request": 29726987878,
+              "run_return": 29727022079,
+              "instance": "{46626E46-8C0C-4E16-BEDD-153351DA17EC}",
+              "fresh_file": 29731746520,
+              "accepted_write_utc": "2026-12-11T11:08:59.4663634Z"
+            },
+            "mode": {
+              "ProbeSucceeded": true,
+              "Mode": "Performance",
+              "RawValue": 1,
+              "Source": "IP3-WMI-method2",
+              "Transport": "ScheduledTask",
+              "InstanceName": "ACPI\\PNP0C14\\IP3POWERSWITCH_0",
+              "MethodId": 2,
+              "OpenResult": 0,
+              "ExecuteResult": 0,
+              "CloseResult": 0,
+              "OutputSize": 4,
+              "Elevated": true,
+              "Error": null,
+              "CapturedAt": "2026-12-11T20:08:59.3294524+09:00"
+            },
+            "total_ms": 493.8008,
+            "utc_start": "2026-12-11T11:08:59.0417517+00:00",
+            "utc_end": "2026-12-11T11:08:59.5303294+00:00",
+            "qpc_start": 29726840622,
+            "qpc_end": 29731778630,
+            "frequency": 10000000,
+            "task_before": {
+              "state": 3,
+              "instances": 0,
+              "last_run": "2026-12-11T19:38:34.0000000",
+              "last_result": 0
+            },
+            "task_after": {
+              "state": 3,
+              "instances": 0,
+              "last_run": "2026-12-11T20:08:59.0000000",
+              "last_result": 0
+            },
+            "task_ready_ms": 17.2911,
+            "state_before": "2026-12-11T10:38:35.0797038Z",
+            "state_after": "2026-12-11T11:08:59.4663634Z",
+            "capture_ok": true,
+            "write_ok": true
+          }
+        },
+        {
+          "id": 3,
+          "kind": "closed",
+          "shutdown_audit": {
+            "ok": true,
+            "matched_startup": true,
+            "audited_utc": "2026-12-11T11:08:59.5933388+00:00",
+            "boot": {
+              "record": 74315,
+              "filetime": "134414579665000000"
+            },
+            "task": {
+              "state": 3,
+              "instances": 0,
+              "last_run": "2026-12-11T20:08:59.0000000",
+              "last_result": 0
+            },
+            "runner_ace": "0x1200a9",
+            "protected_pins": {
+              "C:\\Program Files\\Evox2\\PModeProbe\\pmode\\Read-Evox2PMode.ps1": "b1084489b21c1925febd459e0dff2a2fee622182c7af699727f098d85db2d031",
+              "C:\\Program Files\\Evox2\\PModeProbe\\lib\\Evox2.Common.psm1": "7c960bebff3607b065c0ff08d4f0f0dbd801ac3b453089c76e7c619e257593b9"
+            },
+            "audit_ms": 56
+          }
+        }
+      ],
+      "exit": 0
+    }
+  },
+  {
+    "kind": "memory",
+    "data": {
+      "Total": 33981009920,
+      "Available": 26949767168,
+      "Used": 7031242752,
+      "Commit": 8855945216,
+      "CommitLimit": 137060225024,
+      "CommitPercent": 6.461353185761424,
+      "CommitPeak": 9450528768,
+      "Cache": 8235495424
+    }
+  },
+  {
+    "kind": "processes",
+    "data": {
+      "utc": "2026-12-11T11:08:59.7337855Z",
+      "items": [
+        {
+          "Id": 15988,
+          "ProcessName": "msedge",
+          "WorkingSet64": 167325696,
+          "PrivateMemorySize64": 53993472,
+          "CPU": null
+        },
+        {
+          "Id": 16028,
+          "ProcessName": "msedge",
+          "WorkingSet64": 17162240,
+          "PrivateMemorySize64": 3166208,
+          "CPU": null
+        },
+        {
+          "Id": 16212,
+          "ProcessName": "msedge",
+          "WorkingSet64": 67846144,
+          "PrivateMemorySize64": 47710208,
+          "CPU": null
+        },
+        {
+          "Id": 16216,
+          "ProcessName": "msedge",
+          "WorkingSet64": 51867648,
+          "PrivateMemorySize64": 14778368,
+          "CPU": null
+        },
+        {
+          "Id": 16360,
+          "ProcessName": "msedge",
+          "WorkingSet64": 25223168,
+          "PrivateMemorySize64": 7774208,
+          "CPU": null
+        },
+        {
+          "Id": 16596,
+          "ProcessName": "msedge",
+          "WorkingSet64": 169484288,
+          "PrivateMemorySize64": 104857600,
+          "CPU": null
+        },
+        {
+          "Id": 16704,
+          "ProcessName": "msedge",
+          "WorkingSet64": 38019072,
+          "PrivateMemorySize64": 17211392,
+          "CPU": null
+        },
+        {
+          "Id": 13636,
+          "ProcessName": "msedgewebview2",
+          "WorkingSet64": 134922240,
+          "PrivateMemorySize64": 37937152,
+          "CPU": null
+        },
+        {
+          "Id": 13680,
+          "ProcessName": "msedgewebview2",
+          "WorkingSet64": 17301504,
+          "PrivateMemorySize64": 3338240,
+          "CPU": null
+        },
+        {
+          "Id": 13972,
+          "ProcessName": "msedgewebview2",
+          "WorkingSet64": 109412352,
+          "PrivateMemorySize64": 96018432,
+          "CPU": null
+        },
+        {
+          "Id": 13996,
+          "ProcessName": "msedgewebview2",
+          "WorkingSet64": 48185344,
+          "PrivateMemorySize64": 12521472,
+          "CPU": null
+        },
+        {
+          "Id": 14120,
+          "ProcessName": "msedgewebview2",
+          "WorkingSet64": 25104384,
+          "PrivateMemorySize64": 8175616,
+          "CPU": null
+        },
+        {
+          "Id": 14236,
+          "ProcessName": "msedgewebview2",
+          "WorkingSet64": 134098944,
+          "PrivateMemorySize64": 70725632,
+          "CPU": null
+        },
+        {
+          "Id": 5796,
+          "ProcessName": "MsMpEng",
+          "WorkingSet64": 446763008,
+          "PrivateMemorySize64": 374894592,
+          "CPU": null
+        }
+      ],
+      "index": 1
+    }
+  },
+  {
+    "kind": "processes",
+    "data": {
+      "utc": "2026-12-11T11:09:00.6127377Z",
+      "items": [
+        {
+          "Id": 15988,
+          "ProcessName": "msedge",
+          "WorkingSet64": 167325696,
+          "PrivateMemorySize64": 53993472,
+          "CPU": null
+        },
+        {
+          "Id": 16028,
+          "ProcessName": "msedge",
+          "WorkingSet64": 17162240,
+          "PrivateMemorySize64": 3166208,
+          "CPU": null
+        },
+        {
+          "Id": 16212,
+          "ProcessName": "msedge",
+          "WorkingSet64": 67846144,
+          "PrivateMemorySize64": 47710208,
+          "CPU": null
+        },
+        {
+          "Id": 16216,
+          "ProcessName": "msedge",
+          "WorkingSet64": 51867648,
+          "PrivateMemorySize64": 14778368,
+          "CPU": null
+        },
+        {
+          "Id": 16360,
+          "ProcessName": "msedge",
+          "WorkingSet64": 25223168,
+          "PrivateMemorySize64": 7774208,
+          "CPU": null
+        },
+        {
+          "Id": 16596,
+          "ProcessName": "msedge",
+          "WorkingSet64": 169484288,
+          "PrivateMemorySize64": 104857600,
+          "CPU": null
+        },
+        {
+          "Id": 16704,
+          "ProcessName": "msedge",
+          "WorkingSet64": 38019072,
+          "PrivateMemorySize64": 17211392,
+          "CPU": null
+        },
+        {
+          "Id": 13636,
+          "ProcessName": "msedgewebview2",
+          "WorkingSet64": 134922240,
+          "PrivateMemorySize64": 37937152,
+          "CPU": null
+        },
+        {
+          "Id": 13680,
+          "ProcessName": "msedgewebview2",
+          "WorkingSet64": 17301504,
+          "PrivateMemorySize64": 3338240,
+          "CPU": null
+        },
+        {
+          "Id": 13972,
+          "ProcessName": "msedgewebview2",
+          "WorkingSet64": 109412352,
+          "PrivateMemorySize64": 96018432,
+          "CPU": null
+        },
+        {
+          "Id": 13996,
+          "ProcessName": "msedgewebview2",
+          "WorkingSet64": 48185344,
+          "PrivateMemorySize64": 12521472,
+          "CPU": null
+        },
+        {
+          "Id": 14120,
+          "ProcessName": "msedgewebview2",
+          "WorkingSet64": 25104384,
+          "PrivateMemorySize64": 8175616,
+          "CPU": null
+        },
+        {
+          "Id": 14236,
+          "ProcessName": "msedgewebview2",
+          "WorkingSet64": 134098944,
+          "PrivateMemorySize64": 70725632,
+          "CPU": null
+        },
+        {
+          "Id": 5796,
+          "ProcessName": "MsMpEng",
+          "WorkingSet64": 440827904,
+          "PrivateMemorySize64": 367489024,
+          "CPU": null
+        }
+      ],
+      "index": 2
+    }
+  },
+  {
+    "kind": "cursors",
+    "data": {
+      "System": 74528,
+      "Application": 48943
+    }
+  },
+  {
+    "kind": "edge_updater",
+    "data": {
+      "path": "C:\\Program Files (x86)\\Microsoft\\EdgeUpdate\\MicrosoftEdgeUpdate.exe",
+      "version": "1.3.319.41",
+      "exists": true
+    }
+  },
+  {
+    "kind": "service",
+    "data": {
+      "result": [
+        "",
+        "SERVICE_NAME: wuauserv ",
+        "        TYPE               : 30  WIN32  ",
+        "        STATE              : 4  RUNNING ",
+        "                                (STOPPABLE, NOT_PAUSABLE, ACCEPTS_PRESHUTDOWN)",
+        "        WIN32_EXIT_CODE    : 0  (0x0)",
+        "        SERVICE_EXIT_CODE  : 0  (0x0)",
+        "        CHECKPOINT         : 0x0",
+        "        WAIT_HINT          : 0x0"
+      ],
+      "name": "wuauserv",
+      "exit": 0
+    }
+  },
+  {
+    "kind": "service",
+    "data": {
+      "result": [
+        "",
+        "SERVICE_NAME: WinDefend ",
+        "        TYPE               : 10  WIN32_OWN_PROCESS  ",
+        "        STATE              : 4  RUNNING ",
+        "                                (NOT_STOPPABLE, NOT_PAUSABLE, ACCEPTS_SHUTDOWN)",
+        "        WIN32_EXIT_CODE    : 0  (0x0)",
+        "        SERVICE_EXIT_CODE  : 0  (0x0)",
+        "        CHECKPOINT         : 0x0",
+        "        WAIT_HINT          : 0x0"
+      ],
+      "name": "WinDefend",
+      "exit": 0
+    }
+  },
+  {
+    "kind": "service",
+    "data": {
+      "result": [
+        "",
+        "SERVICE_NAME: MpsSvc ",
+        "        TYPE               : 20  WIN32_SHARE_PROCESS  ",
+        "        STATE              : 4  RUNNING ",
+        "                                (NOT_STOPPABLE, NOT_PAUSABLE, IGNORES_SHUTDOWN)",
+        "        WIN32_EXIT_CODE    : 0  (0x0)",
+        "        SERVICE_EXIT_CODE  : 0  (0x0)",
+        "        CHECKPOINT         : 0x0",
+        "        WAIT_HINT          : 0x0"
+      ],
+      "name": "MpsSvc",
+      "exit": 0
+    }
+  },
+  {
+    "kind": "service",
+    "data": {
+      "result": [
+        "",
+        "SERVICE_NAME: WdFilter ",
+        "        TYPE               : 2  FILE_SYSTEM_DRIVER  ",
+        "        STATE              : 4  RUNNING ",
+        "                                (STOPPABLE, NOT_PAUSABLE, IGNORES_SHUTDOWN)",
+        "        WIN32_EXIT_CODE    : 0  (0x0)",
+        "        SERVICE_EXIT_CODE  : 0  (0x0)",
+        "        CHECKPOINT         : 0x0",
+        "        WAIT_HINT          : 0x0"
+      ],
+      "name": "WdFilter",
+      "exit": 0
+    }
+  },
+  {
+    "kind": "service",
+    "data": {
+      "result": [
+        "[SC] EnumQueryServicesStatus:OpenService FAILED 5:",
+        "",
+        "Access is denied.",
+        ""
+      ],
+      "name": "edgeupdate",
+      "exit": 5
+    }
+  },
+  {
+    "kind": "service",
+    "data": {
+      "result": [
+        "[SC] EnumQueryServicesStatus:OpenService FAILED 5:",
+        "",
+        "Access is denied.",
+        ""
+      ],
+      "name": "edgeupdatem",
+      "exit": 5
+    }
+  },
+  {
+    "kind": "service",
+    "data": {
+      "result": [
+        "",
+        "SERVICE_NAME: MapsBroker ",
+        "        TYPE               : 10  WIN32_OWN_PROCESS  ",
+        "        STATE              : 1  STOPPED ",
+        "        WIN32_EXIT_CODE    : 50  (0x32)",
+        "        SERVICE_EXIT_CODE  : 0  (0x0)",
+        "        CHECKPOINT         : 0x0",
+        "        WAIT_HINT          : 0x0"
+      ],
+      "name": "MapsBroker",
+      "exit": 0
+    }
+  },
+  {
+    "kind": "service",
+    "data": {
+      "result": [
+        "[SC] EnumQueryServicesStatus:OpenService FAILED 5:",
+        "",
+        "Access is denied.",
+        ""
+      ],
+      "name": "GoogleUpdaterService160.0.8193.0",
+      "exit": 5
+    }
+  },
+  {
+    "kind": "service",
+    "data": {
+      "result": [
+        "[SC] EnumQueryServicesStatus:OpenService FAILED 5:",
+        "",
+        "Access is denied.",
+        ""
+      ],
+      "name": "GoogleUpdaterInternalService160.0.8193.0",
+      "exit": 5
+    }
+  },
+  {
+    "kind": "firewall",
+    "data": {
+      "result": [
+        "",
+        "Domain Profile Settings: ",
+        "----------------------------------------------------------------------",
+        "State                                 ON",
+        "",
+        "Private Profile Settings: ",
+        "----------------------------------------------------------------------",
+        "State                                 ON",
+        "",
+        "Public Profile Settings: ",
+        "----------------------------------------------------------------------",
+        "State                                 ON",
+        "Ok.",
+        ""
+      ],
+      "exit": 0
+    }
+  },
+  {
+    "kind": "cursors",
+    "data": {
+      "System": 74528,
+      "Application": 48943
+    }
+  }
+]

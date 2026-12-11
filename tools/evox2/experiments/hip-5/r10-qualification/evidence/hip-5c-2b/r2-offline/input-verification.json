@@ -1,0 +1,66 @@
+{
+  "HIP-5C-1-REVIEW-20261210.zip": {
+    "sha256": "1bddbd28af7fe5516860bd9bcac2cc15483828360662755f8c43d35989a35e15",
+    "files": 226,
+    "internal_hashes": 225
+  },
+  "HIP-5C-2B-R1-REVIEW-20261211.zip": {
+    "sha256": "a5c2c8bd6bc09cb4a845b0b518ac8d25e3b2dab04d346d93ae1c766f22f02eae",
+    "files": 46,
+    "internal_hashes": 45
+  },
+  "R1 Windows original readback": {
+    "files": 58
+  },
+  "C1 selected originals matched against recover inventory": {
+    "files": 7
+  },
+  "supervisor.py": {
+    "path": "hip-5b-3b-r11d-2-r2f-b-r1-20261210/stage-readback/candidate-source/r1/supervisor.py",
+    "sha256": "179e25a6da1b203506dfcdd7aac9ce6632ed4d3868baf5d28f914012c24c3c99"
+  },
+  "run_pp.py": {
+    "path": "hip-5b-3b-r11d-2-r2f-b-r1-20261210/stage-readback/candidate-source/r1/run_pp.py",
+    "sha256": "bb1557f166f519b4278b6ca5eedfc7132be1173e8118894586680e519ae63c9c"
+  },
+  "pp_a0_io.py": {
+    "path": "hip-5b-3b-r11d-2-r2f-b-r1-20261210/stage-readback/candidate-source/r1/pp-a0/pp_a0_io.py",
+    "sha256": "1343a71c97c0997ca3615c1a0d5e3fc58284852d02848a08d4063e4eee0eb565"
+  },
+  "run_limits.py": {
+    "path": "hip-5b-3b-r11d-2-r2f-b-r1-20261210/stage-readback/candidate-source/r1/run_limits.py",
+    "sha256": "699dcb0d46a3098d35320095f40aa5d0d52d7de238f8f7c3114cc03cc3a4e1e9"
+  },
+  "connect.py": {
+    "path": "hip-5b-3b-r11d-2-r2f-b-r1-20261210/stage-readback/candidate-source/live/connect.py",
+    "sha256": "9c29ef3e886136d9b00d9f5b36b7e64475dd2e66a7af9e7840012d9de6594f12"
+  },
+  "gpu.cpp": {
+    "path": "hip-5b-3b-r11c-20261209/published-verify/pp-source/gpu.cpp",
+    "sha256": "ecbc3c7817dee7dca77125593d4d4b92f8cc21b19ce4b3c2be04d7e65dc9005f"
+  },
+  "fixture.cpp": {
+    "path": "hip-5b-3b-r11c-20261209/published-verify/pp-source/fixture.cpp",
+    "sha256": "ffd73ee2e8d4bee7e4d984f117bd2e33fc120c0b1e4800becd53d5a4ad62bb94"
+  },
+  "fixture.h": {
+    "path": "hip-5b-3b-r11c-20261209/published-verify/pp-source/fixture.h",
+    "sha256": "ac4911c6b5d09a804f523e61e4a8ef4cc8ffd67fde8912a928171718d723de07"
+  },
+  "main.cpp": {
+    "path": "hip-5b-3b-r11c-20261209/published-verify/pp-source/main.cpp",
+    "sha256": "22d4b71c1b9ab333326b0eb4e87180683152156a6e669823603baa996320445c"
+  },
+  "report.cpp": {
+    "path": "hip-5b-3b-r11c-20261209/published-verify/pp-source/report.cpp",
+    "sha256": "b8ce890527e211f5c1646c6b4c60e0d0e393970074acdbb0ab4ff246da0e22e8"
+  },
+  "report.h": {
+    "path": "hip-5b-3b-r11c-20261209/published-verify/pp-source/report.h",
+    "sha256": "a50679270583e741daa93404b0536333adacfd359a7d15e37b10d66039aaabb4"
+  },
+  "archived GitHub checkpoint": {
+    "main": "b22116588463ac76ea1238bfc5cfa5ba7a162802",
+    "tree": "819ddb538288fdcd4434410402f49893efe3889a"
+  }
+}

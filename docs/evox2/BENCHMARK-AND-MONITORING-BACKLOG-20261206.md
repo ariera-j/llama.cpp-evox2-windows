@@ -190,3 +190,14 @@
 - **旧凍結版 `events.py` および旧テスト群の整理**: R4〜R2F-B にわたり蓄積した旧候補版・旧テスト群の参照境界・整理。
 - **実験間イベント評価の汎用化**: `R2F-B-R1` / `HIP-5C-1` で個別実施した実験間イベント評価・基準点再拘束手順の汎用化（正式 run 中の厳格 `EventAudit` 契約とは分離維持）。
 - **WESP・Firewall 起動時イベントの因果および恒久対処**: `R2F-B` 事前窓で観測された `Windows Firewall 2042` / WESP 等を含む起動時イベントの因果調査と恒久対処。
+
+### 7.6 HIP-5C-2B-SAVE 追記（2026-12-11）
+
+[HIP-5C-2B 一次報告](../../tools/evox2/experiments/hip-5/r10-qualification/HIP-5C-2B-REPORT.md) の保存に伴い、以下を記録する（既存 42 件の件数・状態は変更せず、今回 BACKLOG 項目の新規実装・調査は開始しない）。
+
+- **解消・完了した項目（`HIP-5C-2B` 範囲）**:
+  - **定常性能・再現性確認**: `HIP-5C-2B`（`balanced512-fixed`, `warmup=5, samples=20`, 独立 3 プロセス計 81 dispatch, steady 60 点）で確定ベースライン（代表値 `46.4916 ms` / `721.73 GFLOP/s`）を取得し完了。
+  - **P-MODE `LastRunTime` 秒単位衝突の限定修正（`PMODE-FRESHNESS-1/2`）**: `connect.py` と `PModeTaskObservation.ps1` の限定修正・実機適格化を完了し、r10-qualification 正本へ反映済み（共通ツール全般への統合は別管理）。
+- **新規 BACKLOG 候補**:
+  - **system commit 超過フレームの実測値保全（`HIP-5C-2B-R1/R2`）**: `supervisor.py` / `NativeRam` がシステム全体の commit 増加上限超過を検知した際、当該サンプルの `capture/commit/limit/available` 実測バイト値が停止通知（`monitor_stop`）に置換されて欠測となる点の診断保全（閾値・停止順序・回復契約は維持したまま有界診断項目として残す案を R2 で整理済み、未実装）。
+  - **Edge Update / Store 更新等の実験間イベント処置手順の整備**: 再起動後の WER 原報告（`48866/48867` 等）および Windows Update 関連イベントの個別照合・処置負担の整理。

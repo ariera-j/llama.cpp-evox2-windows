@@ -1,0 +1,166 @@
+{
+  "git": [
+    "# branch.oid a8b8a6ffd4e74f50de9d9d9a1704c47f38c3f959",
+    "# branch.head codex/b12651-rocmfp4-hip2-20261128",
+    "# branch.upstream origin/codex/b12651-rocmfp4-hip2-20261128",
+    "# branch.ab +0 -0"
+  ],
+  "os": {
+    "DisplayVersion": "26H2",
+    "CurrentBuild": "26300",
+    "UBR": 10251,
+    "BuildLabEx": "26100.1.amd64fre.ge_release.240331-1435"
+  },
+  "boot": {
+    "record": 74315,
+    "utc": "2026-12-11T10:19:26.5000000Z",
+    "filetime": "134414579665000000"
+  },
+  "pending": [],
+  "cursors": {
+    "System": 74505,
+    "Application": 48928
+  },
+  "prior_fixture": {
+    "config": "99879377289D20476BE1D26150D5CD9FBDA30FAC4C64BD7CC0DFE0B257E732EF",
+    "capsule": "5D3B5EFF628046BF739187BCC9A363D1E3D6B931A6B69BD36CAFC74F3EB83A72"
+  },
+  "services": [
+    {
+      "Name": "wuauserv",
+      "Status": 4
+    },
+    {
+      "Name": "WinDefend",
+      "Status": 4
+    },
+    {
+      "Error": "NoServiceFoundForGivenName,Microsoft.PowerShell.Commands.GetServiceCommand",
+      "Name": "InstallService"
+    },
+    {
+      "Error": "NoServiceFoundForGivenName,Microsoft.PowerShell.Commands.GetServiceCommand",
+      "Name": "TrustedInstaller"
+    },
+    {
+      "Error": "NoServiceFoundForGivenName,Microsoft.PowerShell.Commands.GetServiceCommand",
+      "Name": "bits"
+    },
+    {
+      "Name": "DoSvc",
+      "Status": 4
+    },
+    {
+      "Error": "NoServiceFoundForGivenName,Microsoft.PowerShell.Commands.GetServiceCommand",
+      "Name": "AppXSvc"
+    },
+    {
+      "Name": "ClipSVC",
+      "Status": 4
+    }
+  ],
+  "display": [
+    {
+      "DriverDesc": "AMD Radeon(TM) 8060S Graphics",
+      "DriverVersion": "32.0.32029.2010",
+      "MatchingDeviceId": "PCI\\VEN_1002&DEV_1586&SUBSYS_801D2014&REV_C1",
+      "HardwareInformation.qwMemorySize": 103079215104
+    }
+  ],
+  "selected_processes": [
+    {
+      "ProcessName": "MsMpEng",
+      "WorkingSet64": 382676992,
+      "PrivateMemorySize64": 376041472,
+      "CPU": null
+    }
+  ],
+  "dxgi": {
+    "index": 0,
+    "description": "AMD Radeon(TM) 8060S Graphics",
+    "vendor_id": 4098,
+    "device_id": 5510,
+    "subsys_id": 2149392404,
+    "revision": 193,
+    "dedicated_vram_bytes": 102895403008,
+    "dedicated_sys_bytes": 0,
+    "shared_sys_bytes": 16990504960,
+    "luid_high": 0,
+    "luid_low": 55424,
+    "luid_str": "luid_0x00000000_0x0000d880",
+    "flags": 0
+  },
+  "setupapi": {
+    "description": "AMD Radeon(TM) 8060S Graphics",
+    "version": "32.0.32029.2010",
+    "date": "11-18-2026",
+    "uma_bytes": 103079215104,
+    "pci": "PCI bus 197, device 0, function 0"
+  },
+  "gpu_host": {
+    "boot": "134414579665000000",
+    "boot_record": 74315,
+    "segment": "local",
+    "exit": 0,
+    "counters": [
+      {
+        "counter_type": 65792,
+        "path": "\\GPU Adapter Memory(luid_0x00000000_0x0000D880_phys_0)\\Dedicated Usage",
+        "utc": "2026-12-11T10:38:33.7496090Z",
+        "status": 0,
+        "value": 412348416
+      },
+      {
+        "counter_type": 65792,
+        "path": "\\GPU Adapter Memory(luid_0x00000000_0x0000D880_phys_0)\\Shared Usage",
+        "utc": "2026-12-11T10:38:33.7496090Z",
+        "status": 0,
+        "value": 64335872
+      }
+    ],
+    "startup": {
+      "ok": true,
+      "audited_utc": "2026-12-11T10:38:33.7367643+00:00",
+      "boot": {
+        "record": 74315,
+        "filetime": "134414579665000000"
+      },
+      "audit_ms": 69
+    },
+    "shutdown": {
+      "ok": true,
+      "matched_startup": true,
+      "audited_utc": "2026-12-11T10:38:33.8088194+00:00",
+      "boot": {
+        "record": 74315,
+        "filetime": "134414579665000000"
+      },
+      "audit_ms": 33
+    }
+  },
+  "pmode": {
+    "Mode": "Performance",
+    "MethodId": 2,
+    "Source": "IP3-WMI-method2",
+    "Transport": "ScheduledTask",
+    "ProbeSucceeded": true,
+    "CapturedAt": "2026-12-11T19:38:34.8989298+09:00",
+    "exit": 0,
+    "startup": true,
+    "shutdown": true
+  },
+  "memory": {
+    "Total": 33981009920,
+    "Available": 27419635712,
+    "Used": 6561374208,
+    "Commit": 8459214848,
+    "CommitLimit": 137060225024,
+    "CommitPercent": 6.171896220452538,
+    "CommitPeak": 9450528768,
+    "Cache": 5189525504
+  },
+  "cursors_after_independent_observations": {
+    "System": 74505,
+    "Application": 48933
+  }
+}

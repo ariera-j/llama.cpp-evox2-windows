@@ -1,0 +1,197 @@
+[
+  {
+    "path": "/home/agent/codex-evox2-controller/HIP-5C-2B-R4-20261211.LkvHgG/pp3-before.stderr",
+    "sha256": "048e2ba89ae430962e02f5341cf60c694fb7e131cb417790075a56b32ca09992",
+    "bytes": 222
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/HIP-5C-2B-R4-20261211.LkvHgG/pp3-ready-series.stderr",
+    "sha256": "048e2ba89ae430962e02f5341cf60c694fb7e131cb417790075a56b32ca09992",
+    "bytes": 222
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/HIP-5C-2B-R4-20261211.LkvHgG/pp2-run.raw.stdout",
+    "sha256": "87c499697dbd8860d10b4bdf7620040f068e19bc2cff3a095e0354b1366a3627",
+    "bytes": 5220
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/HIP-5C-2B-R4-20261211.LkvHgG/pp2-check.stdout",
+    "sha256": "7be96b05cfa5008986840bc5182c1c7b05474db69a5c635458b9854c38e38b98",
+    "bytes": 80
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/HIP-5C-2B-R4-20261211.LkvHgG/pp2-observation.stderr",
+    "sha256": "048e2ba89ae430962e02f5341cf60c694fb7e131cb417790075a56b32ca09992",
+    "bytes": 222
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/HIP-5C-2B-R4-20261211.LkvHgG/pp2-readiness.json",
+    "sha256": "e788b2ba9792e340be4214a018e318af33b9c9277f62e9b79bbaddfc33564a45",
+    "bytes": 640
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/HIP-5C-2B-R4-20261211.LkvHgG/pp2-run.stderr",
+    "sha256": "048e2ba89ae430962e02f5341cf60c694fb7e131cb417790075a56b32ca09992",
+    "bytes": 222
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/HIP-5C-2B-R4-20261211.LkvHgG/pp2-after.json",
+    "sha256": "3bf62d069165d5e22eb09c03ecad4ce79d8ae1e74f29ef2056edc2d8e7314818",
+    "bytes": 1148
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/HIP-5C-2B-R4-20261211.LkvHgG/pp2-recover.raw.jsonl",
+    "sha256": "c1d84c965315576f0cdbfb3a2a9e0aba2202f55f78db043718a20a189911e32d",
+    "bytes": 10440
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/HIP-5C-2B-R4-20261211.LkvHgG/pp2-observation.raw.jsonl",
+    "sha256": "df9e5d860f7a7f32a9c2170db24e72a7bd2686a14b84ea2f56c3558f6948a6d1",
+    "bytes": 11677
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/HIP-5C-2B-R4-20261211.LkvHgG/pp2-check.stderr",
+    "sha256": "048e2ba89ae430962e02f5341cf60c694fb7e131cb417790075a56b32ca09992",
+    "bytes": 222
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/HIP-5C-2B-R4-20261211.LkvHgG/pp2-windows-files.stderr",
+    "sha256": "048e2ba89ae430962e02f5341cf60c694fb7e131cb417790075a56b32ca09992",
+    "bytes": 222
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/HIP-5C-2B-R4-20261211.LkvHgG/pp2-before.stderr",
+    "sha256": "048e2ba89ae430962e02f5341cf60c694fb7e131cb417790075a56b32ca09992",
+    "bytes": 222
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/HIP-5C-2B-R4-20261211.LkvHgG/pp2-windows-files.jsonl",
+    "sha256": "af88d39478e49ac09c1cf185a3a65867f74ad7484b9e22eb897e2632e6609b51",
+    "bytes": 19856
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/HIP-5C-2B-R4-20261211.LkvHgG/pp2-ready-series.raw.jsonl",
+    "sha256": "0c59009076e081ce89e4eb70ee866489dbefd0c86a474e88835f8d9ea1ab85fb",
+    "bytes": 4596
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/HIP-5C-2B-R4-20261211.LkvHgG/pp3-before.json",
+    "sha256": "3c234764bcaf9dd8cbcecf05692ea776875357d404d25a0efff1477fed9ab0dd",
+    "bytes": 1148
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/HIP-5C-2B-R4-20261211.LkvHgG/pp3-windows-files.stderr",
+    "sha256": "048e2ba89ae430962e02f5341cf60c694fb7e131cb417790075a56b32ca09992",
+    "bytes": 222
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/HIP-5C-2B-R4-20261211.LkvHgG/pp3-observation.raw.jsonl",
+    "sha256": "fd9d966169b7341ffd3bcd7b005bf7c1cb6423d5b5d65cbd1c3764785f855a04",
+    "bytes": 11688
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/HIP-5C-2B-R4-20261211.LkvHgG/pp3-run.raw.stdout",
+    "sha256": "c865d73230537e6f2346f60ab9f3eb4eca035df2d654e738e4cbe87c18d6ac7c",
+    "bytes": 5222
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/HIP-5C-2B-R4-20261211.LkvHgG/pp3-check.stdout",
+    "sha256": "7be96b05cfa5008986840bc5182c1c7b05474db69a5c635458b9854c38e38b98",
+    "bytes": 80
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/HIP-5C-2B-R4-20261211.LkvHgG/pp3-check.stderr",
+    "sha256": "048e2ba89ae430962e02f5341cf60c694fb7e131cb417790075a56b32ca09992",
+    "bytes": 222
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/HIP-5C-2B-R4-20261211.LkvHgG/pp3-ready-series.raw.jsonl",
+    "sha256": "dcb94d174062f9e7ef09721b1f1afb17c64c9bbb3294457afde7a84dff1d8368",
+    "bytes": 4590
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/HIP-5C-2B-R4-20261211.LkvHgG/pp2-ready-series.stderr",
+    "sha256": "048e2ba89ae430962e02f5341cf60c694fb7e131cb417790075a56b32ca09992",
+    "bytes": 222
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/HIP-5C-2B-R4-20261211.LkvHgG/pp3-summary.json",
+    "sha256": "50bc03cccce00635b0420bd8f7d6ef67a523b767e65e318d75f43f2da3e2393a",
+    "bytes": 2418
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/HIP-5C-2B-R4-20261211.LkvHgG/pp3-after.json",
+    "sha256": "79a5fce5cc1910e4f1f1ec0880c4b98eb6c06163335c120cffd872ee1f4d8817",
+    "bytes": 1148
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/HIP-5C-2B-R4-20261211.LkvHgG/pp3-observation.stderr",
+    "sha256": "048e2ba89ae430962e02f5341cf60c694fb7e131cb417790075a56b32ca09992",
+    "bytes": 222
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/HIP-5C-2B-R4-20261211.LkvHgG/pp2-after.stderr",
+    "sha256": "048e2ba89ae430962e02f5341cf60c694fb7e131cb417790075a56b32ca09992",
+    "bytes": 222
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/HIP-5C-2B-R4-20261211.LkvHgG/pp3-readiness.json",
+    "sha256": "02f5c88541bf74f4613637573eda6a3b4c0b52d8e310233fcdac776ef8e9ebac",
+    "bytes": 640
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/HIP-5C-2B-R4-20261211.LkvHgG/pp2-before.json",
+    "sha256": "f661fb58d9e865228545afe576b5369105ac783829c2f2b1331ede4a1a180721",
+    "bytes": 1148
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/HIP-5C-2B-R4-20261211.LkvHgG/pp2-recover.stderr",
+    "sha256": "048e2ba89ae430962e02f5341cf60c694fb7e131cb417790075a56b32ca09992",
+    "bytes": 222
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/HIP-5C-2B-R4-20261211.LkvHgG/pp2-summary.json",
+    "sha256": "e1ae5df94b04dc414e60dc4d761233ffebbeee8d1f460fe0681e5dcf68070d2e",
+    "bytes": 2414
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/HIP-5C-2B-R4-20261211.LkvHgG/pp3-after.stderr",
+    "sha256": "048e2ba89ae430962e02f5341cf60c694fb7e131cb417790075a56b32ca09992",
+    "bytes": 222
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/HIP-5C-2B-R4-20261211.LkvHgG/pp3-windows-files.jsonl",
+    "sha256": "17ad4320e4f5ece9e3858ab44c99f8f394f8959127c244b479470587edec26d0",
+    "bytes": 19856
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/HIP-5C-2B-R4-20261211.LkvHgG/pp3-recover.raw.jsonl",
+    "sha256": "726010c1a142d497804f74b87825fef956855b71736224ee0397c2bea38b7433",
+    "bytes": 10444
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/HIP-5C-2B-R4-20261211.LkvHgG/pp1-summary.json",
+    "sha256": "15c046837d47f75894cd53e263fdbb074e2c95774650f0c508a1f9d29463459f",
+    "bytes": 2412
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/HIP-5C-2B-R4-20261211.LkvHgG/pp3-run.stderr",
+    "sha256": "048e2ba89ae430962e02f5341cf60c694fb7e131cb417790075a56b32ca09992",
+    "bytes": 222
+  },
+  {
+    "path": "/home/agent/codex-evox2-controller/HIP-5C-2B-R4-20261211.LkvHgG/pp3-recover.stderr",
+    "sha256": "048e2ba89ae430962e02f5341cf60c694fb7e131cb417790075a56b32ca09992",
+    "bytes": 222
+  },
+  {
+    "remote_root": "C:/llama-build/automation/d53pmf2/pp2-s74533-a48988",
+    "private_readback": "/home/agent/codex-evox2-controller/HIP-5C-2B-R4-20261211.LkvHgG/private/pp2-s74533-a48988",
+    "files": 120
+  },
+  {
+    "remote_root": "C:/llama-build/automation/d53pmf2/pp3-s74533-a48988",
+    "private_readback": "/home/agent/codex-evox2-controller/HIP-5C-2B-R4-20261211.LkvHgG/private/pp3-s74533-a48988",
+    "files": 120
+  }
+]

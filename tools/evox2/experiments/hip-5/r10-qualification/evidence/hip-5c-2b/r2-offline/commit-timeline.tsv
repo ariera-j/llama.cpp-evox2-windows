@@ -1,0 +1,256 @@
+run	source	event	t_ms_from_worker_bound	source_qpc_ms	source_utc	commit_B	commit_delta_B	available_ram_B	commit_limit_B	os_commit_peak_B	private_B	working_set_B	gpu_dedicated_B	gpu_shared_B	gpu_probe_budget_B	gpu_probe_usage_B	hip_free_B	detail
+HIP-5C-1	snapshot	preflight			2026-12-10T12:48:27.2425057Z	10244354048	-361852928	25963442176	137060225024	11179057152								
+HIP-5C-1	gpu-host.stdout	gpu_host_sample	-6328	5341073	2026-12-10T12:48:29.4346579Z								404897792	69001216				capture_end_qpc_ms=5341091
+HIP-5C-1	outer process-memory	connector_memory	-5798	5341603							22372352	30715904						
+HIP-5C-1	outer process-memory	connector_memory	-5539	5341862							22372352	30810112						
+HIP-5C-1	outer process-memory	connector_memory	-5288	5342113							22372352	30810112						
+HIP-5C-1	outer process-memory	connector_memory	-5037	5342364							22372352	30818304						
+HIP-5C-1	outer process-memory	connector_memory	-4777	5342624							22372352	30818304						
+HIP-5C-1	outer process-memory	connector_memory	-4519	5342882							22372352	30822400						
+HIP-5C-1	outer process-memory	connector_memory	-4258	5343143							22372352	30834688						
+HIP-5C-1	outer process-memory	connector_memory	-3998	5343403							22372352	30834688						
+HIP-5C-1	outer process-memory	connector_memory	-3748	5343653							22372352	30834688						
+HIP-5C-1	outer process-memory	connector_memory	-3490	5343911							22372352	30834688						
+HIP-5C-1	outer process-memory	connector_memory	-3231	5344170							22372352	30838784						
+HIP-5C-1	outer process-memory	connector_memory	-2971	5344430							22372352	30838784						
+HIP-5C-1	outer process-memory	connector_memory	-2713	5344688							22372352	30842880						
+HIP-5C-1	outer process-memory	connector_memory	-2453	5344948							22372352	30842880						
+HIP-5C-1	outer process-memory	connector_memory	-2194	5345207							22372352	30846976						
+HIP-5C-1	outer process-memory	connector_memory	-1934	5345467							22372352	30846976						
+HIP-5C-1	outer process-memory	connector_memory	-1674	5345727							22372352	30846976						
+HIP-5C-1	outer process-memory	connector_memory	-1414	5345987							22372352	30846976						
+HIP-5C-1	outer process-memory	connector_memory	-1157	5346244							22372352	30846976						
+HIP-5C-1	journal	reserved	-1115	5346286														
+HIP-5C-1	gpu-host.stdout	gpu_host_sample	-1106	5346295	2026-12-10T12:48:34.6547569Z								404897792	69001216				capture_end_qpc_ms=5346296
+HIP-5C-1	observer	ram	-1101	5346300		10606206976	0	25684090880	137060225024									seq=1
+HIP-5C-1	journal	supervisor_memory	-1075	5346326							21696512	29962240						
+HIP-5C-1	outer process-memory	connector_memory	-900	5346501							22372352	30916608						
+HIP-5C-1	observer	ram	-852	5346549		10690846720	84639744	25645359104	137060225024									seq=2
+HIP-5C-1	journal	supervisor_memory	-821	5346580							21696512	29962240						
+HIP-5C-1	outer process-memory	connector_memory	-640	5346761							22372352	30916608						
+HIP-5C-1	observer	ram	-598	5346803		10619682816	13475840	25658687488	137060225024									seq=3
+HIP-5C-1	observer	gpu	-578	5346823									404897792	69001216	119080601600	158273536	115659599872	
+HIP-5C-1	gpu-host.stdout	gpu_host_sample	-572	5346829	2026-12-10T12:48:35.1840996Z								404897792	69001216				capture_end_qpc_ms=5346830
+HIP-5C-1	journal	supervisor_memory	-567	5346834							21696512	29970432						
+HIP-5C-1	outer process-memory	connector_memory	-385	5347016							22605824	31354880						
+HIP-5C-1	observer	ram	-345	5347056		10767699968	161492992	25606500352	137060225024									seq=4
+HIP-5C-1	journal	supervisor_memory	-297	5347104							21700608	30035968						
+HIP-5C-1	outer process-memory	connector_memory	-126	5347275							22376448	31338496						
+HIP-5C-1	observer	ram	-92	5347309		10706100224	99893248	25656795136	137060225024									seq=5
+HIP-5C-1	journal	supervisor_memory	-45	5347356							21700608	30040064						
+HIP-5C-1	journal	admitted	-7	5347394														commit_charge=1526219048
+HIP-5C-1	journal	worker_bound	0	5347401														
+HIP-5C-1	journal	worker_memory	5	5347406							946176	5013504						
+HIP-5C-1	journal	start_confirmed	7	5347408														
+HIP-5C-1	outer process-memory	connector_memory	127	5347528							22376448	31342592						
+HIP-5C-1	journal	backend_setup	129	5347530	1796906915873													
+HIP-5C-1	observer	ram	161	5347562		10675019776	68812800	25642688512	137060225024									seq=6
+HIP-5C-1	journal	device_alloc	161	5347562	1796906915920													
+HIP-5C-1	journal	supervisor_memory	224	5347625							21811200	30416896						
+HIP-5C-1	journal	worker_memory	271	5347672							97144832	94601216						
+HIP-5C-1	journal	fixture_upload	273	5347674	1796906916017													
+HIP-5C-1	outer process-memory	connector_memory	387	5347788							22376448	31342592						
+HIP-5C-1	observer	ram	413	5347814		11495272448	889065472	25613606912	137060225024									seq=7
+HIP-5C-1	journal	supervisor_memory	477	5347878							21811200	30482432						
+HIP-5C-1	journal	worker_memory	539	5347940							97144832	94601216						
+HIP-5C-1	outer process-memory	connector_memory	646	5348047							22376448	31342592						
+HIP-5C-1	observer	ram	666	5348067		11496468480	890261504	25611907072	137060225024									seq=8
+HIP-5C-1	journal	supervisor_memory	730	5348131							21811200	30482432						
+HIP-5C-1	journal	measure	778	5348179	1796906916509													
+HIP-5C-1	journal	worker_memory	809	5348210							137449472	120311808						
+HIP-5C-1	observer	gpu	831	5348232									1435217920	85377024	119080601600	158273536	115659599872	
+HIP-5C-1	gpu-host.stdout	gpu_host_sample	836	5348237	2026-12-10T12:48:36.5914169Z								1435217920	85377024				capture_end_qpc_ms=5348238
+HIP-5C-1	outer process-memory	connector_memory	906	5348307							22630400	31567872						
+HIP-5C-1	observer	ram	920	5348321		11938390016	1332183040	25506381824	137060225024									seq=9
+HIP-5C-1	journal	supervisor_memory	980	5348381							21811200	30482432						
+HIP-5C-1	journal	validate	1001	5348402	1796906916744													
+HIP-5C-1	journal	worker_memory	1095	5348496							245248000	230125568						
+HIP-5C-1	journal	backend_teardown	1158	5348559	1796906916895													
+HIP-5C-1	journal	file_output	1163	5348564	1796906916906													
+HIP-5C-1	outer process-memory	connector_memory	1164	5348565							22536192	31592448						
+HIP-5C-1	journal	complete	1165	5348566	1796906916913													
+HIP-5C-1	observer	ram	1174	5348575		11799203840	1192996864	25541218304	137060225024									seq=10
+HIP-5C-1	journal	worker_exit	1206	5348607														exit=0;wall_ms=1210;stop_to_exit_ms=None
+HIP-5C-1	journal	supervisor_memory	1237	5348638							21700608	30453760						
+HIP-5C-1	outer process-memory	connector_memory	1421	5348822							22536192	31592448						
+HIP-5C-1	observer	ram	1428	5348829		10640293888	34086912	25661407232	137060225024									seq=11
+HIP-5C-1	journal	supervisor_memory	1498	5348899							21700608	30453760						
+HIP-5C-1	observer	ram	1682	5349083		10631352320	25145344	25669263360	137060225024									seq=12
+HIP-5C-1	outer process-memory	connector_memory	1682	5349083							22540288	31596544						
+HIP-5C-1	journal	supervisor_memory	1755	5349156							21700608	30453760						
+HIP-5C-1	outer process-memory	connector_memory	1939	5349340							22540288	31596544						
+HIP-5C-1	observer	ram	1940	5349341		10616471552	10264576	25682182144	137060225024									seq=13
+HIP-5C-1	journal	supervisor_memory	2016	5349417							21700608	30453760						
+HIP-5C-1	observer	ram	2197	5349598		10621616128	15409152	25683210240	137060225024									seq=14
+HIP-5C-1	outer process-memory	connector_memory	2200	5349601							22540288	31596544						
+HIP-5C-1	observer	gpu	2234	5349635									404897792	69001216	119080601600	158273536	115659599872	
+HIP-5C-1	gpu-host.stdout	gpu_host_sample	2239	5349640	2026-12-10T12:48:37.9947166Z								404897792	69001216				capture_end_qpc_ms=5349640
+HIP-5C-1	journal	supervisor_memory	2276	5349677							21700608	30453760						
+HIP-5C-1	observer	ram	2450	5349851		10775879680	169672704	25597284352	137060225024									seq=15
+HIP-5C-1	outer process-memory	connector_memory	2453	5349854							22654976	31682560						
+HIP-5C-1	journal	supervisor_memory	2527	5349928							21700608	30453760						
+HIP-5C-1	observer	ram	2704	5350105		10644164608	37957632	25666236416	137060225024									seq=16
+HIP-5C-1	outer process-memory	connector_memory	2710	5350111							22540288	31629312						
+HIP-5C-1	journal	supervisor_memory	2791	5350192							21700608	30457856						
+HIP-5C-1	observer	ram	2960	5350361		10623119360	16912384	25676345344	137060225024									seq=17
+HIP-5C-1	outer process-memory	connector_memory	2970	5350371							22540288	31629312						
+HIP-5C-1	journal	supervisor_memory	3042	5350443							21700608	30457856						
+HIP-5C-1	observer	ram	3218	5350619		10626662400	20455424	25671573504	137060225024									seq=18
+HIP-5C-1	outer process-memory	connector_memory	3224	5350625							22540288	31633408						
+HIP-5C-1	journal	supervisor_memory	3294	5350695							21700608	30457856						
+HIP-5C-1	observer	ram	3474	5350875		10625806336	19599360	25672957952	137060225024									seq=19
+HIP-5C-1	outer process-memory	connector_memory	3482	5350883							22540288	31633408						
+HIP-5C-1	journal	supervisor_memory	3551	5350952							21700608	30457856						
+HIP-5C-1	observer	gpu	3634	5351035									404897792	69001216	119080601600	158273536	115659599872	
+HIP-5C-1	gpu-host.stdout	gpu_host_sample	3638	5351039	2026-12-10T12:48:39.3970768Z								404897792	69001216				capture_end_qpc_ms=5351040
+HIP-5C-1	observer	ram	3731	5351132		10744979456	138772480	25625866240	137060225024									seq=20
+HIP-5C-1	outer process-memory	connector_memory	3739	5351140							22769664	31748096						
+HIP-5C-1	journal	supervisor_memory	3801	5351202							21700608	30457856						
+HIP-5C-1	observer	ram	3985	5351386		10718793728	112586752	25617203200	137060225024									seq=21
+HIP-5C-1	outer process-memory	connector_memory	3991	5351392							22540288	31637504						
+HIP-5C-1	journal	supervisor_memory	4054	5351455							21700608	30457856						
+HIP-5C-1	observer	ram	4241	5351642		10640703488	34496512	25656778752	137060225024									seq=22
+HIP-5C-1	outer process-memory	connector_memory	4253	5351654							22540288	31637504						
+HIP-5C-1	journal	supervisor_memory	4312	5351713							21700608	30457856						
+HIP-5C-1	observer	ram	4498	5351899		10639847424	33640448	25657581568	137060225024									seq=23
+HIP-5C-1	outer process-memory	connector_memory	4515	5351916							22540288	31637504						
+HIP-5C-1	journal	supervisor_memory	4594	5351995							21700608	30457856						
+HIP-5C-1	observer	ram	4756	5352157		10638348288	32141312	25659920384	137060225024									seq=24
+HIP-5C-1	outer process-memory	connector_memory	4776	5352177							22540288	31637504						
+HIP-5C-1	journal	supervisor_memory	4851	5352252							21700608	30457856						
+HIP-5C-1	observer	ram	5014	5352415		10626215936	20008960	25670742016	137060225024									seq=25
+HIP-5C-1	outer process-memory	connector_memory	5039	5352440							22540288	31637504						
+HIP-5C-1	observer	gpu	5040	5352441									404897792	69001216	119080601600	158273536	115659599872	
+HIP-5C-1	gpu-host.stdout	gpu_host_sample	5045	5352446	2026-12-10T12:48:40.8016427Z								404897792	69001216				capture_end_qpc_ms=5352446
+HIP-5C-1	journal	supervisor_memory	5109	5352510							21700608	30457856						
+HIP-5C-1	observer	ram	5267	5352668		10787688448	181481472	25592266752	137060225024									seq=26
+HIP-5C-1	outer process-memory	connector_memory	5290	5352691							22654976	31707136						
+HIP-5C-1	journal	supervisor_memory	5361	5352762							21700608	30457856						
+HIP-5C-1	observer	ram	5518	5352919		10654392320	48185344	25650122752	137060225024									seq=27
+HIP-5C-1	outer process-memory	connector_memory	5557	5352958							22540288	31649792						
+HIP-5C-1	journal	supervisor_memory	5615	5353016							21700608	30457856						
+HIP-5C-1	observer	ram	5776	5353177		10649112576	42905600	25652174848	137060225024									seq=28
+HIP-5C-1	outer process-memory	connector_memory	5820	5353221							22540288	31649792						
+HIP-5C-1	journal	supervisor_memory	5872	5353273							21700608	30457856						
+HIP-5C-1	observer	ram	6026	5353427		10629820416	23613440	25670656000	137060225024									seq=29
+HIP-5C-1	outer process-memory	connector_memory	6081	5353482							22540288	31649792						
+HIP-5C-1	journal	supervisor_memory	6124	5353525							21700608	30457856						
+HIP-5C-1	observer	ram	6285	5353686		10631081984	24875008	25666732032	137060225024									seq=30
+HIP-5C-1	outer process-memory	connector_memory	6343	5353744							22540288	31649792						
+HIP-5C-1	journal	supervisor_memory	6379	5353780							21700608	30457856						
+HIP-5C-1	observer	gpu	6446	5353847									404897792	69001216	119080601600	158273536	115659599872	
+HIP-5C-1	gpu-host.stdout	gpu_host_sample	6451	5353852	2026-12-10T12:48:42.2120681Z								404897792	69001216				capture_end_qpc_ms=5353853
+HIP-5C-1	observer	ram	6536	5353937		10742644736	136437760	25619263488	137060225024									seq=31
+HIP-5C-1	outer process-memory	connector_memory	6599	5354000							22769664	31776768						
+HIP-5C-1	journal	supervisor_memory	6630	5354031							21700608	30457856						
+HIP-5C-1	observer	ram	6788	5354189		10730942464	124735488	25608790016	137060225024									seq=32
+HIP-5C-1	outer process-memory	connector_memory	6856	5354257							22540288	31674368						
+HIP-5C-1	journal	supervisor_memory	6899	5354300							21700608	30457856						
+HIP-5C-1	observer	ram	7042	5354443		10638692352	32485376	25660112896	137060225024									seq=33
+HIP-5C-1	outer process-memory	connector_memory	7109	5354510							22540288	31674368						
+HIP-5C-1	journal	supervisor_memory	7177	5354578							21700608	30457856						
+HIP-5C-1	observer	ram	7305	5354706		10638049280	31842304	25660092416	137060225024									seq=34
+HIP-5C-1	outer process-memory	connector_memory	7371	5354772							22540288	31674368						
+HIP-5C-1	journal	supervisor_memory	7453	5354854							21700608	30457856						
+HIP-5C-1	observer	ram	7566	5354967		10637631488	31424512	25662656512	137060225024									seq=35
+HIP-5C-1	outer process-memory	connector_memory	7621	5355022							22540288	31674368						
+HIP-5C-1	journal	supervisor_memory	7726	5355127							21700608	30457856						
+HIP-5C-1	observer	ram	7816	5355217		10637512704	31305728	25662709760	137060225024									seq=36
+HIP-5C-1	observer	gpu	7855	5355256									404897792	69001216	119080601600	158273536	115659599872	
+HIP-5C-1	gpu-host.stdout	gpu_host_sample	7860	5355261	2026-12-10T12:48:43.6193528Z								404897792	69001216				capture_end_qpc_ms=5355262
+HIP-5C-1	outer process-memory	connector_memory	7872	5355273							22769664	31793152						
+HIP-5C-1	journal	supervisor_memory	8000	5355401							21700608	30457856						
+HIP-5C-1	observer	ram	8078	5355479		10790457344	184250368	25588293632	137060225024									seq=37
+HIP-5C-1	outer process-memory	connector_memory	8128	5355529							22654976	31760384						
+HIP-5C-1	journal	supervisor_memory	8252	5355653							21700608	30457856						
+HIP-5C-1	observer	ram	8331	5355732		10661081088	54874112	25656111104	137060225024									seq=38
+HIP-5C-1	outer process-memory	connector_memory	8388	5355789							22540288	31703040						
+HIP-5C-1	journal	supervisor_memory	8511	5355912							21700608	30457856						
+HIP-5C-1	observer	ram	8593	5355994		10656423936	50216960	25656418304	137060225024									seq=39
+HIP-5C-1	outer process-memory	connector_memory	8650	5356051							22540288	31707136						
+HIP-5C-1	journal	supervisor_memory	8783	5356184							21700608	30457856						
+HIP-5C-1	observer	ram	8848	5356249		10658746368	52539392	25654513664	137060225024									seq=40
+HIP-5C-1	outer process-memory	connector_memory	8903	5356304							22540288	31707136						
+HIP-5C-1	journal	supervisor_memory	9058	5356459							21700608	30457856						
+HIP-5C-1	observer	ram	9107	5356508		10644197376	37990400	25653788672	137060225024									seq=41
+HIP-5C-1	outer process-memory	connector_memory	9154	5356555							22540288	31707136						
+HIP-5C-1	observer	gpu	9264	5356665									404897792	69001216	119080601600	158273536	115659599872	
+HIP-5C-1	gpu-host.stdout	gpu_host_sample	9268	5356669	2026-12-10T12:48:45.0280184Z								404897792	69001216				capture_end_qpc_ms=5356670
+HIP-5C-1	journal	supervisor_memory	9317	5356718							21700608	30457856						
+HIP-5C-1	observer	ram	9364	5356765		10711117824	104910848	25625198592	137060225024									seq=42
+HIP-5C-1	outer process-memory	connector_memory	9409	5356810							22654976	31776768						
+HIP-5C-1	journal	supervisor_memory	9570	5356971							21700608	30457856						
+HIP-5C-1	observer	ram	9618	5357019		10733658112	127451136	25603911680	137060225024									seq=43
+HIP-5C-1	outer process-memory	connector_memory	9660	5357061							22540288	31723520						
+HIP-5C-1	journal	supervisor_memory	9827	5357228							21700608	30457856						
+HIP-5C-1	observer	ram	9881	5357282		10656415744	50208768	25646030848	137060225024									seq=44
+HIP-5C-1	outer process-memory	connector_memory	9917	5357318							22540288	31723520						
+HIP-5C-1	snapshot	postflight			2026-12-10T12:48:47.0860751Z	10262499328	-343707648	25939660800	137060225024	12233568256								
+HIP-5C-2B-R1	snapshot	preflight			2026-12-11T11:15:52.4476416Z	8690655232	-485707776	27129556992	137060225024	9450528768								
+HIP-5C-2B-R1	gpu-host.stdout	gpu_host_sample	-6311	3396985	2026-12-11T11:16:03.3414498Z								453828608	75984896				capture_end_qpc_ms=3397002
+HIP-5C-2B-R1	outer process-memory	connector_memory	-5783	3397513							27598848	37101568						
+HIP-5C-2B-R1	outer process-memory	connector_memory	-5524	3397772							27598848	37138432						
+HIP-5C-2B-R1	outer process-memory	connector_memory	-5264	3398032							27598848	37138432						
+HIP-5C-2B-R1	outer process-memory	connector_memory	-5014	3398282							27598848	37138432						
+HIP-5C-2B-R1	outer process-memory	connector_memory	-4764	3398532							27598848	37142528						
+HIP-5C-2B-R1	outer process-memory	connector_memory	-4504	3398792							27598848	37142528						
+HIP-5C-2B-R1	outer process-memory	connector_memory	-4244	3399052							27598848	37146624						
+HIP-5C-2B-R1	outer process-memory	connector_memory	-3984	3399312							27598848	37146624						
+HIP-5C-2B-R1	outer process-memory	connector_memory	-3734	3399562							27598848	37150720						
+HIP-5C-2B-R1	outer process-memory	connector_memory	-3474	3399822							27598848	37150720						
+HIP-5C-2B-R1	outer process-memory	connector_memory	-3214	3400082							27598848	37150720						
+HIP-5C-2B-R1	outer process-memory	connector_memory	-2953	3400343							27598848	37154816						
+HIP-5C-2B-R1	outer process-memory	connector_memory	-2703	3400593							27598848	37154816						
+HIP-5C-2B-R1	outer process-memory	connector_memory	-2444	3400852							27598848	37154816						
+HIP-5C-2B-R1	outer process-memory	connector_memory	-2194	3401102							27598848	37154816						
+HIP-5C-2B-R1	outer process-memory	connector_memory	-1934	3401362							27598848	37154816						
+HIP-5C-2B-R1	outer process-memory	connector_memory	-1674	3401622							27598848	37154816						
+HIP-5C-2B-R1	outer process-memory	connector_memory	-1424	3401872							27598848	37154816						
+HIP-5C-2B-R1	outer process-memory	connector_memory	-1174	3402122							27598848	37154816						
+HIP-5C-2B-R1	journal	reserved	-1066	3402230														
+HIP-5C-2B-R1	gpu-host.stdout	gpu_host_sample	-1052	3402244	2026-12-11T11:16:08.6030249Z								453828608	75984896				capture_end_qpc_ms=3402245
+HIP-5C-2B-R1	observer	ram	-1001	3402295		9176363008	0	26734166016	137060225024									seq=1
+HIP-5C-2B-R1	journal	supervisor_memory	-965	3402331							29016064	37933056						
+HIP-5C-2B-R1	outer process-memory	connector_memory	-921	3402375							27598848	37163008						
+HIP-5C-2B-R1	observer	ram	-743	3402553		9252786176	76423168	26719027200	137060225024									seq=2
+HIP-5C-2B-R1	journal	supervisor_memory	-711	3402585							29016064	37937152						
+HIP-5C-2B-R1	outer process-memory	connector_memory	-663	3402633							27598848	37163008						
+HIP-5C-2B-R1	observer	gpu	-582	3402714									453828608	75984896	119080601600	158273536	115659599872	
+HIP-5C-2B-R1	gpu-host.stdout	gpu_host_sample	-575	3402721	2026-12-11T11:16:09.0774049Z								453828608	75984896				capture_end_qpc_ms=3402721
+HIP-5C-2B-R1	observer	ram	-488	3402808		9256427520	80064512	26721161216	137060225024									seq=3
+HIP-5C-2B-R1	journal	supervisor_memory	-457	3402839							29016064	37941248						
+HIP-5C-2B-R1	outer process-memory	connector_memory	-410	3402886							27967488	37601280						
+HIP-5C-2B-R1	observer	ram	-235	3403061		9267568640	91205632	26703339520	137060225024									seq=4
+HIP-5C-2B-R1	journal	supervisor_memory	-205	3403091							29016064	37949440						
+HIP-5C-2B-R1	outer process-memory	connector_memory	-153	3403143							27738112	37584896						
+HIP-5C-2B-R1	journal	admitted	-10	3403286														commit_charge=1577607464
+HIP-5C-2B-R1	journal	worker_bound	0	3403296														
+HIP-5C-2B-R1	journal	worker_memory	4	3403300							970752	5287936						
+HIP-5C-2B-R1	journal	start_confirmed	6	3403302														
+HIP-5C-2B-R1	observer	ram	16	3403312		9184059392	7696384	26745118720	137060225024									seq=5
+HIP-5C-2B-R1	journal	supervisor_memory	48	3403344							29126656	38240256						
+HIP-5C-2B-R1	outer process-memory	connector_memory	97	3403393							27738112	37584896						
+HIP-5C-2B-R1	journal	backend_setup	173	3403469	1796987769810													
+HIP-5C-2B-R1	journal	device_alloc	223	3403519	1796987769864													
+HIP-5C-2B-R1	observer	ram	267	3403563		9530658816	354295808	26608885760	137060225024									seq=6
+HIP-5C-2B-R1	journal	worker_memory	267	3403563							131690496	143015936						
+HIP-5C-2B-R1	journal	supervisor_memory	298	3403594							29126656	38244352						
+HIP-5C-2B-R1	journal	fixture_upload	330	3403626	1796987769963													
+HIP-5C-2B-R1	outer process-memory	connector_memory	351	3403647							27738112	37584896						
+HIP-5C-2B-R1	observer	ram	519	3403815		10154266624	977903616	26603200512	137060225024									seq=7
+HIP-5C-2B-R1	journal	worker_memory	519	3403815							148856832	146202624						
+HIP-5C-2B-R1	journal	supervisor_memory	550	3403846							29126656	38244352						
+HIP-5C-2B-R1	outer process-memory	connector_memory	609	3403905							27738112	37584896						
+HIP-5C-2B-R1	observer	ram	770	3404066		10148986880	972623872	26602201088	137060225024									seq=8
+HIP-5C-2B-R1	journal	worker_memory	786	3404082							148856832	146202624						
+HIP-5C-2B-R1	journal	supervisor_memory	818	3404114							29126656	38244352						
+HIP-5C-2B-R1	journal	measure	821	3404117	1796987770454													
+HIP-5C-2B-R1	gpu-host.stdout	gpu_host_sample	829	3404125	2026-12-11T11:16:10.4837578Z								1484148736	91377664				capture_end_qpc_ms=3404126
+HIP-5C-2B-R1	outer process-memory	connector_memory	859	3404155							27992064	37752832						
+HIP-5C-2B-R1	observer	monitor_stop	1023	3404319														system commit growth limit exceeded; commit sample missing
+HIP-5C-2B-R1	journal	stop_latch	1054	3404350														system commit growth limit exceeded;detected_from_capture=3404319;detection_ms=31
+HIP-5C-2B-R1	journal	stop_requested	1057	3404353														system commit growth limit exceeded
+HIP-5C-2B-R1	journal	worker_memory	1062	3404358							191139840	176046080						
+HIP-5C-2B-R1	journal	supervisor_memory	1101	3404397							28905472	38182912						
+HIP-5C-2B-R1	journal	worker_exit	1104	3404400														exit=1;wall_ms=1111;stop_to_exit_ms=50
+HIP-5C-2B-R1	snapshot	postflight			2026-12-11T11:16:24.2992721Z	8752582656	-423780352	27102584832	137060225024	10786037760								

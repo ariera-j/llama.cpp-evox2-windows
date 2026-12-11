@@ -1,0 +1,62 @@
+{
+  "python_version": "3.14.9",
+  "processes": [
+    {
+      "Id": 16876,
+      "ProcessName": "MoUsoCoreWorker",
+      "WorkingSet64": 26873856,
+      "PrivateMemorySize64": 6934528
+    }
+  ],
+  "memory": {
+    "Total": 33981009920,
+    "Available": 27008946176,
+    "Used": 6972063744,
+    "Commit": 8825004032,
+    "CommitLimit": 137060225024,
+    "CommitPercent": 6.4387783038111115,
+    "CommitPeak": 10786037760,
+    "Cache": 8548753408
+  },
+  "pid": 18720,
+  "filetime": "134414634373419649",
+  "start_system": 74533,
+  "coordinator_stable": true,
+  "update_service": "Stopped",
+  "named_events": [],
+  "conflicts": [],
+  "pending": [],
+  "python_sha256": "e67f33a86fc64a07798a136af126f38a8e0d3c0a25787c635fb1678c2b66b12a",
+  "locks": [],
+  "exe_bytes": 147456,
+  "task": {
+    "temporary": [],
+    "last_result": 0,
+    "instances": 0,
+    "state": 3
+  },
+  "kind": "preflight",
+  "system": 74533,
+  "pmode": {
+    "ProbeSucceeded": true,
+    "Mode": "Performance",
+    "RawValue": 1,
+    "Source": "IP3-WMI-method2",
+    "Transport": "Direct",
+    "InstanceName": "ACPI\\PNP0C14\\IP3POWERSWITCH_0",
+    "MethodId": 2,
+    "OpenResult": 0,
+    "ExecuteResult": 0,
+    "CloseResult": 0,
+    "OutputSize": 4,
+    "Elevated": true,
+    "Error": null,
+    "CapturedAt": "2026-12-11T20:46:07.1885937+09:00"
+  },
+  "utc": "2026-12-11T11:50:38.7885940Z",
+  "exe_sha256": "7e8c7edd01d5311a84f617703a23bd56dcd2d6ef0a734baab6e897d25fc86758",
+  "start_application": 48947,
+  "application": 48947,
+  "boot_filetime": "134414579665000000",
+  "boot": 74315
+}

@@ -297,6 +297,7 @@ class WindowsSources:
         pmode_child = self.active["pmode"]
         host.request("sample")
         pmode_child.request("sample")
+        self.due["pmode"] = r1.tick() + PMODE_POLL_INTERVAL_MS
         host_ok = False
         pmode_ok = False
         binding = self.capsule["binding"]

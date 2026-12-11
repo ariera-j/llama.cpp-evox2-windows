@@ -1,0 +1,57 @@
+{
+  "recover": {
+    "state": "hold",
+    "reason": "R1 stop latch: system commit growth limit exceeded",
+    "authority": "connector_outcome",
+    "locks": {
+      "admission": {
+        "exists": true,
+        "belongs_to_run": true,
+        "corrupt_or_foreign": false
+      },
+      "connection": {
+        "exists": true,
+        "belongs_to_run": true,
+        "corrupt_or_foreign": false
+      }
+    }
+  },
+  "identity": [
+    {
+      "expected": "134414613696497661",
+      "state": "absent",
+      "pid": 8188,
+      "detail": "NoProcessFoundForGivenId,Microsoft.PowerShell.Commands.GetProcessCommand",
+      "kind": "identity"
+    },
+    {
+      "expected": "134414613638670323",
+      "state": "absent",
+      "pid": 9272,
+      "detail": "NoProcessFoundForGivenId,Microsoft.PowerShell.Commands.GetProcessCommand",
+      "kind": "identity"
+    },
+    {
+      "expected": "134414613627134309",
+      "state": "absent",
+      "pid": 12552,
+      "detail": "NoProcessFoundForGivenId,Microsoft.PowerShell.Commands.GetProcessCommand",
+      "kind": "identity"
+    },
+    {
+      "expected": "134414613620762052",
+      "state": "absent",
+      "pid": 12748,
+      "detail": "NoProcessFoundForGivenId,Microsoft.PowerShell.Commands.GetProcessCommand",
+      "kind": "identity"
+    },
+    {
+      "expected": "134414613627073073",
+      "state": "absent",
+      "pid": 8488,
+      "detail": "NoProcessFoundForGivenId,Microsoft.PowerShell.Commands.GetProcessCommand",
+      "kind": "identity"
+    }
+  ],
+  "original_hashes_matched": 58
+}

@@ -1,0 +1,23 @@
+{
+  "task": "HIP-5C-2B",
+  "date_jst": "2026-12-11",
+  "status": "HOLD",
+  "stop_phase": "A",
+  "stop_reason": "Pending individual event assessment and approval, including four unresolved WER originals",
+  "github_main": "b22116588463ac76ea1238bfc5cfa5ba7a162802",
+  "github_main_tree": "819ddb538288fdcd4434410402f49893efe3889a",
+  "prior_save_zip_sha256": "87b112cb1b7e70a37e45f5b7ffdd32836973782f8958bd05f74c465fbdbdde99",
+  "source": "ce6ce3646d7da98b028447b8f42697c78f26f897",
+  "current_boot_record": 74315,
+  "current_boot_filetime": "134414579665000000",
+  "observed_latest_cursors": {"System": 74505, "Application": 48933},
+  "approved_start_cursors": null,
+  "fixed_file_pins_passed": 53,
+  "b3_2_launches": 0,
+  "formal_checks": 0,
+  "formal_process_launches": 0,
+  "formal_process_passes": 0,
+  "accepted_steady_samples": 0,
+  "representative_steady_ms": null,
+  "git_commit_or_push": false
+}

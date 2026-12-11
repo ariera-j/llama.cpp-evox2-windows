@@ -1,0 +1,27 @@
+{"event": "reserved", "tick": 3402230, "run_id": "hip-5c-2b-r1-balanced512-fixed-1"}
+{"event": "process_memory", "role": "supervisor", "pid": 9272, "tick": 3402331, "private": 29016064, "working_set": 37933056, "handles": 143}
+{"event": "process_memory", "role": "supervisor", "pid": 9272, "tick": 3402585, "private": 29016064, "working_set": 37937152, "handles": 143}
+{"event": "process_memory", "role": "supervisor", "pid": 9272, "tick": 3402839, "private": 29016064, "working_set": 37941248, "handles": 143}
+{"event": "event_classification", "tick": 3403052, "rows": [], "counts": {"safety_hold": 0, "perf_disturbance": 0, "allowed_info": 0, "known_wer_repost": 0}, "cursors": {"System": 74529, "Application": 48943}}
+{"event": "process_memory", "role": "supervisor", "pid": 9272, "tick": 3403091, "private": 29016064, "working_set": 37949440, "handles": 143}
+{"event": "admitted", "tick": 3403286, "commit_charge": 1577607464, "device_required": 1186283776, "arena": 578814208, "device_runtime_reserve": 134217728}
+{"event": "worker_bound", "tick": 3403296, "pid": 8188, "filetime": 134414613696497661, "ppid": 9272}
+{"event": "worker_handle", "tick": 3403298, "handle": 604, "pid": 8188, "filetime": 134414613696497661, "ppid": 9272}
+{"event": "process_memory", "role": "worker", "pid": 8188, "tick": 3403300, "private": 970752, "working_set": 5287936, "handles": 62}
+{"event": "start_confirmed", "tick": 3403302}
+{"event": "process_memory", "role": "supervisor", "pid": 9272, "tick": 3403344, "private": 29126656, "working_set": 38240256, "handles": 151}
+{"event": "worker_phase", "tick": 3403469, "phase": "backend_setup", "utc_ms": 1796987769810}
+{"event": "worker_phase", "tick": 3403519, "phase": "device_alloc", "utc_ms": 1796987769864}
+{"event": "process_memory", "role": "worker", "pid": 8188, "tick": 3403563, "private": 131690496, "working_set": 143015936, "handles": 210}
+{"event": "process_memory", "role": "supervisor", "pid": 9272, "tick": 3403594, "private": 29126656, "working_set": 38244352, "handles": 151}
+{"event": "worker_phase", "tick": 3403626, "phase": "fixture_upload", "utc_ms": 1796987769963}
+{"event": "process_memory", "role": "worker", "pid": 8188, "tick": 3403815, "private": 148856832, "working_set": 146202624, "handles": 240}
+{"event": "process_memory", "role": "supervisor", "pid": 9272, "tick": 3403846, "private": 29126656, "working_set": 38244352, "handles": 151}
+{"event": "process_memory", "role": "worker", "pid": 8188, "tick": 3404082, "private": 148856832, "working_set": 146202624, "handles": 240}
+{"event": "process_memory", "role": "supervisor", "pid": 9272, "tick": 3404114, "private": 29126656, "working_set": 38244352, "handles": 151}
+{"event": "worker_phase", "tick": 3404117, "phase": "measure", "utc_ms": 1796987770454}
+{"event": "stop_latch", "tick": 3404350, "reason": "system commit growth limit exceeded", "capture": 3404319, "detection_ms": 31}
+{"event": "stop_requested", "tick": 3404353, "reason": "system commit growth limit exceeded"}
+{"event": "process_memory", "role": "worker", "pid": 8188, "tick": 3404358, "private": 191139840, "working_set": 176046080, "handles": 261}
+{"event": "process_memory", "role": "supervisor", "pid": 9272, "tick": 3404397, "private": 28905472, "working_set": 38182912, "handles": 146}
+{"event": "worker_exit", "tick": 3404400, "code": 1, "process_wall_ms": 1111, "stop_to_exit_ms": 50, "pid": 8188, "filetime": 134414613696497661, "ppid": 9272}

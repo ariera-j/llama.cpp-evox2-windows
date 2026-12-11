@@ -1,0 +1,60 @@
+{
+  "schema": "pp-a0-external-lease-v1",
+  "run_id": "hip-5c-2b-r3-balanced512-fixed-2",
+  "generation": "[redacted]",
+  "expiry_ms": 5000,
+  "created_tick": 5639843,
+  "active": true,
+  "revoked": false,
+  "expired": false,
+  "last_seq": 8,
+  "last_renew_tick": 5646480,
+  "deadline_tick": 5651480,
+  "revoke_tick": null,
+  "revoke_reason": null,
+  "rejected_count": 0,
+  "events": [
+    {
+      "event": "renewed",
+      "tick": 5641124,
+      "seq": 2,
+      "deadline": 5645351
+    },
+    {
+      "event": "renewed",
+      "tick": 5641395,
+      "seq": 3,
+      "deadline": 5646378
+    },
+    {
+      "event": "renewed",
+      "tick": 5642423,
+      "seq": 4,
+      "deadline": 5647407
+    },
+    {
+      "event": "renewed",
+      "tick": 5643438,
+      "seq": 5,
+      "deadline": 5648422
+    },
+    {
+      "event": "renewed",
+      "tick": 5644469,
+      "seq": 6,
+      "deadline": 5649449
+    },
+    {
+      "event": "renewed",
+      "tick": 5645482,
+      "seq": 7,
+      "deadline": 5650465
+    },
+    {
+      "event": "renewed",
+      "tick": 5646495,
+      "seq": 8,
+      "deadline": 5651480
+    }
+  ]
+}

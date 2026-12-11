@@ -1,0 +1,42 @@
+channel	record	utc	provider	event_id	level	strict_class	prior_record	disposition
+Application	48948	2026-12-11T12:01:47.0899649Z	Microsoft-Windows-Security-SPP	16394	4	allowed_info		既存許可分類を維持。
+Application	48949	2026-12-11T12:02:17.3528752Z	Microsoft-Windows-Security-SPP	16384	4	allowed_info		既存許可分類を維持。
+Application	48950	2026-12-11T12:04:49.9421228Z	Windows Error Reporting	1001	4	known_wer_repost	47400	現boot前の固定台帳一致。今回の実験間処置に限定した承認対象。
+Application	48951	2026-12-11T12:04:49.9609107Z	Windows Error Reporting	1001	4	known_wer_repost	47401	現boot前の固定台帳一致。今回の実験間処置に限定した承認対象。
+Application	48952	2026-12-11T12:04:49.9771414Z	Windows Error Reporting	1001	4	known_wer_repost	47402	現boot前の固定台帳一致。今回の実験間処置に限定した承認対象。
+Application	48953	2026-12-11T12:04:49.9941447Z	Windows Error Reporting	1001	4	known_wer_repost	47403	現boot前の固定台帳一致。今回の実験間処置に限定した承認対象。
+Application	48954	2026-12-11T12:04:50.0098978Z	Windows Error Reporting	1001	4	known_wer_repost	47404	現boot前の固定台帳一致。今回の実験間処置に限定した承認対象。
+Application	48955	2026-12-11T12:04:50.0258595Z	Windows Error Reporting	1001	4	known_wer_repost	47405	現boot前の固定台帳一致。今回の実験間処置に限定した承認対象。
+Application	48956	2026-12-11T12:04:50.0435458Z	Windows Error Reporting	1001	4	known_wer_repost	47406	現boot前の固定台帳一致。今回の実験間処置に限定した承認対象。
+Application	48957	2026-12-11T12:04:50.0599459Z	Windows Error Reporting	1001	4	known_wer_repost	47407	現boot前の固定台帳一致。今回の実験間処置に限定した承認対象。
+Application	48958	2026-12-11T12:04:50.0758616Z	Windows Error Reporting	1001	4	known_wer_repost	47408	現boot前の固定台帳一致。今回の実験間処置に限定した承認対象。
+Application	48959	2026-12-11T12:04:50.0918215Z	Windows Error Reporting	1001	4	known_wer_repost	47409	現boot前の固定台帳一致。今回の実験間処置に限定した承認対象。
+Application	48960	2026-12-11T12:04:50.1078749Z	Windows Error Reporting	1001	4	known_wer_repost	47410	現boot前の固定台帳一致。今回の実験間処置に限定した承認対象。
+Application	48961	2026-12-11T12:04:50.1241246Z	Windows Error Reporting	1001	4	known_wer_repost	47411	現boot前の固定台帳一致。今回の実験間処置に限定した承認対象。
+Application	48962	2026-12-11T12:04:50.1399603Z	Windows Error Reporting	1001	4	known_wer_repost	47412	現boot前の固定台帳一致。今回の実験間処置に限定した承認対象。
+Application	48963	2026-12-11T12:04:50.1558852Z	Windows Error Reporting	1001	4	known_wer_repost	47413	現boot前の固定台帳一致。今回の実験間処置に限定した承認対象。
+Application	48964	2026-12-11T12:04:50.1734211Z	Windows Error Reporting	1001	4	known_wer_repost	47414	現boot前の固定台帳一致。今回の実験間処置に限定した承認対象。
+Application	48965	2026-12-11T12:04:50.1898169Z	Windows Error Reporting	1001	4	known_wer_repost	47415	現boot前の固定台帳一致。今回の実験間処置に限定した承認対象。
+Application	48966	2026-12-11T12:04:50.2058514Z	Windows Error Reporting	1001	4	known_wer_repost	47416	現boot前の固定台帳一致。今回の実験間処置に限定した承認対象。
+Application	48967	2026-12-11T12:04:50.2219062Z	Windows Error Reporting	1001	4	known_wer_repost	47417	現boot前の固定台帳一致。今回の実験間処置に限定した承認対象。
+Application	48968	2026-12-11T12:04:50.2378126Z	Windows Error Reporting	1001	4	known_wer_repost	47418	現boot前の固定台帳一致。今回の実験間処置に限定した承認対象。
+Application	48969	2026-12-11T12:04:50.2537946Z	Windows Error Reporting	1001	4	known_wer_repost	47419	現boot前の固定台帳一致。今回の実験間処置に限定した承認対象。
+Application	48970	2026-12-11T12:04:50.2699045Z	Windows Error Reporting	1001	4	known_wer_repost	47420	現boot前の固定台帳一致。今回の実験間処置に限定した承認対象。
+Application	48971	2026-12-11T12:04:50.2874080Z	Windows Error Reporting	1001	4	known_wer_repost	47421	現boot前の固定台帳一致。今回の実験間処置に限定した承認対象。
+Application	48972	2026-12-11T12:04:50.3038374Z	Windows Error Reporting	1001	4	known_wer_repost	47422	現boot前の固定台帳一致。今回の実験間処置に限定した承認対象。
+Application	48973	2026-12-11T12:04:50.3213329Z	Windows Error Reporting	1001	4	known_wer_repost	47423	現boot前の固定台帳一致。今回の実験間処置に限定した承認対象。
+Application	48974	2026-12-11T12:04:50.3377814Z	Windows Error Reporting	1001	4	known_wer_repost	47424	現boot前の固定台帳一致。今回の実験間処置に限定した承認対象。
+Application	48975	2026-12-11T12:04:50.3536950Z	Windows Error Reporting	1001	4	known_wer_repost	47425	現boot前の固定台帳一致。今回の実験間処置に限定した承認対象。
+Application	48976	2026-12-11T12:04:50.3699636Z	Windows Error Reporting	1001	4	known_wer_repost	47426	現boot前の固定台帳一致。今回の実験間処置に限定した承認対象。
+Application	48977	2026-12-11T12:04:50.3873313Z	Windows Error Reporting	1001	4	known_wer_repost	47427	現boot前の固定台帳一致。今回の実験間処置に限定した承認対象。
+Application	48978	2026-12-11T12:04:50.4044094Z	Windows Error Reporting	1001	4	known_wer_repost	47428	現boot前の固定台帳一致。今回の実験間処置に限定した承認対象。
+Application	48979	2026-12-11T12:04:50.4207380Z	Windows Error Reporting	1001	4	known_wer_repost	47429	現boot前の固定台帳一致。今回の実験間処置に限定した承認対象。
+Application	48980	2026-12-11T12:04:50.4368208Z	Windows Error Reporting	1001	4	known_wer_repost	47430	現boot前の固定台帳一致。今回の実験間処置に限定した承認対象。
+Application	48981	2026-12-11T12:04:50.4527734Z	Windows Error Reporting	1001	4	known_wer_repost	47431	現boot前の固定台帳一致。今回の実験間処置に限定した承認対象。
+Application	48982	2026-12-11T12:04:50.4687245Z	Windows Error Reporting	1001	4	known_wer_repost	47432	現boot前の固定台帳一致。今回の実験間処置に限定した承認対象。
+Application	48983	2026-12-11T12:04:50.4847910Z	Windows Error Reporting	1001	4	known_wer_repost	47433	現boot前の固定台帳一致。今回の実験間処置に限定した承認対象。
+Application	48984	2026-12-11T12:04:50.5008140Z	Windows Error Reporting	1001	4	known_wer_repost	47434	現boot前の固定台帳一致。今回の実験間処置に限定した承認対象。
+Application	48985	2026-12-11T12:04:50.5183881Z	Windows Error Reporting	1001	4	known_wer_repost	47435	現boot前の固定台帳一致。今回の実験間処置に限定した承認対象。
+Application	48986	2026-12-11T12:04:50.5348820Z	Windows Error Reporting	1001	4	known_wer_repost	47436	現boot前の固定台帳一致。今回の実験間処置に限定した承認対象。
+Application	48987	2026-12-11T12:04:50.5521488Z	Windows Error Reporting	1001	4	known_wer_repost	47437	現boot前の固定台帳一致。今回の実験間処置に限定した承認対象。
+Application	48988	2026-12-11T12:04:50.5681114Z	Windows Error Reporting	1001	4	known_wer_repost	47438	現boot前の固定台帳一致。今回の実験間処置に限定した承認対象。

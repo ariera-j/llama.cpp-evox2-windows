@@ -1,0 +1,152 @@
+[
+  {
+    "process": 1,
+    "supervisor_version": "R3 original",
+    "pmode_observations": 11,
+    "capture_intervals_ms": [
+      5216,
+      471,
+      1411,
+      1396,
+      1409,
+      1409,
+      1410,
+      1404,
+      1409,
+      1404
+    ],
+    "admission_refresh_to_first_poll_capture_ms": 471,
+    "max_capture_to_end_ms": 550,
+    "median_capture_to_end_ms": 510,
+    "boundary_wait_ms": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "pmode_worker_overlap": [
+      {
+        "id": 5,
+        "start_ms_from_worker": 825,
+        "end_ms_from_worker": 1336
+      },
+      {
+        "id": 6,
+        "start_ms_from_worker": 2221,
+        "end_ms_from_worker": 2732
+      }
+    ],
+    "pmode_method_spans_overlapping_steady_ids": [
+      5
+    ],
+    "pmode_private_peak_B": 111292416,
+    "pmode_working_set_peak_B": 135294976
+  },
+  {
+    "process": 2,
+    "supervisor_version": "PMODE-FRESHNESS-2",
+    "pmode_observations": 11,
+    "capture_intervals_ms": [
+      5238,
+      1408,
+      1399,
+      1408,
+      1410,
+      1410,
+      1405,
+      1409,
+      1409,
+      1402
+    ],
+    "admission_refresh_to_first_poll_capture_ms": 1408,
+    "max_capture_to_end_ms": 517,
+    "median_capture_to_end_ms": 502,
+    "boundary_wait_ms": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "pmode_worker_overlap": [
+      {
+        "id": 5,
+        "start_ms_from_worker": 855,
+        "end_ms_from_worker": 1323
+      },
+      {
+        "id": 6,
+        "start_ms_from_worker": 2263,
+        "end_ms_from_worker": 2778
+      }
+    ],
+    "pmode_method_spans_overlapping_steady_ids": [
+      5
+    ],
+    "pmode_private_peak_B": 111382528,
+    "pmode_working_set_peak_B": 135188480
+  },
+  {
+    "process": 3,
+    "supervisor_version": "PMODE-FRESHNESS-2",
+    "pmode_observations": 11,
+    "capture_intervals_ms": [
+      5244,
+      1428,
+      1379,
+      1400,
+      1403,
+      1410,
+      1401,
+      1402,
+      1412,
+      1407
+    ],
+    "admission_refresh_to_first_poll_capture_ms": 1428,
+    "max_capture_to_end_ms": 550,
+    "median_capture_to_end_ms": 513,
+    "boundary_wait_ms": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "pmode_worker_overlap": [
+      {
+        "id": 5,
+        "start_ms_from_worker": 824,
+        "end_ms_from_worker": 1374
+      },
+      {
+        "id": 6,
+        "start_ms_from_worker": 2224,
+        "end_ms_from_worker": 2735
+      }
+    ],
+    "pmode_method_spans_overlapping_steady_ids": [
+      5
+    ],
+    "pmode_private_peak_B": 111136768,
+    "pmode_working_set_peak_B": 135196672
+  }
+]

@@ -1,0 +1,29 @@
+{
+  "boot": 74315,
+  "cursors": {
+    "System": 74533,
+    "Application": 48988
+  },
+  "commit_samples_B": [
+    8869171200,
+    8891203584,
+    8896839680,
+    8895225856
+  ],
+  "gpu_counters": [
+    {
+      "counter_type": 65792,
+      "path": "\\GPU Adapter Memory(luid_0x00000000_0x0000D880_phys_0)\\Dedicated Usage",
+      "utc": "2026-12-11T12:29:14.9380984Z",
+      "status": 0,
+      "value": 494587904
+    },
+    {
+      "counter_type": 65792,
+      "path": "\\GPU Adapter Memory(luid_0x00000000_0x0000D880_phys_0)\\Shared Usage",
+      "utc": "2026-12-11T12:29:14.9380984Z",
+      "status": 0,
+      "value": 76247040
+    }
+  ]
+}

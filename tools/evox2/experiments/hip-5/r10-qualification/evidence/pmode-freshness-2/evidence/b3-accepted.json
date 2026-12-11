@@ -1,0 +1,1607 @@
+{
+  "gpu_launches": 3,
+  "recovery": [
+    {
+      "ms_from_release": 2532,
+      "gpu_usage": {
+        "dedicated": 498782208,
+        "shared": 76247040
+      },
+      "ram": {
+        "kind": "ram",
+        "capture": 7636182,
+        "available": 26718167040,
+        "commit": 9261047808,
+        "limit": 137060225024
+      },
+      "host": {
+        "id": 6,
+        "kind": "gpu_host",
+        "capture": 7636352,
+        "end": 7636352,
+        "boot": "134414579665000000",
+        "boot_end": "134414579665000000",
+        "boot_record": 74315,
+        "boot_end_record": 74315,
+        "segment": "local",
+        "counters": [
+          {
+            "counter_type": 65792,
+            "path": "\\GPU Adapter Memory(luid_0x00000000_0x0000D817_phys_0)\\Dedicated Usage",
+            "utc": "2026-12-11T12:26:42.7103425Z",
+            "status": 0,
+            "value": 0
+          },
+          {
+            "counter_type": 65792,
+            "path": "\\GPU Adapter Memory(luid_0x00000000_0x0000D880_phys_0)\\Dedicated Usage",
+            "utc": "2026-12-11T12:26:42.7103425Z",
+            "status": 0,
+            "value": 498782208
+          },
+          {
+            "counter_type": 65792,
+            "path": "\\GPU Adapter Memory(luid_0x00000000_0x0000F3C7_phys_0)\\Dedicated Usage",
+            "utc": "2026-12-11T12:26:42.7103425Z",
+            "status": 0,
+            "value": 0
+          },
+          {
+            "counter_type": 65792,
+            "path": "\\GPU Adapter Memory(luid_0x00000000_0x0000D817_phys_0)\\Shared Usage",
+            "utc": "2026-12-11T12:26:42.7103425Z",
+            "status": 0,
+            "value": 16384
+          },
+          {
+            "counter_type": 65792,
+            "path": "\\GPU Adapter Memory(luid_0x00000000_0x0000D880_phys_0)\\Shared Usage",
+            "utc": "2026-12-11T12:26:42.7103425Z",
+            "status": 0,
+            "value": 76247040
+          },
+          {
+            "counter_type": 65792,
+            "path": "\\GPU Adapter Memory(luid_0x00000000_0x0000F3C7_phys_0)\\Shared Usage",
+            "utc": "2026-12-11T12:26:42.7103425Z",
+            "status": 0,
+            "value": 0
+          }
+        ],
+        "pdh_capture": 7636352,
+        "pdh_end": 7636352,
+        "utc_start": "2026-12-11T12:26:42.7103425Z",
+        "utc_end": "2026-12-11T12:26:42.7103425Z"
+      },
+      "pmode_capture": 7634530
+    },
+    {
+      "ms_from_release": 5058,
+      "gpu_usage": {
+        "dedicated": 498782208,
+        "shared": 76247040
+      },
+      "ram": {
+        "kind": "ram",
+        "capture": 7638760,
+        "available": 26746900480,
+        "commit": 9187885056,
+        "limit": 137060225024
+      },
+      "host": {
+        "id": 7,
+        "kind": "gpu_host",
+        "capture": 7638878,
+        "end": 7638878,
+        "boot": "134414579665000000",
+        "boot_end": "134414579665000000",
+        "boot_record": 74315,
+        "boot_end_record": 74315,
+        "segment": "local",
+        "counters": [
+          {
+            "counter_type": 65792,
+            "path": "\\GPU Adapter Memory(luid_0x00000000_0x0000D817_phys_0)\\Dedicated Usage",
+            "utc": "2026-12-11T12:26:45.2357994Z",
+            "status": 0,
+            "value": 0
+          },
+          {
+            "counter_type": 65792,
+            "path": "\\GPU Adapter Memory(luid_0x00000000_0x0000D880_phys_0)\\Dedicated Usage",
+            "utc": "2026-12-11T12:26:45.2357994Z",
+            "status": 0,
+            "value": 498782208
+          },
+          {
+            "counter_type": 65792,
+            "path": "\\GPU Adapter Memory(luid_0x00000000_0x0000F3C7_phys_0)\\Dedicated Usage",
+            "utc": "2026-12-11T12:26:45.2357994Z",
+            "status": 0,
+            "value": 0
+          },
+          {
+            "counter_type": 65792,
+            "path": "\\GPU Adapter Memory(luid_0x00000000_0x0000D817_phys_0)\\Shared Usage",
+            "utc": "2026-12-11T12:26:45.2357994Z",
+            "status": 0,
+            "value": 16384
+          },
+          {
+            "counter_type": 65792,
+            "path": "\\GPU Adapter Memory(luid_0x00000000_0x0000D880_phys_0)\\Shared Usage",
+            "utc": "2026-12-11T12:26:45.2357994Z",
+            "status": 0,
+            "value": 76247040
+          },
+          {
+            "counter_type": 65792,
+            "path": "\\GPU Adapter Memory(luid_0x00000000_0x0000F3C7_phys_0)\\Shared Usage",
+            "utc": "2026-12-11T12:26:45.2357994Z",
+            "status": 0,
+            "value": 0
+          }
+        ],
+        "pdh_capture": 7638878,
+        "pdh_end": 7638878,
+        "utc_start": "2026-12-11T12:26:45.2357994Z",
+        "utc_end": "2026-12-11T12:26:45.2357994Z"
+      },
+      "pmode_capture": 7637363
+    },
+    {
+      "ms_from_release": 7573,
+      "gpu_usage": {
+        "dedicated": 494587904,
+        "shared": 76247040
+      },
+      "ram": {
+        "kind": "ram",
+        "capture": 7641333,
+        "available": 26747592704,
+        "commit": 9183612928,
+        "limit": 137060225024
+      },
+      "host": {
+        "id": 8,
+        "kind": "gpu_host",
+        "capture": 7641393,
+        "end": 7641394,
+        "boot": "134414579665000000",
+        "boot_end": "134414579665000000",
+        "boot_record": 74315,
+        "boot_end_record": 74315,
+        "segment": "local",
+        "counters": [
+          {
+            "counter_type": 65792,
+            "path": "\\GPU Adapter Memory(luid_0x00000000_0x0000D817_phys_0)\\Dedicated Usage",
+            "utc": "2026-12-11T12:26:47.7507766Z",
+            "status": 0,
+            "value": 0
+          },
+          {
+            "counter_type": 65792,
+            "path": "\\GPU Adapter Memory(luid_0x00000000_0x0000D880_phys_0)\\Dedicated Usage",
+            "utc": "2026-12-11T12:26:47.7507766Z",
+            "status": 0,
+            "value": 494587904
+          },
+          {
+            "counter_type": 65792,
+            "path": "\\GPU Adapter Memory(luid_0x00000000_0x0000F3C7_phys_0)\\Dedicated Usage",
+            "utc": "2026-12-11T12:26:47.7507766Z",
+            "status": 0,
+            "value": 0
+          },
+          {
+            "counter_type": 65792,
+            "path": "\\GPU Adapter Memory(luid_0x00000000_0x0000D817_phys_0)\\Shared Usage",
+            "utc": "2026-12-11T12:26:47.7507766Z",
+            "status": 0,
+            "value": 16384
+          },
+          {
+            "counter_type": 65792,
+            "path": "\\GPU Adapter Memory(luid_0x00000000_0x0000D880_phys_0)\\Shared Usage",
+            "utc": "2026-12-11T12:26:47.7507766Z",
+            "status": 0,
+            "value": 76247040
+          },
+          {
+            "counter_type": 65792,
+            "path": "\\GPU Adapter Memory(luid_0x00000000_0x0000F3C7_phys_0)\\Shared Usage",
+            "utc": "2026-12-11T12:26:47.7507766Z",
+            "status": 0,
+            "value": 0
+          }
+        ],
+        "pdh_capture": 7641393,
+        "pdh_end": 7641394,
+        "utc_start": "2026-12-11T12:26:47.7507766Z",
+        "utc_end": "2026-12-11T12:26:47.7507766Z"
+      },
+      "pmode_capture": 7640195
+    }
+  ],
+  "pmode_samples": [
+    {
+      "capture": 7630316,
+      "end": 7630828,
+      "received": 7630830,
+      "captured_at": "2026-12-11T21:26:36.9836697+09:00"
+    },
+    {
+      "capture": 7631720,
+      "end": 7632180,
+      "received": 7632180,
+      "captured_at": "2026-12-11T21:26:38.3614462+09:00"
+    },
+    {
+      "capture": 7633124,
+      "end": 7633674,
+      "received": 7633675,
+      "captured_at": "2026-12-11T21:26:39.8013484+09:00"
+    },
+    {
+      "capture": 7634530,
+      "end": 7634975,
+      "received": 7634975,
+      "captured_at": "2026-12-11T21:26:41.1591793+09:00"
+    },
+    {
+      "capture": 7635943,
+      "end": 7636455,
+      "received": 7636455,
+      "captured_at": "2026-12-11T21:26:42.5880999+09:00"
+    },
+    {
+      "capture": 7637363,
+      "end": 7637819,
+      "received": 7637819,
+      "captured_at": "2026-12-11T21:26:44.0004875+09:00"
+    },
+    {
+      "capture": 7638777,
+      "end": 7639302,
+      "received": 7639302,
+      "captured_at": "2026-12-11T21:26:45.4106170+09:00"
+    },
+    {
+      "capture": 7640195,
+      "end": 7640702,
+      "received": 7640702,
+      "captured_at": "2026-12-11T21:26:46.8277393+09:00"
+    },
+    {
+      "capture": 7641595,
+      "end": 7642111,
+      "received": 7642111,
+      "captured_at": "2026-12-11T21:26:48.2240180+09:00"
+    }
+  ],
+  "wddm_address_release": {
+    "name": "wddm_address",
+    "pid": 18764,
+    "exit": 0,
+    "forced": false,
+    "released": true,
+    "output_error": null,
+    "identity_release": {
+      "pid": 18764,
+      "filetime": 134414655956664435,
+      "ppid": 2648,
+      "signal": true,
+      "exit": 0,
+      "handle_closed": true,
+      "pid_open_error": 87,
+      "pid_state": "absent"
+    }
+  },
+  "wddm_address": {
+    "luid": "luid_0x00000000_0x0000d880",
+    "bus": 197,
+    "device": 0,
+    "function": 0
+  },
+  "wddm_physical_release": {
+    "name": "wddm_physical",
+    "pid": 14884,
+    "exit": 0,
+    "forced": false,
+    "released": true,
+    "output_error": null,
+    "identity_release": {
+      "pid": 14884,
+      "filetime": 134414655956854732,
+      "ppid": 2648,
+      "signal": true,
+      "exit": 0,
+      "handle_closed": true,
+      "pid_open_error": 87,
+      "pid_state": "absent"
+    }
+  },
+  "wddm_physical": {
+    "luid": "luid_0x00000000_0x0000d880",
+    "open_status": 0,
+    "query_status": 0,
+    "close_status": 0,
+    "physical_adapter_count": 1
+  },
+  "host_startup_audit": {
+    "ok": true,
+    "audited_utc": "2026-12-11T12:26:36.5593954+00:00",
+    "boot": {
+      "record": 74315,
+      "filetime": "134414579665000000"
+    },
+    "audit_ms": 64
+  },
+  "pmode_startup_audit": {
+    "ok": true,
+    "fixed": {
+      "ok": true,
+      "audited_utc": "2026-12-11T12:26:36.5268452+00:00",
+      "task": {
+        "state": 3,
+        "instances": 0,
+        "last_run": "2026-12-11T21:25:50.0000000",
+        "last_result": 0
+      },
+      "task_path": "\\Evox2\\PModeProbe",
+      "caller": "NUCBOX_EVO-X2\\evox2-runner",
+      "caller_sid": "[redacted]",
+      "runner_ace": "0x1200a9",
+      "task_user": "[redacted]",
+      "logon_type": 3,
+      "run_level": 1,
+      "multiple_instances": 2,
+      "triggers_count": 0,
+      "task_action": {
+        "path": "C:\\windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+        "arguments": "-NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"C:\\Program Files\\Evox2\\PModeProbe\\pmode\\Read-Evox2PMode.ps1\" -OutputPath \"C:\\ProgramData\\Evox2\\PMode\\state.json\""
+      },
+      "protected_pins": {
+        "C:\\Program Files\\Evox2\\PModeProbe\\pmode\\Read-Evox2PMode.ps1": "b1084489b21c1925febd459e0dff2a2fee622182c7af699727f098d85db2d031",
+        "C:\\Program Files\\Evox2\\PModeProbe\\lib\\Evox2.Common.psm1": "7c960bebff3607b065c0ff08d4f0f0dbd801ac3b453089c76e7c619e257593b9"
+      },
+      "state_checked": "2026-12-11T12:25:51.2272222Z",
+      "boot": {
+        "record": 74315,
+        "filetime": "134414579665000000"
+      }
+    },
+    "boot": {
+      "record": 74315,
+      "filetime": "134414579665000000"
+    },
+    "direct_probe_check": {
+      "checked": true,
+      "probe_succeeded": false,
+      "transport": "Direct",
+      "method_id": 2,
+      "elevated": false,
+      "open_result": 5,
+      "error": "WmiOpenBlock failed with Win32 error 5.",
+      "elapsed_ms": 118.3004
+    },
+    "residual_risk": "Fixed task/file/DACL/boot audit runs at host startup and shutdown; transient modification and restoration during the run is not detected.",
+    "audit_ms": 320
+  },
+  "host_baseline": {
+    "id": 2,
+    "kind": "gpu_host",
+    "capture": 7630316,
+    "end": 7630334,
+    "boot": "134414579665000000",
+    "boot_end": "134414579665000000",
+    "boot_record": 74315,
+    "boot_end_record": 74315,
+    "segment": "local",
+    "counters": [
+      {
+        "counter_type": 65792,
+        "path": "\\GPU Adapter Memory(luid_0x00000000_0x0000F3C7_phys_0)\\Dedicated Usage",
+        "utc": "2026-12-11T12:26:36.6779765Z",
+        "status": 0,
+        "value": 0
+      },
+      {
+        "counter_type": 65792,
+        "path": "\\GPU Adapter Memory(luid_0x00000000_0x0000D880_phys_0)\\Dedicated Usage",
+        "utc": "2026-12-11T12:26:36.6779765Z",
+        "status": 0,
+        "value": 494587904
+      },
+      {
+        "counter_type": 65792,
+        "path": "\\GPU Adapter Memory(luid_0x00000000_0x0000D817_phys_0)\\Dedicated Usage",
+        "utc": "2026-12-11T12:26:36.6779765Z",
+        "status": 0,
+        "value": 0
+      },
+      {
+        "counter_type": 65792,
+        "path": "\\GPU Adapter Memory(luid_0x00000000_0x0000F3C7_phys_0)\\Shared Usage",
+        "utc": "2026-12-11T12:26:36.6779765Z",
+        "status": 0,
+        "value": 0
+      },
+      {
+        "counter_type": 65792,
+        "path": "\\GPU Adapter Memory(luid_0x00000000_0x0000D880_phys_0)\\Shared Usage",
+        "utc": "2026-12-11T12:26:36.6779765Z",
+        "status": 0,
+        "value": 76247040
+      },
+      {
+        "counter_type": 65792,
+        "path": "\\GPU Adapter Memory(luid_0x00000000_0x0000D817_phys_0)\\Shared Usage",
+        "utc": "2026-12-11T12:26:36.6779765Z",
+        "status": 0,
+        "value": 16384
+      }
+    ],
+    "pdh_capture": 7630316,
+    "pdh_end": 7630320,
+    "utc_start": "2026-12-11T12:26:36.6734584Z",
+    "utc_end": "2026-12-11T12:26:36.6779765Z"
+  },
+  "iterations": [
+    {
+      "start": 7630846,
+      "probe_received": 7631025,
+      "span": 179,
+      "age": 194,
+      "gpu": {
+        "kind": "gpu",
+        "capture": 7630846,
+        "boot": "134414579665000000",
+        "adapter": "luid_0x00000000_0x0000d880",
+        "segment": "local",
+        "budget": 119080601600,
+        "usage": 158273536,
+        "hip_free": 115659599872,
+        "dedicated": 494587904,
+        "shared": 76247040
+      },
+      "host": {
+        "id": 3,
+        "kind": "gpu_host",
+        "capture": 7630852,
+        "end": 7630852,
+        "boot": "134414579665000000",
+        "boot_end": "134414579665000000",
+        "boot_record": 74315,
+        "boot_end_record": 74315,
+        "segment": "local",
+        "counters": [
+          {
+            "counter_type": 65792,
+            "path": "\\GPU Adapter Memory(luid_0x00000000_0x0000D817_phys_0)\\Dedicated Usage",
+            "utc": "2026-12-11T12:26:37.2104426Z",
+            "status": 0,
+            "value": 0
+          },
+          {
+            "counter_type": 65792,
+            "path": "\\GPU Adapter Memory(luid_0x00000000_0x0000D880_phys_0)\\Dedicated Usage",
+            "utc": "2026-12-11T12:26:37.2104426Z",
+            "status": 0,
+            "value": 494587904
+          },
+          {
+            "counter_type": 65792,
+            "path": "\\GPU Adapter Memory(luid_0x00000000_0x0000F3C7_phys_0)\\Dedicated Usage",
+            "utc": "2026-12-11T12:26:37.2104426Z",
+            "status": 0,
+            "value": 0
+          },
+          {
+            "counter_type": 65792,
+            "path": "\\GPU Adapter Memory(luid_0x00000000_0x0000D817_phys_0)\\Shared Usage",
+            "utc": "2026-12-11T12:26:37.2104426Z",
+            "status": 0,
+            "value": 16384
+          },
+          {
+            "counter_type": 65792,
+            "path": "\\GPU Adapter Memory(luid_0x00000000_0x0000D880_phys_0)\\Shared Usage",
+            "utc": "2026-12-11T12:26:37.2104426Z",
+            "status": 0,
+            "value": 76247040
+          },
+          {
+            "counter_type": 65792,
+            "path": "\\GPU Adapter Memory(luid_0x00000000_0x0000F3C7_phys_0)\\Shared Usage",
+            "utc": "2026-12-11T12:26:37.2104426Z",
+            "status": 0,
+            "value": 0
+          }
+        ],
+        "pdh_capture": 7630852,
+        "pdh_end": 7630852,
+        "utc_start": "2026-12-11T12:26:37.2104426Z",
+        "utc_end": "2026-12-11T12:26:37.2104426Z"
+      },
+      "raw": {
+        "pid": 11184,
+        "creation_filetime": 134414655972061817,
+        "set_default_dll_dirs_ok": true,
+        "qualification_ok": true,
+        "host_memory_before": {
+          "ok": true,
+          "avail_phys": 26768072704,
+          "total_phys": 33981009920,
+          "avail_commit": 127889420288,
+          "total_commit": 137060225024
+        },
+        "host_memory_after_d3d12": {
+          "ok": true,
+          "avail_phys": 26764800000,
+          "total_phys": 33981009920,
+          "avail_commit": 127878324224,
+          "total_commit": 137060225024
+        },
+        "host_memory_after": {
+          "ok": true,
+          "avail_phys": 26734604288,
+          "total_phys": 33981009920,
+          "avail_commit": 127680266240,
+          "total_commit": 137060225024
+        },
+        "dxgi": {
+          "hr_factory": "0x00000000",
+          "hr_enum": "0x00000000",
+          "hr_desc": "0x00000000",
+          "adapter_luid_high": 0,
+          "adapter_luid_low": 55424,
+          "vendor_id": 4098,
+          "device_id": 5510,
+          "flags": 0,
+          "description": "AMD Radeon(TM) 8060S Graphics",
+          "dedicated_video_memory": 102895403008,
+          "shared_system_memory": 16990504960,
+          "local_before": {
+            "hr": "0x00000000",
+            "budget": 119080601600,
+            "current_usage": 0
+          },
+          "nonlocal_before": {
+            "hr": "0x00000000",
+            "budget": 0,
+            "current_usage": 0
+          },
+          "local_after": {
+            "hr": "0x00000000",
+            "budget": 119080601600,
+            "current_usage": 158273536
+          },
+          "nonlocal_after": {
+            "hr": "0x00000000",
+            "budget": 0,
+            "current_usage": 0
+          }
+        },
+        "d3d12": {
+          "hr_create": "0x00000000",
+          "node_count": 1,
+          "dll_path": "C:\\windows\\SYSTEM32\\d3d12.dll"
+        },
+        "hip": {
+          "dll_loaded": true,
+          "load_error": 0,
+          "dll_path": "C:\\llama-build\\automation\\d53r6c\\probe\\amdhip64_7.dll",
+          "rc_runtime_version": 0,
+          "runtime_version": 71526333,
+          "rc_device_count": 0,
+          "device_count": 1,
+          "rc_get_device": 0,
+          "active_device": 0,
+          "rc_properties": 0,
+          "name": "AMD Radeon(TM) 8060S Graphics",
+          "gcn_arch_name": "gfx1151",
+          "integrated": 1,
+          "pci_domain": 0,
+          "pci_bus": 197,
+          "pci_device": 0,
+          "total_global_mem": 115822067712,
+          "rc_pci_bus_id": 0,
+          "pci_bus_id_raw": "0000:c5:00.0",
+          "pci_bus_id_norm": "0000:c5:00.0",
+          "rc_mem_info": 0,
+          "mem_free": 115659599872,
+          "mem_total": 115822067712
+        },
+        "loaded_modules": [
+          "C:\\llama-build\\automation\\d53r6c\\probe\\ro_gpu_qual_probe.exe",
+          "C:\\windows\\SYSTEM32\\dxgi.dll",
+          "C:\\windows\\SYSTEM32\\d3d12.dll",
+          "C:\\windows\\SYSTEM32\\D3D12Core.dll",
+          "C:\\llama-build\\automation\\d53r6c\\probe\\amdhip64_7.dll",
+          "C:\\llama-build\\automation\\d53r6c\\probe\\rocm_kpack.dll",
+          "C:\\llama-build\\automation\\d53r6c\\probe\\amd_comgr.dll"
+        ]
+      },
+      "release": {
+        "name": "probe-1",
+        "pid": 11184,
+        "exit": 0,
+        "forced": false,
+        "released": true,
+        "output_error": null,
+        "identity_release": {
+          "pid": 11184,
+          "filetime": 134414655972061817,
+          "ppid": 2648,
+          "signal": true,
+          "exit": 0,
+          "handle_closed": true,
+          "pid_open_error": 87,
+          "pid_state": "absent"
+        }
+      },
+      "ram": {
+        "kind": "ram",
+        "capture": 7630807,
+        "available": 26773020672,
+        "commit": 9172176896,
+        "limit": 137060225024
+      },
+      "pmode_capture": 7630316
+    },
+    {
+      "start": 7632247,
+      "probe_received": 7632411,
+      "span": 164,
+      "age": 171,
+      "gpu": {
+        "kind": "gpu",
+        "capture": 7632247,
+        "boot": "134414579665000000",
+        "adapter": "luid_0x00000000_0x0000d880",
+        "segment": "local",
+        "budget": 119080601600,
+        "usage": 158273536,
+        "hip_free": 115659599872,
+        "dedicated": 494587904,
+        "shared": 76247040
+      },
+      "host": {
+        "id": 4,
+        "kind": "gpu_host",
+        "capture": 7632251,
+        "end": 7632252,
+        "boot": "134414579665000000",
+        "boot_end": "134414579665000000",
+        "boot_record": 74315,
+        "boot_end_record": 74315,
+        "segment": "local",
+        "counters": [
+          {
+            "counter_type": 65792,
+            "path": "\\GPU Adapter Memory(luid_0x00000000_0x0000D817_phys_0)\\Dedicated Usage",
+            "utc": "2026-12-11T12:26:38.6088017Z",
+            "status": 0,
+            "value": 0
+          },
+          {
+            "counter_type": 65792,
+            "path": "\\GPU Adapter Memory(luid_0x00000000_0x0000D880_phys_0)\\Dedicated Usage",
+            "utc": "2026-12-11T12:26:38.6088017Z",
+            "status": 0,
+            "value": 494587904
+          },
+          {
+            "counter_type": 65792,
+            "path": "\\GPU Adapter Memory(luid_0x00000000_0x0000F3C7_phys_0)\\Dedicated Usage",
+            "utc": "2026-12-11T12:26:38.6088017Z",
+            "status": 0,
+            "value": 0
+          },
+          {
+            "counter_type": 65792,
+            "path": "\\GPU Adapter Memory(luid_0x00000000_0x0000D817_phys_0)\\Shared Usage",
+            "utc": "2026-12-11T12:26:38.6088017Z",
+            "status": 0,
+            "value": 16384
+          },
+          {
+            "counter_type": 65792,
+            "path": "\\GPU Adapter Memory(luid_0x00000000_0x0000D880_phys_0)\\Shared Usage",
+            "utc": "2026-12-11T12:26:38.6088017Z",
+            "status": 0,
+            "value": 76247040
+          },
+          {
+            "counter_type": 65792,
+            "path": "\\GPU Adapter Memory(luid_0x00000000_0x0000F3C7_phys_0)\\Shared Usage",
+            "utc": "2026-12-11T12:26:38.6088017Z",
+            "status": 0,
+            "value": 0
+          }
+        ],
+        "pdh_capture": 7632251,
+        "pdh_end": 7632251,
+        "utc_start": "2026-12-11T12:26:38.6088017Z",
+        "utc_end": "2026-12-11T12:26:38.6102954Z"
+      },
+      "raw": {
+        "pid": 2304,
+        "creation_filetime": 134414655986074970,
+        "set_default_dll_dirs_ok": true,
+        "qualification_ok": true,
+        "host_memory_before": {
+          "ok": true,
+          "avail_phys": 26752671744,
+          "total_phys": 33981009920,
+          "avail_commit": 127872483328,
+          "total_commit": 137060225024
+        },
+        "host_memory_after_d3d12": {
+          "ok": true,
+          "avail_phys": 26740101120,
+          "total_phys": 33981009920,
+          "avail_commit": 127860150272,
+          "total_commit": 137060225024
+        },
+        "host_memory_after": {
+          "ok": true,
+          "avail_phys": 26716225536,
+          "total_phys": 33981009920,
+          "avail_commit": 127663812608,
+          "total_commit": 137060225024
+        },
+        "dxgi": {
+          "hr_factory": "0x00000000",
+          "hr_enum": "0x00000000",
+          "hr_desc": "0x00000000",
+          "adapter_luid_high": 0,
+          "adapter_luid_low": 55424,
+          "vendor_id": 4098,
+          "device_id": 5510,
+          "flags": 0,
+          "description": "AMD Radeon(TM) 8060S Graphics",
+          "dedicated_video_memory": 102895403008,
+          "shared_system_memory": 16990504960,
+          "local_before": {
+            "hr": "0x00000000",
+            "budget": 119080601600,
+            "current_usage": 0
+          },
+          "nonlocal_before": {
+            "hr": "0x00000000",
+            "budget": 0,
+            "current_usage": 0
+          },
+          "local_after": {
+            "hr": "0x00000000",
+            "budget": 119080601600,
+            "current_usage": 158273536
+          },
+          "nonlocal_after": {
+            "hr": "0x00000000",
+            "budget": 0,
+            "current_usage": 0
+          }
+        },
+        "d3d12": {
+          "hr_create": "0x00000000",
+          "node_count": 1,
+          "dll_path": "C:\\windows\\SYSTEM32\\d3d12.dll"
+        },
+        "hip": {
+          "dll_loaded": true,
+          "load_error": 0,
+          "dll_path": "C:\\llama-build\\automation\\d53r6c\\probe\\amdhip64_7.dll",
+          "rc_runtime_version": 0,
+          "runtime_version": 71526333,
+          "rc_device_count": 0,
+          "device_count": 1,
+          "rc_get_device": 0,
+          "active_device": 0,
+          "rc_properties": 0,
+          "name": "AMD Radeon(TM) 8060S Graphics",
+          "gcn_arch_name": "gfx1151",
+          "integrated": 1,
+          "pci_domain": 0,
+          "pci_bus": 197,
+          "pci_device": 0,
+          "total_global_mem": 115822067712,
+          "rc_pci_bus_id": 0,
+          "pci_bus_id_raw": "0000:c5:00.0",
+          "pci_bus_id_norm": "0000:c5:00.0",
+          "rc_mem_info": 0,
+          "mem_free": 115659599872,
+          "mem_total": 115822067712
+        },
+        "loaded_modules": [
+          "C:\\llama-build\\automation\\d53r6c\\probe\\ro_gpu_qual_probe.exe",
+          "C:\\windows\\SYSTEM32\\dxgi.dll",
+          "C:\\windows\\SYSTEM32\\d3d12.dll",
+          "C:\\windows\\SYSTEM32\\D3D12Core.dll",
+          "C:\\llama-build\\automation\\d53r6c\\probe\\amdhip64_7.dll",
+          "C:\\llama-build\\automation\\d53r6c\\probe\\rocm_kpack.dll",
+          "C:\\llama-build\\automation\\d53r6c\\probe\\amd_comgr.dll"
+        ]
+      },
+      "release": {
+        "name": "probe-2",
+        "pid": 2304,
+        "exit": 0,
+        "forced": false,
+        "released": true,
+        "output_error": null,
+        "identity_release": {
+          "pid": 2304,
+          "filetime": 134414655986074970,
+          "ppid": 2648,
+          "signal": true,
+          "exit": 0,
+          "handle_closed": true,
+          "pid_open_error": 87,
+          "pid_state": "absent"
+        }
+      },
+      "ram": {
+        "kind": "ram",
+        "capture": 7632335,
+        "available": 26728366080,
+        "commit": 9328488448,
+        "limit": 137060225024
+      },
+      "pmode_capture": 7631720
+    },
+    {
+      "start": 7633647,
+      "probe_received": 7633816,
+      "span": 169,
+      "age": 183,
+      "gpu": {
+        "kind": "gpu",
+        "capture": 7633647,
+        "boot": "134414579665000000",
+        "adapter": "luid_0x00000000_0x0000d880",
+        "segment": "local",
+        "budget": 119080601600,
+        "usage": 158273536,
+        "hip_free": 115659599872,
+        "dedicated": 494587904,
+        "shared": 76247040
+      },
+      "host": {
+        "id": 5,
+        "kind": "gpu_host",
+        "capture": 7633653,
+        "end": 7633653,
+        "boot": "134414579665000000",
+        "boot_end": "134414579665000000",
+        "boot_record": 74315,
+        "boot_end_record": 74315,
+        "segment": "local",
+        "counters": [
+          {
+            "counter_type": 65792,
+            "path": "\\GPU Adapter Memory(luid_0x00000000_0x0000D817_phys_0)\\Dedicated Usage",
+            "utc": "2026-12-11T12:26:40.0101030Z",
+            "status": 0,
+            "value": 0
+          },
+          {
+            "counter_type": 65792,
+            "path": "\\GPU Adapter Memory(luid_0x00000000_0x0000D880_phys_0)\\Dedicated Usage",
+            "utc": "2026-12-11T12:26:40.0101030Z",
+            "status": 0,
+            "value": 494587904
+          },
+          {
+            "counter_type": 65792,
+            "path": "\\GPU Adapter Memory(luid_0x00000000_0x0000F3C7_phys_0)\\Dedicated Usage",
+            "utc": "2026-12-11T12:26:40.0101030Z",
+            "status": 0,
+            "value": 0
+          },
+          {
+            "counter_type": 65792,
+            "path": "\\GPU Adapter Memory(luid_0x00000000_0x0000D817_phys_0)\\Shared Usage",
+            "utc": "2026-12-11T12:26:40.0101030Z",
+            "status": 0,
+            "value": 16384
+          },
+          {
+            "counter_type": 65792,
+            "path": "\\GPU Adapter Memory(luid_0x00000000_0x0000D880_phys_0)\\Shared Usage",
+            "utc": "2026-12-11T12:26:40.0101030Z",
+            "status": 0,
+            "value": 76247040
+          },
+          {
+            "counter_type": 65792,
+            "path": "\\GPU Adapter Memory(luid_0x00000000_0x0000F3C7_phys_0)\\Shared Usage",
+            "utc": "2026-12-11T12:26:40.0101030Z",
+            "status": 0,
+            "value": 0
+          }
+        ],
+        "pdh_capture": 7633653,
+        "pdh_end": 7633653,
+        "utc_start": "2026-12-11T12:26:40.0101030Z",
+        "utc_end": "2026-12-11T12:26:40.0101030Z"
+      },
+      "raw": {
+        "pid": 3136,
+        "creation_filetime": 134414656000082409,
+        "set_default_dll_dirs_ok": true,
+        "qualification_ok": true,
+        "host_memory_before": {
+          "ok": true,
+          "avail_phys": 26745180160,
+          "total_phys": 33981009920,
+          "avail_commit": 127866130432,
+          "total_commit": 137060225024
+        },
+        "host_memory_after_d3d12": {
+          "ok": true,
+          "avail_phys": 26750701568,
+          "total_phys": 33981009920,
+          "avail_commit": 127867781120,
+          "total_commit": 137060225024
+        },
+        "host_memory_after": {
+          "ok": true,
+          "avail_phys": 26712412160,
+          "total_phys": 33981009920,
+          "avail_commit": 127669641216,
+          "total_commit": 137060225024
+        },
+        "dxgi": {
+          "hr_factory": "0x00000000",
+          "hr_enum": "0x00000000",
+          "hr_desc": "0x00000000",
+          "adapter_luid_high": 0,
+          "adapter_luid_low": 55424,
+          "vendor_id": 4098,
+          "device_id": 5510,
+          "flags": 0,
+          "description": "AMD Radeon(TM) 8060S Graphics",
+          "dedicated_video_memory": 102895403008,
+          "shared_system_memory": 16990504960,
+          "local_before": {
+            "hr": "0x00000000",
+            "budget": 119080601600,
+            "current_usage": 0
+          },
+          "nonlocal_before": {
+            "hr": "0x00000000",
+            "budget": 0,
+            "current_usage": 0
+          },
+          "local_after": {
+            "hr": "0x00000000",
+            "budget": 119080601600,
+            "current_usage": 158273536
+          },
+          "nonlocal_after": {
+            "hr": "0x00000000",
+            "budget": 0,
+            "current_usage": 0
+          }
+        },
+        "d3d12": {
+          "hr_create": "0x00000000",
+          "node_count": 1,
+          "dll_path": "C:\\windows\\SYSTEM32\\d3d12.dll"
+        },
+        "hip": {
+          "dll_loaded": true,
+          "load_error": 0,
+          "dll_path": "C:\\llama-build\\automation\\d53r6c\\probe\\amdhip64_7.dll",
+          "rc_runtime_version": 0,
+          "runtime_version": 71526333,
+          "rc_device_count": 0,
+          "device_count": 1,
+          "rc_get_device": 0,
+          "active_device": 0,
+          "rc_properties": 0,
+          "name": "AMD Radeon(TM) 8060S Graphics",
+          "gcn_arch_name": "gfx1151",
+          "integrated": 1,
+          "pci_domain": 0,
+          "pci_bus": 197,
+          "pci_device": 0,
+          "total_global_mem": 115822067712,
+          "rc_pci_bus_id": 0,
+          "pci_bus_id_raw": "0000:c5:00.0",
+          "pci_bus_id_norm": "0000:c5:00.0",
+          "rc_mem_info": 0,
+          "mem_free": 115659599872,
+          "mem_total": 115822067712
+        },
+        "loaded_modules": [
+          "C:\\llama-build\\automation\\d53r6c\\probe\\ro_gpu_qual_probe.exe",
+          "C:\\windows\\SYSTEM32\\dxgi.dll",
+          "C:\\windows\\SYSTEM32\\d3d12.dll",
+          "C:\\windows\\SYSTEM32\\D3D12Core.dll",
+          "C:\\llama-build\\automation\\d53r6c\\probe\\amdhip64_7.dll",
+          "C:\\llama-build\\automation\\d53r6c\\probe\\rocm_kpack.dll",
+          "C:\\llama-build\\automation\\d53r6c\\probe\\amd_comgr.dll"
+        ]
+      },
+      "release": {
+        "name": "probe-3",
+        "pid": 3136,
+        "exit": 0,
+        "forced": false,
+        "released": true,
+        "output_error": null,
+        "identity_release": {
+          "pid": 3136,
+          "filetime": 134414656000082409,
+          "ppid": 2648,
+          "signal": true,
+          "exit": 0,
+          "handle_closed": true,
+          "pid_open_error": 87,
+          "pid_state": "absent"
+        }
+      },
+      "ram": {
+        "kind": "ram",
+        "capture": 7633609,
+        "available": 26709090304,
+        "commit": 9256026112,
+        "limit": 137060225024
+      },
+      "pmode_capture": 7633124
+    }
+  ],
+  "probe_identity": {
+    "pid": 3136,
+    "filetime": 134414656000082409,
+    "ppid": 2648
+  },
+  "probe_release": {
+    "name": "probe-3",
+    "pid": 3136,
+    "exit": 0,
+    "forced": false,
+    "released": true,
+    "output_error": null,
+    "identity_release": {
+      "pid": 3136,
+      "filetime": 134414656000082409,
+      "ppid": 2648,
+      "signal": true,
+      "exit": 0,
+      "handle_closed": true,
+      "pid_open_error": 87,
+      "pid_state": "absent"
+    }
+  },
+  "raw": {
+    "pid": 3136,
+    "creation_filetime": 134414656000082409,
+    "set_default_dll_dirs_ok": true,
+    "qualification_ok": true,
+    "host_memory_before": {
+      "ok": true,
+      "avail_phys": 26745180160,
+      "total_phys": 33981009920,
+      "avail_commit": 127866130432,
+      "total_commit": 137060225024
+    },
+    "host_memory_after_d3d12": {
+      "ok": true,
+      "avail_phys": 26750701568,
+      "total_phys": 33981009920,
+      "avail_commit": 127867781120,
+      "total_commit": 137060225024
+    },
+    "host_memory_after": {
+      "ok": true,
+      "avail_phys": 26712412160,
+      "total_phys": 33981009920,
+      "avail_commit": 127669641216,
+      "total_commit": 137060225024
+    },
+    "dxgi": {
+      "hr_factory": "0x00000000",
+      "hr_enum": "0x00000000",
+      "hr_desc": "0x00000000",
+      "adapter_luid_high": 0,
+      "adapter_luid_low": 55424,
+      "vendor_id": 4098,
+      "device_id": 5510,
+      "flags": 0,
+      "description": "AMD Radeon(TM) 8060S Graphics",
+      "dedicated_video_memory": 102895403008,
+      "shared_system_memory": 16990504960,
+      "local_before": {
+        "hr": "0x00000000",
+        "budget": 119080601600,
+        "current_usage": 0
+      },
+      "nonlocal_before": {
+        "hr": "0x00000000",
+        "budget": 0,
+        "current_usage": 0
+      },
+      "local_after": {
+        "hr": "0x00000000",
+        "budget": 119080601600,
+        "current_usage": 158273536
+      },
+      "nonlocal_after": {
+        "hr": "0x00000000",
+        "budget": 0,
+        "current_usage": 0
+      }
+    },
+    "d3d12": {
+      "hr_create": "0x00000000",
+      "node_count": 1,
+      "dll_path": "C:\\windows\\SYSTEM32\\d3d12.dll"
+    },
+    "hip": {
+      "dll_loaded": true,
+      "load_error": 0,
+      "dll_path": "C:\\llama-build\\automation\\d53r6c\\probe\\amdhip64_7.dll",
+      "rc_runtime_version": 0,
+      "runtime_version": 71526333,
+      "rc_device_count": 0,
+      "device_count": 1,
+      "rc_get_device": 0,
+      "active_device": 0,
+      "rc_properties": 0,
+      "name": "AMD Radeon(TM) 8060S Graphics",
+      "gcn_arch_name": "gfx1151",
+      "integrated": 1,
+      "pci_domain": 0,
+      "pci_bus": 197,
+      "pci_device": 0,
+      "total_global_mem": 115822067712,
+      "rc_pci_bus_id": 0,
+      "pci_bus_id_raw": "0000:c5:00.0",
+      "pci_bus_id_norm": "0000:c5:00.0",
+      "rc_mem_info": 0,
+      "mem_free": 115659599872,
+      "mem_total": 115822067712
+    },
+    "loaded_modules": [
+      "C:\\llama-build\\automation\\d53r6c\\probe\\ro_gpu_qual_probe.exe",
+      "C:\\windows\\SYSTEM32\\dxgi.dll",
+      "C:\\windows\\SYSTEM32\\d3d12.dll",
+      "C:\\windows\\SYSTEM32\\D3D12Core.dll",
+      "C:\\llama-build\\automation\\d53r6c\\probe\\amdhip64_7.dll",
+      "C:\\llama-build\\automation\\d53r6c\\probe\\rocm_kpack.dll",
+      "C:\\llama-build\\automation\\d53r6c\\probe\\amd_comgr.dll"
+    ]
+  },
+  "probe_host": {
+    "id": 5,
+    "kind": "gpu_host",
+    "capture": 7633653,
+    "end": 7633653,
+    "boot": "134414579665000000",
+    "boot_end": "134414579665000000",
+    "boot_record": 74315,
+    "boot_end_record": 74315,
+    "segment": "local",
+    "counters": [
+      {
+        "counter_type": 65792,
+        "path": "\\GPU Adapter Memory(luid_0x00000000_0x0000D817_phys_0)\\Dedicated Usage",
+        "utc": "2026-12-11T12:26:40.0101030Z",
+        "status": 0,
+        "value": 0
+      },
+      {
+        "counter_type": 65792,
+        "path": "\\GPU Adapter Memory(luid_0x00000000_0x0000D880_phys_0)\\Dedicated Usage",
+        "utc": "2026-12-11T12:26:40.0101030Z",
+        "status": 0,
+        "value": 494587904
+      },
+      {
+        "counter_type": 65792,
+        "path": "\\GPU Adapter Memory(luid_0x00000000_0x0000F3C7_phys_0)\\Dedicated Usage",
+        "utc": "2026-12-11T12:26:40.0101030Z",
+        "status": 0,
+        "value": 0
+      },
+      {
+        "counter_type": 65792,
+        "path": "\\GPU Adapter Memory(luid_0x00000000_0x0000D817_phys_0)\\Shared Usage",
+        "utc": "2026-12-11T12:26:40.0101030Z",
+        "status": 0,
+        "value": 16384
+      },
+      {
+        "counter_type": 65792,
+        "path": "\\GPU Adapter Memory(luid_0x00000000_0x0000D880_phys_0)\\Shared Usage",
+        "utc": "2026-12-11T12:26:40.0101030Z",
+        "status": 0,
+        "value": 76247040
+      },
+      {
+        "counter_type": 65792,
+        "path": "\\GPU Adapter Memory(luid_0x00000000_0x0000F3C7_phys_0)\\Shared Usage",
+        "utc": "2026-12-11T12:26:40.0101030Z",
+        "status": 0,
+        "value": 0
+      }
+    ],
+    "pdh_capture": 7633653,
+    "pdh_end": 7633653,
+    "utc_start": "2026-12-11T12:26:40.0101030Z",
+    "utc_end": "2026-12-11T12:26:40.0101030Z"
+  },
+  "span_ms": 169,
+  "age_ms": 183,
+  "gpu": {
+    "kind": "gpu",
+    "capture": 7633647,
+    "boot": "134414579665000000",
+    "adapter": "luid_0x00000000_0x0000d880",
+    "segment": "local",
+    "budget": 119080601600,
+    "usage": 158273536,
+    "hip_free": 115659599872,
+    "dedicated": 494587904,
+    "shared": 76247040
+  },
+  "state": "pass",
+  "presence": [
+    {
+      "capture": 7629711,
+      "received": 7629750
+    },
+    {
+      "capture": 7629965,
+      "received": 7629970
+    },
+    {
+      "capture": 7630221,
+      "received": 7630227
+    },
+    {
+      "capture": 7630482,
+      "received": 7630488
+    },
+    {
+      "capture": 7630732,
+      "received": 7630738
+    },
+    {
+      "capture": 7630986,
+      "received": 7630992
+    },
+    {
+      "capture": 7631237,
+      "received": 7631243
+    },
+    {
+      "capture": 7631489,
+      "received": 7631495
+    },
+    {
+      "capture": 7631740,
+      "received": 7631746
+    },
+    {
+      "capture": 7631992,
+      "received": 7631998
+    },
+    {
+      "capture": 7632242,
+      "received": 7632248
+    },
+    {
+      "capture": 7632496,
+      "received": 7632503
+    },
+    {
+      "capture": 7632746,
+      "received": 7632752
+    },
+    {
+      "capture": 7633001,
+      "received": 7633007
+    },
+    {
+      "capture": 7633252,
+      "received": 7633258
+    },
+    {
+      "capture": 7633506,
+      "received": 7633512
+    },
+    {
+      "capture": 7633757,
+      "received": 7633762
+    },
+    {
+      "capture": 7634019,
+      "received": 7634024
+    },
+    {
+      "capture": 7634274,
+      "received": 7634280
+    },
+    {
+      "capture": 7634530,
+      "received": 7634535
+    },
+    {
+      "capture": 7634797,
+      "received": 7634802
+    },
+    {
+      "capture": 7635066,
+      "received": 7635080
+    },
+    {
+      "capture": 7635321,
+      "received": 7635328
+    },
+    {
+      "capture": 7635578,
+      "received": 7635584
+    },
+    {
+      "capture": 7635834,
+      "received": 7635840
+    },
+    {
+      "capture": 7636085,
+      "received": 7636090
+    },
+    {
+      "capture": 7636352,
+      "received": 7636358
+    },
+    {
+      "capture": 7636616,
+      "received": 7636621
+    },
+    {
+      "capture": 7636873,
+      "received": 7636879
+    },
+    {
+      "capture": 7637128,
+      "received": 7637138
+    },
+    {
+      "capture": 7637383,
+      "received": 7637388
+    },
+    {
+      "capture": 7637649,
+      "received": 7637654
+    },
+    {
+      "capture": 7637919,
+      "received": 7637925
+    },
+    {
+      "capture": 7638175,
+      "received": 7638181
+    },
+    {
+      "capture": 7638431,
+      "received": 7638438
+    },
+    {
+      "capture": 7638689,
+      "received": 7638698
+    },
+    {
+      "capture": 7638950,
+      "received": 7638955
+    },
+    {
+      "capture": 7639215,
+      "received": 7639221
+    },
+    {
+      "capture": 7639468,
+      "received": 7639475
+    },
+    {
+      "capture": 7639724,
+      "received": 7639731
+    },
+    {
+      "capture": 7639980,
+      "received": 7639986
+    },
+    {
+      "capture": 7640235,
+      "received": 7640240
+    },
+    {
+      "capture": 7640502,
+      "received": 7640507
+    },
+    {
+      "capture": 7640776,
+      "received": 7640781
+    },
+    {
+      "capture": 7641026,
+      "received": 7641033
+    },
+    {
+      "capture": 7641283,
+      "received": 7641289
+    },
+    {
+      "capture": 7641537,
+      "received": 7641543
+    },
+    {
+      "capture": 7641790,
+      "received": 7641796
+    },
+    {
+      "capture": 7642044,
+      "received": 7642047
+    },
+    {
+      "capture": 7642297,
+      "received": 7642302
+    }
+  ],
+  "host_shutdown_audit": {
+    "ok": true,
+    "matched_startup": true,
+    "audited_utc": "2026-12-11T12:26:48.7081752+00:00",
+    "boot": {
+      "record": 74315,
+      "filetime": "134414579665000000"
+    },
+    "audit_ms": 34
+  },
+  "host_shutdown_audit_ok": true,
+  "host_cleanup": {
+    "name": "gpu-host",
+    "pid": 12900,
+    "exit": 0,
+    "forced": false,
+    "released": true,
+    "output_error": null,
+    "identity_release": {
+      "pid": 12900,
+      "filetime": 134414655960502764,
+      "ppid": 2648,
+      "signal": true,
+      "exit": 0,
+      "handle_closed": true,
+      "pid_open_error": 87,
+      "pid_state": "absent"
+    },
+    "qpc_diagnostics": {
+      "recorded": 9,
+      "dropped": 0,
+      "rejected": 0,
+      "truncated": false,
+      "last": {
+        "observer": "gpu-host",
+        "request_id": 9,
+        "op": "shutdown",
+        "issued": 7642318,
+        "received": 7642353,
+        "now": 7642360,
+        "caller_now": 7642360,
+        "timeout": 2000,
+        "received_minus_issued": 35,
+        "now_minus_received": 7,
+        "write_age": 250,
+        "ok": true,
+        "violations": []
+      }
+    }
+  },
+  "pmode_shutdown_audit": {
+    "ok": true,
+    "matched_startup": true,
+    "audited_utc": "2026-12-11T12:26:48.7689615+00:00",
+    "boot": {
+      "record": 74315,
+      "filetime": "134414579665000000"
+    },
+    "task": {
+      "state": 3,
+      "instances": 0,
+      "last_run": "2026-12-11T21:26:47.0000000",
+      "last_result": 0
+    },
+    "runner_ace": "0x1200a9",
+    "protected_pins": {
+      "C:\\Program Files\\Evox2\\PModeProbe\\pmode\\Read-Evox2PMode.ps1": "b1084489b21c1925febd459e0dff2a2fee622182c7af699727f098d85db2d031",
+      "C:\\Program Files\\Evox2\\PModeProbe\\lib\\Evox2.Common.psm1": "7c960bebff3607b065c0ff08d4f0f0dbd801ac3b453089c76e7c619e257593b9"
+    },
+    "audit_ms": 53
+  },
+  "pmode_shutdown_audit_ok": true,
+  "pmode_cleanup": {
+    "name": "pmode",
+    "pid": 1292,
+    "exit": 0,
+    "forced": false,
+    "released": true,
+    "output_error": null,
+    "identity_release": {
+      "pid": 1292,
+      "filetime": 134414655960587043,
+      "ppid": 2648,
+      "signal": true,
+      "exit": 0,
+      "handle_closed": true,
+      "pid_open_error": 87,
+      "pid_state": "absent"
+    },
+    "qpc_diagnostics": {
+      "recorded": 11,
+      "dropped": 0,
+      "rejected": 0,
+      "truncated": false,
+      "last": {
+        "observer": "pmode",
+        "request_id": 11,
+        "op": "shutdown",
+        "issued": 7642371,
+        "received": 7642425,
+        "now": 7642433,
+        "caller_now": 7642433,
+        "timeout": 2000,
+        "received_minus_issued": 54,
+        "now_minus_received": 8,
+        "write_age": 250,
+        "ok": true,
+        "violations": []
+      }
+    }
+  },
+  "presence_cleanup": {
+    "name": "presence",
+    "pid": 3848,
+    "exit": 0,
+    "forced": false,
+    "released": true,
+    "output_error": null,
+    "identity_release": {
+      "pid": 3848,
+      "filetime": 134414655957011499,
+      "ppid": 2648,
+      "signal": true,
+      "exit": 0,
+      "handle_closed": true,
+      "pid_open_error": 87,
+      "pid_state": "absent"
+    },
+    "qpc_diagnostics": {
+      "recorded": 51,
+      "dropped": 0,
+      "rejected": 0,
+      "truncated": false,
+      "last": {
+        "observer": "presence",
+        "request_id": 51,
+        "op": "sample",
+        "issued": 7642294,
+        "received": 7642302,
+        "now": 7642307,
+        "caller_now": 7642307,
+        "timeout": 900,
+        "received_minus_issued": 8,
+        "now_minus_received": 5,
+        "write_age": 250,
+        "ok": true,
+        "violations": []
+      }
+    }
+  }
+}

@@ -2,9 +2,10 @@
 
 本書は、**Qwen3.8-Flash-Next ROCmFP4 FAST PLE16** の HIP Prompt Processing（PP）高速化実験（`HIP-5C-2` 以降）を再開するための単一入口である。長期間にわたった監督ツール開発・実機適格化（`HIP-5B`）の経緯をすべて読み直さなくとも、本来の高速化作業（目的、実モデル基準速度・目標、現行 PP 演算経路、初回 PP-A0 計測ベースライン、高速化候補、次工程）に直接戻れる構成としている。
 
-- **現行到達点（2026-12-10）**: `HIP-5B` 実機適格化（`R2F-B-R1` `small-2-valid`）および `HIP-5C-1` 初回正式 PP-A0 性能計測（`balanced512-fixed`）に加え、**`HIP-5C-2A` オフライン静的調査が PASS**。**`HIP-5C-2B` は未開始、PP 高速化実装は未実施、PP 高速化倍率は未評価**。
+- **現行到達点（2026-12-11）**: `HIP-5B` 実機適格化（`R2F-B-R1` `small-2-valid`）、`HIP-5C-1` 初回正式 PP-A0 性能計測、`HIP-5C-2A` オフライン静的調査に加え、**`PMODE-FRESHNESS-1/2`（P-MODE 観測の限定修正・実機適格化・2 ファイル正式採用）および `HIP-5C-2B`（定常ベースライン計測、R3 `pp1`＋R4 `pp2`/`pp3` 独立 3 プロセス steady 60 サンプル）が PASS**。後続 A/B 比較用代表値は **`46.4916 ms`**（`721.73 GFLOP/s`）。**`HIP-5C-2C` は未開始、PP 高速化実装は未実施、PP 高速化倍率は未評価**。
 - **関連正本**:
   - 現行ステータス: [STATUS.md](STATUS.md)
+  - HIP-5C-2B 一次報告・定常ベースライン・次工程引き継ぎ: [HIP-5C-2B-REPORT.md](../../tools/evox2/experiments/hip-5/r10-qualification/HIP-5C-2B-REPORT.md) · [HIP-5C-2B-HANDOVER-HIP-5C-2C.md](../../tools/evox2/experiments/hip-5/r10-qualification/handover/HIP-5C-2B-HANDOVER-HIP-5C-2C.md) · [op-times.csv](../../tools/evox2/experiments/hip-5/r10-qualification/evidence/hip-5c-2b/r4-pass/op-times.csv) · [steady-statistics.csv](../../tools/evox2/experiments/hip-5/r10-qualification/evidence/hip-5c-2b/r4-pass/steady-statistics.csv) · [performance.json](../../tools/evox2/experiments/hip-5/r10-qualification/evidence/hip-5c-2b/r4-pass/performance.json)
   - HIP-5C-2A 静的調査報告・詳細: [REPORT.md](../../tools/evox2/experiments/hip-5/pp-optimization-2a/REPORT.md) · [CODE-PATHS.md](../../tools/evox2/experiments/hip-5/pp-optimization-2a/CODE-PATHS.md) · [OPTIMIZATION-CANDIDATES.md](../../tools/evox2/experiments/hip-5/pp-optimization-2a/OPTIMIZATION-CANDIDATES.md) · [MEASUREMENT-PLAN.md](../../tools/evox2/experiments/hip-5/pp-optimization-2a/MEASUREMENT-PLAN.md) · [HANDOVER-HIP-5C-2B.md](../../tools/evox2/experiments/hip-5/pp-optimization-2a/HANDOVER-HIP-5C-2B.md)
   - R2F-A〜HIP-5C-1 累積記録: [ROCMFP4-FAST-PLE16-HIP-5B-R2F-HIP5C1-CUMULATIVE-20261210.md](ROCMFP4-FAST-PLE16-HIP-5B-R2F-HIP5C1-CUMULATIVE-20261210.md)
   - HIP-5A 静的分析・コストモデル: [HIP-5A-REPORT.md](../../tools/evox2/experiments/hip-5/static-pp/HIP-5A-REPORT.md)
@@ -121,11 +122,17 @@ EVO-X2（Windows 11 / 96 GiB UMA / Radeon 8060S `gfx1151` / TheRock 10.0.0）上
 5. **計測と試作の進行選択肢**: 定常ベースライン確定を優先する。一方、区間別計測の準備が長期化する場合は、限定 MMQ 試作と直接 A/B 比較を優先する選択肢を残す（安全契約の緩和は行わない）。
 6. **ソース差分の事前照合**: 実装対象の clean base（`ce6ce3646d7da98b028447b8f42697c78f26f897`）と、調査で流用元を確認した `main`（`36913ed...`）のソース差を次回実装前に照合する。
 
-### F.3 次工程 `HIP-5C-2B`（定常ベースライン計測）の条件
+### F.3 完了工程 `HIP-5C-2B`（定常ベースライン計測・P-MODE 正式採用、2026-12-11 PASS）
 
-- **使用バイナリ**: 既存後継 EXE（`evox2-pp-a0.exe`, SHA-256 `b7f6ccbc41768f389a1b63da0bc92e1da7a051c402d373a9e1448723c9196ff5`）を **無変更で使用（新規ビルドなし）**。
-- **計測条件**: `case=balanced512-fixed`, `seed=1`, `T=1024`, `E=512`, `cold=1`, `warmup=5`, `samples=20`, 数値照合用 `replay=1`（計 **27 dispatch/プロセス**）。
-- **実行・保存**: 独立 3 プロセス（**最初の 1 回が正式 PASS した後に残り 2 回**）、worker 上限 60 秒、`PModeTaskLimit=74`。中央値、min/max、IQR、全生値を保存。FP64 参照 `1,546` 点および全出力有限性の既存契約を維持。
-- **実機開始前確認**: 次回実機起動時は boot、binding、イベントカーソル、状態を再確認する（同一 boot の資格再利用は既存契約に従い、boot 変化時は必要な適格化を実施）。
-- **現時点の未計測項目**: 定常性能・ばらつき、F32 展開/SGEMM/grouping/同期の区間別時間、実測 DRAM 転送量、`ROCm_Host compute buffer` 警告（`435.07 MiB`）および `graph reallocs`（31/63 回）の寄与度、実モデル PP 改善率。
+- **使用バイナリ・条件**: 既存後継 EXE（`evox2-pp-a0.exe`, SHA-256 `b7f6ccbc41768f389a1b63da0bc92e1da7a051c402d373a9e1448723c9196ff5`）・必須 16 DLL・memory plan・commit 上限無変更。`balanced512-fixed`（`seed=1`, `T=1024`, `E=512`, `K=640`, `M=2560`）、`cold=1`, `warmup=5`, `steady=20`, `replay=1`（独立 3 プロセス、計 81 dispatch、steady 60 サンプル）。
+- **確定ベースライン**:
+  - `R3-1`（旧監督版）: cold `182.6308 ms` / steady 中央値 **`46.6083 ms`** / CV `0.638%`
+  - `R4-2`（修正後監督版）: cold `178.0501 ms` / steady 中央値 **`46.4916 ms`** / CV `1.187%`
+  - `R4-3`（修正後監督版）: cold `174.9715 ms` / steady 中央値 **`46.0527 ms`** / CV `1.061%`
+  - **後続 A/B 比較用代表値**: プロセス中央値の中央値 **`46.4916 ms`**（`721.73 GFLOP/s`、`220,255 routed slots/s`）。全 60 点: median `46.45225 ms`、mean `46.376158 ms`、min/max `45.0511 / 47.3269 ms`、IQR `0.64745 ms`、標本 SD `0.501177 ms`、CV `1.081%`。
+  - 全 run で FP64 参照 `1,546 / 1,546` 一致、全出力有限、mismatch/nonfinite `0`、output hash `1cf617311d189595`、全監査・両 lock 解放成立。
+  - R3-1（旧監督版）と R4-2/R4-3（修正後）は admission 後の P-MODE 観測間隔が異なる（`471 ms` vs `1,408 / 1,428 ms`）。60 点は記述的ベースラインとして採用し、微小性能差の A/B 判定は同じ監督版・同じ boot のペアで行う。実モデル全体の PP `tok/s` とは区別する。
+- **P-MODE 限定修正の正式採用（`PMODE-FRESHNESS-1/2`）**: `candidate-source/live/connect.py`（`7143dc7a...`）および `PModeTaskObservation.ps1`（`8b21eb37...`）を正本へ反映。保護済み `\Evox2\PModeProbe` / Program Files / ACL は無変更。
+- **旧 HOLD 保全と次工程 `HIP-5C-2C`**: R0（WER 4 組確認待ち）、R1/R2（system commit 増加上限超過 HOLD・オフライン調査）、R3-2（`LastRunTime` 秒単位衝突 HOLD）、`PMODE-FRESHNESS-2` 先行 2 セッションのハーネス HOLD を保全。次工程 `HIP-5C-2C` への引き継ぎは [HIP-5C-2B-HANDOVER-HIP-5C-2C.md](../../tools/evox2/experiments/hip-5/r10-qualification/handover/HIP-5C-2B-HANDOVER-HIP-5C-2C.md) を参照。
+- **現時点の未計測項目**: F32 展開/SGEMM/grouping/同期の区間別時間、実測 DRAM 転送量、`ROCm_Host compute buffer` 警告（`435.07 MiB`）および `graph reallocs`（31/63 回）の寄与度、実モデル PP 改善率。
 - **監督ツール関連**: 詳細経緯は [R11〜R2E 累積記録](ROCMFP4-FAST-PLE16-HIP-5B-3-R11-R2E-CUMULATIVE-20261210.md) および [R2F〜HIP-5C-1 累積記録](ROCMFP4-FAST-PLE16-HIP-5B-R2F-HIP5C1-CUMULATIVE-20261210.md) を参照。

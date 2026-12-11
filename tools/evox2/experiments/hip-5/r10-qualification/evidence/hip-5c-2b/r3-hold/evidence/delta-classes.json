@@ -1,0 +1,13 @@
+{
+  "cursors": {
+    "System": 74533,
+    "Application": 48947
+  },
+  "totals": {
+    "safety_hold": 6,
+    "perf_disturbance": 0,
+    "allowed_info": 2,
+    "known_wer_repost": 0
+  },
+  "wer_audits": []
+}

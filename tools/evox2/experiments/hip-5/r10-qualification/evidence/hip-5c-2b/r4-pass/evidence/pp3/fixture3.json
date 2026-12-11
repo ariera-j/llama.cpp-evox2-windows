@@ -1,0 +1,11 @@
+{
+  "fixture": "pp3-s74533-a48988",
+  "run_id": "hip-5c-2b-r4-balanced512-fixed-3",
+  "sha256": {
+    "boot-qualification.json": "96f75226743c98d7320b9114a8ad3016c61e6a4454c2929dd2dbdd8b59b1bd50",
+    "Invoke-R2BSmall.ps1": "9c051bea8a0d7b79281b2cb088191f48fb449d4798f92a04d6651e961fbd3ec5",
+    "Check-R2BSmallConfig.py": "9510653ef1ff7867c8a7bf516d45a504e6ae0f858ec8a80765e37fa1ebe0c977",
+    "config.json": "e40234553982be70f2b390da04b20b1be16e473051b10e8ae4ec6a1e9824f1a5",
+    "capsule.json": "4a3b5f6ef26cb768d8ae2fbda12dc4009775e6bc7526e6ebbd625e5d9273ccb0"
+  }
+}

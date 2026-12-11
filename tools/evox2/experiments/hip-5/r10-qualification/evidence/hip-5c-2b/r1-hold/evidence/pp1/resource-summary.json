@@ -1,0 +1,102 @@
+{
+  "decision": "hold",
+  "reason": "R1 stop latch: system commit growth limit exceeded",
+  "frame_counts": {
+    "ram": 8,
+    "presence": 7,
+    "gpu": 1,
+    "events": 1,
+    "pmode": 1,
+    "lease": 2,
+    "start": 1,
+    "monitor_stop": 1
+  },
+  "initial_commit_bytes": 9176363008,
+  "allowed_commit_increase_bytes": 1577607464,
+  "commit_trigger_greater_than_bytes": 10753970472,
+  "accepted_max_commit_bytes": 10154266624,
+  "accepted_min_commit_headroom_bytes": 126905958400,
+  "triggering_sample_commit_bytes": null,
+  "postflight_system_peak_commit_bytes": 10786037760,
+  "minimum_available_ram_bytes": 26602201088,
+  "maximum_used_ram_bytes": 7378808832,
+  "maximum_worker_working_set_bytes": 176046080,
+  "maximum_worker_private_bytes": 191139840,
+  "maximum_host_dedicated_bytes": 1484148736,
+  "maximum_host_shared_bytes": 91377664,
+  "probe_maximum_local_usage_bytes": 158273536,
+  "probe_minimum_hip_free_bytes": 115659599872,
+  "stop": {
+    "event": "stop_latch",
+    "tick": 3404350,
+    "reason": "system commit growth limit exceeded",
+    "capture": 3404319,
+    "detection_ms": 31
+  },
+  "worker_exit": {
+    "event": "worker_exit",
+    "tick": 3404400,
+    "code": 1,
+    "process_wall_ms": 1111,
+    "stop_to_exit_ms": 50,
+    "pid": 8188,
+    "filetime": 134414613696497661,
+    "ppid": 9272
+  },
+  "event_observations": [
+    {
+      "event": "event_classification",
+      "tick": 3403052,
+      "rows": [],
+      "counts": {
+        "safety_hold": 0,
+        "perf_disturbance": 0,
+        "allowed_info": 0,
+        "known_wer_repost": 0
+      },
+      "cursors": {
+        "System": 74529,
+        "Application": 48943
+      }
+    }
+  ],
+  "postflight_cursors": {
+    "system": 74529,
+    "application": 48943
+  },
+  "controller_r1_outcome": {
+    "state": "hold",
+    "reason": "system commit growth limit exceeded",
+    "process_released": true,
+    "post_clean": false,
+    "recovery_points": 0,
+    "external_control_lost": false,
+    "module_evidence_mode": "internal-census-v1",
+    "audit_failure_class": "monitor_fail",
+    "internal_census_verified": false,
+    "census_sha256": null,
+    "candidate_state": "hold",
+    "final_authority": "connector",
+    "admission_lock_deferred": true
+  },
+  "controller_locks": {
+    "admission": {
+      "exists": true,
+      "belongs_to_run": true,
+      "corrupt_or_foreign": false
+    },
+    "connection": {
+      "exists": true,
+      "belongs_to_run": true,
+      "corrupt_or_foreign": false
+    }
+  },
+  "lease": {
+    "expired": false,
+    "revoked": false,
+    "rejected_count": 0,
+    "last_seq": 9
+  },
+  "performance_adopted": false,
+  "accepted_steady_samples": 0
+}

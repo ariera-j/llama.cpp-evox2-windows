@@ -1,0 +1,26 @@
+[
+  {
+    "file": "HIP-5C-2A-SAVE-REVIEW-20261210.zip",
+    "sha256": "87b112cb1b7e70a37e45f5b7ffdd32836973782f8958bd05f74c465fbdbdde99",
+    "zip_files": 5,
+    "crc": "PASS",
+    "internal_manifest_entries": 4,
+    "checksum_status": "PASS"
+  },
+  {
+    "file": "HIP-5C-1-REVIEW-20261210.zip",
+    "sha256": "1bddbd28af7fe5516860bd9bcac2cc15483828360662755f8c43d35989a35e15",
+    "zip_files": 226,
+    "crc": "PASS",
+    "internal_manifest_entries": 225,
+    "checksum_status": "PASS"
+  },
+  {
+    "file": "HIP-5B-3B-R11D-2-R2F-B-R1-REVIEW-20261210.zip",
+    "sha256": "8725984d955dc152307dbe16607a784dd0b49ec10a2fd8e3099a36821168dc29",
+    "zip_files": 254,
+    "crc": "PASS",
+    "internal_manifest_entries": 253,
+    "checksum_status": "PASS"
+  }
+]
