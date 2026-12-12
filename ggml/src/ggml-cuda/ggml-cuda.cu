@@ -1,5 +1,6 @@
 #if defined(GGML_USE_HIP) && defined(_WIN32)
 #include "ggml-cpp.h"
+#include "rocmfp4-fast-mmq.cuh"
 #endif
 #include "ggml-cuda.h"
 #include "ggml-impl.h"
@@ -3196,6 +3197,10 @@ bool ggml_hip_fp3_get_rows_supported(const ggml_tensor * dst, int device, bool e
 
 static bool ggml_cuda_compute_forward(ggml_backend_cuda_context & ctx, struct ggml_tensor * dst) {
 #if defined(GGML_USE_HIP) && defined(_WIN32)
+    if (dst->op == GGML_OP_MUL_MAT_ID && dst->src[0]->type == GGML_TYPE_Q4_0_ROCMFP4_FAST &&
+            ggml_hip_rocmfp4_fast_pp_try_mmq(ctx, dst, rocmfp4_fast_supported, ggml_cuda_unified_memory_enabled)) {
+        return true;
+    }
     if (rocmfp4_fast_op(dst) && (ggml_backend_buffer_is_host(dst->buffer) ||
             ggml_backend_buffer_is_host(dst->src[1]->buffer))) {
         rocmfp4_fast_stage_host(ctx, dst);
