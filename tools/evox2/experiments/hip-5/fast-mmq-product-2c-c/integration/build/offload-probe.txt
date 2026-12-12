@@ -1,0 +1,84 @@
+
+
+FullName : C:\llama-build\automation\w71\build-r-fmmq1\ggml\src\ggml-hip\CMakeFiles\ggml-hip.dir\Release\__\ggml-cuda\r
+           ocmfp4-fast-mmq.cu.obj
+Length   : 52333
+
+
+
+
+
+Algorithm : SHA256
+Hash      : 934AE5D82D1887829F159A7AC792AFC0817424224074D0CE75492DE853F3BCAC
+Path      : C:\llama-build\automation\w71\build-r-fmmq1\ggml\src\ggml-hip\CMakeFiles\ggml-hip.dir\Release\__\ggml-cuda\
+            rocmfp4-fast-mmq.cu.obj
+
+
+
+
+C:/llama-build/automation/w71/build-r-fmmq1/ggml/src/ggml-hip/CMakeFiles/ggml-hip.dir/Release/__/ggml-cuda/rocmfp4-fast-mmq.cu.obj:	file format coff-x86-64
+
+Sections:
+Idx Name              Size     VMA              Type
+  0 .text             00001505 0000000000000000 TEXT
+  1 .data             00000000 0000000000000000 DATA
+  2 .bss              00000231 0000000000000000 BSS
+  3 .xdata            00000154 0000000000000000 DATA
+  4 .text             000000d0 0000000000000000 TEXT
+  5 .bss              00000004 0000000000000000 BSS
+  6 .rdata            0000011f 0000000000000000 DATA
+  7 .rdata            00000015 0000000000000000 DATA
+  8 .rdata            00000019 0000000000000000 DATA
+  9 .rdata            00000009 0000000000000000 DATA
+ 10 .rdata            0000000f 0000000000000000 DATA
+ 11 .rdata            00000007 0000000000000000 DATA
+ 12 .rdata            00000012 0000000000000000 DATA
+ 13 .rdata            00000005 0000000000000000 DATA
+ 14 .rdata            00000009 0000000000000000 DATA
+ 15 .rdata            00000009 0000000000000000 DATA
+ 16 .rdata            00000009 0000000000000000 DATA
+ 17 .rdata            00000044 0000000000000000 DATA
+ 18 .rdata            00000031 0000000000000000 DATA
+ 19 .rdata            00000017 0000000000000000 DATA
+ 20 .rdata            00000045 0000000000000000 DATA
+ 21 .rdata            00000021 0000000000000000 DATA
+ 22 .rdata            00000012 0000000000000000 DATA
+ 23 .rdata            00000008 0000000000000000 DATA
+ 24 .rdata            00000007 0000000000000000 DATA
+ 25 .rdata            00000006 0000000000000000 DATA
+ 26 .rdata            00000009 0000000000000000 DATA
+ 27 .rdata            00000006 0000000000000000 DATA
+ 28 .rdata            00000007 0000000000000000 DATA
+ 29 .rdata            00000007 0000000000000000 DATA
+ 30 .rdata            00000008 0000000000000000 DATA
+ 31 .rdata            00000006 0000000000000000 DATA
+ 32 .rdata            0000000b 0000000000000000 DATA
+ 33 .rdata            00000025 0000000000000000 DATA
+ 34 .rdata            0000003c 0000000000000000 DATA
+ 35 .rdata            00000007 0000000000000000 DATA
+ 36 .rdata            00000039 0000000000000000 DATA
+ 37 .hip_fatbin       00008078 0000000000000000 DATA
+ 38 .hipFatBinSegment 00000018 0000000000000000 DATA
+ 39 .CRT$XCU          00000008 0000000000000000 DATA
+ 40 .drectve          00000161 0000000000000000 
+ 41 .debug$S          000000a4 0000000000000000 DATA, DEBUG
+ 42 .pdata            00000090 0000000000000000 DATA
+ 43 .llvm_addrsig     00000026 0000000000000000 
+Extracting offload bundle: C:/llama-build/automation/w71/build-r-fmmq1/ggml/src/ggml-hip/CMakeFiles/ggml-hip.dir/Release/__/ggml-cuda/rocmfp4-fast-mmq.cu.obj.0.host-x86_64-unknown-linux-gnu-
+Extracting offload bundle: C:/llama-build/automation/w71/build-r-fmmq1/ggml/src/ggml-hip/CMakeFiles/ggml-hip.dir/Release/__/ggml-cuda/rocmfp4-fast-mmq.cu.obj.0.hipv4-amdgcn-amd-amdhsa--gfx1151
+BundleListExit 0
+
+000001b0 T void __cdecl fast_pp::__device_stub__fast_mmq_gemm_wmma(struct fast_pp::buffers, unsigned char const *, floa
+t *)
+00000000 T void __cdecl fast_pp::__device_stub__fast_mmq_group_ids_tiled(struct fast_pp::buffers, int const *, int)
+00000130 T void __cdecl fast_pp::__device_stub__fast_mmq_quantize_q8_1(struct fast_pp::buffers, float const *)
+00000090 T void __cdecl fast_pp::__device_stub__fast_mmq_zero_sentinels(struct fast_pp::buffers, int const *, int, floa
+t *)
+00000018 R void __cdecl fast_pp::fast_mmq_gemm_wmma(struct fast_pp::buffers, unsigned char const *, float *)
+00000000 R void __cdecl fast_pp::fast_mmq_group_ids_tiled(struct fast_pp::buffers, int const *, int)
+00000010 R void __cdecl fast_pp::fast_mmq_quantize_q8_1(struct fast_pp::buffers, float const *)
+00000008 R void __cdecl fast_pp::fast_mmq_zero_sentinels(struct fast_pp::buffers, int const *, int, float *)
+         U __hipRegisterFatBinary
+         U __hipRegisterFunction
+         U __hipRegisterVar
+00000000 r __hip_fatbin_wrapper

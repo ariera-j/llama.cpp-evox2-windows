@@ -183,3 +183,10 @@ host配置制限付きROCM-002を採用した。旧D0でOriginalのjoined PLEが
 - **B-5 B2 起動前補助 P-MODE 読取り失敗**: 直接モジュール読み込みが既定のスクリプトポリシーで拒否され、`RemoteSigned` 読み込み後の単独呼び出しもトレース変数未初期化で停止したため、既存の正式 P-MODE observer（`ready/sample/shutdown`）で確認を完了した。
 - **B1 第 3 steady 点 `8.4285 ms`（CV `6.618%`）**: B-4 の `ops.csv` と `journal.jsonl` から原因は確定できなかったが、除外せず全 120 点に採用した。
 - **FAST MMQ カーネルの静的リソース所見**: `fast_mmq_gemm_wmma` は `VGPR=256`、`VGPR spill=3`、`LDS=24,192 B`。VGPR 削減・タイル最適化・F16 代替案は初回製品統合後の BACKLOG 候補として記録する。
+
+## 2026-12-12 HIP-5C-2C-C-3〜C-4-R7 で確認された制約・知見
+
+- **F1 起動時の `backend_setup` 監視鮮度切れ（R4 HOLD / R5 原因絞り込み）**: R4 の F1 初回起動で `admitted -> worker_bound` 間が `2,328 ms` 空き `resource sample missing` により停止（演算未到達）。R5 の非 GPU 計時により、プロセス作成・パイプ初期化・所有権確定区間の遅延 `2,288 ms` まで絞り込んだが、無害 CPU 子では再現せず根本原因は未確定（待機契約付き起動機構が未実装のため F1 正式 GPU 数値検証は未完了）。
+- **Watch 停止通知後の CLI 起動（R5 HOLD → R6 Win32 Job・STOP 連携で遮断）**: R5 では Matrix 準備中に `System 75238`（SCM 7040, BITS）が発生し Watch が STOP 通知を出した約 `8.536` 秒後に CLI が起動した。R6 で初期スレッド停止作成＋解放直前監査＋Win32 Job 回収を実装し、`System 75244` 検出時に 0.481 秒で解放せず回収して起動点で遮断した（待機 PID 作成前にも Assert を置く `followup-pre-create-gate.patch` を保全）。
+- **SCM `7040`（BITS 開始種別変更）の R7 限定処置**: R7 の 32k OFF/ON 探索では、管理者転送監視（5 秒周期、OFF 55 件・ON 46 件すべて転送 0・対象更新プロセス 0）を併用した上で、原 `EventAudit` 判定・原 XML 付きで BITS 7040 往復 2 件のみを R7 停止数から除外した。通常 `EventAudit` の恒久ルールは変更していない（過去 HOLD・旧 lock・既存監督原本は無変更）。
+- **32k 探索計測と未評価項目の区別**: `C-4-R7` 32k（`29,557` tokens, `MTP OFF`）の PP `268.68 → 508.33 tok/s`（`1.891953×`）は各条件 1 試行の探索的結果であり、TG（生成長 `614` vs `567`）の厳密同条件比較・再現性・MTP ON・F1 正式 GPU 数値・実モデル品質（PPL/検索/要約/64k）は未実施。詳細は [HOLD-CUMULATIVE-RECORD.md](../../../tools/evox2/experiments/hip-5/fast-mmq-product-2c-c/hold-cumulative/HOLD-CUMULATIVE-RECORD.md) を参照。

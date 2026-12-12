@@ -1,0 +1,43 @@
+{
+  "frame": {
+    "kind": "events",
+    "capture": 38419456,
+    "channels": {
+      "System": {
+        "before": 75248,
+        "after": 75248,
+        "oldest": 36795,
+        "status": "ok",
+        "count": 0,
+        "records": []
+      },
+      "Application": {
+        "before": 49579,
+        "after": 49579,
+        "oldest": 30987,
+        "status": "ok",
+        "count": 0,
+        "records": []
+      }
+    }
+  },
+  "classification": [],
+  "totals": {
+    "safety_hold": 0,
+    "perf_disturbance": 0,
+    "allowed_info": 0,
+    "known_wer_repost": 0
+  },
+  "cursors": {
+    "System": 75248,
+    "Application": 49579
+  },
+  "memory": {
+    "ram_available_bytes": 27142541312,
+    "commit_available_bytes": 127727931392
+  },
+  "utc": "2026-12-12T12:38:36.924162+00:00",
+  "event_policy": "attended32k-bits-7040-v1",
+  "exploratory_bits_dispositions": [],
+  "exploratory_stop": false
+}

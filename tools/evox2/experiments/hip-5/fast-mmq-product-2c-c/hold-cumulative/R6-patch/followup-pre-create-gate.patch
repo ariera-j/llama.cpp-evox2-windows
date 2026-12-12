@@ -1,0 +1,11 @@
+diff --git a/candidate/Measure-LlamaCli.ps1 b/candidate/Measure-LlamaCli.ps1
+--- a/candidate/Measure-LlamaCli.ps1
++++ b/candidate/Measure-LlamaCli.ps1
+@@ -719,6 +719,7 @@ try {
+         !$DetailMonitor.Ready -or !$adlxMonitorStarted -or $adlxMonitorProcess.HasExited) {
+         throw 'R6 fixed launch or required RAM/ADLX startup missing'
+     }
++    Assert-R6Watch $R6Gate
+     $owned = [R6ModelChild]::new($LlamaCli, $argumentLine, $StdOutPath, $StdErrPath)
+     $process = $owned.GetOwnedProcess()
+     Write-Host "R6 CLI PID $($owned.Id) Creation FILETIME $($owned.CreationFiletime) (suspended)"

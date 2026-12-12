@@ -1,0 +1,23 @@
+
+OVERVIEW: A tool to bundle several input files of the specified type <type> 
+referring to the same source file but different targets into a single 
+one. The resulting file can also be unbundled into different files by 
+this tool if -unbundle is provided.
+  --help-list             - Display list of available options (--help-list-hidden for more)
+  --check-input-archive   - Check if input heterogeneous archive is valid in terms of TargetID rules.
+  --input=<string>        - Input file. Can be specified multiple times for multiple input files.
+  --inputs=<string>       - [<input file>,...] (deprecated)
+  --list                  - List bundle IDs in the bundled file.
+  --targets=<string>      - [<offload kind>-<target triple>,...]
+  --type=<string>         - Type of the files to be bundled/unbundled.
+                            Current supported types are:
+  --unbundle              - Unbundle bundled file into several output files.
+  --disassemble-symbols=<value>
+  --headers               Alias for --section-headers
+  -h                      Alias for --section-headers
+  --offloading            Display the content of the offloading section
+  --section-headers       Display summaries of the headers for each section.
+  --dump-section=section=file
+True
+
+

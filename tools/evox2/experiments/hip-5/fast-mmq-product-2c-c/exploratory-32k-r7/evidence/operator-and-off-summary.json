@@ -1,0 +1,28 @@
+{
+  "task": "HIP-5C-2C-C-4-R7",
+  "policy": "attended32k-bits-7040-v1",
+  "application_49577_inter_run_disposition_approved": true,
+  "operator_windows_update": "Latest; last check 11:15; no in-progress update or restart request",
+  "operator_admin_bits_jobs": 0,
+  "off_receipt_approved": true,
+  "off": {
+    "prompt_tokens": 29557,
+    "generated_tokens": 614,
+    "pp": 268.68,
+    "tg": 10.9,
+    "cli_exit": 0,
+    "matrix_post_bits": [
+      75247,
+      75248
+    ],
+    "original_event_totals": {
+      "safety_hold": 2,
+      "perf_disturbance": 0,
+      "allowed_info": 2,
+      "known_wer_repost": 0
+    },
+    "exploratory_stop": false,
+    "transfer_monitor_samples": 55
+  },
+  "on_receipt_approved": true
+}

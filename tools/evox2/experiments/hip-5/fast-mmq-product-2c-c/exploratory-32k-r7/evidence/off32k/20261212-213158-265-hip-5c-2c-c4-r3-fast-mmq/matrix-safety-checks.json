@@ -1,0 +1,26 @@
+[
+    {
+        "Phase":  "before R7OFF32KA1-M001",
+        "TimestampUtc":  "2026-12-12T12:31:58.3409562Z",
+        "AvailableGiB":  25.312744140625,
+        "CommitGiB":  8.6996345520019531,
+        "DedicatedGpuGiB":  0.53084182739257813,
+        "PMode":  "Performance",
+        "ProcessIds":  [
+
+                       ],
+        "Issue":  null
+    },
+    {
+        "Phase":  "after R7OFF32KA1-M001",
+        "TimestampUtc":  "2026-12-12T12:36:06.3393107Z",
+        "AvailableGiB":  25.193958282470703,
+        "CommitGiB":  8.7596549987792969,
+        "DedicatedGpuGiB":  0.53096771240234375,
+        "PMode":  null,
+        "ProcessIds":  [
+
+                       ],
+        "Issue":  null
+    }
+]

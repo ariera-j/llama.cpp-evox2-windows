@@ -1,0 +1,942 @@
+{
+    "SchemaVersion":  1,
+    "RunId":  "20261212-213205-078-cli-rocm-b12707-ctx32768-aae295f1a734",
+    "ConditionId":  "aae295f1a734",
+    "Status":  "OK",
+    "ExitCode":  0,
+    "ExitCodeSource":  "System.Diagnostics.Process.ExitCode",
+    "RunException":  null,
+    "OsStartup":  {
+                      "CapturedAtUtc":  "2026-12-12T12:32:06.5783589Z",
+                      "LastBootUpTimeUtc":  "2026-12-12T01:58:17.5000000Z",
+                      "LastBootUpTimeSource":  "Win32_OperatingSystem.LastBootUpTime",
+                      "CimStatus":  "OK",
+                      "UptimeSeconds":  38029.187,
+                      "UptimeHours":  10.563663,
+                      "UptimeSource":  "GetTickCount64",
+                      "UptimeErrorId":  null,
+                      "ShutdownEventStatus":  "OK",
+                      "PreviousShutdownMode":  "再起動",
+                      "PreviousNormalShutdownUtc":  "2026-12-12T01:58:10.0127124Z",
+                      "PreviousOsDowntimeSeconds":  7.487,
+                      "BootAfterUnexpectedShutdown":  false,
+                      "FastStartupEnabled":  false,
+                      "FastStartupStatus":  "OK"
+                  },
+    "StartedAt":  "2026-12-12T21:32:05.5383794+09:00",
+    "FinishedAt":  "2026-12-12T21:35:51.3129948+09:00",
+    "DurationSeconds":  225.775,
+    "BackendDetected":  "ROCm",
+    "BuildNumber":  12707,
+    "ExecutableCommit":  "c161aacf5",
+    "RuntimeArtifactStatus":  "Verified",
+    "RuntimeArtifactDigest":  "d83e023107d9f1f0f023c558cd8aa83d8f0d0e67d555e2e7ed05e9a8374b8ba8",
+    "ExecutableSha256":  "de31896a16d42e4ddd849449c4ed2af980774fa5cd2183f3b42ea3de12bad79d",
+    "Compiler":  "Clang 23.0.0",
+    "ManualUmaLabel":  "UMA96GB",
+    "Workload":  "input-file",
+    "RequestedContext":  32768,
+    "ActualContext":  32768,
+    "KvType":  "f16",
+    "Batch":  2048,
+    "UBatch":  1024,
+    "Threads":  4,
+    "Mtp":  false,
+    "PromptTokens":  29557,
+    "TaskPromptTokens":  29557,
+    "PromptEvalMilliseconds":  110010.04,
+    "PromptTokensPerSecond":  268.68,
+    "GeneratedTokens":  614,
+    "GenerationEvalMilliseconds":  56260.35,
+    "GenerationTokensPerSecond":  10.9,
+    "TotalMilliseconds":  166270.39,
+    "TotalTokens":  30171,
+    "StdOutSha256":  "0b4d6ccf95a7543e4669f6ca866156050a5326094ab1230aeff8e59084db10d3",
+    "OutputFingerprintSha256":  "3d646cf1944e60ca200a3c88850843530c1e5f19b3ee585cf942012adc06bd07",
+    "OutputFingerprintBytes":  4388,
+    "OutputFingerprintStatus":  "Captured",
+    "DraftAcceptance":  null,
+    "DraftAccepted":  null,
+    "DraftGenerated":  null,
+    "MtpDenseIndexerEvidence":  {
+                                    "Setting":  "",
+                                    "Status":  "MtpDisabled",
+                                    "Decisions":  [
+
+                                                  ],
+                                    "Omitted":  null
+                                },
+    "QsaNoopInvalidationEvidence":  {
+                                        "Setting":  "",
+                                        "Status":  "NotRequested",
+                                        "Decisions":  [
+
+                                                      ],
+                                        "Enabled":  null
+                                    },
+    "ModelArchitecture":  "qwen4exp",
+    "ModelFileType":  "Q4_0_ROCMFP4_FAST",
+    "ModelFileSizeGiB":  87.05,
+    "CpuMappedMiB":  null,
+    "InputAtLeast80Percent":  true,
+    "BackgroundActivityAtStart":  {
+                                      "TimestampUtc":  "2026-12-12T12:32:05.5383794Z",
+                                      "Status":  "Observed",
+                                      "Error":  null,
+                                      "CpuProbeError":  null,
+                                      "Processes":  [
+                                                        {
+                                                            "Name":  "MsMpEng",
+                                                            "Pid":  5980,
+                                                            "StartedUtc":  null,
+                                                            "CpuSeconds":  494.406,
+                                                            "CpuSource":  "PerfProcRaw100ns",
+                                                            "Category":  "Defender"
+                                                        },
+                                                        {
+                                                            "Name":  "NisSrv",
+                                                            "Pid":  9076,
+                                                            "StartedUtc":  null,
+                                                            "CpuSeconds":  1.391,
+                                                            "CpuSource":  "PerfProcRaw100ns",
+                                                            "Category":  "Defender"
+                                                        },
+                                                        {
+                                                            "Name":  "SearchIndexer",
+                                                            "Pid":  4672,
+                                                            "StartedUtc":  null,
+                                                            "CpuSeconds":  23.734,
+                                                            "CpuSource":  "PerfProcRaw100ns",
+                                                            "Category":  "Indexer"
+                                                        },
+                                                        {
+                                                            "Name":  "SearchProtocolHost",
+                                                            "Pid":  9548,
+                                                            "StartedUtc":  null,
+                                                            "CpuSeconds":  0.062,
+                                                            "CpuSource":  "PerfProcRaw100ns",
+                                                            "Category":  "Indexer"
+                                                        }
+                                                    ]
+                                  },
+    "BackgroundActivityAtFinish":  {
+                                       "TimestampUtc":  "2026-12-12T12:35:51.3129948Z",
+                                       "Status":  "Observed",
+                                       "Error":  null,
+                                       "CpuProbeError":  null,
+                                       "Processes":  [
+                                                         {
+                                                             "Name":  "MsMpEng",
+                                                             "Pid":  5980,
+                                                             "StartedUtc":  null,
+                                                             "CpuSeconds":  505.812,
+                                                             "CpuSource":  "PerfProcRaw100ns",
+                                                             "Category":  "Defender"
+                                                         },
+                                                         {
+                                                             "Name":  "NisSrv",
+                                                             "Pid":  9076,
+                                                             "StartedUtc":  null,
+                                                             "CpuSeconds":  1.391,
+                                                             "CpuSource":  "PerfProcRaw100ns",
+                                                             "Category":  "Defender"
+                                                         },
+                                                         {
+                                                             "Name":  "SearchIndexer",
+                                                             "Pid":  4672,
+                                                             "StartedUtc":  null,
+                                                             "CpuSeconds":  23.906,
+                                                             "CpuSource":  "PerfProcRaw100ns",
+                                                             "Category":  "Indexer"
+                                                         },
+                                                         {
+                                                             "Name":  "SearchProtocolHost",
+                                                             "Pid":  16336,
+                                                             "StartedUtc":  null,
+                                                             "CpuSeconds":  0.062,
+                                                             "CpuSource":  "PerfProcRaw100ns",
+                                                             "Category":  "Indexer"
+                                                         }
+                                                     ]
+                                   },
+    "BackgroundActivitySummary":  {
+                                      "Status":  "PartialCoverage",
+                                      "CpuCoverage":  "Partial",
+                                      "DurationSeconds":  225.775,
+                                      "ProcessNames":  [
+                                                           "MsMpEng",
+                                                           "NisSrv",
+                                                           "SearchIndexer",
+                                                           "SearchProtocolHost"
+                                                       ],
+                                      "ActiveNames":  [
+                                                          "MsMpEng",
+                                                          "SearchIndexer"
+                                                      ],
+                                      "BusyNames":  [
+
+                                                    ],
+                                      "MissingCpuNames":  [
+                                                              "SearchProtocolHost"
+                                                          ],
+                                      "CpuKnownCount":  3,
+                                      "CpuComparedCount":  4,
+                                      "CpuDeltaSeconds":  11.578,
+                                      "CpuPercentOfSystem":  0.16,
+                                      "PossibleNoise":  null,
+                                      "Caveat":  "Named-process sampling only; short-lived work, protected processes, disk activity and svchost-hosted Windows Update may be missed. Null PossibleNoise means unknown, not quiet; results are never automatically rejected."
+                                  },
+    "ResourceMonitorEnabled":  true,
+    "ResourceSampleCount":  106,
+    "AdlxMonitorRequested":  true,
+    "AdlxMonitorStarted":  true,
+    "AdlxMonitorExitCode":  0,
+    "AdlxMonitorError":  null,
+    "AdlxSampleCount":  112,
+    "RamDetail":  {
+                      "SchemaVersion":  1,
+                      "Requested":  true,
+                      "Status":  "Complete",
+                      "Ready":  true,
+                      "Settings":  {
+                                       "IntervalMs":  250,
+                                       "PostSeconds":  6,
+                                       "TimeoutSeconds":  3600,
+                                       "PreSeconds":  3,
+                                       "PeakThresholdMiB":  64,
+                                       "RecoveryToleranceMiB":  128,
+                                       "ReadyTimeoutSeconds":  10
+                                   },
+                      "Error":  null,
+                      "MarkerError":  null,
+                      "MarkerPhases":  {
+                                           "BackendInitialization":  "ReceiptObserved",
+                                           "GgufMetadataReported":  "ReceiptObserved",
+                                           "TensorLoadOrPlacement":  "ReceiptObserved",
+                                           "ContextInitialization":  "ReceiptObserved",
+                                           "KvOrComputeBuffers":  "ReceiptObserved",
+                                           "GraphReserve":  "ReceiptObserved",
+                                           "WarmupReported":  "ReceiptObserved",
+                                           "PromptRunReported":  "Unobserved",
+                                           "GenerationRunReported":  "Unobserved",
+                                           "PromptEvalReported":  "Unobserved",
+                                           "TokenEvalReported":  "Unobserved"
+                                       },
+                      "Monitor":  {
+                                      "RunId":  "20261212-213205-078-cli-rocm-b12707-ctx32768-aae295f1a734",
+                                      "MonitorPid":  8224,
+                                      "IntervalMs":  250,
+                                      "StopwatchFrequency":  10000000,
+                                      "StartedUtc":  "2026-12-12T12:32:06.7794207Z",
+                                      "ReadyUtc":  "2026-12-12T12:32:06.9437786Z",
+                                      "AttachedUtc":  "2026-12-12T12:32:10.8392084Z",
+                                      "TargetId":  1300,
+                                      "TargetStartUtc":  "2026-12-12T12:32:10.0411322Z",
+                                      "TargetExitObservedUtc":  "2026-12-12T12:35:44.5491997Z",
+                                      "AttachError":  null,
+                                      "FinishedUtc":  "2026-12-12T12:35:50.7289542Z",
+                                      "StopReason":  "PostWindowComplete",
+                                      "Error":  null,
+                                      "TotalSamples":  883,
+                                      "NativeFailures":  0,
+                                      "ProcessFailures":  0,
+                                      "SystemSource":  "GetPerformanceInfo",
+                                      "ProcessSource":  "System.Diagnostics.Process",
+                                      "MemoryUnit":  "bytes"
+                                  },
+                      "TargetLaunchUtc":  "2026-12-12T12:32:10.0309598Z",
+                      "TargetStartUtc":  "2026-12-12T12:32:10.0411322Z",
+                      "TargetExitObservedUtc":  "2026-12-12T12:35:44.6688969Z",
+                      "TargetOsExitUtc":  "2026-12-12T12:35:44.5916393Z",
+                      "Samples":  883,
+                      "NativeMissing":  0,
+                      "IntervalMs":  {
+                                         "ValidCount":  882,
+                                         "MissingCount":  0,
+                                         "Minimum":  213.138,
+                                         "Maximum":  294.963,
+                                         "Average":  253.4367188208617
+                                     },
+                      "BeforePidAttachRunningSamples":  3,
+                      "RunningMetrics":  {
+                                             "UsedRAMBytes":  {
+                                                                  "ValidCount":  847,
+                                                                  "MissingCount":  0,
+                                                                  "Minimum":  6936829952,
+                                                                  "Maximum":  9393176576,
+                                                                  "Average":  8761900702.979929
+                                                              },
+                                             "AvailableRAMBytes":  {
+                                                                       "ValidCount":  847,
+                                                                       "MissingCount":  0,
+                                                                       "Minimum":  24587833344,
+                                                                       "Maximum":  27044179968,
+                                                                       "Average":  25219109217.020069
+                                                                   },
+                                             "CommitTotalBytes":  {
+                                                                      "ValidCount":  847,
+                                                                      "MissingCount":  0,
+                                                                      "Minimum":  9521799168,
+                                                                      "Maximum":  107747045376,
+                                                                      "Average":  106400344066.41794
+                                                                  },
+                                             "SystemCacheBytes":  {
+                                                                      "ValidCount":  847,
+                                                                      "MissingCount":  0,
+                                                                      "Minimum":  25146904576,
+                                                                      "Maximum":  26710450176,
+                                                                      "Average":  25432540577.095631
+                                                                  },
+                                             "WorkingSetBytes":  {
+                                                                     "ValidCount":  844,
+                                                                     "MissingCount":  0,
+                                                                     "Minimum":  158437376,
+                                                                     "Maximum":  1434378240,
+                                                                     "Average":  1170673833.8578198
+                                                                 },
+                                             "PrivateBytes":  {
+                                                                  "ValidCount":  844,
+                                                                  "MissingCount":  0,
+                                                                  "Minimum":  146780160,
+                                                                  "Maximum":  95466827776,
+                                                                  "Average":  94946533633.213272
+                                                              },
+                                             "VirtualBytes":  {
+                                                                  "ValidCount":  844,
+                                                                  "MissingCount":  0,
+                                                                  "Minimum":  279914745856,
+                                                                  "Maximum":  374437744640,
+                                                                  "Average":  374031137583.31757
+                                                              }
+                                         },
+                      "Baseline":  {
+                                       "RunId":  "20261212-213205-078-cli-rocm-b12707-ctx32768-aae295f1a734",
+                                       "TimestampUtc":  "2026-12-12T12:32:09.7915713Z",
+                                       "StopwatchTicks":  "380324336979",
+                                       "ElapsedMs":  "3001",
+                                       "IntervalMsActual":  "260.369",
+                                       "Phase":  "Pre",
+                                       "NativeStatus":  "Complete",
+                                       "ProcessStatus":  "NotApplicable",
+                                       "TargetPID":  "",
+                                       "TargetName":  "",
+                                       "TargetStartUtc":  "",
+                                       "PhysicalTotalBytes":  "33981009920",
+                                       "UsedRAMBytes":  "6938279936",
+                                       "AvailableRAMBytes":  "27042729984",
+                                       "CommitTotalBytes":  "9506078720",
+                                       "CommitLimitBytes":  "137060225024",
+                                       "CommitPercent":  "6.93569466877457",
+                                       "SystemCacheBytes":  "26709463040",
+                                       "CommitPeakSinceBootBytes":  "105920000000",
+                                       "WorkingSetBytes":  "",
+                                       "PrivateBytes":  "",
+                                       "VirtualBytes":  "",
+                                       "NativeError":  "",
+                                       "ProcessError":  ""
+                                   },
+                      "PostFinal":  {
+                                        "RunId":  "20261212-213205-078-cli-rocm-b12707-ctx32768-aae295f1a734",
+                                        "TimestampUtc":  "2026-12-12T12:35:50.4759839Z",
+                                        "StopwatchTicks":  "382531178736",
+                                        "ElapsedMs":  "223685",
+                                        "IntervalMsActual":  "257.395",
+                                        "Phase":  "Post",
+                                        "NativeStatus":  "Complete",
+                                        "ProcessStatus":  "NotApplicable",
+                                        "TargetPID":  "",
+                                        "TargetName":  "",
+                                        "TargetStartUtc":  "",
+                                        "PhysicalTotalBytes":  "33981009920",
+                                        "UsedRAMBytes":  "6928093184",
+                                        "AvailableRAMBytes":  "27052916736",
+                                        "CommitTotalBytes":  "9443241984",
+                                        "CommitLimitBytes":  "137060225024",
+                                        "CommitPercent":  "6.88984859199409",
+                                        "SystemCacheBytes":  "25181036544",
+                                        "CommitPeakSinceBootBytes":  "107813638144",
+                                        "WorkingSetBytes":  "",
+                                        "PrivateBytes":  "",
+                                        "VirtualBytes":  "",
+                                        "NativeError":  "",
+                                        "ProcessError":  ""
+                                    },
+                      "PostNativeSamples":  24,
+                      "PeakUtc":  "2026-12-12T12:32:57.8434901Z",
+                      "PeakUsedMiB":  8958.031,
+                      "IncreaseMiB":  2341.172,
+                      "AboveThreshold":  {
+                                             "ThresholdBytes":  7005388800,
+                                             "Samples":  844,
+                                             "ObservedSpanMs":  213448.02,
+                                             "LongestObservedSpanMs":  213448.02,
+                                             "MaximumAdjacentGapMs":  500
+                                         },
+                      "SystemRecovery":  "WithinTolerance",
+                      "GpuRecovery":  {
+                                          "Status":  "WithinTolerance",
+                                          "BaselineMb":  543,
+                                          "RunningMaximumMb":  91372,
+                                          "PostFinalMb":  543,
+                                          "PostMinimumMb":  543,
+                                          "PostMaximumMb":  543,
+                                          "PostValidSamples":  3,
+                                          "ToleranceMb":  128
+                                      },
+                      "Files":  {
+                                    "Csv":  "C:\\llama-build\\_logs\\codex\\hip-5c-2c-c4-r3-model\\20261212-213205-078-cli-rocm-b12707-ctx32768-aae295f1a734\\ram-detail.csv",
+                                    "Events":  "C:\\llama-build\\_logs\\codex\\hip-5c-2c-c4-r3-model\\20261212-213205-078-cli-rocm-b12707-ctx32768-aae295f1a734\\ram-events.jsonl",
+                                    "MonitorStderr":  "C:\\llama-build\\_logs\\codex\\hip-5c-2c-c4-r3-model\\20261212-213205-078-cli-rocm-b12707-ctx32768-aae295f1a734\\ram-monitor.stderr.log",
+                                    "Adlx":  "C:\\llama-build\\_logs\\codex\\hip-5c-2c-c4-r3-model\\20261212-213205-078-cli-rocm-b12707-ctx32768-aae295f1a734\\gpu-metrics.csv",
+                                    "Monitor":  "C:\\llama-build\\_logs\\codex\\hip-5c-2c-c4-r3-model\\20261212-213205-078-cli-rocm-b12707-ctx32768-aae295f1a734\\ram-monitor.json"
+                                }
+                  },
+    "TargetLifecycle":  {
+                            "StartedUtc":  "2026-12-12T12:32:10.0411322Z",
+                            "ExitedUtc":  "2026-12-12T12:35:44.5916393Z",
+                            "ProcessSeconds":  214.5505071,
+                            "ResidualPids":  [
+
+                                             ]
+                        },
+    "PhaseTracePath":  "C:\\llama-build\\_logs\\codex\\hip-5c-2c-c4-r3-model\\20261212-213205-078-cli-rocm-b12707-ctx32768-aae295f1a734\\ram-events.jsonl",
+    "MonitoringQuality":  {
+                              "Session":  {
+                                              "UserName":  "NUCBOX_EVO-X2\\ai",
+                                              "SessionId":  2,
+                                              "SessionName":  "RDP-Tcp#0",
+                                              "Type":  "RDP"
+                                          },
+                              "Resource":  {
+                                               "SchemaVersion":  1,
+                                               "Status":  "Partial",
+                                               "Requested":  true,
+                                               "Started":  true,
+                                               "ExitCode":  0,
+                                               "ProcessError":  "",
+                                               "CsvReadError":  null,
+                                               "CsvPath":  "C:\\llama-build\\_logs\\codex\\hip-5c-2c-c4-r3-model\\20261212-213205-078-cli-rocm-b12707-ctx32768-aae295f1a734\\resources.csv",
+                                               "StdOutPath":  "C:\\llama-build\\_logs\\codex\\hip-5c-2c-c4-r3-model\\20261212-213205-078-cli-rocm-b12707-ctx32768-aae295f1a734\\resource-monitor.stdout.log",
+                                               "StdErrPath":  "C:\\llama-build\\_logs\\codex\\hip-5c-2c-c4-r3-model\\20261212-213205-078-cli-rocm-b12707-ctx32768-aae295f1a734\\resource-monitor.stderr.log",
+                                               "SampleCount":  106,
+                                               "Sources":  {
+                                                               "NativeMemoryStatus":  {
+                                                                                          "Complete":  106
+                                                                                      },
+                                                               "ProcessMemoryStatus":  {
+                                                                                           "Complete":  106
+                                                                                       },
+                                                               "PerfMonSystemStatus":  {
+                                                                                           "Complete":  106
+                                                                                       },
+                                                               "PerfMonPidGpuStatus":  {
+                                                                                           "Complete":  106
+                                                                                       },
+                                                               "BackgroundProbeStatus":  {
+                                                                                             "NotSampled":  93,
+                                                                                             "Observed":  13
+                                                                                         },
+                                                               "BackgroundCpuCoverage":  {
+                                                                                             "NotSampled":  93,
+                                                                                             "FirstSample":  1,
+                                                                                             "Complete":  11,
+                                                                                             "Partial":  1
+                                                                                         }
+                                                           },
+                                               "Metrics":  {
+                                                               "UsedRAM_GiB":  {
+                                                                                   "ValidCount":  106,
+                                                                                   "MissingCount":  0,
+                                                                                   "Minimum":  6.636,
+                                                                                   "Maximum":  8.434,
+                                                                                   "Average":  8.158255
+                                                                               },
+                                                               "FreeRAM_GiB":  {
+                                                                                   "ValidCount":  106,
+                                                                                   "MissingCount":  0,
+                                                                                   "Minimum":  23.213,
+                                                                                   "Maximum":  25.012,
+                                                                                   "Average":  23.489
+                                                                               },
+                                                               "PhysicalTotal_GiB":  {
+                                                                                         "ValidCount":  106,
+                                                                                         "MissingCount":  0,
+                                                                                         "Minimum":  31.647,
+                                                                                         "Maximum":  31.647,
+                                                                                         "Average":  31.647
+                                                                                     },
+                                                               "Committed_GiB":  {
+                                                                                     "ValidCount":  106,
+                                                                                     "MissingCount":  0,
+                                                                                     "Minimum":  9.235,
+                                                                                     "Maximum":  100.396,
+                                                                                     "Average":  98.747698
+                                                                                 },
+                                                               "CommitLimit_GiB":  {
+                                                                                       "ValidCount":  106,
+                                                                                       "MissingCount":  0,
+                                                                                       "Minimum":  127.647,
+                                                                                       "Maximum":  127.647,
+                                                                                       "Average":  127.647
+                                                                                   },
+                                                               "CommittedPercent":  {
+                                                                                        "ValidCount":  106,
+                                                                                        "MissingCount":  0,
+                                                                                        "Minimum":  7.2,
+                                                                                        "Maximum":  78.7,
+                                                                                        "Average":  77.343396
+                                                                                    },
+                                                               "CommitPeakSinceBoot_GiB":  {
+                                                                                               "ValidCount":  106,
+                                                                                               "MissingCount":  0,
+                                                                                               "Minimum":  98.646,
+                                                                                               "Maximum":  100.409,
+                                                                                               "Average":  99.993236
+                                                                                           },
+                                                               "SystemCache_GiB":  {
+                                                                                       "ValidCount":  106,
+                                                                                       "MissingCount":  0,
+                                                                                       "Minimum":  23.42,
+                                                                                       "Maximum":  24.853,
+                                                                                       "Average":  23.686792
+                                                                                   },
+                                                               "TargetWS_GiB":  {
+                                                                                    "ValidCount":  106,
+                                                                                    "MissingCount":  0,
+                                                                                    "Minimum":  0.155,
+                                                                                    "Maximum":  1.336,
+                                                                                    "Average":  1.086981
+                                                                                },
+                                                               "TargetPrivate_GiB":  {
+                                                                                         "ValidCount":  106,
+                                                                                         "MissingCount":  0,
+                                                                                         "Minimum":  0.144,
+                                                                                         "Maximum":  88.91,
+                                                                                         "Average":  87.765613
+                                                                                     },
+                                                               "TargetVirtual_GiB":  {
+                                                                                         "ValidCount":  106,
+                                                                                         "MissingCount":  0,
+                                                                                         "Minimum":  260.698,
+                                                                                         "Maximum":  348.722,
+                                                                                         "Average":  347.687198
+                                                                                     },
+                                                               "PerfMonCommitted_GiB":  {
+                                                                                            "ValidCount":  106,
+                                                                                            "MissingCount":  0,
+                                                                                            "Minimum":  96.776,
+                                                                                            "Maximum":  100.346,
+                                                                                            "Average":  99.579783
+                                                                                        },
+                                                               "PerfMonCommitLimit_GiB":  {
+                                                                                              "ValidCount":  106,
+                                                                                              "MissingCount":  0,
+                                                                                              "Minimum":  127.647,
+                                                                                              "Maximum":  127.647,
+                                                                                              "Average":  127.647
+                                                                                          },
+                                                               "PerfMonCommittedPercent":  {
+                                                                                               "ValidCount":  106,
+                                                                                               "MissingCount":  0,
+                                                                                               "Minimum":  75.8,
+                                                                                               "Maximum":  78.6,
+                                                                                               "Average":  77.998113
+                                                                                           },
+                                                               "PagesInput_PerSec":  {
+                                                                                         "ValidCount":  106,
+                                                                                         "MissingCount":  0,
+                                                                                         "Minimum":  0,
+                                                                                         "Maximum":  715402.4,
+                                                                                         "Average":  109542.224528
+                                                                                     },
+                                                               "PageReads_PerSec":  {
+                                                                                        "ValidCount":  106,
+                                                                                        "MissingCount":  0,
+                                                                                        "Minimum":  0,
+                                                                                        "Maximum":  2622.9,
+                                                                                        "Average":  388.953774
+                                                                                    },
+                                                               "PageFaults_PerSec":  {
+                                                                                         "ValidCount":  106,
+                                                                                         "MissingCount":  0,
+                                                                                         "Minimum":  53.9,
+                                                                                         "Maximum":  824313.7,
+                                                                                         "Average":  149531.285849
+                                                                                     },
+                                                               "CPU_Percent":  {
+                                                                                   "ValidCount":  106,
+                                                                                   "MissingCount":  0,
+                                                                                   "Minimum":  3.2,
+                                                                                   "Maximum":  11.9,
+                                                                                   "Average":  7.058491
+                                                                               },
+                                                               "Disk_Percent":  {
+                                                                                    "ValidCount":  106,
+                                                                                    "MissingCount":  0,
+                                                                                    "Minimum":  0,
+                                                                                    "Maximum":  290,
+                                                                                    "Average":  50.567925
+                                                                                },
+                                                               "DiskRead_MiBps":  {
+                                                                                      "ValidCount":  106,
+                                                                                      "MissingCount":  0,
+                                                                                      "Minimum":  0,
+                                                                                      "Maximum":  2794.56,
+                                                                                      "Average":  427.946038
+                                                                                  },
+                                                               "DiskWrite_MiBps":  {
+                                                                                       "ValidCount":  106,
+                                                                                       "MissingCount":  0,
+                                                                                       "Minimum":  0,
+                                                                                       "Maximum":  0.67,
+                                                                                       "Average":  0.099528
+                                                                                   },
+                                                               "AdapterLocal_GiB":  {
+                                                                                        "ValidCount":  106,
+                                                                                        "MissingCount":  0,
+                                                                                        "Minimum":  50.537,
+                                                                                        "Maximum":  89.787,
+                                                                                        "Average":  88.951783
+                                                                                    },
+                                                               "AdapterDedicated_GiB":  {
+                                                                                            "ValidCount":  106,
+                                                                                            "MissingCount":  0,
+                                                                                            "Minimum":  50.544,
+                                                                                            "Maximum":  89.231,
+                                                                                            "Average":  88.506821
+                                                                                        },
+                                                               "AdapterShared_GiB":  {
+                                                                                         "ValidCount":  106,
+                                                                                         "MissingCount":  0,
+                                                                                         "Minimum":  0.072,
+                                                                                         "Maximum":  0.636,
+                                                                                         "Average":  0.527491
+                                                                                     },
+                                                               "AdapterTotalCommitted_GiB":  {
+                                                                                                 "ValidCount":  106,
+                                                                                                 "MissingCount":  0,
+                                                                                                 "Minimum":  87.454,
+                                                                                                 "Maximum":  89.886,
+                                                                                                 "Average":  89.40067
+                                                                                             },
+                                                               "TargetGPULocal_GiB":  {
+                                                                                          "ValidCount":  106,
+                                                                                          "MissingCount":  0,
+                                                                                          "Minimum":  49.894,
+                                                                                          "Maximum":  89.27,
+                                                                                          "Average":  88.435925
+                                                                                      },
+                                                               "TargetGPUDedicated_GiB":  {
+                                                                                              "ValidCount":  106,
+                                                                                              "MissingCount":  0,
+                                                                                              "Minimum":  50.013,
+                                                                                              "Maximum":  88.7,
+                                                                                              "Average":  87.975821
+                                                                                          },
+                                                               "TargetGPUShared_GiB":  {
+                                                                                           "ValidCount":  106,
+                                                                                           "MissingCount":  0,
+                                                                                           "Minimum":  0.006,
+                                                                                           "Maximum":  0.569,
+                                                                                           "Average":  0.460509
+                                                                                       },
+                                                               "TargetGPUTotalCommitted_GiB":  {
+                                                                                                   "ValidCount":  106,
+                                                                                                   "MissingCount":  0,
+                                                                                                   "Minimum":  86.837,
+                                                                                                   "Maximum":  89.27,
+                                                                                                   "Average":  88.784443
+                                                                                               },
+                                                               "TargetGPUNonLocal_GiB":  {
+                                                                                             "ValidCount":  106,
+                                                                                             "MissingCount":  0,
+                                                                                             "Minimum":  0,
+                                                                                             "Maximum":  0,
+                                                                                             "Average":  0
+                                                                                         },
+                                                               "TargetGPUEngineSum_Percent":  {
+                                                                                                  "ValidCount":  106,
+                                                                                                  "MissingCount":  0,
+                                                                                                  "Minimum":  0,
+                                                                                                  "Maximum":  98.9,
+                                                                                                  "Average":  71.558491
+                                                                                              }
+                                                           },
+                                               "SampleIntervalSeconds":  {
+                                                                             "Configured":  2,
+                                                                             "ObservedCount":  105,
+                                                                             "Minimum":  1.807,
+                                                                             "Maximum":  2.032,
+                                                                             "Average":  2.007
+                                                                         },
+                                               "CounterCollectionMilliseconds":  {
+                                                                                     "ObservedCount":  106,
+                                                                                     "Minimum":  1007,
+                                                                                     "Maximum":  1230,
+                                                                                     "Average":  1017.9
+                                                                                 },
+                                               "SampleWarnings":  [
+
+                                                                  ],
+                                               "AdlxSupport":  {
+
+                                                               },
+                                               "AdlxResultCounts":  {
+
+                                                                    },
+                                               "AdlxConstantMetrics":  [
+
+                                                                       ],
+                                               "AdlxZeroOnlyMetrics":  [
+
+                                                                       ]
+                                           },
+                              "ADLX":  {
+                                           "SchemaVersion":  1,
+                                           "Status":  "Complete",
+                                           "Requested":  true,
+                                           "Started":  true,
+                                           "ExitCode":  0,
+                                           "ProcessError":  "",
+                                           "CsvReadError":  null,
+                                           "CsvPath":  "C:\\llama-build\\_logs\\codex\\hip-5c-2c-c4-r3-model\\20261212-213205-078-cli-rocm-b12707-ctx32768-aae295f1a734\\gpu-metrics.csv",
+                                           "StdOutPath":  "C:\\llama-build\\_logs\\codex\\hip-5c-2c-c4-r3-model\\20261212-213205-078-cli-rocm-b12707-ctx32768-aae295f1a734\\adlx-monitor.stdout.log",
+                                           "StdErrPath":  "C:\\llama-build\\_logs\\codex\\hip-5c-2c-c4-r3-model\\20261212-213205-078-cli-rocm-b12707-ctx32768-aae295f1a734\\adlx-monitor.stderr.log",
+                                           "SampleCount":  112,
+                                           "Sources":  {
+
+                                                       },
+                                           "Metrics":  {
+                                                           "gpu_usage_pct":  {
+                                                                                 "ValidCount":  112,
+                                                                                 "MissingCount":  0,
+                                                                                 "Minimum":  0,
+                                                                                 "Maximum":  93,
+                                                                                 "Average":  68.732143
+                                                                             },
+                                                           "gpu_clock_mhz":  {
+                                                                                 "ValidCount":  112,
+                                                                                 "MissingCount":  0,
+                                                                                 "Minimum":  636,
+                                                                                 "Maximum":  2900,
+                                                                                 "Average":  2688.125
+                                                                             },
+                                                           "gpu_vram_clock_mhz":  {
+                                                                                      "ValidCount":  112,
+                                                                                      "MissingCount":  0,
+                                                                                      "Minimum":  630,
+                                                                                      "Maximum":  1000,
+                                                                                      "Average":  974.357143
+                                                                                  },
+                                                           "gpu_temp_c":  {
+                                                                              "ValidCount":  112,
+                                                                              "MissingCount":  0,
+                                                                              "Minimum":  19,
+                                                                              "Maximum":  70,
+                                                                              "Average":  49.973214
+                                                                          },
+                                                           "gpu_hotspot_c":  {
+                                                                                 "ValidCount":  0,
+                                                                                 "MissingCount":  112,
+                                                                                 "Minimum":  null,
+                                                                                 "Maximum":  null,
+                                                                                 "Average":  null
+                                                                             },
+                                                           "gpu_power_w":  {
+                                                                               "ValidCount":  112,
+                                                                               "MissingCount":  0,
+                                                                               "Minimum":  11,
+                                                                               "Maximum":  118,
+                                                                               "Average":  83.491071
+                                                                           },
+                                                           "gpu_vram_mb":  {
+                                                                               "ValidCount":  112,
+                                                                               "MissingCount":  0,
+                                                                               "Minimum":  543,
+                                                                               "Maximum":  91372,
+                                                                               "Average":  86234.607143
+                                                                           },
+                                                           "total_board_power_w":  {
+                                                                                       "ValidCount":  0,
+                                                                                       "MissingCount":  112,
+                                                                                       "Minimum":  null,
+                                                                                       "Maximum":  null,
+                                                                                       "Average":  null
+                                                                                   }
+                                                       },
+                                           "SampleIntervalSeconds":  {
+                                                                         "Configured":  2,
+                                                                         "ObservedCount":  111,
+                                                                         "Minimum":  1.985,
+                                                                         "Maximum":  2.013,
+                                                                         "Average":  2
+                                                                     },
+                                           "CounterCollectionMilliseconds":  {
+                                                                                 "ObservedCount":  0,
+                                                                                 "Minimum":  null,
+                                                                                 "Maximum":  null,
+                                                                                 "Average":  null
+                                                                             },
+                                           "SampleWarnings":  [
+
+                                                              ],
+                                           "AdlxSupport":  {
+                                                               "gpu_usage_pct":  {
+                                                                                     "Supported":  true,
+                                                                                     "ResultCode":  0
+                                                                                 },
+                                                               "gpu_clock_mhz":  {
+                                                                                     "Supported":  true,
+                                                                                     "ResultCode":  0
+                                                                                 },
+                                                               "gpu_vram_clock_mhz":  {
+                                                                                          "Supported":  true,
+                                                                                          "ResultCode":  0
+                                                                                      },
+                                                               "gpu_temp_c":  {
+                                                                                  "Supported":  true,
+                                                                                  "ResultCode":  0
+                                                                              },
+                                                               "gpu_hotspot_c":  {
+                                                                                     "Supported":  false,
+                                                                                     "ResultCode":  0
+                                                                                 },
+                                                               "gpu_power_w":  {
+                                                                                   "Supported":  true,
+                                                                                   "ResultCode":  0
+                                                                               },
+                                                               "gpu_vram_mb":  {
+                                                                                   "Supported":  true,
+                                                                                   "ResultCode":  0
+                                                                               },
+                                                               "total_board_power_w":  {
+                                                                                           "Supported":  false,
+                                                                                           "ResultCode":  0
+                                                                                       }
+                                                           },
+                                           "AdlxResultCounts":  {
+                                                                    "0":  112
+                                                                },
+                                           "AdlxConstantMetrics":  [
+
+                                                                   ],
+                                           "AdlxZeroOnlyMetrics":  [
+
+                                                                   ]
+                                       }
+                          },
+    "PModeAtStart":  {
+                         "ProbeSucceeded":  true,
+                         "Mode":  "Performance",
+                         "RawValue":  1,
+                         "Source":  "IP3-WMI-method2",
+                         "Transport":  "ScheduledTask",
+                         "InstanceName":  "ACPI\\PNP0C14\\IP3POWERSWITCH_0",
+                         "MethodId":  2,
+                         "OpenResult":  0,
+                         "ExecuteResult":  0,
+                         "CloseResult":  0,
+                         "OutputSize":  4,
+                         "Elevated":  true,
+                         "Error":  null,
+                         "CapturedAt":  "2026-12-12T21:32:05.3616892+09:00"
+                     },
+    "PModeAtFinish":  {
+                          "ProbeSucceeded":  true,
+                          "Mode":  "Performance",
+                          "RawValue":  1,
+                          "Source":  "IP3-WMI-method2",
+                          "Transport":  "ScheduledTask",
+                          "InstanceName":  "ACPI\\PNP0C14\\IP3POWERSWITCH_0",
+                          "MethodId":  2,
+                          "OpenResult":  0,
+                          "ExecuteResult":  0,
+                          "CloseResult":  0,
+                          "OutputSize":  4,
+                          "Elevated":  true,
+                          "Error":  null,
+                          "CapturedAt":  "2026-12-12T21:35:51.6930334+09:00"
+                      },
+    "PModeChanged":  false,
+    "PModeWarnings":  [
+
+                      ],
+    "AdlxPModeConsistency":  {
+                                 "Evaluated":  false,
+                                 "CsvPath":  "C:\\llama-build\\_logs\\codex\\hip-5c-2c-c4-r3-model\\20261212-213205-078-cli-rocm-b12707-ctx32768-aae295f1a734\\gpu-metrics.csv",
+                                 "GpuUsageThresholdPct":  95,
+                                 "MinimumHighLoadSamples":  5,
+                                 "ClassifierVersion":  1,
+                                 "QuietMaxW":  65,
+                                 "BalancedMinW":  75,
+                                 "BalancedMaxW":  95,
+                                 "PerformanceMinW":  105,
+                                 "HighLoadSampleCount":  0,
+                                 "AverageGpuPowerW":  null,
+                                 "PowerClass":  "InsufficientSamples",
+                                 "AuthoritativeMode":  "Performance",
+                                 "PModeChanged":  false,
+                                 "Consistent":  null,
+                                 "Warning":  false,
+                                 "WarningCode":  null,
+                                 "Reason":  "Only 0 high-load power sample(s) were available."
+                             },
+    "DisplayEnvironmentAtFinish":  {
+                                       "SessionName":  "RDP-Tcp#0",
+                                       "PnpProbeSucceeded":  true,
+                                       "PresentMonitorCount":  1,
+                                       "PresentPhysicalCandidateCount":  0,
+                                       "PresentRemoteLikeMonitorCount":  1,
+                                       "PresentMonitors":  [
+                                                               {
+                                                                   "Status":  "OK",
+                                                                   "Class":  "Monitor",
+                                                                   "FriendlyName":  "Generic Monitor",
+                                                                   "InstanceId":  "DISPLAY\\DEFAULT_MONITOR\\1\u00261F0C3C2F\u00260\u0026UID256",
+                                                                   "ParentInstanceId":  "SWD\\RemoteDisplayEnum\\RdpIdd_IndirectDisplay\u0026SessionId_0002",
+                                                                   "RemoteLike":  true,
+                                                                   "PhysicalCandidate":  false
+                                                               }
+                                                           ],
+                                       "EdidProbeSucceeded":  false,
+                                       "ConnectionProbeSucceeded":  false,
+                                       "EdidMonitorDetected":  null,
+                                       "ActiveEdidMonitorDetected":  null,
+                                       "EdidMonitorCount":  null,
+                                       "ActiveEdidMonitorCount":  null,
+                                       "EdidMonitors":  [
+
+                                                        ],
+                                       "ProbeErrors":  [
+                                                           "WmiMonitorID: サポートされていません ",
+                                                           "WmiMonitorConnectionParams: アクセスは拒否されました "
+                                                       ],
+                                       "CapturedAt":  "2026-12-12T21:35:55.6448944+09:00"
+                                   },
+    "Files":  {
+                  "Conditions":  "C:\\llama-build\\_logs\\codex\\hip-5c-2c-c4-r3-model\\20261212-213205-078-cli-rocm-b12707-ctx32768-aae295f1a734\\conditions.json",
+                  "Result":  "C:\\llama-build\\_logs\\codex\\hip-5c-2c-c4-r3-model\\20261212-213205-078-cli-rocm-b12707-ctx32768-aae295f1a734\\result.json",
+                  "Summary":  "C:\\llama-build\\_logs\\codex\\hip-5c-2c-c4-r3-model\\20261212-213205-078-cli-rocm-b12707-ctx32768-aae295f1a734\\summary.csv",
+                  "Output":  "C:\\llama-build\\_logs\\codex\\hip-5c-2c-c4-r3-model\\20261212-213205-078-cli-rocm-b12707-ctx32768-aae295f1a734\\output.log",
+                  "StdOut":  "C:\\llama-build\\_logs\\codex\\hip-5c-2c-c4-r3-model\\20261212-213205-078-cli-rocm-b12707-ctx32768-aae295f1a734\\stdout.log",
+                  "NormalizedStdOut":  "C:\\llama-build\\_logs\\codex\\hip-5c-2c-c4-r3-model\\20261212-213205-078-cli-rocm-b12707-ctx32768-aae295f1a734\\stdout.normalized.log",
+                  "StdErr":  "C:\\llama-build\\_logs\\codex\\hip-5c-2c-c4-r3-model\\20261212-213205-078-cli-rocm-b12707-ctx32768-aae295f1a734\\stderr.log",
+                  "Resources":  "C:\\llama-build\\_logs\\codex\\hip-5c-2c-c4-r3-model\\20261212-213205-078-cli-rocm-b12707-ctx32768-aae295f1a734\\resources.csv",
+                  "GpuMetrics":  "C:\\llama-build\\_logs\\codex\\hip-5c-2c-c4-r3-model\\20261212-213205-078-cli-rocm-b12707-ctx32768-aae295f1a734\\gpu-metrics.csv",
+                  "AdlxStdOut":  "C:\\llama-build\\_logs\\codex\\hip-5c-2c-c4-r3-model\\20261212-213205-078-cli-rocm-b12707-ctx32768-aae295f1a734\\adlx-monitor.stdout.log",
+                  "AdlxStdErr":  "C:\\llama-build\\_logs\\codex\\hip-5c-2c-c4-r3-model\\20261212-213205-078-cli-rocm-b12707-ctx32768-aae295f1a734\\adlx-monitor.stderr.log"
+              },
+    "MemoryBreakdownLines":  [
+                                 "3.33.523.466 I common_memory_breakdown_print: | memory breakdown [MiB]                |  total    free     self   model   context   compute    unaccounted |",
+                                 "3.33.523.470 I common_memory_breakdown_print: |   - ROCm0 (Radeon(TM) 8060S Graphics) | 110456 = 18782 + (90155 = 88645 +    1072 +     436) +        1518 |",
+                                 "3.33.523.471 I common_memory_breakdown_print: |   - Host                              |                     932 =   497 +       0 +     435                |"
+                             ],
+    "BufferLines":  [
+                        "0.02.345.402 I load_tensors:          CPU model buffer size =   497.31 MiB",
+                        "0.02.345.403 I load_tensors:        ROCm0 model buffer size = 88645.76 MiB",
+                        "0.46.208.992 I llama_kv_cache:      ROCm0 KV buffer size =   768.00 MiB",
+                        "0.46.222.979 I llama_kv_cache:      ROCm0 KV buffer size =   192.00 MiB",
+                        "0.46.269.041 I sched_reserve:      ROCm0 compute buffer size =   436.88 MiB",
+                        "0.46.269.047 I sched_reserve:  ROCm_Host compute buffer size =    56.72 MiB"
+                    ]
+}

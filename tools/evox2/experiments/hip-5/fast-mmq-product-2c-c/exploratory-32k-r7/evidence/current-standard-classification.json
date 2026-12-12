@@ -1,0 +1,1019 @@
+{
+  "cursors": {
+    "System": 75245,
+    "Application": 49576
+  },
+  "totals": {
+    "safety_hold": 2,
+    "perf_disturbance": 0,
+    "allowed_info": 4,
+    "known_wer_repost": 39
+  },
+  "labels": [
+    {
+      "channel": "System",
+      "record": 75244,
+      "class": "safety_hold"
+    },
+    {
+      "channel": "System",
+      "record": 75245,
+      "class": "safety_hold"
+    },
+    {
+      "channel": "Application",
+      "record": 49534,
+      "class": "known_wer_repost",
+      "wer": {
+        "status": "known_wer_repost",
+        "reason": "matched_r3b_preboot_wer_report",
+        "observed": {
+          "event_type": "LiveKernelEvent",
+          "p1": "1cc",
+          "report_id": "b1a3e003-ca7e-402c-b943-bd974a9db701",
+          "store_path": "C:\\ProgramData\\Microsoft\\Windows\\WER\\ReportQueue\\Kernel_1cc_e6db657458d93f2be1517cd37959f9dc593e640_00000000_b1a3e003-ca7e-402c-b943-bd974a9db701",
+          "utc_ms": 1797077747084
+        },
+        "prior_record": 47400,
+        "prior_utc": "2026-12-07T12:40:49.8774375Z",
+        "prior_source": "r3b/wer-preboot-match.tsv",
+        "matched_fields": [
+          "report_id",
+          "store_path",
+          "event_type",
+          "p1"
+        ]
+      }
+    },
+    {
+      "channel": "Application",
+      "record": 49535,
+      "class": "known_wer_repost",
+      "wer": {
+        "status": "known_wer_repost",
+        "reason": "matched_r3b_preboot_wer_report",
+        "observed": {
+          "event_type": "AppTermFailureEvent",
+          "p1": "",
+          "report_id": "6261dfe5-2eff-488d-9c53-fd1358f38323",
+          "store_path": "C:\\ProgramData\\Microsoft\\Windows\\WER\\ReportQueue\\Kernel_0_0_00000000_bd7c471f-c7c6-49cd-be9f-826dd48ee74f",
+          "utc_ms": 1797077747101
+        },
+        "prior_record": 47401,
+        "prior_utc": "2026-12-07T12:40:49.8957048Z",
+        "prior_source": "r3b/wer-preboot-match.tsv",
+        "matched_fields": [
+          "report_id",
+          "store_path",
+          "event_type",
+          "p1"
+        ]
+      }
+    },
+    {
+      "channel": "Application",
+      "record": 49536,
+      "class": "known_wer_repost",
+      "wer": {
+        "status": "known_wer_repost",
+        "reason": "matched_r3b_preboot_wer_report",
+        "observed": {
+          "event_type": "LiveKernelEvent",
+          "p1": "193",
+          "report_id": "c8cc04d1-a297-4a34-8bde-5c078d8d6aab",
+          "store_path": "C:\\ProgramData\\Microsoft\\Windows\\WER\\ReportQueue\\Kernel_193_5055aa11ef261a3ea3838a09218e623fbbc3a_00000000_c8cc04d1-a297-4a34-8bde-5c078d8d6aab",
+          "utc_ms": 1797077747119
+        },
+        "prior_record": 47402,
+        "prior_utc": "2026-12-07T12:40:49.9120355Z",
+        "prior_source": "r3b/wer-preboot-match.tsv",
+        "matched_fields": [
+          "report_id",
+          "store_path",
+          "event_type",
+          "p1"
+        ]
+      }
+    },
+    {
+      "channel": "Application",
+      "record": 49537,
+      "class": "known_wer_repost",
+      "wer": {
+        "status": "known_wer_repost",
+        "reason": "matched_r3b_preboot_wer_report",
+        "observed": {
+          "event_type": "LiveKernelEvent",
+          "p1": "193",
+          "report_id": "4ec11b75-3619-4060-a5ef-abc8da317fe5",
+          "store_path": "C:\\ProgramData\\Microsoft\\Windows\\WER\\ReportQueue\\Kernel_193_d86fa2f80b36030ce8e33c59f945df57f91686_00000000_4ec11b75-3619-4060-a5ef-abc8da317fe5",
+          "utc_ms": 1797077747136
+        },
+        "prior_record": 47403,
+        "prior_utc": "2026-12-07T12:40:49.9291532Z",
+        "prior_source": "r3b/wer-preboot-match.tsv",
+        "matched_fields": [
+          "report_id",
+          "store_path",
+          "event_type",
+          "p1"
+        ]
+      }
+    },
+    {
+      "channel": "Application",
+      "record": 49538,
+      "class": "known_wer_repost",
+      "wer": {
+        "status": "known_wer_repost",
+        "reason": "matched_r3b_preboot_wer_report",
+        "observed": {
+          "event_type": "LiveKernelEvent",
+          "p1": "193",
+          "report_id": "e340d03b-3e30-4f4f-adb2-0a3caefd15d4",
+          "store_path": "C:\\ProgramData\\Microsoft\\Windows\\WER\\ReportQueue\\Kernel_193_996a4127fb4c608eeadd12c1b6059133d29dddb_00000000_e340d03b-3e30-4f4f-adb2-0a3caefd15d4",
+          "utc_ms": 1797077747155
+        },
+        "prior_record": 47404,
+        "prior_utc": "2026-12-07T12:40:49.9461108Z",
+        "prior_source": "r3b/wer-preboot-match.tsv",
+        "matched_fields": [
+          "report_id",
+          "store_path",
+          "event_type",
+          "p1"
+        ]
+      }
+    },
+    {
+      "channel": "Application",
+      "record": 49539,
+      "class": "known_wer_repost",
+      "wer": {
+        "status": "known_wer_repost",
+        "reason": "matched_r3b_preboot_wer_report",
+        "observed": {
+          "event_type": "LiveKernelEvent",
+          "p1": "193",
+          "report_id": "89e06562-f265-48ec-9a28-d99ae9b9b0d3",
+          "store_path": "C:\\ProgramData\\Microsoft\\Windows\\WER\\ReportQueue\\Kernel_193_84f3291f7bb8b0cf42e3215b523da1f937f16_00000000_89e06562-f265-48ec-9a28-d99ae9b9b0d3",
+          "utc_ms": 1797077747173
+        },
+        "prior_record": 47405,
+        "prior_utc": "2026-12-07T12:40:49.9630406Z",
+        "prior_source": "r3b/wer-preboot-match.tsv",
+        "matched_fields": [
+          "report_id",
+          "store_path",
+          "event_type",
+          "p1"
+        ]
+      }
+    },
+    {
+      "channel": "Application",
+      "record": 49540,
+      "class": "known_wer_repost",
+      "wer": {
+        "status": "known_wer_repost",
+        "reason": "matched_r3b_preboot_wer_report",
+        "observed": {
+          "event_type": "LiveKernelEvent",
+          "p1": "193",
+          "report_id": "4fd1bf62-86d5-439a-960f-9a59eab9e014",
+          "store_path": "C:\\ProgramData\\Microsoft\\Windows\\WER\\ReportQueue\\Kernel_193_84f3291f7bb8b0cf42e3215b523da1f937f16_00000000_4fd1bf62-86d5-439a-960f-9a59eab9e014",
+          "utc_ms": 1797077747190
+        },
+        "prior_record": 47406,
+        "prior_utc": "2026-12-07T12:40:49.9798995Z",
+        "prior_source": "r3b/wer-preboot-match.tsv",
+        "matched_fields": [
+          "report_id",
+          "store_path",
+          "event_type",
+          "p1"
+        ]
+      }
+    },
+    {
+      "channel": "Application",
+      "record": 49541,
+      "class": "known_wer_repost",
+      "wer": {
+        "status": "known_wer_repost",
+        "reason": "matched_r3b_preboot_wer_report",
+        "observed": {
+          "event_type": "LiveKernelEvent",
+          "p1": "193",
+          "report_id": "3cf754b8-2078-4de4-852c-ff4c7dbd52d8",
+          "store_path": "C:\\ProgramData\\Microsoft\\Windows\\WER\\ReportQueue\\Kernel_193_84f3291f7bb8b0cf42e3215b523da1f937f16_00000000_3cf754b8-2078-4de4-852c-ff4c7dbd52d8",
+          "utc_ms": 1797077747208
+        },
+        "prior_record": 47407,
+        "prior_utc": "2026-12-07T12:40:49.9970011Z",
+        "prior_source": "r3b/wer-preboot-match.tsv",
+        "matched_fields": [
+          "report_id",
+          "store_path",
+          "event_type",
+          "p1"
+        ]
+      }
+    },
+    {
+      "channel": "Application",
+      "record": 49542,
+      "class": "known_wer_repost",
+      "wer": {
+        "status": "known_wer_repost",
+        "reason": "matched_r3b_preboot_wer_report",
+        "observed": {
+          "event_type": "LiveKernelEvent",
+          "p1": "193",
+          "report_id": "308cd4d9-3274-4e1b-aef8-ff9617e2939e",
+          "store_path": "C:\\ProgramData\\Microsoft\\Windows\\WER\\ReportQueue\\Kernel_193_84f3291f7bb8b0cf42e3215b523da1f937f16_00000000_308cd4d9-3274-4e1b-aef8-ff9617e2939e",
+          "utc_ms": 1797077747225
+        },
+        "prior_record": 47408,
+        "prior_utc": "2026-12-07T12:40:50.0138925Z",
+        "prior_source": "r3b/wer-preboot-match.tsv",
+        "matched_fields": [
+          "report_id",
+          "store_path",
+          "event_type",
+          "p1"
+        ]
+      }
+    },
+    {
+      "channel": "Application",
+      "record": 49543,
+      "class": "known_wer_repost",
+      "wer": {
+        "status": "known_wer_repost",
+        "reason": "matched_r3b_preboot_wer_report",
+        "observed": {
+          "event_type": "LiveKernelEvent",
+          "p1": "193",
+          "report_id": "87910bec-a488-4c5c-a071-b71446b5ea75",
+          "store_path": "C:\\ProgramData\\Microsoft\\Windows\\WER\\ReportQueue\\Kernel_193_84f3291f7bb8b0cf42e3215b523da1f937f16_00000000_87910bec-a488-4c5c-a071-b71446b5ea75",
+          "utc_ms": 1797077747244
+        },
+        "prior_record": 47409,
+        "prior_utc": "2026-12-07T12:40:50.0309805Z",
+        "prior_source": "r3b/wer-preboot-match.tsv",
+        "matched_fields": [
+          "report_id",
+          "store_path",
+          "event_type",
+          "p1"
+        ]
+      }
+    },
+    {
+      "channel": "Application",
+      "record": 49544,
+      "class": "known_wer_repost",
+      "wer": {
+        "status": "known_wer_repost",
+        "reason": "matched_r3b_preboot_wer_report",
+        "observed": {
+          "event_type": "LiveKernelEvent",
+          "p1": "193",
+          "report_id": "adcf85cd-aba0-4389-8df9-c8f3e96465e1",
+          "store_path": "C:\\ProgramData\\Microsoft\\Windows\\WER\\ReportQueue\\Kernel_193_84f3291f7bb8b0cf42e3215b523da1f937f16_00000000_adcf85cd-aba0-4389-8df9-c8f3e96465e1",
+          "utc_ms": 1797077747262
+        },
+        "prior_record": 47410,
+        "prior_utc": "2026-12-07T12:40:50.0479235Z",
+        "prior_source": "r3b/wer-preboot-match.tsv",
+        "matched_fields": [
+          "report_id",
+          "store_path",
+          "event_type",
+          "p1"
+        ]
+      }
+    },
+    {
+      "channel": "Application",
+      "record": 49545,
+      "class": "known_wer_repost",
+      "wer": {
+        "status": "known_wer_repost",
+        "reason": "matched_r3b_preboot_wer_report",
+        "observed": {
+          "event_type": "BlueScreen",
+          "p1": "133",
+          "report_id": "9a486a51-d7b3-422d-85e8-727b5b7e6ccf",
+          "store_path": "C:\\ProgramData\\Microsoft\\Windows\\WER\\ReportQueue\\Kernel_133_8e30d5fd8fc58c8784f77bc1533f60e9a82e702_00000000_7754ecbb-171b-4035-b54a-b05db47dd1bb",
+          "utc_ms": 1797077747281
+        },
+        "prior_record": 47411,
+        "prior_utc": "2026-12-07T12:40:50.0648615Z",
+        "prior_source": "r3b/wer-preboot-match.tsv",
+        "matched_fields": [
+          "report_id",
+          "store_path",
+          "event_type",
+          "p1"
+        ]
+      }
+    },
+    {
+      "channel": "Application",
+      "record": 49546,
+      "class": "known_wer_repost",
+      "wer": {
+        "status": "known_wer_repost",
+        "reason": "matched_r3b_preboot_wer_report",
+        "observed": {
+          "event_type": "BlueScreen",
+          "p1": "133",
+          "report_id": "403b6391-4f7d-47a4-b4fa-f20f14702c1e",
+          "store_path": "C:\\ProgramData\\Microsoft\\Windows\\WER\\ReportQueue\\Kernel_133_b5ff01bed9294dcc2e6a762d63591337c8c5c4_00000000_1b3d72e4-8557-4493-8479-942aa41989b5",
+          "utc_ms": 1797077747299
+        },
+        "prior_record": 47412,
+        "prior_utc": "2026-12-07T12:40:50.0801720Z",
+        "prior_source": "r3b/wer-preboot-match.tsv",
+        "matched_fields": [
+          "report_id",
+          "store_path",
+          "event_type",
+          "p1"
+        ]
+      }
+    },
+    {
+      "channel": "Application",
+      "record": 49547,
+      "class": "known_wer_repost",
+      "wer": {
+        "status": "known_wer_repost",
+        "reason": "matched_r3b_preboot_wer_report",
+        "observed": {
+          "event_type": "LiveKernelEvent",
+          "p1": "193",
+          "report_id": "95a15e85-7b57-4a51-a018-8cbb9e1f56be",
+          "store_path": "C:\\ProgramData\\Microsoft\\Windows\\WER\\ReportQueue\\Kernel_193_2b8076f7c68a44fc84ce62b9bf13d9c60632d68_00000000_95a15e85-7b57-4a51-a018-8cbb9e1f56be",
+          "utc_ms": 1797077747317
+        },
+        "prior_record": 47413,
+        "prior_utc": "2026-12-07T12:40:50.0967235Z",
+        "prior_source": "r3b/wer-preboot-match.tsv",
+        "matched_fields": [
+          "report_id",
+          "store_path",
+          "event_type",
+          "p1"
+        ]
+      }
+    },
+    {
+      "channel": "Application",
+      "record": 49548,
+      "class": "known_wer_repost",
+      "wer": {
+        "status": "known_wer_repost",
+        "reason": "matched_r3b_preboot_wer_report",
+        "observed": {
+          "event_type": "LiveKernelEvent",
+          "p1": "193",
+          "report_id": "5a026fe6-fe52-4386-909e-a0085750f6ce",
+          "store_path": "C:\\ProgramData\\Microsoft\\Windows\\WER\\ReportQueue\\Kernel_193_2b8076f7c68a44fc84ce62b9bf13d9c60632d68_00000000_5a026fe6-fe52-4386-909e-a0085750f6ce",
+          "utc_ms": 1797077747333
+        },
+        "prior_record": 47414,
+        "prior_utc": "2026-12-07T12:40:50.1132913Z",
+        "prior_source": "r3b/wer-preboot-match.tsv",
+        "matched_fields": [
+          "report_id",
+          "store_path",
+          "event_type",
+          "p1"
+        ]
+      }
+    },
+    {
+      "channel": "Application",
+      "record": 49549,
+      "class": "known_wer_repost",
+      "wer": {
+        "status": "known_wer_repost",
+        "reason": "matched_r3b_preboot_wer_report",
+        "observed": {
+          "event_type": "LiveKernelEvent",
+          "p1": "193",
+          "report_id": "56f57c2a-8807-4d93-b74b-5a98a6a975db",
+          "store_path": "C:\\ProgramData\\Microsoft\\Windows\\WER\\ReportQueue\\Kernel_193_2b8076f7c68a44fc84ce62b9bf13d9c60632d68_00000000_56f57c2a-8807-4d93-b74b-5a98a6a975db",
+          "utc_ms": 1797077747351
+        },
+        "prior_record": 47415,
+        "prior_utc": "2026-12-07T12:40:50.1299241Z",
+        "prior_source": "r3b/wer-preboot-match.tsv",
+        "matched_fields": [
+          "report_id",
+          "store_path",
+          "event_type",
+          "p1"
+        ]
+      }
+    },
+    {
+      "channel": "Application",
+      "record": 49550,
+      "class": "known_wer_repost",
+      "wer": {
+        "status": "known_wer_repost",
+        "reason": "matched_r3b_preboot_wer_report",
+        "observed": {
+          "event_type": "LiveKernelEvent",
+          "p1": "193",
+          "report_id": "f060e8c1-2f89-4c8e-9e1e-be4cc8eb01fd",
+          "store_path": "C:\\ProgramData\\Microsoft\\Windows\\WER\\ReportQueue\\Kernel_193_2b8076f7c68a44fc84ce62b9bf13d9c60632d68_00000000_f060e8c1-2f89-4c8e-9e1e-be4cc8eb01fd",
+          "utc_ms": 1797077747368
+        },
+        "prior_record": 47416,
+        "prior_utc": "2026-12-07T12:40:50.1469959Z",
+        "prior_source": "r3b/wer-preboot-match.tsv",
+        "matched_fields": [
+          "report_id",
+          "store_path",
+          "event_type",
+          "p1"
+        ]
+      }
+    },
+    {
+      "channel": "Application",
+      "record": 49551,
+      "class": "known_wer_repost",
+      "wer": {
+        "status": "known_wer_repost",
+        "reason": "matched_r3b_preboot_wer_report",
+        "observed": {
+          "event_type": "LiveKernelEvent",
+          "p1": "193",
+          "report_id": "f838bba5-5b65-497d-ae09-ed86a42eca20",
+          "store_path": "C:\\ProgramData\\Microsoft\\Windows\\WER\\ReportQueue\\Kernel_193_2b8076f7c68a44fc84ce62b9bf13d9c60632d68_00000000_f838bba5-5b65-497d-ae09-ed86a42eca20",
+          "utc_ms": 1797077747384
+        },
+        "prior_record": 47417,
+        "prior_utc": "2026-12-07T12:40:50.1646480Z",
+        "prior_source": "r3b/wer-preboot-match.tsv",
+        "matched_fields": [
+          "report_id",
+          "store_path",
+          "event_type",
+          "p1"
+        ]
+      }
+    },
+    {
+      "channel": "Application",
+      "record": 49552,
+      "class": "known_wer_repost",
+      "wer": {
+        "status": "known_wer_repost",
+        "reason": "matched_r3b_preboot_wer_report",
+        "observed": {
+          "event_type": "BlueScreen",
+          "p1": "19c",
+          "report_id": "7a451805-d782-4175-bae9-099d808565f1",
+          "store_path": "C:\\ProgramData\\Microsoft\\Windows\\WER\\ReportQueue\\Kernel_19c_b2912f40e9df7dadbf068ea5aee8185cde7ebb2_00000000_86716ddb-3627-4a78-99ed-346502efe6f5",
+          "utc_ms": 1797077747401
+        },
+        "prior_record": 47418,
+        "prior_utc": "2026-12-07T12:40:50.1818590Z",
+        "prior_source": "r3b/wer-preboot-match.tsv",
+        "matched_fields": [
+          "report_id",
+          "store_path",
+          "event_type",
+          "p1"
+        ]
+      }
+    },
+    {
+      "channel": "Application",
+      "record": 49553,
+      "class": "known_wer_repost",
+      "wer": {
+        "status": "known_wer_repost",
+        "reason": "matched_r3b_preboot_wer_report",
+        "observed": {
+          "event_type": "LiveKernelEvent",
+          "p1": "141",
+          "report_id": "85679fe3-efca-4b4d-8c1b-c7e5b6536ebc",
+          "store_path": "C:\\ProgramData\\Microsoft\\Windows\\WER\\ReportQueue\\Kernel_141_d5a5bdff6a6e2cc24dc29aeb44b22d16dc7ab_00000000_85679fe3-efca-4b4d-8c1b-c7e5b6536ebc",
+          "utc_ms": 1797077747418
+        },
+        "prior_record": 47419,
+        "prior_utc": "2026-12-07T12:40:50.1989419Z",
+        "prior_source": "r3b/wer-preboot-match.tsv",
+        "matched_fields": [
+          "report_id",
+          "store_path",
+          "event_type",
+          "p1"
+        ]
+      }
+    },
+    {
+      "channel": "Application",
+      "record": 49554,
+      "class": "known_wer_repost",
+      "wer": {
+        "status": "known_wer_repost",
+        "reason": "matched_r3b_preboot_wer_report",
+        "observed": {
+          "event_type": "LiveKernelEvent",
+          "p1": "141",
+          "report_id": "f9775b2c-b222-465d-99b9-b8e6d3b54996",
+          "store_path": "C:\\ProgramData\\Microsoft\\Windows\\WER\\ReportQueue\\Kernel_141_d5a5bdff6a6e2cc24dc29aeb44b22d16dc7ab_00000000_f9775b2c-b222-465d-99b9-b8e6d3b54996",
+          "utc_ms": 1797077747436
+        },
+        "prior_record": 47420,
+        "prior_utc": "2026-12-07T12:40:50.2159315Z",
+        "prior_source": "r3b/wer-preboot-match.tsv",
+        "matched_fields": [
+          "report_id",
+          "store_path",
+          "event_type",
+          "p1"
+        ]
+      }
+    },
+    {
+      "channel": "Application",
+      "record": 49555,
+      "class": "known_wer_repost",
+      "wer": {
+        "status": "known_wer_repost",
+        "reason": "matched_r3b_preboot_wer_report",
+        "observed": {
+          "event_type": "LiveKernelEvent",
+          "p1": "141",
+          "report_id": "6e7a8a36-c242-44b0-bec7-2bc6b07b9ccd",
+          "store_path": "C:\\ProgramData\\Microsoft\\Windows\\WER\\ReportQueue\\Kernel_141_d5a5bdff6a6e2cc24dc29aeb44b22d16dc7ab_00000000_6e7a8a36-c242-44b0-bec7-2bc6b07b9ccd",
+          "utc_ms": 1797077747453
+        },
+        "prior_record": 47421,
+        "prior_utc": "2026-12-07T12:40:50.2329079Z",
+        "prior_source": "r3b/wer-preboot-match.tsv",
+        "matched_fields": [
+          "report_id",
+          "store_path",
+          "event_type",
+          "p1"
+        ]
+      }
+    },
+    {
+      "channel": "Application",
+      "record": 49556,
+      "class": "known_wer_repost",
+      "wer": {
+        "status": "known_wer_repost",
+        "reason": "matched_r3b_preboot_wer_report",
+        "observed": {
+          "event_type": "BlueScreen",
+          "p1": "d1",
+          "report_id": "f7eb7ae1-8ad3-42e2-bac7-06e1cbdf3204",
+          "store_path": "C:\\ProgramData\\Microsoft\\Windows\\WER\\ReportQueue\\Kernel_d1_8ba4fe193c7c5428c19dd25db3ec77e6da33e26_00000000_73bf355e-1eff-464c-a83e-e39aed7c3d12",
+          "utc_ms": 1797077747469
+        },
+        "prior_record": 47422,
+        "prior_utc": "2026-12-07T12:40:50.2499291Z",
+        "prior_source": "r3b/wer-preboot-match.tsv",
+        "matched_fields": [
+          "report_id",
+          "store_path",
+          "event_type",
+          "p1"
+        ]
+      }
+    },
+    {
+      "channel": "Application",
+      "record": 49557,
+      "class": "known_wer_repost",
+      "wer": {
+        "status": "known_wer_repost",
+        "reason": "matched_r3b_preboot_wer_report",
+        "observed": {
+          "event_type": "LiveKernelEvent",
+          "p1": "141",
+          "report_id": "a5f6a3bb-fe3a-4a7c-84c7-a70d3a453d16",
+          "store_path": "C:\\ProgramData\\Microsoft\\Windows\\WER\\ReportQueue\\Kernel_141_d5a5bdff6a6e2cc24dc29aeb44b22d16dc7ab_00000000_a5f6a3bb-fe3a-4a7c-84c7-a70d3a453d16",
+          "utc_ms": 1797077747487
+        },
+        "prior_record": 47423,
+        "prior_utc": "2026-12-07T12:40:50.2669794Z",
+        "prior_source": "r3b/wer-preboot-match.tsv",
+        "matched_fields": [
+          "report_id",
+          "store_path",
+          "event_type",
+          "p1"
+        ]
+      }
+    },
+    {
+      "channel": "Application",
+      "record": 49558,
+      "class": "known_wer_repost",
+      "wer": {
+        "status": "known_wer_repost",
+        "reason": "matched_r3b_preboot_wer_report",
+        "observed": {
+          "event_type": "LiveKernelEvent",
+          "p1": "141",
+          "report_id": "e02aeabb-7842-47c2-9202-eee348faab02",
+          "store_path": "C:\\ProgramData\\Microsoft\\Windows\\WER\\ReportQueue\\Kernel_141_d5a5bdff6a6e2cc24dc29aeb44b22d16dc7ab_00000000_e02aeabb-7842-47c2-9202-eee348faab02",
+          "utc_ms": 1797077747505
+        },
+        "prior_record": 47424,
+        "prior_utc": "2026-12-07T12:40:50.2839109Z",
+        "prior_source": "r3b/wer-preboot-match.tsv",
+        "matched_fields": [
+          "report_id",
+          "store_path",
+          "event_type",
+          "p1"
+        ]
+      }
+    },
+    {
+      "channel": "Application",
+      "record": 49559,
+      "class": "known_wer_repost",
+      "wer": {
+        "status": "known_wer_repost",
+        "reason": "matched_r3b_preboot_wer_report",
+        "observed": {
+          "event_type": "LiveKernelEvent",
+          "p1": "141",
+          "report_id": "d9da7987-858b-4af2-b880-06d087bd24e7",
+          "store_path": "C:\\ProgramData\\Microsoft\\Windows\\WER\\ReportQueue\\Kernel_141_d5a5bdff6a6e2cc24dc29aeb44b22d16dc7ab_00000000_d9da7987-858b-4af2-b880-06d087bd24e7",
+          "utc_ms": 1797077747523
+        },
+        "prior_record": 47425,
+        "prior_utc": "2026-12-07T12:40:50.3009363Z",
+        "prior_source": "r3b/wer-preboot-match.tsv",
+        "matched_fields": [
+          "report_id",
+          "store_path",
+          "event_type",
+          "p1"
+        ]
+      }
+    },
+    {
+      "channel": "Application",
+      "record": 49560,
+      "class": "known_wer_repost",
+      "wer": {
+        "status": "known_wer_repost",
+        "reason": "matched_r3b_preboot_wer_report",
+        "observed": {
+          "event_type": "LiveKernelEvent",
+          "p1": "141",
+          "report_id": "457ce4f2-0e49-42e7-8c70-73d012e0afcc",
+          "store_path": "C:\\ProgramData\\Microsoft\\Windows\\WER\\ReportQueue\\Kernel_141_d5a5bdff6a6e2cc24dc29aeb44b22d16dc7ab_00000000_457ce4f2-0e49-42e7-8c70-73d012e0afcc",
+          "utc_ms": 1797077747540
+        },
+        "prior_record": 47426,
+        "prior_utc": "2026-12-07T12:40:50.3178059Z",
+        "prior_source": "r3b/wer-preboot-match.tsv",
+        "matched_fields": [
+          "report_id",
+          "store_path",
+          "event_type",
+          "p1"
+        ]
+      }
+    },
+    {
+      "channel": "Application",
+      "record": 49561,
+      "class": "known_wer_repost",
+      "wer": {
+        "status": "known_wer_repost",
+        "reason": "matched_r3b_preboot_wer_report",
+        "observed": {
+          "event_type": "LiveKernelEvent",
+          "p1": "193",
+          "report_id": "00e2db90-53da-4b5a-917e-d26d3f21aa77",
+          "store_path": "C:\\ProgramData\\Microsoft\\Windows\\WER\\ReportQueue\\Kernel_193_481db55693277c43da6042207b9536ac63f58f74_00000000_00e2db90-53da-4b5a-917e-d26d3f21aa77",
+          "utc_ms": 1797077747558
+        },
+        "prior_record": 47427,
+        "prior_utc": "2026-12-07T12:40:50.3349845Z",
+        "prior_source": "r3b/wer-preboot-match.tsv",
+        "matched_fields": [
+          "report_id",
+          "store_path",
+          "event_type",
+          "p1"
+        ]
+      }
+    },
+    {
+      "channel": "Application",
+      "record": 49562,
+      "class": "known_wer_repost",
+      "wer": {
+        "status": "known_wer_repost",
+        "reason": "matched_r3b_preboot_wer_report",
+        "observed": {
+          "event_type": "LiveKernelEvent",
+          "p1": "141",
+          "report_id": "eea4118c-a773-44ea-8174-1048fde9733e",
+          "store_path": "C:\\ProgramData\\Microsoft\\Windows\\WER\\ReportQueue\\Kernel_141_d5a5bdff6a6e2cc24dc29aeb44b22d16dc7ab_00000000_eea4118c-a773-44ea-8174-1048fde9733e",
+          "utc_ms": 1797077747576
+        },
+        "prior_record": 47428,
+        "prior_utc": "2026-12-07T12:40:50.3520066Z",
+        "prior_source": "r3b/wer-preboot-match.tsv",
+        "matched_fields": [
+          "report_id",
+          "store_path",
+          "event_type",
+          "p1"
+        ]
+      }
+    },
+    {
+      "channel": "Application",
+      "record": 49563,
+      "class": "known_wer_repost",
+      "wer": {
+        "status": "known_wer_repost",
+        "reason": "matched_r3b_preboot_wer_report",
+        "observed": {
+          "event_type": "LiveKernelEvent",
+          "p1": "141",
+          "report_id": "f66e8c47-ba27-48fb-a02f-fbf9626f3bd7",
+          "store_path": "C:\\ProgramData\\Microsoft\\Windows\\WER\\ReportQueue\\Kernel_141_d5a5bdff6a6e2cc24dc29aeb44b22d16dc7ab_00000000_f66e8c47-ba27-48fb-a02f-fbf9626f3bd7",
+          "utc_ms": 1797077747595
+        },
+        "prior_record": 47429,
+        "prior_utc": "2026-12-07T12:40:50.3701678Z",
+        "prior_source": "r3b/wer-preboot-match.tsv",
+        "matched_fields": [
+          "report_id",
+          "store_path",
+          "event_type",
+          "p1"
+        ]
+      }
+    },
+    {
+      "channel": "Application",
+      "record": 49564,
+      "class": "known_wer_repost",
+      "wer": {
+        "status": "known_wer_repost",
+        "reason": "matched_r3b_preboot_wer_report",
+        "observed": {
+          "event_type": "LiveKernelEvent",
+          "p1": "141",
+          "report_id": "83818db1-e700-4300-ad0d-ebaa58e8fc43",
+          "store_path": "C:\\ProgramData\\Microsoft\\Windows\\WER\\ReportQueue\\Kernel_141_d5a5bdff6a6e2cc24dc29aeb44b22d16dc7ab_00000000_83818db1-e700-4300-ad0d-ebaa58e8fc43",
+          "utc_ms": 1797077747613
+        },
+        "prior_record": 47430,
+        "prior_utc": "2026-12-07T12:40:50.3878937Z",
+        "prior_source": "r3b/wer-preboot-match.tsv",
+        "matched_fields": [
+          "report_id",
+          "store_path",
+          "event_type",
+          "p1"
+        ]
+      }
+    },
+    {
+      "channel": "Application",
+      "record": 49565,
+      "class": "known_wer_repost",
+      "wer": {
+        "status": "known_wer_repost",
+        "reason": "matched_r3b_preboot_wer_report",
+        "observed": {
+          "event_type": "LiveKernelEvent",
+          "p1": "141",
+          "report_id": "5b109866-c003-4c27-a230-155256fa1a6f",
+          "store_path": "C:\\ProgramData\\Microsoft\\Windows\\WER\\ReportQueue\\Kernel_141_d5a5bdff6a6e2cc24dc29aeb44b22d16dc7ab_00000000_5b109866-c003-4c27-a230-155256fa1a6f",
+          "utc_ms": 1797077747632
+        },
+        "prior_record": 47431,
+        "prior_utc": "2026-12-07T12:40:50.4047463Z",
+        "prior_source": "r3b/wer-preboot-match.tsv",
+        "matched_fields": [
+          "report_id",
+          "store_path",
+          "event_type",
+          "p1"
+        ]
+      }
+    },
+    {
+      "channel": "Application",
+      "record": 49566,
+      "class": "known_wer_repost",
+      "wer": {
+        "status": "known_wer_repost",
+        "reason": "matched_r3b_preboot_wer_report",
+        "observed": {
+          "event_type": "LiveKernelEvent",
+          "p1": "141",
+          "report_id": "a239dfa4-fbd2-4f3d-9f51-c5ae2c146466",
+          "store_path": "C:\\ProgramData\\Microsoft\\Windows\\WER\\ReportQueue\\Kernel_141_d5a5bdff6a6e2cc24dc29aeb44b22d16dc7ab_00000000_a239dfa4-fbd2-4f3d-9f51-c5ae2c146466",
+          "utc_ms": 1797077747650
+        },
+        "prior_record": 47432,
+        "prior_utc": "2026-12-07T12:40:50.4218953Z",
+        "prior_source": "r3b/wer-preboot-match.tsv",
+        "matched_fields": [
+          "report_id",
+          "store_path",
+          "event_type",
+          "p1"
+        ]
+      }
+    },
+    {
+      "channel": "Application",
+      "record": 49567,
+      "class": "known_wer_repost",
+      "wer": {
+        "status": "known_wer_repost",
+        "reason": "matched_r3b_preboot_wer_report",
+        "observed": {
+          "event_type": "LiveKernelEvent",
+          "p1": "141",
+          "report_id": "8f37bd09-a565-40b7-b5c0-8eca2df0917b",
+          "store_path": "C:\\ProgramData\\Microsoft\\Windows\\WER\\ReportQueue\\Kernel_141_d5a5bdff6a6e2cc24dc29aeb44b22d16dc7ab_00000000_8f37bd09-a565-40b7-b5c0-8eca2df0917b",
+          "utc_ms": 1797077747668
+        },
+        "prior_record": 47433,
+        "prior_utc": "2026-12-07T12:40:50.4388654Z",
+        "prior_source": "r3b/wer-preboot-match.tsv",
+        "matched_fields": [
+          "report_id",
+          "store_path",
+          "event_type",
+          "p1"
+        ]
+      }
+    },
+    {
+      "channel": "Application",
+      "record": 49568,
+      "class": "known_wer_repost",
+      "wer": {
+        "status": "known_wer_repost",
+        "reason": "matched_r3b_preboot_wer_report",
+        "observed": {
+          "event_type": "LiveKernelEvent",
+          "p1": "141",
+          "report_id": "e2a46751-1e79-4ea7-ac3c-555a9e91fa79",
+          "store_path": "C:\\ProgramData\\Microsoft\\Windows\\WER\\ReportQueue\\Kernel_141_d5a5bdff6a6e2cc24dc29aeb44b22d16dc7ab_00000000_e2a46751-1e79-4ea7-ac3c-555a9e91fa79",
+          "utc_ms": 1797077747685
+        },
+        "prior_record": 47434,
+        "prior_utc": "2026-12-07T12:40:50.4563276Z",
+        "prior_source": "r3b/wer-preboot-match.tsv",
+        "matched_fields": [
+          "report_id",
+          "store_path",
+          "event_type",
+          "p1"
+        ]
+      }
+    },
+    {
+      "channel": "Application",
+      "record": 49569,
+      "class": "known_wer_repost",
+      "wer": {
+        "status": "known_wer_repost",
+        "reason": "matched_r3b_preboot_wer_report",
+        "observed": {
+          "event_type": "LiveKernelEvent",
+          "p1": "141",
+          "report_id": "7dfd23e7-abc3-4a55-ba3c-a8a3dea90684",
+          "store_path": "C:\\ProgramData\\Microsoft\\Windows\\WER\\ReportQueue\\Kernel_141_d5a5bdff6a6e2cc24dc29aeb44b22d16dc7ab_00000000_7dfd23e7-abc3-4a55-ba3c-a8a3dea90684",
+          "utc_ms": 1797077747703
+        },
+        "prior_record": 47435,
+        "prior_utc": "2026-12-07T12:40:50.4728791Z",
+        "prior_source": "r3b/wer-preboot-match.tsv",
+        "matched_fields": [
+          "report_id",
+          "store_path",
+          "event_type",
+          "p1"
+        ]
+      }
+    },
+    {
+      "channel": "Application",
+      "record": 49570,
+      "class": "known_wer_repost",
+      "wer": {
+        "status": "known_wer_repost",
+        "reason": "matched_r3b_preboot_wer_report",
+        "observed": {
+          "event_type": "LiveKernelEvent",
+          "p1": "141",
+          "report_id": "69fc1f55-5294-4c9e-9417-96df963a71bf",
+          "store_path": "C:\\ProgramData\\Microsoft\\Windows\\WER\\ReportQueue\\Kernel_141_d5a5bdff6a6e2cc24dc29aeb44b22d16dc7ab_00000000_69fc1f55-5294-4c9e-9417-96df963a71bf",
+          "utc_ms": 1797077747721
+        },
+        "prior_record": 47436,
+        "prior_utc": "2026-12-07T12:40:50.4899818Z",
+        "prior_source": "r3b/wer-preboot-match.tsv",
+        "matched_fields": [
+          "report_id",
+          "store_path",
+          "event_type",
+          "p1"
+        ]
+      }
+    },
+    {
+      "channel": "Application",
+      "record": 49571,
+      "class": "known_wer_repost",
+      "wer": {
+        "status": "known_wer_repost",
+        "reason": "matched_r3b_preboot_wer_report",
+        "observed": {
+          "event_type": "LiveKernelEvent",
+          "p1": "141",
+          "report_id": "b34ada10-00c4-4214-a572-d7570d6c6312",
+          "store_path": "C:\\ProgramData\\Microsoft\\Windows\\WER\\ReportQueue\\Kernel_141_d5a5bdff6a6e2cc24dc29aeb44b22d16dc7ab_00000000_b34ada10-00c4-4214-a572-d7570d6c6312",
+          "utc_ms": 1797077747738
+        },
+        "prior_record": 47437,
+        "prior_utc": "2026-12-07T12:40:50.5071554Z",
+        "prior_source": "r3b/wer-preboot-match.tsv",
+        "matched_fields": [
+          "report_id",
+          "store_path",
+          "event_type",
+          "p1"
+        ]
+      }
+    },
+    {
+      "channel": "Application",
+      "record": 49572,
+      "class": "known_wer_repost",
+      "wer": {
+        "status": "known_wer_repost",
+        "reason": "matched_r3b_preboot_wer_report",
+        "observed": {
+          "event_type": "BlueScreen",
+          "p1": "d1",
+          "report_id": "c43cb2fc-5721-4bf6-8af9-17dcbe953932",
+          "store_path": "C:\\ProgramData\\Microsoft\\Windows\\WER\\ReportQueue\\Kernel_d1_54d5587b3ee50cfbacca667e669d7e442da1268_00000000_7df5e796-0d2f-4aed-89a7-45ff7c1b57dd",
+          "utc_ms": 1797077747758
+        },
+        "prior_record": 47438,
+        "prior_utc": "2026-12-07T12:40:50.5298052Z",
+        "prior_source": "r3b/wer-preboot-match.tsv",
+        "matched_fields": [
+          "report_id",
+          "store_path",
+          "event_type",
+          "p1"
+        ]
+      }
+    },
+    {
+      "channel": "Application",
+      "record": 49573,
+      "class": "allowed_info"
+    },
+    {
+      "channel": "Application",
+      "record": 49574,
+      "class": "allowed_info"
+    },
+    {
+      "channel": "Application",
+      "record": 49575,
+      "class": "allowed_info"
+    },
+    {
+      "channel": "Application",
+      "record": 49576,
+      "class": "allowed_info"
+    }
+  ]
+}

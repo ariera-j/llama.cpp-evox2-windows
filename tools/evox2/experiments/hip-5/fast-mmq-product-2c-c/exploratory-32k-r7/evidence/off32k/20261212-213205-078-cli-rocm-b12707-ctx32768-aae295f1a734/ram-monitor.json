@@ -1,0 +1,22 @@
+{
+    "RunId":  "20261212-213205-078-cli-rocm-b12707-ctx32768-aae295f1a734",
+    "MonitorPid":  8224,
+    "IntervalMs":  250,
+    "StopwatchFrequency":  10000000,
+    "StartedUtc":  "2026-12-12T12:32:06.7794207Z",
+    "ReadyUtc":  "2026-12-12T12:32:06.9437786Z",
+    "AttachedUtc":  "2026-12-12T12:32:10.8392084Z",
+    "TargetId":  1300,
+    "TargetStartUtc":  "2026-12-12T12:32:10.0411322Z",
+    "TargetExitObservedUtc":  "2026-12-12T12:35:44.5491997Z",
+    "AttachError":  null,
+    "FinishedUtc":  "2026-12-12T12:35:50.7289542Z",
+    "StopReason":  "PostWindowComplete",
+    "Error":  null,
+    "TotalSamples":  883,
+    "NativeFailures":  0,
+    "ProcessFailures":  0,
+    "SystemSource":  "GetPerformanceInfo",
+    "ProcessSource":  "System.Diagnostics.Process",
+    "MemoryUnit":  "bytes"
+}

@@ -1,0 +1,141 @@
+{
+  "frame": {
+    "kind": "events",
+    "capture": 38270311,
+    "channels": {
+      "System": {
+        "before": 75246,
+        "after": 75248,
+        "oldest": 36795,
+        "status": "ok",
+        "count": 2,
+        "records": [
+          {
+            "channel": "System",
+            "record": 75247,
+            "provider": "Service Control Manager",
+            "id": 7040,
+            "level": 4,
+            "message": "The start type of the Background Intelligent Transfer Service service was changed from \u81ea\u52d5\u7684\u306a\u958b\u59cb to \u8981\u6c42\u306b\u3088\u308b\u958b\u59cb.",
+            "package": "",
+            "version": "",
+            "correlation": "",
+            "utc_ms": 1797078618989,
+            "xml": "<Event xmlns='http://schemas.microsoft.com/win/2004/08/events/event'><System><Provider Name='Service Control Manager' Guid='{555908d1-a6d7-4695-8e1e-26931d2012f4}' EventSourceName='Service Control Manager'/><EventID Qualifiers='16384'>7040</EventID><Version>0</Version><Level>4</Level><Task>0</Task><Opcode>0</Opcode><Keywords>0x8080000000000000</Keywords><TimeCreated SystemTime='2026-12-12T12:30:18.9893918Z'/><EventRecordID>75247</EventRecordID><Correlation/><Execution ProcessID='2368' ThreadID='11612'/><Channel>System</Channel><Computer>NucBox_EVO-X2</Computer><Security UserID='S-1-5-18'/></System><EventData><Data Name='param1'>Background Intelligent Transfer Service</Data><Data Name='param2'>\u81ea\u52d5\u7684\u306a\u958b\u59cb</Data><Data Name='param3'>\u8981\u6c42\u306b\u3088\u308b\u958b\u59cb</Data><Data Name='param4'>BITS</Data></EventData></Event>"
+          },
+          {
+            "channel": "System",
+            "record": 75248,
+            "provider": "Service Control Manager",
+            "id": 7040,
+            "level": 4,
+            "message": "The start type of the Background Intelligent Transfer Service service was changed from \u8981\u6c42\u306b\u3088\u308b\u958b\u59cb to \u81ea\u52d5\u7684\u306a\u958b\u59cb.",
+            "package": "",
+            "version": "",
+            "correlation": "",
+            "utc_ms": 1797078692734,
+            "xml": "<Event xmlns='http://schemas.microsoft.com/win/2004/08/events/event'><System><Provider Name='Service Control Manager' Guid='{555908d1-a6d7-4695-8e1e-26931d2012f4}' EventSourceName='Service Control Manager'/><EventID Qualifiers='16384'>7040</EventID><Version>0</Version><Level>4</Level><Task>0</Task><Opcode>0</Opcode><Keywords>0x8080000000000000</Keywords><TimeCreated SystemTime='2026-12-12T12:31:32.7341498Z'/><EventRecordID>75248</EventRecordID><Correlation/><Execution ProcessID='2368' ThreadID='11612'/><Channel>System</Channel><Computer>NucBox_EVO-X2</Computer><Security UserID='S-1-5-18'/></System><EventData><Data Name='param1'>Background Intelligent Transfer Service</Data><Data Name='param2'>\u8981\u6c42\u306b\u3088\u308b\u958b\u59cb</Data><Data Name='param3'>\u81ea\u52d5\u7684\u306a\u958b\u59cb</Data><Data Name='param4'>BITS</Data></EventData></Event>"
+          }
+        ]
+      },
+      "Application": {
+        "before": 49577,
+        "after": 49579,
+        "oldest": 30987,
+        "status": "ok",
+        "count": 2,
+        "records": [
+          {
+            "channel": "Application",
+            "record": 49578,
+            "provider": "Microsoft-Windows-Security-SPP",
+            "id": 16394,
+            "level": 4,
+            "message": "Offline downlevel migration succeeded.",
+            "package": "",
+            "version": "",
+            "correlation": "",
+            "utc_ms": 1797078628799,
+            "xml": "<Event xmlns='http://schemas.microsoft.com/win/2004/08/events/event'><System><Provider Name='Microsoft-Windows-Security-SPP' Guid='{E23B33B0-C8C9-472C-A5F9-F2BDFEA0F156}' EventSourceName='Software Protection Platform Service'/><EventID Qualifiers='49152'>16394</EventID><Version>0</Version><Level>4</Level><Task>0</Task><Opcode>0</Opcode><Keywords>0x80000000000000</Keywords><TimeCreated SystemTime='2026-12-12T12:30:28.7985294Z'/><EventRecordID>49578</EventRecordID><Correlation/><Execution ProcessID='14600' ThreadID='0'/><Channel>Application</Channel><Computer>NucBox_EVO-X2</Computer><Security/></System><EventData></EventData></Event>"
+          },
+          {
+            "channel": "Application",
+            "record": 49579,
+            "provider": "Microsoft-Windows-Security-SPP",
+            "id": 16384,
+            "level": 4,
+            "message": "Successfully scheduled Software Protection service for re-start at 2126-11-18T12:30:59Z. Reason: RulesEngine.",
+            "package": "",
+            "version": "",
+            "correlation": "",
+            "utc_ms": 1797078659050,
+            "xml": "<Event xmlns='http://schemas.microsoft.com/win/2004/08/events/event'><System><Provider Name='Microsoft-Windows-Security-SPP' Guid='{E23B33B0-C8C9-472C-A5F9-F2BDFEA0F156}' EventSourceName='Software Protection Platform Service'/><EventID Qualifiers='16384'>16384</EventID><Version>0</Version><Level>4</Level><Task>0</Task><Opcode>0</Opcode><Keywords>0x80000000000000</Keywords><TimeCreated SystemTime='2026-12-12T12:30:59.0501535Z'/><EventRecordID>49579</EventRecordID><Correlation/><Execution ProcessID='14600' ThreadID='0'/><Channel>Application</Channel><Computer>NucBox_EVO-X2</Computer><Security/></System><EventData><Data>2126-11-18T12:30:59Z</Data><Data>RulesEngine</Data></EventData></Event>"
+          }
+        ]
+      }
+    }
+  },
+  "classification": [
+    {
+      "channel": "System",
+      "record": 75247,
+      "class": "safety_hold"
+    },
+    {
+      "channel": "System",
+      "record": 75248,
+      "class": "safety_hold"
+    },
+    {
+      "channel": "Application",
+      "record": 49578,
+      "class": "allowed_info"
+    },
+    {
+      "channel": "Application",
+      "record": 49579,
+      "class": "allowed_info"
+    }
+  ],
+  "totals": {
+    "safety_hold": 2,
+    "perf_disturbance": 0,
+    "allowed_info": 2,
+    "known_wer_repost": 0
+  },
+  "cursors": {
+    "System": 75248,
+    "Application": 49579
+  },
+  "memory": {
+    "ram_available_bytes": 27042086912,
+    "commit_available_bytes": 127635214336
+  },
+  "utc": "2026-12-12T12:36:07.932724+00:00",
+  "event_policy": "attended32k-bits-7040-v1",
+  "exploratory_bits_dispositions": [
+    {
+      "channel": "System",
+      "record": 75247,
+      "time_utc": "2026-12-12T12:30:18.9893918Z",
+      "old": "automatic",
+      "new": "manual",
+      "utc_ms": 1797078618989,
+      "policy": "attended32k-bits-7040-v1",
+      "original_class": "safety_hold",
+      "xml": "<Event xmlns='http://schemas.microsoft.com/win/2004/08/events/event'><System><Provider Name='Service Control Manager' Guid='{555908d1-a6d7-4695-8e1e-26931d2012f4}' EventSourceName='Service Control Manager'/><EventID Qualifiers='16384'>7040</EventID><Version>0</Version><Level>4</Level><Task>0</Task><Opcode>0</Opcode><Keywords>0x8080000000000000</Keywords><TimeCreated SystemTime='2026-12-12T12:30:18.9893918Z'/><EventRecordID>75247</EventRecordID><Correlation/><Execution ProcessID='2368' ThreadID='11612'/><Channel>System</Channel><Computer>NucBox_EVO-X2</Computer><Security UserID='S-1-5-18'/></System><EventData><Data Name='param1'>Background Intelligent Transfer Service</Data><Data Name='param2'>\u81ea\u52d5\u7684\u306a\u958b\u59cb</Data><Data Name='param3'>\u8981\u6c42\u306b\u3088\u308b\u958b\u59cb</Data><Data Name='param4'>BITS</Data></EventData></Event>"
+    },
+    {
+      "channel": "System",
+      "record": 75248,
+      "time_utc": "2026-12-12T12:31:32.7341498Z",
+      "old": "manual",
+      "new": "automatic",
+      "utc_ms": 1797078692734,
+      "policy": "attended32k-bits-7040-v1",
+      "original_class": "safety_hold",
+      "xml": "<Event xmlns='http://schemas.microsoft.com/win/2004/08/events/event'><System><Provider Name='Service Control Manager' Guid='{555908d1-a6d7-4695-8e1e-26931d2012f4}' EventSourceName='Service Control Manager'/><EventID Qualifiers='16384'>7040</EventID><Version>0</Version><Level>4</Level><Task>0</Task><Opcode>0</Opcode><Keywords>0x8080000000000000</Keywords><TimeCreated SystemTime='2026-12-12T12:31:32.7341498Z'/><EventRecordID>75248</EventRecordID><Correlation/><Execution ProcessID='2368' ThreadID='11612'/><Channel>System</Channel><Computer>NucBox_EVO-X2</Computer><Security UserID='S-1-5-18'/></System><EventData><Data Name='param1'>Background Intelligent Transfer Service</Data><Data Name='param2'>\u8981\u6c42\u306b\u3088\u308b\u958b\u59cb</Data><Data Name='param3'>\u81ea\u52d5\u7684\u306a\u958b\u59cb</Data><Data Name='param4'>BITS</Data></EventData></Event>"
+    }
+  ],
+  "exploratory_stop": false
+}

@@ -1,0 +1,33 @@
+{
+  "original": {
+    "safety_hold": 2,
+    "perf_disturbance": 0,
+    "allowed_info": 4,
+    "known_wer_repost": 39
+  },
+  "accepted": [
+    {
+      "channel": "System",
+      "record": 75244,
+      "time_utc": "2026-12-12T12:10:13.8347437Z",
+      "old": "manual",
+      "new": "automatic",
+      "utc_ms": 1797077413835,
+      "policy": "attended32k-bits-7040-v1",
+      "original_class": "safety_hold",
+      "xml": "<Event xmlns='http://schemas.microsoft.com/win/2004/08/events/event'><System><Provider Name='Service Control Manager' Guid='{555908d1-a6d7-4695-8e1e-26931d2012f4}' EventSourceName='Service Control Manager'/><EventID Qualifiers='16384'>7040</EventID><Version>0</Version><Level>4</Level><Task>0</Task><Opcode>0</Opcode><Keywords>0x8080000000000000</Keywords><TimeCreated SystemTime='2026-12-12T12:10:13.8347437Z'/><EventRecordID>75244</EventRecordID><Correlation/><Execution ProcessID='2368' ThreadID='9912'/><Channel>System</Channel><Computer>NucBox_EVO-X2</Computer><Security UserID='S-1-5-18'/></System><EventData><Data Name='param1'>Background Intelligent Transfer Service</Data><Data Name='param2'>\u8981\u6c42\u306b\u3088\u308b\u958b\u59cb</Data><Data Name='param3'>\u81ea\u52d5\u7684\u306a\u958b\u59cb</Data><Data Name='param4'>BITS</Data></EventData></Event>"
+    },
+    {
+      "channel": "System",
+      "record": 75245,
+      "time_utc": "2026-12-12T12:20:18.2674408Z",
+      "old": "automatic",
+      "new": "manual",
+      "utc_ms": 1797078018267,
+      "policy": "attended32k-bits-7040-v1",
+      "original_class": "safety_hold",
+      "xml": "<Event xmlns='http://schemas.microsoft.com/win/2004/08/events/event'><System><Provider Name='Service Control Manager' Guid='{555908d1-a6d7-4695-8e1e-26931d2012f4}' EventSourceName='Service Control Manager'/><EventID Qualifiers='16384'>7040</EventID><Version>0</Version><Level>4</Level><Task>0</Task><Opcode>0</Opcode><Keywords>0x8080000000000000</Keywords><TimeCreated SystemTime='2026-12-12T12:20:18.2674408Z'/><EventRecordID>75245</EventRecordID><Correlation/><Execution ProcessID='2368' ThreadID='3080'/><Channel>System</Channel><Computer>NucBox_EVO-X2</Computer><Security UserID='S-1-5-18'/></System><EventData><Data Name='param1'>Background Intelligent Transfer Service</Data><Data Name='param2'>\u81ea\u52d5\u7684\u306a\u958b\u59cb</Data><Data Name='param3'>\u8981\u6c42\u306b\u3088\u308b\u958b\u59cb</Data><Data Name='param4'>BITS</Data></EventData></Event>"
+    }
+  ],
+  "exploratory_stop": false
+}

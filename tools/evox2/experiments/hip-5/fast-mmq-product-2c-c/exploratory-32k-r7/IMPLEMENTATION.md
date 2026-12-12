@@ -1,0 +1,9 @@
+# R7の限定処置
+
+R7の2セル専用receiptにイベント処置を固定し、R6のMatrix、Measure、所有Job、STOP、Watch identity、期限と各固定条件は同じ版を使用する。イベント行・カーソルの整合性と分類は元のEventAuditで完全な2チャネルを検査する。
+
+原判定がsafety_holdだったSystemのSCM 7040・Level 4について、イベントヘッダーと原XMLの名前空間、Provider名とGUID、ID、Level、Channel、RecordID、時刻の整合性を照合する。EventDataの4項目を重複なしで読み、param4がBITS、param2とparam3が明示された手動・自動の対応表の往復である場合だけ、当該レコードをR7の停止数から差し引く。原判定、原XML、時刻、RecordIDはログに併記する。既存のperf_disturbance、保留中のイベント、その他のsafety_holdは停止する。
+
+実際の転送・更新は在席の管理者窓で独立に確認する。Get-BitsTransfer -AllUsers と対象更新プロセスを5秒周期で読み、0件の時だけ同receiptのサンプルを公開する。ジョブ・対象プロセス・照会失敗でSTOPを保持。pre/launchと継続Watchは時刻・receipt・実データを確認し、15秒の鮮度を要求する。終了時にもサンプルを保存する。開始種別だけから転送を判定しない。OSスケジューリングや外部照会の遅延があり、短い転送をサンプル間に見逃し得る。
+
+所有Job、STOP latch、通常Watchのheartbeat 5秒、CLI解放前の監査、RAM/commit 16 GiB、開始時commit 110 GiB、最大480秒を維持した。F1の監督、待機PID作成点の追加差分、製品/標準EventAuditは対象外。

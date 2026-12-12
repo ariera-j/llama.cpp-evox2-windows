@@ -1,0 +1,118 @@
+{
+    "SchemaVersion":  1,
+    "BatchId":  "20261212-213158-265-hip-5c-2c-c4-r3-fast-mmq",
+    "PlanName":  "hip-5c-2c-c4-r3-fast-mmq",
+    "StartedAt":  "2026-12-12T21:31:58.3282171+09:00",
+    "PlanIdentity":  {
+                         "Path":  "C:\\llama-build\\automation\\f1r3-plan\\matrix.psd1",
+                         "Name":  "matrix.psd1",
+                         "LengthBytes":  3457,
+                         "LastWriteTimeUtc":  "2026-12-12T10:58:15.3982119Z",
+                         "Sha256":  "902b89e13206c8f686892864766920b902aa2b626e9e689e23fedd0b2cd3e117"
+                     },
+    "LocalConfigIdentity":  {
+                                "Path":  "C:\\llama-build\\automation\\f1r3-plan\\local.psd1",
+                                "LengthBytes":  741,
+                                "LastWriteTimeUtc":  "2026-12-12T10:58:15.3980951Z",
+                                "Sha256":  "4cfeaea6cd359ee12ceb81efa87fecce0be08227edaf68a35cdcc05f0e65d380"
+                            },
+    "GitIdentity":  null,
+    "Selection":  {
+                      "Tool":  "all",
+                      "OnlyJob":  [
+                                      "compare"
+                                  ],
+                      "OnlyCase":  [
+                                       "32k"
+                                   ],
+                      "OnlyVariant":  [
+                                          "off"
+                                      ],
+                      "OnlyBuild":  [
+
+                                    ]
+                  },
+    "RunnerSettings":  {
+                           "CooldownSeconds":  10,
+                           "ContinueOnError":  false,
+                           "ForceResourceMonitorOn":  false,
+                           "ForceResourceMonitorOff":  false,
+                           "MaxRuns":  1,
+                           "SafetyGate":  {
+                                              "MaxGpuGrowthGiB":  4,
+                                              "MinimumAvailableGiB":  16,
+                                              "MaxCommitGrowthGiB":  4,
+                                              "PMode":  "Performance"
+                                          }
+                       },
+    "Runs":  [
+                 {
+                     "MatrixRunId":  "R7OFF32KA1-M001",
+                     "PlanRunKey":  "515bf40e8822",
+                     "Tool":  "cli",
+                     "Job":  "compare",
+                     "Case":  "32k",
+                     "Variant":  "off",
+                     "BuildKey":  "C3R1ROCm",
+                     "ModelKey":  "AgentionRocmFp4FastPle16",
+                     "Workload":  "ctx=32768 input=32k nomtp",
+                     "EnvironmentSummary":  "GGML_CUDA_ENABLE_UNIFIED_MEMORY=\u003cunset\u003e;GGML_HIP_FAST_PP_MMQ=0;GGML_HIP_FAST_PP_MMQ_LOG=0;HIPBLASLT_TENSILE_LIBPATH=C:\\llama-build\\automation\\w71\\build-r-fmmq1\\bin\\Release\\hipblaslt\\library;ROCBLAS_TENSILE_LIBPATH=C:\\llama-build\\automation\\w71\\build-r-fmmq1\\bin\\Release\\rocblas\\library\\gfx1151",
+                     "Parameters":  {
+                                        "Fit":  "off",
+                                        "CapturePhaseMarkers":  true,
+                                        "Mtp":  false,
+                                        "Reasoning":  "off",
+                                        "GpuLayers":  999,
+                                        "RamDetailPostSeconds":  6,
+                                        "ExtraArgs":  [
+                                                          "-tb",
+                                                          "4",
+                                                          "--ctx-checkpoints",
+                                                          "0",
+                                                          "--load-mode",
+                                                          "none",
+                                                          "--no-host",
+                                                          "-s",
+                                                          "42",
+                                                          "-dev",
+                                                          "ROCm0"
+                                                      ],
+                                        "TopP":  0.8,
+                                        "Verbosity":  4,
+                                        "Context":  32768,
+                                        "InputKey":  "32k",
+                                        "RamDetailTimeoutSeconds":  3600,
+                                        "RamDetailIntervalMs":  250,
+                                        "Batch":  2048,
+                                        "CpuMoe":  0,
+                                        "ResourceMonitor":  true,
+                                        "FlashAttn":  "auto",
+                                        "UBatch":  1024,
+                                        "AdlxIntervalMs":  2000,
+                                        "RamDetail":  true,
+                                        "KvType":  "f16",
+                                        "Temperature":  0.2,
+                                        "GenerationTokens":  1024,
+                                        "RamDetailPreSeconds":  3,
+                                        "AdlxGpuIndex":  0,
+                                        "Threads":  4,
+                                        "PromptCacheMiB":  0,
+                                        "ResourceIntervalSeconds":  2,
+                                        "AdlxMonitorExe":  "C:\\llama-build\\automation\\hip-i3c3-b3\\standard\\evox2-adlx-gpu-monitor.exe"
+                                    },
+                     "Environment":  {
+                                         "GGML_HIP_FAST_PP_MMQ":  "0",
+                                         "GGML_HIP_FAST_PP_MMQ_LOG":  "0",
+                                         "GGML_CUDA_ENABLE_UNIFIED_MEMORY":  null,
+                                         "ROCBLAS_TENSILE_LIBPATH":  "C:\\llama-build\\automation\\w71\\build-r-fmmq1\\bin\\Release\\rocblas\\library\\gfx1151",
+                                         "HIPBLASLT_TENSILE_LIBPATH":  "C:\\llama-build\\automation\\w71\\build-r-fmmq1\\bin\\Release\\hipblaslt\\library"
+                                     },
+                     "PlannedOrder":  1,
+                     "ComparisonGroup":  null,
+                     "BaseConfiguration":  null,
+                     "Configuration":  null,
+                     "Round":  null,
+                     "RoundPosition":  null
+                 }
+             ]
+}

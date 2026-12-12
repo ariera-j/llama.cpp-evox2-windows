@@ -1,0 +1,55 @@
+{
+  "utc": "2026-12-12T21:29:26.398216+09:00",
+  "processes": [
+    {
+      "name": "MicrosoftEdgeUpdate",
+      "pid": 6916
+    },
+    {
+      "name": "msedgewebview2",
+      "pid": 12336
+    },
+    {
+      "name": "msedgewebview2",
+      "pid": 12388
+    },
+    {
+      "name": "msedgewebview2",
+      "pid": 12616
+    },
+    {
+      "name": "msedgewebview2",
+      "pid": 12640
+    },
+    {
+      "name": "msedgewebview2",
+      "pid": 12696
+    },
+    {
+      "name": "msedgewebview2",
+      "pid": 12876
+    },
+    {
+      "name": "MsMpEng",
+      "pid": 5980
+    }
+  ],
+  "services": {
+    "BITS": null,
+    "wuauserv": "RUNNING",
+    "UsoSvc": "RUNNING",
+    "TrustedInstaller": null,
+    "WinDefend": "RUNNING"
+  },
+  "reboot": {
+    "CBS": false,
+    "WU": false,
+    "pending_file_renames": true
+  },
+  "memory": {
+    "physical_total": 33981009920,
+    "physical_available": 27340058624,
+    "commit_limit_process": 137060225024,
+    "commit_available_process": 127979667456
+  }
+}

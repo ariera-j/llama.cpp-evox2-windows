@@ -224,3 +224,12 @@
   - **タイル最適化・非均等 routing 対応**: `ntx=1`（`balanced512-fixed` の `max_expert_slots=20` 前提）から、`hot8` 等極端な偏り分布を含む汎用 routing 向け work queue / タイル分割の検討。
   - **F16 展開＋混合精度 `GemmEx` 代替案**: `Q8_1` 量子化誤差が実モデル品質上許容不可となった場合の代替経路。
 - **B1 第 3 steady 点 `8.4285 ms` 外れ値の原因切り分け**: B-4/B-5 の `ops.csv` と `journal.jsonl` からは原因未確定のため記録保全。
+
+### 7.9 HIP-5C-2C-C-SAVE 追記（2026-12-12）
+
+[FAST MMQ 2C-C 保存索引](../../tools/evox2/experiments/hip-5/fast-mmq-product-2c-c/README.md) および [次工程引継書](../../tools/evox2/experiments/hip-5/fast-mmq-product-2c-c/HANDOVER-NEXT.md) の保存に伴い、以下を記録する（既存 42 件の件数・状態は変更せず、恒久監査ルールの変更は今回行わない）。
+
+- **無人遠隔監督の追加開発（独立 BACKLOG 化）**: R6/R7 のローカル安全監視・停止・結果保存を再利用する運用方針に伴い、無人遠隔監督の追加開発は独立 BACKLOG として管理する。
+- **BITS `7040` 等の情報イベントと安全異常の区別（恒久 `EventAudit` ルール検討）**: Microsoft Learn 公式文書 [BITS Startup Type](https://learn.microsoft.com/en-us/windows/win32/bits/bits-startup-type) を根拠とし、実転送・更新負荷と通常の開始種別遷移を区別する恒久ルールを別途検討する（R7 の限定処置は恒久採用しない）。
+- **F1 起動前遅延（`2,288 ms`）および R6 `followup-pre-create-gate.patch`**: F1 向け待機契約付き起動機構の要否、および CLI 待機 PID 作成直前の既存 Assert 追加パッチの採否。
+- **実モデル後続検証**: 32k 再現性確認、MTP ON、F1 正式 GPU 数値検証、実モデル品質（PPL・検索・要約・64k）、現行製品ブランチ（`a650d641...`）への移植判断。

@@ -1,0 +1,5 @@
+# 最終層のT=1と固定製品ソース
+
+実機w71のcommit c161aacf586d6c122795d955f48e7211e15bff12 を読み取り確認した。src/models/qwen4exp.cpp:507で入力の出力行IDを構築し、545–552行で最終層のcur・注入テンソル・残差を出力行に絞ってから、後続のbuild_layer_ffnを呼ぶ。src/llama-graph.h:1159–1161のcrop_before_nextnは出力行IDが存在し、nextn埋め込みが無効またはマスク対象のとき成立する。MTP OFFで最後に単一行を出力する実行ログのT=1と整合する。
+
+traceのeligible判定はaction=dispatch、reason=eligible、16<=T<=2048。対象は各層のffn_down_exps.weight。監査では47層として記録した。48層を検証する場合は最終層まで16行以上が届く出力行指定を持つ検証方法が必要で、通常の32k性能セルとは独立した適格化となる。

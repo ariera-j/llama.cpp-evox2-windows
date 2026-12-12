@@ -1,0 +1,14 @@
+diff --git a/ggml/src/ggml-hip/CMakeLists.txt b/ggml/src/ggml-hip/CMakeLists.txt
+index aa9d2956cee703af4e7821532a1055f396b3d0ff..9a308d9276d1661d61402dd3afeef936f690a416 100644
+--- a/ggml/src/ggml-hip/CMakeLists.txt
++++ b/ggml/src/ggml-hip/CMakeLists.txt
+@@ -148,3 +148,9 @@ if (WIN32 AND GGML_HIP_ROCMFP4_TEST)
+     target_sources(ggml-hip PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../../../tools/evox2/hip2a/harness.cpp")
+     target_sources(ggml-hip PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../../../tools/evox2/hip3a/harness.cpp")
+ endif()
++
++if (WIN32)
++    # Preserve Q8_1 tie rounding only in the opt-in FAST PP translation unit.
++    set_property(SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/../ggml-cuda/rocmfp4-fast-mmq.cu"
++        APPEND PROPERTY COMPILE_OPTIONS -fno-fast-math -ffp-contract=off -fhip-fp32-correctly-rounded-divide-sqrt)
++endif()

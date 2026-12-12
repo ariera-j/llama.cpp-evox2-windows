@@ -1,0 +1,11 @@
+{
+  "pp_off": 268.68,
+  "pp_on": 508.33,
+  "speedup": 1.8919532529403007,
+  "improvement_pct": 89.19532529403007,
+  "tg_off": 10.9,
+  "tg_on": 10.9,
+  "prompt_tokens": 29557,
+  "generated_off": 614,
+  "generated_on": 567
+}

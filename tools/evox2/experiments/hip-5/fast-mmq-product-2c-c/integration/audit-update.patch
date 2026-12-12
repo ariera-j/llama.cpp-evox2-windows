@@ -1,0 +1,62 @@
+diff --git a/tools/evox2/build/Evox2.DependencyCache.psm1 b/tools/evox2/build/Evox2.DependencyCache.psm1
+index b2ac1e1f956ff6c0f186a074e7ebd0a287f6ac45..9fb91d2932ec62b69c3bc3a2835684a3a38e9cc1 100644
+--- a/tools/evox2/build/Evox2.DependencyCache.psm1
++++ b/tools/evox2/build/Evox2.DependencyCache.psm1
+@@ -588,11 +588,13 @@ function Assert-Evox2DependencyInputs {
+     # against the pinned b12651 audit baseline and tracked status):
+     # - ggml/src/CMakeLists.txt: enables the ROCmFPx codecs in ggml-base.
+     # - ggml/src/ggml-hip/CMakeLists.txt: adds the Windows-only GGML_HIP_ROCMFP4_TEST harness target.
++    # - The FAST PP MMQ variant adds Windows-only floating-point flags to one source file.
+     $reviewedB12651Baseline = 'f5e6915c28f10330885fcb9243a93ae98d3115ab'
+     $reviewedCMakeExceptions = @(
+         @{ Path = 'ggml/src/CMakeLists.txt'; Blob = 'cfdb9a0ac0fe698592cf448657fc81bf7d247cdc' },
+         @{ Path = 'ggml/src/ggml-hip/CMakeLists.txt'; Blob = 'b683a1d32fd8cf8e3bf15a788b16b1f2c083bd76' },
+-        @{ Path = 'ggml/src/ggml-hip/CMakeLists.txt'; Blob = 'aa9d2956cee703af4e7821532a1055f396b3d0ff' }
++        @{ Path = 'ggml/src/ggml-hip/CMakeLists.txt'; Blob = 'aa9d2956cee703af4e7821532a1055f396b3d0ff' },
++        @{ Path = 'ggml/src/ggml-hip/CMakeLists.txt'; Blob = '9a308d9276d1661d61402dd3afeef936f690a416' }
+     )
+     $approvedTrackedPaths = @()
+     if ($AuditedCommit -ceq $reviewedB12651Baseline) {
+diff --git a/tools/evox2/build/Test-Evox2DependencyInputs.ps1 b/tools/evox2/build/Test-Evox2DependencyInputs.ps1
+index dcce7d857d9beb599bdd7feab95c34d3290bb77d..5672795077597fd2d534cadf6cb6f793d5c2caba 100644
+--- a/tools/evox2/build/Test-Evox2DependencyInputs.ps1
++++ b/tools/evox2/build/Test-Evox2DependencyInputs.ps1
+@@ -4,6 +4,7 @@ Prerequisites for HIP-2C-1A audit exception tests:
+   - f5e6915c28f10330885fcb9243a93ae98d3115ab (pinned b12651 audit baseline)
+   - f19d5c75f68ae25bbd5a95b223e67d816c97e2fc (reviewed HIP-2 implementation)
+   - dfc49b218c97d978256507f23acf8c9f8032a5b2 (reviewed HIP-3B-1 implementation)
++  - 8f0a1a823ae1722a8ee182aca0f4c8c74ffaf820 (reviewed FAST PP MMQ integration)
+ - No network access or external downloads are performed; objects are borrowed read-only via alternates.
+ #>
+ [CmdletBinding()]
+@@ -212,6 +213,30 @@ try {
+     Remove-Item -LiteralPath $hip3CmakePath
+     Assert-Audit @('ggml/src/ggml-hip/CMakeLists.txt: CMake configuration') -TargetRepo $hip3Repo -Base $auditBaseline
+ 
++    # Reuse the isolated HIP-3 fixture for the reviewed FAST PP MMQ variant.
++    $reviewedFastPpCommit = '8f0a1a823ae1722a8ee182aca0f4c8c74ffaf820'
++    $fastPpCmake = 'ggml/src/ggml-hip/CMakeLists.txt'
++    $null = Invoke-FixtureGit $hip3Repo @('checkout', '--quiet', $reviewedFastPpCommit, '--', $fastPpCmake)
++    $actualFastPpBlob = (Invoke-FixtureGit $hip3Repo @('hash-object', "--path=$fastPpCmake", '--', $fastPpCmake)).Trim()
++    if ($actualFastPpBlob -cne '9a308d9276d1661d61402dd3afeef936f690a416') {
++        throw "Unexpected reviewed FAST PP MMQ CMake blob: $actualFastPpBlob"
++    }
++    Assert-Audit -TargetRepo $hip3Repo -Base $auditBaseline
++    Assert-Audit @("${fastPpCmake}: CMake configuration") -TargetRepo $hip3Repo -Base $otherBaseline3
++
++    $originalFastPpCmake = [IO.File]::ReadAllText($hip3CmakePath)
++    [IO.File]::WriteAllText($hip3CmakePath, $originalFastPpCmake.Replace('-ffp-contract=off', '-ffp-contract=fast'))
++    Assert-Audit @("${fastPpCmake}: CMake configuration") -TargetRepo $hip3Repo -Base $auditBaseline
++    [IO.File]::WriteAllText($hip3CmakePath, $originalFastPpCmake)
++
++    Set-FixtureFile $hip3Repo 'ggml/src/unreviewed/CMakeLists.txt' 'include(FetchContent)'
++    Assert-Audit @('ggml/src/unreviewed/CMakeLists.txt: CMake configuration') -TargetRepo $hip3Repo -Base $auditBaseline
++    Remove-Item -LiteralPath (Join-Path $hip3Repo 'ggml/src/unreviewed/CMakeLists.txt')
++    Assert-Audit -TargetRepo $hip3Repo -Base $auditBaseline
++
++    $null = Invoke-FixtureGit $hip3Repo @('rm', '--cached', '--quiet', '--', $fastPpCmake)
++    Assert-Audit @("${fastPpCmake}: CMake configuration") -TargetRepo $hip3Repo -Base $auditBaseline
++
+     Write-Host 'Dependency audit tests passed.'
+ } finally {
+     Remove-Item -LiteralPath $repo -Recurse -Force -ErrorAction SilentlyContinue

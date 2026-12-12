@@ -1,6 +1,17 @@
 # Evo-X2 optimization roadmap
 
-## 2026-12-12 現行ロードマップ（HIP-5C-2C-B-SAVE 完了後）
+## 2026-12-12 現行ロードマップ（HIP-5C-2C-C-SAVE 完了後）
+
+> 全体の現在地と 4 軸分離は [STATUS.md](STATUS.md)、PP 高速化再開の入口は [ROCMFP4-FAST-PLE16-HIP-PP-OPTIMIZATION-20261210.md](ROCMFP4-FAST-PLE16-HIP-PP-OPTIMIZATION-20261210.md) を参照。
+
+- **HIP-5C-2C-C-1〜C-4-R7 到達点**: 実験ブランチ `experiment/hip-5c-2c-c3-fast-mmq-20261212`（`c161aacf5`）にて限定 opt-in 製品統合と Windows ROCm Release ビルド（`BuildIdentity=Verified`）を完了し、在席 32k 実モデル探索計測（`Qwen3.8-Flash-Next ROCmFP4 FAST PLE16`, `29,557` tokens, `MTP OFF`）で **PP `268.68 → 508.33 tok/s`（`1.891953×` / `+89.195%`）** を観測（探索的性能評価完了、単体演算 `7.1024×` とは区別）。F1 正式 GPU 数値検証・実モデル品質・MTP ON・再現性確認・現行製品移植は未完了 / 未実施。 [2C-C 保存索引](../../tools/evox2/experiments/hip-5/fast-mmq-product-2c-c/README.md) · [次工程引継](../../tools/evox2/experiments/hip-5/fast-mmq-product-2c-c/HANDOVER-NEXT.md)
+- **次工程の優先項目**:
+  1. **実モデル 32k 性能再現性確認 → `MTP ON` 実測 → `F1` 正式 GPU 数値検証 → 実モデル品質評価（PPL / 検索 / 要約 / 64k）→ 現行製品ブランチ（`a650d641...`）への移植判断**。
+  2. **今後の運用方針**: 設計・実装・レビュー・ログ解析は AI 中心、定型実機操作・ビルド・計測は手動運用も活用し、ローカル安全監視を再利用する。無人遠隔監督の追加開発および BITS 7040 等の恒久 `EventAudit` ルール検討は独立 BACKLOG とする。
+  3. **TG 直接 dot 残余検証 6 項目**: 全 48 層適用証明、長文品質/MH 回帰、128k/256k、既存量子化非干渉、OFF 等価性/累積回帰、製品統合・既定値判断（既定 OFF 維持）。
+  4. **HIP 完了後の Gemma 4 比較**: 条件付き方針（[PERFORMANCE-RESEARCH-LOG.md](PERFORMANCE-RESEARCH-LOG.md) §2026-11-30）に基づく r6 / b12651 MTP ON/OFF 比較。
+
+## 2026-12-12 歴史的ロードマップ（HIP-5C-2C-B-SAVE 完了後）
 
 > 全体の現在地と 4 軸分離は [STATUS.md](STATUS.md)、PP 高速化再開の入口は [ROCMFP4-FAST-PLE16-HIP-PP-OPTIMIZATION-20261210.md](ROCMFP4-FAST-PLE16-HIP-PP-OPTIMIZATION-20261210.md) を参照。
 

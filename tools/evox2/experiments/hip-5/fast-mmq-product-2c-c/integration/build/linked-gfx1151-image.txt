@@ -1,0 +1,5 @@
+C:\llama-build\automation\w71\build-r-fmmq1\bin\Release\ggml-hip.dll
+C:\llama-build\automation\w71\build-r-fmmq1\ggml\src\ggml-hip\CMakeFiles\ggml-hip.dir\Release\__\ggml-cuda\rocmfp4-fast-mmq.cu.obj.0.hipv4-amdgcn-amd-amdhsa--gfx1151
+28792 23d2ca05d70c1f8a4dc04fb62b957eec77b4e8d61ed152db4502c57812a06c66
+80137728 c74522ae1a0d3a22cc111558424be45f128920329602561d4b4bd6e019c66913
+24053760

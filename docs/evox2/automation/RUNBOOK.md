@@ -178,3 +178,12 @@ GPU メモリ値は CLI 終了時の内訳で、ピーク値は未計測。ADLX 
   - baseline: `C:\llama-build\automation\d53r11c\runtime\evox2-pp-a0.exe`（SHA-256 `b7f6ccbc41768f389a1b63da0bc92e1da7a051c402d373a9e1448723c9196ff5`）
   - FAST MMQ 通常試作版: `C:\llama-build\automation\d53c2cb\runtime\evox2-pp-a0.exe`（SHA-256 `3e938a26e97a726e86c7a50d70abfb650ec814df3c6c9adb5bb73e506dffeadd`）
 - **新日常用起動時点検マニフェスト**: 旧 `startup-manifest.hip5c2b-r4-daily.json` を保全した上で、`tools/evox2/startup-check/configs/startup-manifest.hip5c2c-b5-daily.json`（55 `fixed_files`）を新設した。実機照合は次回起動時に実施する。配置時は既存の正常動作済み LF 版を利用し、Git の改行変換によるハッシュ不一致を再発させないこと。
+
+## HIP-5C-2C-C-SAVE 時点の固定状態（2026-12-12 追記）
+
+- **最新終了観測カーソル（`HIP-5C-2C-C-4-R7` 終了時点）**: OS `26300.10253` / boot RecordID `75002`（FILETIME `134415142975000000`）/ LUID `luid_0x00000000_0x0000d86a` / **System `75248` / Application `49579`**。次回開始時は現在値を再確認し、boot 変化時に旧 binding・カーソル・承認を流用しない。
+- **実験保存ブランチ・固定 runtime**:
+  - ブランチ `experiment/hip-5c-2c-c3-fast-mmq-20261212`（実装基点 `ce6ce3646d7da98b028447b8f42697c78f26f897` → 統合 `8f0a1a823ae1722a8ee182aca0f4c8c74ffaf820` → 依存監査更新 `c161aacf586d6c122795d955f48e7211e15bff12`, Tree `971522d7522d5081dec6ebbcffef4599229b95a6`）
+  - 固定 worktree: `C:\llama-build\automation\w71` / 固定 runtime: `C:\llama-build\automation\w71\build-r-fmmq1\bin\Release`（`BuildIdentity=Verified`）
+- **日常用起動時点検マニフェストとの区別**: 既存の `startup-manifest.hip5c2b-r4-daily.json` および `startup-manifest.hip5c2c-b5-daily.json` は無変更で保全する。今回の探索終点（`75248 / 49579`）および探索バイナリは正式採用済み基準と混同せず、必要時は別案の探索環境用マニフェストとして分離記録する（[HANDOVER-NEXT.md](../../../tools/evox2/experiments/hip-5/fast-mmq-product-2c-c/HANDOVER-NEXT.md#3-日常用起動時点検マニフェストの扱い探索環境用別案)）。
+- **ローカル運用方針**: R6/R7 の在席ローカル安全監視・停止（Win32 Job 所有・STOP latch・RAM/commit 16 GiB）・結果保存を再利用し、R7 の BITS 7040 限定処置は通常 `EventAudit` へ恒久採用しない。

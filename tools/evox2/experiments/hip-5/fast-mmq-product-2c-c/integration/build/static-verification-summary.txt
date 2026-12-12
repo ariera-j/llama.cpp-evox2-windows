@@ -1,0 +1,23 @@
+manifest 4a49cd084d77d445579cb55ce0fa5973336742abc08e41b2743be9b14e0c0836
+BuildIdentity {"Status": "Verified", "Reason": "Source stable during build; embedded commit matches."}
+Source {"RepoRoot": "C:\\llama-build\\automation\\w71", "Commit": "c161aacf586d6c122795d955f48e7211e15bff12", "ShortCommit": "c161aacf58", "Branch": "experiment/hip-5c-2c-c3-fast-mmq-20261212", "Dirty": false, "DirtyFingerprint": null, "RemoteOrigin": "git@github-evox2-windows:ariera-j/llama.cpp-evox2-windows.git", "StatusPorcelain": {}}
+ExecutableIdentity {"Path": "C:\\llama-build\\automation\\w71\\build-r-fmmq1\\bin\\Release\\llama-cli.exe", "Name": "llama-cli.exe", "Directory": "C:\\llama-build\\automation\\w71\\build-r-fmmq1\\bin\\Release", "Sha256": "de31896a16d42e4ddd849449c4ed2af980774fa5cd2183f3b42ea3de12bad79d", "LengthBytes": 10240, "Version": "1.0.0-dev", "BuildNumber": 12707, "Commit": "c161aacf5", "Compiler": "Clang 23.0.0", "VersionExitCode": 0, "VersionText": "version: 1.0.0-dev (build 12707, commit c161aacf5)\r\nbuilt with Clang 23.0.0 for Windows AMD64"}
+Validation {"SmokeSkipped": false, "Version": {"FilePath": "C:\\llama-build\\automation\\w71\\build-r-fmmq1\\bin\\Release\\llama-cli.exe", "Arguments": ["--version"], "ExitCode": 0, "Tail": ["version: 1.0.0-dev (build 12707, commit c161aacf5)", "built with Clang 23.0.0 for Windows AMD64"]}, "ListDevices": {"FilePath": "C:\\llama-build\\automation\\w71\\build-r-fmmq1\\bin\\Release\\llama-cli.exe", "Arguments": ["--list-devices"], "ExitCode": 0, "Tail": ["Available devices:", "  ROCm0: AMD Radeon(TM) 8060S Graphics (110456 MiB, 110301 MiB free)"]}, "BackendTestRequested": false, "BackendTestLogPath": null, "BackendTest": null}
+BackendSettings {"Hip": true, "Native": false, "BackendDl": true, "AmdGpuTarget": "gfx1151"}
+runtime DLL count: 8 data: [('rocblas', 'gfx1151', 150), ('hipblaslt', 'gfx1151', 100)]
+GGML_HIP ON
+AMDGPU_TARGETS gfx1151
+LLAMA_BUILD_UI OFF
+LLAMA_USE_PREBUILT_UI OFF
+FETCHCONTENT_FULLY_DISCONNECTED ON
+GGML_CUDA_FORCE_CUBLAS OFF
+HIP compile entries 151 TU flags limited to: C:/llama-build/automation/w71/ggml/src/ggml-cuda/rocmfp4-fast-mmq.cu
+Target in Ninja log ggml/src/ggml-hip/CMakeFiles/ggml-hip.dir/Release/__/ggml-cuda/rocmfp4-fast-mmq.cu.obj
+llama-cli.exe 10240 de31896a16d42e4ddd849449c4ed2af980774fa5cd2183f3b42ea3de12bad79d
+llama-bench.exe 10240 cd483f2968a337128a18e52b01f0a4493f6b4e3ccef95ad2e1ff73dfda0e01a2
+llama-server.exe 10240 6e9e3a34b2c21e83584bbf54667257aec79aeaf07302e6f155adf3611ad7b5d5
+test-backend-ops.exe 2500096 08166cd2c8c15f63d2897751ac852cbeaaf9a951df4c6eab3e34a1b2b7e753d1
+ggml-hip.dll 80137728 c74522ae1a0d3a22cc111558424be45f128920329602561d4b4bd6e019c66913
+ggml-base.dll 921600 6949b65a0b5534709eb53f8511b81d2e569222f180d2ab502225e26cb005ca24
+inventory file count 274
+gfx1151 subgroup file count 250

@@ -1,6 +1,8 @@
 # llama.cpp Evo-X2 Windows fork
 
-> **2026-12-12 案内:** `HIP-5C-2C-A〜B-5` にて FAST MMQ 限定試作（`d53c2cb`）が単一演算 `balanced512-fixed` で **`7.1024×`**（`46.16050 ms` → `6.49930 ms`、steady 120 点）の再現性確認 PASS を達成しました（[保存索引](tools/evox2/experiments/hip-5/fast-mmq-proto-2c/README.md)）。公開配布物（r6 `b11908`）および製品ブランチは未変更で、実モデル全体 PP・製品品質・製品統合は未判定です。
+> **2026-12-12 案内（HIP-5C-2C-C-SAVE）:** `HIP-5C-2C-C-1〜C-4-R7` にて実験ブランチ `experiment/hip-5c-2c-c3-fast-mmq-20261212`（`c161aacf5`）へ FAST PP MMQ（`GGML_HIP_FAST_PP_MMQ=1` 既定 OFF）を限定統合・Windows ビルドし、在席 32k 実モデル探索計測（`29,557` tokens, `MTP OFF`）で **PP `268.68 → 508.33 tok/s`（`1.892×` / `+89.20%`）** を観測しました（[保存索引](tools/evox2/experiments/hip-5/fast-mmq-product-2c-c/README.md)）。公開配布物（r6 `b11908`）および現行製品ブランチ（`a650d641...`）は未変更で、再現性・MTP ON・F1 正式 GPU 数値・製品品質・製品統合は未完了です。
+
+> **2026-12-12 案内（HIP-5C-2C-B-SAVE）:** `HIP-5C-2C-A〜B-5` にて FAST MMQ 限定試作（`d53c2cb`）が単一演算 `balanced512-fixed` で **`7.1024×`**（`46.16050 ms` → `6.49930 ms`、steady 120 点）の再現性確認 PASS を達成しました（[保存索引](tools/evox2/experiments/hip-5/fast-mmq-proto-2c/README.md)）。公開配布物（r6 `b11908`）および製品ブランチは未変更で、実モデル全体 PP・製品品質・製品統合は未判定です。
 
 > **2026-12-06 案内:** 本 README は公開配布物（r6 `b11908` Vulkan ZIP）を中心に説明しています。開発中の製品ブランチ、未採用の実験実装（HIP 移植等）、最新の検証状況・安全制約・BACKLOG については **[現行ステータス (docs/evox2/STATUS.md)](docs/evox2/STATUS.md)** を参照してください（実験候補は公開配布版に含まれません）。
 

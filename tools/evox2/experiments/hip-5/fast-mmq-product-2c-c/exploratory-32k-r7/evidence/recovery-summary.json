@@ -1,0 +1,41 @@
+{
+  "off32k": {
+    "ram_min_gib": 22.89920425415039,
+    "commit_min_gib": 27.300025939941406,
+    "ram_samples": 844,
+    "transfer_samples": 55,
+    "process_seconds": 214.5505071,
+    "post_original_totals": {
+      "safety_hold": 2,
+      "perf_disturbance": 0,
+      "allowed_info": 2,
+      "known_wer_repost": 0
+    },
+    "bits": [
+      75247,
+      75248
+    ],
+    "cursors": {
+      "System": 75248,
+      "Application": 49579
+    }
+  },
+  "on32k": {
+    "ram_min_gib": 22.937633514404297,
+    "commit_min_gib": 27.33718490600586,
+    "ram_samples": 660,
+    "transfer_samples": 46,
+    "process_seconds": 167.9253929,
+    "post_original_totals": {
+      "safety_hold": 0,
+      "perf_disturbance": 0,
+      "allowed_info": 0,
+      "known_wer_repost": 0
+    },
+    "bits": [],
+    "cursors": {
+      "System": 75248,
+      "Application": 49579
+    }
+  }
+}
