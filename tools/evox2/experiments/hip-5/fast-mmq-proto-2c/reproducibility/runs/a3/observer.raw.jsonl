@@ -1,0 +1,144 @@
+{"kind": "ram", "capture": 12802652, "available": 26798006272, "commit": 9239322624, "limit": 137060225024, "sequence": 1}
+{"kind": "ram", "capture": 12802911, "available": 26747760640, "commit": 9316651008, "limit": 137060225024, "sequence": 2}
+{"kind": "presence", "capture": 12803085, "competitors": [], "named_events": []}
+{"kind": "ram", "capture": 12803165, "available": 26758094848, "commit": 9302224896, "limit": 137060225024, "sequence": 3}
+{"kind": "gpu", "capture": 12803070, "boot": "134415142975000000", "adapter": "luid_0x00000000_0x0000d86a", "segment": "local", "budget": 119080601600, "usage": 158273536, "hip_free": 115659599872, "dedicated": 485736448, "shared": 73035776}
+{"kind": "presence", "capture": 12803341, "competitors": [], "named_events": []}
+{"kind": "events", "capture": 12803274, "channels": {"System": {"before": 75226, "after": 75226, "oldest": 36795, "status": "ok", "count": 0, "records": []}, "Application": {"before": 49460, "after": 49460, "oldest": 30854, "status": "ok", "count": 0, "records": []}}}
+{"kind": "ram", "capture": 12803419, "available": 26803507200, "commit": 9240125440, "limit": 137060225024, "sequence": 4}
+{"kind": "presence", "capture": 12803591, "competitors": [], "named_events": []}
+{"kind": "ram", "capture": 12803676, "available": 26813505536, "commit": 9240895488, "limit": 137060225024, "sequence": 5}
+{"kind": "presence", "capture": 12803842, "competitors": [], "named_events": []}
+{"kind": "ram", "capture": 12803933, "available": 26815340544, "commit": 9242873856, "limit": 137060225024, "sequence": 6}
+{"kind": "presence", "capture": 12804102, "competitors": [], "named_events": []}
+{"kind": "ram", "capture": 12804187, "available": 26795372544, "commit": 9287909376, "limit": 137060225024, "sequence": 7}
+{"kind": "presence", "capture": 12804357, "competitors": [], "named_events": []}
+{"kind": "ram", "capture": 12804439, "available": 26773737472, "commit": 9324503040, "limit": 137060225024, "sequence": 8}
+{"kind": "pmode", "capture": 12804004, "end": 12804550, "boot": "134415142975000000", "pmode": "Performance", "captured_at": "2026-12-12T14:31:41.6781496+09:00", "state_write_utc": "2026-12-12T05:31:41.8290855Z"}
+{"kind": "lease", "capture": 12804554}
+{"kind": "start"}
+{"kind": "presence", "capture": 12804615, "competitors": [{"pid": 12164, "creation_filetime": "134415271019319044", "name": "evox2-pp-a0"}], "named_events": []}
+{"kind": "ram", "capture": 12804691, "available": 26718121984, "commit": 9375584256, "limit": 137060225024, "sequence": 9}
+{"kind": "gpu", "capture": 12804475, "boot": "134415142975000000", "adapter": "luid_0x00000000_0x0000d86a", "segment": "local", "budget": 119080601600, "usage": 158273536, "hip_free": 115659599872, "dedicated": 490000384, "shared": 73035776}
+{"kind": "events", "capture": 12804678, "channels": {"System": {"before": 75226, "after": 75226, "oldest": 36795, "status": "ok", "count": 0, "records": []}, "Application": {"before": 49460, "after": 49460, "oldest": 30854, "status": "ok", "count": 0, "records": []}}}
+{"kind": "presence", "capture": 12804869, "competitors": [{"pid": 12164, "creation_filetime": "134415271019319044", "name": "evox2-pp-a0"}], "named_events": []}
+{"kind": "ram", "capture": 12804944, "available": 26663170048, "commit": 10172203008, "limit": 137060225024, "sequence": 10}
+{"kind": "presence", "capture": 12805119, "competitors": [{"pid": 12164, "creation_filetime": "134415271019319044", "name": "evox2-pp-a0"}], "named_events": []}
+{"kind": "ram", "capture": 12805196, "available": 26674122752, "commit": 10165321728, "limit": 137060225024, "sequence": 11}
+{"kind": "presence", "capture": 12805376, "competitors": [{"pid": 12164, "creation_filetime": "134415271019319044", "name": "evox2-pp-a0"}], "named_events": []}
+{"kind": "ram", "capture": 12805447, "available": 26639437824, "commit": 10449997824, "limit": 137060225024, "sequence": 12}
+{"kind": "lease", "capture": 12805559}
+{"kind": "presence", "capture": 12805636, "competitors": [{"pid": 12164, "creation_filetime": "134415271019319044", "name": "evox2-pp-a0"}], "named_events": []}
+{"kind": "ram", "capture": 12805713, "available": 26592010240, "commit": 10530131968, "limit": 137060225024, "sequence": 13}
+{"kind": "presence", "capture": 12805896, "competitors": [{"pid": 12164, "creation_filetime": "134415271019319044", "name": "evox2-pp-a0"}], "named_events": []}
+{"kind": "ram", "capture": 12805966, "available": 26592169984, "commit": 10535559168, "limit": 137060225024, "sequence": 14}
+{"kind": "pmode", "capture": 12805417, "end": 12805969, "boot": "134415142975000000", "pmode": "Performance", "captured_at": "2026-12-12T14:31:43.0601992+09:00", "state_write_utc": "2026-12-12T05:31:43.2142837Z"}
+{"kind": "gpu", "capture": 12805872, "boot": "134415142975000000", "adapter": "luid_0x00000000_0x0000d86a", "segment": "local", "budget": 119080601600, "usage": 158273536, "hip_free": 115659599872, "dedicated": 1520250880, "shared": 89427968}
+{"kind": "presence", "capture": 12806151, "competitors": [{"pid": 12164, "creation_filetime": "134415271019319044", "name": "evox2-pp-a0"}], "named_events": []}
+{"kind": "events", "capture": 12806076, "channels": {"System": {"before": 75226, "after": 75226, "oldest": 36795, "status": "ok", "count": 0, "records": []}, "Application": {"before": 49460, "after": 49460, "oldest": 30854, "status": "ok", "count": 0, "records": []}}}
+{"kind": "ram", "capture": 12806217, "available": 26637172736, "commit": 10449977344, "limit": 137060225024, "sequence": 15}
+{"kind": "presence", "capture": 12806408, "competitors": [{"pid": 12164, "creation_filetime": "134415271019319044", "name": "evox2-pp-a0"}], "named_events": []}
+{"kind": "ram", "capture": 12806470, "available": 26643726336, "commit": 10450866176, "limit": 137060225024, "sequence": 16}
+{"kind": "lease", "capture": 12806562}
+{"kind": "presence", "capture": 12806661, "competitors": [{"pid": 12164, "creation_filetime": "134415271019319044", "name": "evox2-pp-a0"}], "named_events": []}
+{"kind": "ram", "capture": 12806722, "available": 26609975296, "commit": 10466332672, "limit": 137060225024, "sequence": 17}
+{"kind": "presence", "capture": 12806923, "competitors": [{"pid": 12164, "creation_filetime": "134415271019319044", "name": "evox2-pp-a0"}], "named_events": []}
+{"kind": "ram", "capture": 12806973, "available": 26770223104, "commit": 9314205696, "limit": 137060225024, "sequence": 18}
+{"kind": "presence", "capture": 12807179, "competitors": [], "named_events": []}
+{"kind": "ram", "capture": 12807228, "available": 26769432576, "commit": 9336688640, "limit": 137060225024, "sequence": 19}
+{"kind": "pmode", "capture": 12806833, "end": 12807294, "boot": "134415142975000000", "pmode": "Performance", "captured_at": "2026-12-12T14:31:44.4756124+09:00", "state_write_utc": "2026-12-12T05:31:44.6249786Z"}
+{"kind": "presence", "capture": 12807435, "competitors": [], "named_events": []}
+{"kind": "ram", "capture": 12807480, "available": 26752024576, "commit": 9408651264, "limit": 137060225024, "sequence": 20}
+{"kind": "gpu", "capture": 12807285, "boot": "134415142975000000", "adapter": "luid_0x00000000_0x0000d86a", "segment": "local", "budget": 119080601600, "usage": 158273536, "hip_free": 115659599872, "dedicated": 490000384, "shared": 73035776}
+{"kind": "lease", "capture": 12807564}
+{"kind": "events", "capture": 12807486, "channels": {"System": {"before": 75226, "after": 75226, "oldest": 36795, "status": "ok", "count": 0, "records": []}, "Application": {"before": 49460, "after": 49460, "oldest": 30854, "status": "ok", "count": 0, "records": []}}}
+{"kind": "presence", "capture": 12807684, "competitors": [], "named_events": []}
+{"kind": "ram", "capture": 12807736, "available": 26791407616, "commit": 9265729536, "limit": 137060225024, "sequence": 21}
+{"kind": "presence", "capture": 12807944, "competitors": [], "named_events": []}
+{"kind": "ram", "capture": 12807993, "available": 26793463808, "commit": 9265635328, "limit": 137060225024, "sequence": 22}
+{"kind": "presence", "capture": 12808202, "competitors": [], "named_events": []}
+{"kind": "ram", "capture": 12808250, "available": 26808856576, "commit": 9251684352, "limit": 137060225024, "sequence": 23}
+{"kind": "presence", "capture": 12808453, "competitors": [], "named_events": []}
+{"kind": "ram", "capture": 12808515, "available": 26765807616, "commit": 9337217024, "limit": 137060225024, "sequence": 24}
+{"kind": "lease", "capture": 12808573}
+{"kind": "presence", "capture": 12808711, "competitors": [], "named_events": []}
+{"kind": "pmode", "capture": 12808246, "end": 12808754, "boot": "134415142975000000", "pmode": "Performance", "captured_at": "2026-12-12T14:31:45.8835377+09:00", "state_write_utc": "2026-12-12T05:31:46.0353997Z"}
+{"kind": "ram", "capture": 12808768, "available": 26766569472, "commit": 9382526976, "limit": 137060225024, "sequence": 25}
+{"kind": "gpu", "capture": 12808692, "boot": "134415142975000000", "adapter": "luid_0x00000000_0x0000d86a", "segment": "local", "budget": 119080601600, "usage": 158273536, "hip_free": 115659599872, "dedicated": 490000384, "shared": 73035776}
+{"kind": "presence", "capture": 12808968, "competitors": [], "named_events": []}
+{"kind": "events", "capture": 12808894, "channels": {"System": {"before": 75226, "after": 75226, "oldest": 36795, "status": "ok", "count": 0, "records": []}, "Application": {"before": 49460, "after": 49460, "oldest": 30854, "status": "ok", "count": 0, "records": []}}}
+{"kind": "ram", "capture": 12809021, "available": 26795945984, "commit": 9267109888, "limit": 137060225024, "sequence": 26}
+{"kind": "presence", "capture": 12809228, "competitors": [], "named_events": []}
+{"kind": "ram", "capture": 12809281, "available": 26808418304, "commit": 9254731776, "limit": 137060225024, "sequence": 27}
+{"kind": "presence", "capture": 12809487, "competitors": [], "named_events": []}
+{"kind": "ram", "capture": 12809538, "available": 26809782272, "commit": 9255690240, "limit": 137060225024, "sequence": 28}
+{"kind": "lease", "capture": 12809587}
+{"kind": "presence", "capture": 12809743, "competitors": [], "named_events": []}
+{"kind": "ram", "capture": 12809790, "available": 26781298688, "commit": 9311604736, "limit": 137060225024, "sequence": 29}
+{"kind": "presence", "capture": 12809995, "competitors": [], "named_events": []}
+{"kind": "ram", "capture": 12810047, "available": 26757459968, "commit": 9344897024, "limit": 137060225024, "sequence": 30}
+{"kind": "pmode", "capture": 12809655, "end": 12810177, "boot": "134415142975000000", "pmode": "Performance", "captured_at": "2026-12-12T14:31:47.2862087+09:00", "state_write_utc": "2026-12-12T05:31:47.4411847Z"}
+{"kind": "presence", "capture": 12810246, "competitors": [], "named_events": []}
+{"kind": "gpu", "capture": 12810099, "boot": "134415142975000000", "adapter": "luid_0x00000000_0x0000d86a", "segment": "local", "budget": 119080601600, "usage": 158273536, "hip_free": 115659599872, "dedicated": 490000384, "shared": 73035776}
+{"kind": "ram", "capture": 12810303, "available": 26772672512, "commit": 9333198848, "limit": 137060225024, "sequence": 31}
+{"kind": "events", "capture": 12810302, "channels": {"System": {"before": 75226, "after": 75226, "oldest": 36795, "status": "ok", "count": 0, "records": []}, "Application": {"before": 49460, "after": 49460, "oldest": 30854, "status": "ok", "count": 0, "records": []}}}
+{"kind": "presence", "capture": 12810498, "competitors": [], "named_events": []}
+{"kind": "ram", "capture": 12810561, "available": 26808279040, "commit": 9263890432, "limit": 137060225024, "sequence": 32}
+{"kind": "lease", "capture": 12810599}
+{"kind": "presence", "capture": 12810754, "competitors": [], "named_events": []}
+{"kind": "ram", "capture": 12810815, "available": 26796523520, "commit": 9262981120, "limit": 137060225024, "sequence": 33}
+{"kind": "presence", "capture": 12811009, "competitors": [], "named_events": []}
+{"kind": "ram", "capture": 12811075, "available": 26797875200, "commit": 9262989312, "limit": 137060225024, "sequence": 34}
+{"kind": "presence", "capture": 12811267, "competitors": [], "named_events": []}
+{"kind": "ram", "capture": 12811326, "available": 26771288064, "commit": 9330884608, "limit": 137060225024, "sequence": 35}
+{"kind": "presence", "capture": 12811517, "competitors": [], "named_events": []}
+{"kind": "pmode", "capture": 12811066, "end": 12811519, "boot": "134415142975000000", "pmode": "Performance", "captured_at": "2026-12-12T14:31:48.7032806+09:00", "state_write_utc": "2026-12-12T05:31:48.8491092Z"}
+{"kind": "ram", "capture": 12811580, "available": 26760847360, "commit": 9386184704, "limit": 137060225024, "sequence": 36}
+{"kind": "lease", "capture": 12811609}
+{"kind": "gpu", "capture": 12811498, "boot": "134415142975000000", "adapter": "luid_0x00000000_0x0000d86a", "segment": "local", "budget": 119080601600, "usage": 158273536, "hip_free": 115659599872, "dedicated": 490000384, "shared": 73035776}
+{"kind": "presence", "capture": 12811774, "competitors": [], "named_events": []}
+{"kind": "events", "capture": 12811697, "channels": {"System": {"before": 75226, "after": 75226, "oldest": 36795, "status": "ok", "count": 0, "records": []}, "Application": {"before": 49460, "after": 49460, "oldest": 30854, "status": "ok", "count": 0, "records": []}}}
+{"kind": "ram", "capture": 12811831, "available": 26800054272, "commit": 9270059008, "limit": 137060225024, "sequence": 37}
+{"kind": "presence", "capture": 12812028, "competitors": [], "named_events": []}
+{"kind": "ram", "capture": 12812088, "available": 26795225088, "commit": 9271238656, "limit": 137060225024, "sequence": 38}
+{"kind": "presence", "capture": 12812287, "competitors": [], "named_events": []}
+{"kind": "ram", "capture": 12812346, "available": 26798567424, "commit": 9258823680, "limit": 137060225024, "sequence": 39}
+{"kind": "presence", "capture": 12812545, "competitors": [], "named_events": []}
+{"kind": "ram", "capture": 12812600, "available": 26780807168, "commit": 9316851712, "limit": 137060225024, "sequence": 40}
+{"kind": "lease", "capture": 12812610}
+{"kind": "presence", "capture": 12812801, "competitors": [], "named_events": []}
+{"kind": "ram", "capture": 12812855, "available": 26744479744, "commit": 9352241152, "limit": 137060225024, "sequence": 41}
+{"kind": "pmode", "capture": 12812471, "end": 12812922, "boot": "134415142975000000", "pmode": "Performance", "captured_at": "2026-12-12T14:31:50.1065644+09:00", "state_write_utc": "2026-12-12T05:31:50.2554264Z"}
+{"kind": "presence", "capture": 12813056, "competitors": [], "named_events": []}
+{"kind": "ram", "capture": 12813107, "available": 26760015872, "commit": 9344098304, "limit": 137060225024, "sequence": 42}
+{"kind": "gpu", "capture": 12812912, "boot": "134415142975000000", "adapter": "luid_0x00000000_0x0000d86a", "segment": "local", "budget": 119080601600, "usage": 158273536, "hip_free": 115659599872, "dedicated": 490000384, "shared": 73035776}
+{"kind": "events", "capture": 12813111, "channels": {"System": {"before": 75226, "after": 75226, "oldest": 36795, "status": "ok", "count": 0, "records": []}, "Application": {"before": 49460, "after": 49460, "oldest": 30854, "status": "ok", "count": 0, "records": []}}}
+{"kind": "presence", "capture": 12813311, "competitors": [], "named_events": []}
+{"kind": "ram", "capture": 12813365, "available": 26806816768, "commit": 9263284224, "limit": 137060225024, "sequence": 43}
+{"kind": "presence", "capture": 12813560, "competitors": [], "named_events": []}
+{"kind": "lease", "capture": 12813619}
+{"kind": "ram", "capture": 12813621, "available": 26807316480, "commit": 9262923776, "limit": 137060225024, "sequence": 44}
+{"kind": "presence", "capture": 12813820, "competitors": [], "named_events": []}
+{"kind": "ram", "capture": 12813879, "available": 26793324544, "commit": 9263833088, "limit": 137060225024, "sequence": 45}
+{"kind": "presence", "capture": 12814075, "competitors": [], "named_events": []}
+{"kind": "ram", "capture": 12814131, "available": 26752282624, "commit": 9341001728, "limit": 137060225024, "sequence": 46}
+{"kind": "presence", "capture": 12814330, "competitors": [], "named_events": []}
+{"kind": "pmode", "capture": 12813884, "end": 12814340, "boot": "134415142975000000", "pmode": "Performance", "captured_at": "2026-12-12T14:31:51.5219035+09:00", "state_write_utc": "2026-12-12T05:31:51.6718484Z"}
+{"kind": "ram", "capture": 12814384, "available": 26765049856, "commit": 9338515456, "limit": 137060225024, "sequence": 47}
+{"kind": "gpu", "capture": 12814312, "boot": "134415142975000000", "adapter": "luid_0x00000000_0x0000d86a", "segment": "local", "budget": 119080601600, "usage": 158273536, "hip_free": 115659599872, "dedicated": 490000384, "shared": 73035776}
+{"kind": "presence", "capture": 12814581, "competitors": [], "named_events": []}
+{"kind": "events", "capture": 12814513, "channels": {"System": {"before": 75226, "after": 75226, "oldest": 36795, "status": "ok", "count": 0, "records": []}, "Application": {"before": 49460, "after": 49460, "oldest": 30854, "status": "ok", "count": 0, "records": []}}}
+{"kind": "lease", "capture": 12814631}
+{"kind": "ram", "capture": 12814638, "available": 26785812480, "commit": 9279533056, "limit": 137060225024, "sequence": 48}
+{"kind": "presence", "capture": 12814841, "competitors": [], "named_events": []}
+{"kind": "ram", "capture": 12814899, "available": 26776961024, "commit": 9279533056, "limit": 137060225024, "sequence": 49}
+{"kind": "presence", "capture": 12815099, "competitors": [], "named_events": []}
+{"kind": "ram", "capture": 12815157, "available": 26779435008, "commit": 9277788160, "limit": 137060225024, "sequence": 50}
+{"kind": "presence", "capture": 12815353, "competitors": [], "named_events": []}
+{"kind": "ram", "capture": 12815412, "available": 26772688896, "commit": 9316388864, "limit": 137060225024, "sequence": 51}
+{"kind": "presence", "capture": 12815611, "competitors": [], "named_events": []}
+{"kind": "lease", "capture": 12815636}
+{"kind": "ram", "capture": 12815666, "available": 26740629504, "commit": 9357561856, "limit": 137060225024, "sequence": 52}
+{"kind": "pmode", "capture": 12815298, "end": 12815812, "boot": "134415142975000000", "pmode": "Performance", "captured_at": "2026-12-12T14:31:52.9368964+09:00", "state_write_utc": "2026-12-12T05:31:53.0891931Z"}
+{"kind": "presence", "capture": 12815863, "competitors": [], "named_events": []}
+{"kind": "finish"}

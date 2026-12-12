@@ -13,6 +13,7 @@
 | [windows-live-build](windows-live-build/HIP-5B-3B-R9-REPORT.md) | **HIP-5B-3B〜R9**：Windows live 適格化経緯、Opus R3 独立調査、R9 独立 EXE ビルド・静的検査（EXE 本体は非同梱） |
 | [r10-qualification](r10-qualification/README.md) | **HIP-5B-3B-R10A〜R11D-2-R2F-B-R1・HIP-5C-1**：R3A/R3B（案 A PASS）、R4（HOLD）＋設計調査 4 件、R11A〜R11C（後継 EXE `162,304 B`）、R11D-1-R1（実 SSH 切断 PASS）、R11D-2-R2A〜R2E（案 B・R2E 初 GPU 演算 exit 0/HOLD）、**R2F-A〜R2F-B-R1（既知 WER 限定分類・`small-2-valid` 正式適格化 PASS）**、**HIP-5C-1（`balanced512-fixed` 初回正式 PP 計測 PASS: steady 欄 `46.5488 ms`）** |
 | [pp-optimization-2a](pp-optimization-2a/REPORT.md) | **HIP-5C-2A**：FAST HIP PP 高速化候補のオフライン静的調査（PASS、コード経路比較・候補整理・次工程 `HIP-5C-2B` 計測計画） |
+| [fast-mmq-proto-2c](fast-mmq-proto-2c/README.md) | **HIP-5C-2C-A〜B-5**：FAST MMQ 限定試作（設計・Opus/Neon レビュー・Linux 実装・Windows ビルド・GPU 数値検証 7/7・独立 3 対 steady 120 点 **`7.1024×`** PASS） |
 
 ## 参照 SHA と適用関係
 

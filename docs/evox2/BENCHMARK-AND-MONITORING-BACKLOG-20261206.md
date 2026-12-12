@@ -214,3 +214,13 @@
 - **孫プロセスの終了保証**: タイムアウト時に子 PowerShell が起動した孫プロセスの残留を確実に防ぐ仕組み。
 - **正式終了カーソル更新手順の簡素化**: 正式 PASS 後の日常用マニフェスト更新手順の省力化。
 - **PowerShell 未承認動詞の警告**: `Append-Evox2JsonLine` 等のモジュール Import 時警告の整理。
+
+### 7.8 HIP-5C-2C-B-SAVE 追記（2026-12-12）
+
+[FAST MMQ 2C 保存索引](../../tools/evox2/experiments/hip-5/fast-mmq-proto-2c/README.md) の保存に伴い、以下を記録する（既存 42 件の件数・状態は変更せず、今回 BACKLOG 項目の新規実装・調査は開始しない）。
+
+- **初回製品統合後の最適化検討候補（`HIP-5C-2C-B-2` / `B-5`）**:
+  - **VGPR 削減（`VGPR=256`, `VGPR spill=3`, `LDS=24,192 B`）**: `fast_mmq_gemm_wmma` のレジスタ圧力・spill 低減による occupancy 改善余地の調査。
+  - **タイル最適化・非均等 routing 対応**: `ntx=1`（`balanced512-fixed` の `max_expert_slots=20` 前提）から、`hot8` 等極端な偏り分布を含む汎用 routing 向け work queue / タイル分割の検討。
+  - **F16 展開＋混合精度 `GemmEx` 代替案**: `Q8_1` 量子化誤差が実モデル品質上許容不可となった場合の代替経路。
+- **B1 第 3 steady 点 `8.4285 ms` 外れ値の原因切り分け**: B-4/B-5 の `ops.csv` と `journal.jsonl` からは原因未確定のため記録保全。

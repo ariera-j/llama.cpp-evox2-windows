@@ -1,0 +1,136 @@
+﻿{
+    "timestamp_utc":  "2026-12-12T03:53:42.6227817Z",
+    "variants":  {
+                     "diag":  {
+                                  "stage_root":  "C:\\llama-build\\automation\\d53c2cbd",
+                                  "obj":  {
+                                              "path":  "C:\\llama-build\\automation\\d53c2cbd\\build\\fast_mmq_proto.obj",
+                                              "bytes":  75519,
+                                              "sha256":  "c67cc693e3cf1c4b95825a3761e2d8f8adef39a426bc66bc9caf982e997d53af"
+                                          },
+                                  "exe_build":  {
+                                                    "path":  "C:\\llama-build\\automation\\d53c2cbd\\build\\evox2-pp-a0.exe",
+                                                    "bytes":  224256,
+                                                    "sha256":  "9c822bd7389140588daa0b17aa3a3cd316e57ebdc5a992b33ffae9be03e2a31a"
+                                                },
+                                  "exe_runtime":  {
+                                                      "path":  "C:\\llama-build\\automation\\d53c2cbd\\runtime\\evox2-pp-a0.exe",
+                                                      "bytes":  224256,
+                                                      "sha256":  "9c822bd7389140588daa0b17aa3a3cd316e57ebdc5a992b33ffae9be03e2a31a"
+                                                  },
+                                  "hsaco":  {
+                                                "path":  "C:\\llama-build\\_logs\\codex\\hip5c2cb2-20261212\\diag\\static\\gfx1151.hsaco",
+                                                "bytes":  17936,
+                                                "sha256":  "0b8790b2a3f96c7ff7066c7d6396cdb5dd73027f3ba8098178d26ff4d33c06ba"
+                                            },
+                                  "fatbin":  {
+                                                 "offset_in_binary":  200704,
+                                                 "bundle_bytes":  22032,
+                                                 "entry_count":  2,
+                                                 "targets":  [
+                                                                 {
+                                                                     "id":  "host-x86_64-unknown-linux-gnu-",
+                                                                     "offset":  4096,
+                                                                     "size":  0
+                                                                 },
+                                                                 {
+                                                                     "id":  "hipv4-amdgcn-amd-amdhsa--gfx1151",
+                                                                     "offset":  4096,
+                                                                     "size":  17936
+                                                                 }
+                                                             ]
+                                             },
+                                  "wmma_instruction_count":  32,
+                                  "wmma_sample":  [
+                                                      "\tv_wmma_i32_16x16x16_iu8 v[8:15], v[16:19], v[20:23], v[0:7] neg_lo:[1,1,0] clamp// 00000000381C: CC44C008 7C022910",
+                                                      "\tv_wmma_i32_16x16x16_iu8 v[8:15], v[24:27], v[28:31], v[8:15] neg_lo:[1,1,0] clamp// 00000000382C: CC44C008 7C223918",
+                                                      "\tv_wmma_i32_16x16x16_iu8 v[40:47], v[16:19], v[20:23], v[0:7] neg_lo:[1,1,0] clamp// 000000003878: CC44C028 7C022910",
+                                                      "\tv_wmma_i32_16x16x16_iu8 v[40:47], v[24:27], v[28:31], v[40:47] neg_lo:[1,1,0] clamp// 000000003888: CC44C028 7CA23918",
+                                                      "\tv_wmma_i32_16x16x16_iu8 v[32:39], v[24:27], v[16:19], v[0:7] neg_lo:[1,1,0] clamp// 0000000038F4: CC44C020 7C022118",
+                                                      "\tv_wmma_i32_16x16x16_iu8 v[32:39], v[28:31], v[20:23], v[32:39] neg_lo:[1,1,0] clamp// 000000003904: CC44C020 7C82291C"
+                                                  ],
+                                  "div_f32_instruction_count":  8,
+                                  "perm_instruction_count":  6,
+                                  "has_hip_register_fatbin":  true,
+                                  "has_hip_register_func":  true,
+                                  "has_hip_unregister_fatbin":  true,
+                                  "has_amdhip64_7_dep":  true,
+                                  "runtime_closure":  {
+                                                          "copied_from_baseline":  261,
+                                                          "dll_count":  11,
+                                                          "data_count":  250,
+                                                          "exe_count":  1,
+                                                          "total_files":  262,
+                                                          "amdhip64_7_in_closure":  true
+                                                      }
+                              },
+                     "normal":  {
+                                    "stage_root":  "C:\\llama-build\\automation\\d53c2cb",
+                                    "obj":  {
+                                                "path":  "C:\\llama-build\\automation\\d53c2cb\\build\\fast_mmq_proto.obj",
+                                                "bytes":  66498,
+                                                "sha256":  "b4cc9f267b241d409f1dd803b30ec6cd3822c1aff99ec71b1388802e9f371ab6"
+                                            },
+                                    "exe_build":  {
+                                                      "path":  "C:\\llama-build\\automation\\d53c2cb\\build\\evox2-pp-a0.exe",
+                                                      "bytes":  219648,
+                                                      "sha256":  "3e938a26e97a726e86c7a50d70abfb650ec814df3c6c9adb5bb73e506dffeadd"
+                                                  },
+                                    "exe_runtime":  {
+                                                        "path":  "C:\\llama-build\\automation\\d53c2cb\\runtime\\evox2-pp-a0.exe",
+                                                        "bytes":  219648,
+                                                        "sha256":  "3e938a26e97a726e86c7a50d70abfb650ec814df3c6c9adb5bb73e506dffeadd"
+                                                    },
+                                    "hsaco":  {
+                                                  "path":  "C:\\llama-build\\_logs\\codex\\hip5c2cb2-20261212\\normal\\static\\gfx1151.hsaco",
+                                                  "bytes":  17936,
+                                                  "sha256":  "51c6c9037052746c61ee65a0064b7a13b2f4581b196175b3f9ebce315411bdbc"
+                                              },
+                                    "fatbin":  {
+                                                   "offset_in_binary":  196096,
+                                                   "bundle_bytes":  22032,
+                                                   "entry_count":  2,
+                                                   "targets":  [
+                                                                   {
+                                                                       "id":  "host-x86_64-unknown-linux-gnu-",
+                                                                       "offset":  4096,
+                                                                       "size":  0
+                                                                   },
+                                                                   {
+                                                                       "id":  "hipv4-amdgcn-amd-amdhsa--gfx1151",
+                                                                       "offset":  4096,
+                                                                       "size":  17936
+                                                                   }
+                                                               ]
+                                               },
+                                    "wmma_instruction_count":  32,
+                                    "wmma_sample":  [
+                                                        "\tv_wmma_i32_16x16x16_iu8 v[8:15], v[16:19], v[20:23], v[0:7] neg_lo:[1,1,0] clamp// 00000000381C: CC44C008 7C022910",
+                                                        "\tv_wmma_i32_16x16x16_iu8 v[8:15], v[24:27], v[28:31], v[8:15] neg_lo:[1,1,0] clamp// 00000000382C: CC44C008 7C223918",
+                                                        "\tv_wmma_i32_16x16x16_iu8 v[40:47], v[16:19], v[20:23], v[0:7] neg_lo:[1,1,0] clamp// 000000003878: CC44C028 7C022910",
+                                                        "\tv_wmma_i32_16x16x16_iu8 v[40:47], v[24:27], v[28:31], v[40:47] neg_lo:[1,1,0] clamp// 000000003888: CC44C028 7CA23918",
+                                                        "\tv_wmma_i32_16x16x16_iu8 v[32:39], v[24:27], v[16:19], v[0:7] neg_lo:[1,1,0] clamp// 0000000038F4: CC44C020 7C022118",
+                                                        "\tv_wmma_i32_16x16x16_iu8 v[32:39], v[28:31], v[20:23], v[32:39] neg_lo:[1,1,0] clamp// 000000003904: CC44C020 7C82291C"
+                                                    ],
+                                    "div_f32_instruction_count":  8,
+                                    "perm_instruction_count":  6,
+                                    "has_hip_register_fatbin":  true,
+                                    "has_hip_register_func":  true,
+                                    "has_hip_unregister_fatbin":  true,
+                                    "has_amdhip64_7_dep":  true,
+                                    "runtime_closure":  {
+                                                            "copied_from_baseline":  261,
+                                                            "dll_count":  11,
+                                                            "data_count":  250,
+                                                            "exe_count":  1,
+                                                            "total_files":  262,
+                                                            "amdhip64_7_in_closure":  true
+                                                        }
+                                }
+                 },
+    "baseline_exe_recheck":  {
+                                 "path":  "C:\\llama-build\\automation\\d53r11c\\runtime\\evox2-pp-a0.exe",
+                                 "bytes":  162304,
+                                 "sha256":  "b7f6ccbc41768f389a1b63da0bc92e1da7a051c402d373a9e1448723c9196ff5"
+                             }
+}

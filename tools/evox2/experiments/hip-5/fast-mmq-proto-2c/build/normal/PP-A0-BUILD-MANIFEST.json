@@ -1,0 +1,437 @@
+{
+  "task": "HIP-5C-2C-B-2",
+  "variant": "normal",
+  "pp_a0_fast_mmq_proto": 1,
+  "pp_a0_mmq_diag": 0,
+  "numeric_contract_approved": false,
+  "runtime_executable_launched": false,
+  "source_sha": "ce6ce3646d7da98b028447b8f42697c78f26f897",
+  "main_sha": "1918224594fa7478199f06d6bbf11ab48f117905",
+  "tree_sha": "ed18ba32768c62c119537a7c6f70d50dc15ef5bd",
+  "product_sha": "a650d641ee99198543697e1e3913c593059721f7",
+  "b1_review_zip_sha256": "871dfe978a1b1cb00d1547b423669bf4870472a4a74dcb8fa2216d5fb0adfd85",
+  "stage_root": "C:\\llama-build\\automation\\d53c2cb",
+  "runtime_inventory": "runtime-pins.tsv",
+  "checked_inputs": [
+    {
+      "path": "C:\\llama-build\\automation\\d53c2cb\\pp-source\\fast_mmq_proto.h",
+      "bytes": 1320,
+      "sha256": "b0eb78ff80d4c4fcf2a675f4e0432565cc34ebe12c06e6abaf3a2efbbf614113"
+    },
+    {
+      "path": "C:\\llama-build\\automation\\d53c2cb\\pp-source\\fast_mmq_proto.hip",
+      "bytes": 11912,
+      "sha256": "820d780e80bcbd34383a54147a70f89ed95451bb3cb80ebf728df12c3872607e"
+    },
+    {
+      "path": "C:\\llama-build\\automation\\d53c2cb\\pp-source\\fixture.cpp",
+      "bytes": 23397,
+      "sha256": "ba831ffeb361d36d4f023ebc874c6ffbe7792b7ddf9c87738900fd07675fc71c"
+    },
+    {
+      "path": "C:\\llama-build\\automation\\d53c2cb\\pp-source\\fixture.h",
+      "bytes": 4358,
+      "sha256": "a9bca2ef74953fe0f90c47862f53575628d3aa9012657b0627db5e73ff3f96d4"
+    },
+    {
+      "path": "C:\\llama-build\\automation\\d53c2cb\\pp-source\\gpu.cpp",
+      "bytes": 19569,
+      "sha256": "8c3ad2ac8c0d91beaef058ada7775d5a1ef38a6a2a8c44494c738481cc6cd374"
+    },
+    {
+      "path": "C:\\llama-build\\automation\\d53c2cb\\pp-source\\gpu.h",
+      "bytes": 273,
+      "sha256": "750c231d437d3cd12f1dcdc8c0243dfcd9f04fbbd23cb6d092f8031ad85db352"
+    },
+    {
+      "path": "C:\\llama-build\\automation\\d53c2cb\\pp-source\\h3n-expected-runtime.tsv",
+      "bytes": 46962,
+      "sha256": "2c57e1b631edc1a75a843cedfdfc0ada2fc236382eb8e8b75480fb0a615cfeba"
+    },
+    {
+      "path": "C:\\llama-build\\automation\\d53c2cb\\pp-source\\main.cpp",
+      "bytes": 5824,
+      "sha256": "22d4b71c1b9ab333326b0eb4e87180683152156a6e669823603baa996320445c"
+    },
+    {
+      "path": "C:\\llama-build\\automation\\d53c2cb\\pp-source\\report.cpp",
+      "bytes": 14116,
+      "sha256": "487802710d5e012b4659ba357a6ecae6d94ca8b638bec66aea031e95786fa012"
+    },
+    {
+      "path": "C:\\llama-build\\automation\\d53c2cb\\pp-source\\report.h",
+      "bytes": 2078,
+      "sha256": "347a4552a2f3b1e814fc970ba274d25cbc025dbb7fe73c0f16588a3d7ad538c8"
+    },
+    {
+      "path": "C:\\llama-build\\automation\\d53c2cb\\pp-source\\required-abi.txt",
+      "bytes": 932,
+      "sha256": "c2d350f2b7289a0526652bc910fe844967e1a1fbe3151083e533b0b47489f051"
+    }
+  ],
+  "headers": [
+    {
+      "file": {
+        "path": "C:\\llama-build\\automation\\d53r9c\\ggml-include\\ggml.h",
+        "bytes": 110573,
+        "sha256": "af2e60f89e8345415e79ee5719c877864751f953ba4e8e4cbe094ebf3f6a46eb"
+      },
+      "blob": "21be3a06f7c9fee63d14885f7c4a0342f69f40db"
+    },
+    {
+      "file": {
+        "path": "C:\\llama-build\\automation\\d53r9c\\ggml-include\\ggml-backend.h",
+        "bytes": 29047,
+        "sha256": "34464da4b46314c710cd634626578c6f2a6811431d41eddaf5e8aa77082fea2a"
+      },
+      "blob": "afb86338aac80da7c663b23bb5faf585f61a46b8"
+    },
+    {
+      "file": {
+        "path": "C:\\llama-build\\automation\\d53r9c\\ggml-include\\ggml-alloc.h",
+        "bytes": 3689,
+        "sha256": "d114067f9099c4a0e2bbc0625c676d4894d9cf0ea27168ee072c7de0e71bb51d"
+      },
+      "blob": "81cce2e2a60778f5fe6d923a74b38f7fa47d7dcc"
+    }
+  ],
+  "import_libs": [
+    {
+      "path": "C:\\llama-build\\automation\\w68\\build-h3n\\ggml\\src\\Release\\ggml.lib",
+      "bytes": 4928,
+      "sha256": "0a80f9d99adc124ae8c8e0ba6da2c33d571dc25d5ba0c7f7ab34c94d599764d7"
+    },
+    {
+      "path": "C:\\llama-build\\automation\\w68\\build-h3n\\ggml\\src\\Release\\ggml-base.lib",
+      "bytes": 164648,
+      "sha256": "97191f5be920ee100f14152a60dfb2a5fea4b34114e135add92abc21649dbf60"
+    }
+  ],
+  "amdhip64_lib": {
+    "path": "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel\\lib\\amdhip64.lib",
+    "bytes": 167150,
+    "sha256": "1776377bb0aa4455ab9f8dbdc7967eab93cc23a4b31e95b08fb6777d140d39a4",
+    "dll_name": "amdhip64_7.dll",
+    "machine": "8664 (x64)"
+  },
+  "hip_runtime_h": {
+    "path": "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel\\include\\hip\\hip_runtime.h",
+    "bytes": 1870,
+    "sha256": "d8f2980c757faef2045c58d36774a1af26a93c9de8be5558c616fa9231f01cd2"
+  },
+  "rocm_sdk": {
+    "version": "10.0.0",
+    "root": "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel",
+    "bitcode_dir": "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel\\lib\\llvm\\amdgcn\\bitcode",
+    "gfx1151_bitcode": "oclc_isa_version_1151.bc"
+  },
+  "compiler": {
+    "path": "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel\\lib\\llvm\\bin\\clang++.exe",
+    "bytes": 110282240,
+    "sha256": "812397316720f03d66425d660f4e861c620125ce3d9c5447035062a442c5ab29",
+    "version_banner": "AMD clang version 23.0.0git (https://github.com/ROCm/llvm-project.git 8f497e0992fb7513f7f78a6f6b6f1056c375e961)\nTarget: x86_64-pc-windows-msvc\nThread model: posix\nInstalledDir: C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel\\lib\\llvm\\bin"
+  },
+  "linker": {
+    "path": "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel\\lib\\llvm\\bin\\lld-link.exe",
+    "bytes": 78923776,
+    "sha256": "7f231732b0ec93611e983d9de857c9cd75c0b6103c87067d6534bd9ebe728b05"
+  },
+  "dumpbin": {
+    "path": "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\dumpbin.exe",
+    "bytes": 23376,
+    "sha256": "cfee7ed764b7b0866aae0be12f9c0ad2a7f5aecc4046ba2b7de26335827ca815"
+  },
+  "llvm_objdump": {
+    "path": "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel\\lib\\llvm\\bin\\llvm-objdump.exe",
+    "bytes": 25513472,
+    "sha256": "00dddb251144c7cbef84c27b782c50f159ccbe9f1924c3e691ae691405c06d8b"
+  },
+  "llvm_readobj": {
+    "path": "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel\\lib\\llvm\\bin\\llvm-readobj.exe",
+    "bytes": 7945728,
+    "sha256": "afe634cb2f36b995a6719ba338d977a37832195b230b2136f9e3ba6d95fbccd7"
+  },
+  "clang_offload_bundler": {
+    "path": "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel\\lib\\llvm\\bin\\clang-offload-bundler.exe",
+    "bytes": 4920832,
+    "sha256": "39b77d1e8d59a8eccd6f5ba492603f37be9dc2256afa1bd9bbd29686c8c5683b"
+  },
+  "windows_sdk": "10.0.26100.0\\",
+  "vc_tools": "14.44.35207",
+  "bcrypt_sdk_lib": {
+    "path": "C:\\Program Files (x86)\\Windows Kits\\10\\Lib\\10.0.26100.0\\um\\x64\\bcrypt.lib",
+    "bytes": 14576,
+    "sha256": "9fe31df255d17b0339391ff80a71bf2c5d442cc301bd2fe6eeea00b626f10785"
+  },
+  "hip_compile_argv": [
+    "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel\\lib\\llvm\\bin\\clang++.exe",
+    "--target=x86_64-pc-windows-msvc",
+    "-std=c++17",
+    "-O2",
+    "-DNDEBUG",
+    "-fms-runtime-lib=dll",
+    "-fno-fast-math",
+    "-ffp-contract=off",
+    "-DPP_A0_FAST_MMQ_PROTO=1",
+    "-x",
+    "hip",
+    "--offload-arch=gfx1151",
+    "-DGGML_USE_HIP",
+    "-D__HIP_PLATFORM_AMD__",
+    "-fhip-fp32-correctly-rounded-divide-sqrt",
+    "-IC:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel\\include",
+    "-c",
+    "C:\\llama-build\\automation\\d53c2cb\\pp-source\\fast_mmq_proto.hip",
+    "-o",
+    "fast_mmq_proto.obj"
+  ],
+  "host_link_argv": [
+    "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel\\lib\\llvm\\bin\\clang++.exe",
+    "--target=x86_64-pc-windows-msvc",
+    "-std=c++17",
+    "-O2",
+    "-DNDEBUG",
+    "-fms-runtime-lib=dll",
+    "-fno-fast-math",
+    "-ffp-contract=off",
+    "-DPP_A0_FAST_MMQ_PROTO=1",
+    "-DGGML_SHARED",
+    "-DPP_A0_WINDOWS_GPU",
+    "-IC:\\llama-build\\automation\\d53r9c\\ggml-include",
+    "C:\\llama-build\\automation\\d53c2cb\\pp-source\\fixture.cpp",
+    "C:\\llama-build\\automation\\d53c2cb\\pp-source\\main.cpp",
+    "C:\\llama-build\\automation\\d53c2cb\\pp-source\\report.cpp",
+    "C:\\llama-build\\automation\\d53c2cb\\pp-source\\gpu.cpp",
+    "fast_mmq_proto.obj",
+    "C:\\llama-build\\automation\\w68\\build-h3n\\ggml\\src\\Release\\ggml.lib",
+    "C:\\llama-build\\automation\\w68\\build-h3n\\ggml\\src\\Release\\ggml-base.lib",
+    "C:\\Program Files (x86)\\Windows Kits\\10\\Lib\\10.0.26100.0\\um\\x64\\bcrypt.lib",
+    "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel\\lib\\amdhip64.lib",
+    "-o",
+    "evox2-pp-a0.exe"
+  ],
+  "hip_compile_elapsed_ms": 1547.6232,
+  "host_link_elapsed_ms": 4369.6051,
+  "build_environment": {
+    "PATH": "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel\\lib\\llvm\\bin;C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel\\bin;C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\HostX64\\x64;C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\Common7\\IDE\\VC\\VCPackages;C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\Common7\\IDE\\CommonExtensions\\Microsoft\\TestWindow;C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\MSBuild\\Current\\bin\\Roslyn;C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\Team Tools\\DiagnosticsHub\\Collector;C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\Common7\\IDE\\Extensions\\Microsoft\\CodeCoverage.Console;C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0\\\\x64;C:\\Program Files (x86)\\Windows Kits\\10\\bin\\\\x64;C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\\\MSBuild\\Current\\Bin\\amd64;C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319;C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\Common7\\IDE\\;C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\Common7\\Tools\\;C:\\Python314\\Scripts\\;C:\\Python314\\;C:\\VulkanSDK\\1.4.357.0\\Bin;C:\\windows\\system32;C:\\windows;C:\\windows\\System32\\Wbem;C:\\windows\\System32\\WindowsPowerShell\\v1.0\\;C:\\windows\\System32\\OpenSSH\\;C:\\ProgramData\\chocolatey\\bin;C:\\Program Files\\Git\\cmd;C:\\Program Files\\nodejs\\;C:\\Program Files\\GitHub CLI\\;C:\\Program Files\\dotnet\\;C:\\Users\\<REDACTED_USER>\\AppData\\Local\\Microsoft\\WindowsApps;C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\CMake\\bin;C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\Ninja;C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\Common7\\IDE\\VC\\Linux\\bin\\ConnectionManagerExe;C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\vcpkg",
+    "LIB": "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\lib\\x64;C:\\Program Files (x86)\\Windows Kits\\10\\lib\\10.0.26100.0\\ucrt\\x64;C:\\Program Files (x86)\\Windows Kits\\10\\\\lib\\10.0.26100.0\\\\um\\x64",
+    "INCLUDE": "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\include;C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Auxiliary\\VS\\include;C:\\Program Files (x86)\\Windows Kits\\10\\include\\10.0.26100.0\\ucrt;C:\\Program Files (x86)\\Windows Kits\\10\\\\include\\10.0.26100.0\\\\um;C:\\Program Files (x86)\\Windows Kits\\10\\\\include\\10.0.26100.0\\\\shared;C:\\Program Files (x86)\\Windows Kits\\10\\\\include\\10.0.26100.0\\\\winrt;C:\\Program Files (x86)\\Windows Kits\\10\\\\include\\10.0.26100.0\\\\cppwinrt",
+    "HIP_PATH": "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel",
+    "ROCM_PATH": "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel",
+    "HIP_DEVICE_LIB_PATH": "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel\\lib\\llvm\\amdgcn\\bitcode"
+  },
+  "proposed_runtime_env": {
+    "PATH": "C:\\llama-build\\automation\\d53c2cb\\runtime;C:\\windows\\system32;C:\\windows",
+    "HIP_PATH": "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel",
+    "ROCM_PATH": "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel",
+    "HIP_DEVICE_LIB_PATH": "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel\\lib\\llvm\\amdgcn\\bitcode",
+    "ROCBLAS_TENSILE_LIBPATH": "C:\\llama-build\\automation\\d53c2cb\\runtime\\rocblas\\library\\gfx1151",
+    "HIPBLASLT_TENSILE_LIBPATH": "C:\\llama-build\\automation\\d53c2cb\\runtime\\hipblaslt\\library",
+    "GGML_CUDA_DISABLE_GRAPHS": "1"
+  },
+  "obj": {
+    "path": "C:\\llama-build\\automation\\d53c2cb\\build\\fast_mmq_proto.obj",
+    "bytes": 66498,
+    "sha256": "b4cc9f267b241d409f1dd803b30ec6cd3822c1aff99ec71b1388802e9f371ab6"
+  },
+  "exe_build": {
+    "path": "C:\\llama-build\\automation\\d53c2cb\\build\\evox2-pp-a0.exe",
+    "bytes": 219648,
+    "sha256": "3e938a26e97a726e86c7a50d70abfb650ec814df3c6c9adb5bb73e506dffeadd"
+  },
+  "exe": {
+    "path": "C:\\llama-build\\automation\\d53c2cb\\runtime\\evox2-pp-a0.exe",
+    "bytes": 219648,
+    "sha256": "3e938a26e97a726e86c7a50d70abfb650ec814df3c6c9adb5bb73e506dffeadd"
+  },
+  "hsaco_extracted": {
+    "path": "C:\\llama-build\\_logs\\codex\\hip5c2cb2-20261212\\normal\\static\\gfx1151.hsaco",
+    "bytes": 17936,
+    "sha256": "51c6c9037052746c61ee65a0064b7a13b2f4581b196175b3f9ebce315411bdbc"
+  },
+  "runtime_count": 262,
+  "runtime_breakdown": {
+    "copied_from_baseline": 261,
+    "dll_count": 11,
+    "data_count": 250,
+    "exe_count": 1,
+    "total_files": 262,
+    "amdhip64_7_in_closure": true
+  },
+  "direct_dependencies": [
+    "ggml.dll",
+    "ggml-base.dll",
+    "bcrypt.dll",
+    "amdhip64_7.dll",
+    "MSVCP140.dll",
+    "KERNEL32.dll",
+    "VCRUNTIME140.dll",
+    "api-ms-win-crt-locale-l1-1-0.dll",
+    "api-ms-win-crt-stdio-l1-1-0.dll",
+    "api-ms-win-crt-runtime-l1-1-0.dll",
+    "api-ms-win-crt-filesystem-l1-1-0.dll",
+    "api-ms-win-crt-heap-l1-1-0.dll",
+    "api-ms-win-crt-environment-l1-1-0.dll",
+    "api-ms-win-crt-math-l1-1-0.dll",
+    "api-ms-win-crt-string-l1-1-0.dll"
+  ],
+  "amdhip64_7_imports": [
+    "__hipPopCallConfiguration",
+    "__hipPushCallConfiguration",
+    "__hipRegisterFatBinary",
+    "__hipRegisterFunction",
+    "__hipRegisterVar",
+    "__hipUnregisterFatBinary",
+    "hipFree",
+    "hipGetDevice",
+    "hipGetDevicePropertiesR0600",
+    "hipGetLastError",
+    "hipLaunchKernel",
+    "hipMalloc",
+    "hipMemcpy",
+    "hipMemsetAsync",
+    "hipStreamCreateWithFlags",
+    "hipStreamDestroy",
+    "hipStreamSynchronize"
+  ],
+  "external_dlls": [
+    {
+      "path": "C:\\windows\\system32\\msvcp140.dll",
+      "exists": true,
+      "bytes": 643512,
+      "sha256": "7c26614e1d733892c2deac7e245ce115504b1d80592dd0a01b08e3e5a55f89ca",
+      "file_version": "14.51.36247.0"
+    },
+    {
+      "path": "C:\\windows\\system32\\vcruntime140.dll",
+      "exists": true,
+      "bytes": 178616,
+      "sha256": "d1f4225df2cd877dbf130d5668a021dce3f94118455ff5ec952061c30afc9ce7",
+      "file_version": "14.51.36247.0"
+    },
+    {
+      "path": "C:\\windows\\system32\\vcruntime140_1.dll",
+      "exists": true,
+      "bytes": 50112,
+      "sha256": "a7146c08f89fe5b04541ab507cdb59ff7b44534d4ba3c668a426c6450a03434e",
+      "file_version": "14.51.36247.0"
+    },
+    {
+      "path": "C:\\windows\\system32\\ucrtbase.dll",
+      "exists": true,
+      "bytes": 1399664,
+      "sha256": "451c810612d344d6727d165bf859ac11b5519cd0b771d6adbad38abea30d06a2",
+      "file_version": "10.0.26100.10248 (WinBuild.160101.0800)"
+    },
+    {
+      "path": "C:\\windows\\system32\\libomp140.x86_64.dll",
+      "exists": true,
+      "bytes": 661856,
+      "sha256": "4a20c1e5c115c29771a12324513eb109badac72180f79481527ad79d996ffb33",
+      "file_version": "20140926"
+    }
+  ],
+  "baseline_preserved": {
+    "path": "C:\\llama-build\\automation\\d53r11c\\runtime\\evox2-pp-a0.exe",
+    "bytes": 162304,
+    "sha256": "b7f6ccbc41768f389a1b63da0bc92e1da7a051c402d373a9e1448723c9196ff5"
+  },
+  "static_validation": {
+    "pe": "PE32+ x64",
+    "headers": "static/exe-headers.stdout",
+    "imports": "static/exe-imports.stdout",
+    "dependents": "static/exe-dependents.stdout",
+    "direct_hip_import": true,
+    "only_new_direct_dep": "amdhip64_7.dll",
+    "amdhip64_7_in_runtime_closure": true,
+    "amdhsa_target": "amdgcn-amd-amdhsa--gfx1151",
+    "kernels": [
+      {
+        "name": "_ZN2pp18fast_mmq_group_idsENS_7buffersEPKiii",
+        "wavefront_size": 32,
+        "group_segment_fixed_size_bytes": 4096,
+        "private_segment_fixed_size_bytes": 0,
+        "vgpr_count": 9,
+        "sgpr_count": 26,
+        "vgpr_spill_count": 0,
+        "sgpr_spill_count": 0,
+        "max_flat_workgroup_size": 1024,
+        "kernarg_segment_size_bytes": 64
+      },
+      {
+        "name": "_ZN2pp23fast_mmq_zero_sentinelsEPKiiPf",
+        "wavefront_size": 32,
+        "group_segment_fixed_size_bytes": 0,
+        "private_segment_fixed_size_bytes": 0,
+        "vgpr_count": 5,
+        "sgpr_count": 10,
+        "vgpr_spill_count": 0,
+        "sgpr_spill_count": 0,
+        "max_flat_workgroup_size": 1024,
+        "kernarg_segment_size_bytes": 24
+      },
+      {
+        "name": "_ZN2pp22fast_mmq_quantize_q8_1ENS_7buffersEPKf",
+        "wavefront_size": 32,
+        "group_segment_fixed_size_bytes": 0,
+        "private_segment_fixed_size_bytes": 0,
+        "vgpr_count": 16,
+        "sgpr_count": 14,
+        "vgpr_spill_count": 0,
+        "sgpr_spill_count": 0,
+        "max_flat_workgroup_size": 1024,
+        "kernarg_segment_size_bytes": 56
+      },
+      {
+        "name": "_ZN2pp18fast_mmq_gemm_wmmaENS_7buffersEPKhPf",
+        "wavefront_size": 32,
+        "group_segment_fixed_size_bytes": 24192,
+        "private_segment_fixed_size_bytes": 16,
+        "vgpr_count": 256,
+        "sgpr_count": 28,
+        "vgpr_spill_count": 3,
+        "sgpr_spill_count": 0,
+        "max_flat_workgroup_size": 128,
+        "kernarg_segment_size_bytes": 64
+      }
+    ],
+    "wmma_instruction_count": 32,
+    "wmma_all_signed_int8_neg_lo_1_1_0": true,
+    "correctly_rounded_fp32_div_instructions": 8,
+    "perm_b32_instructions": 6,
+    "hip_registration_symbols_present": true
+  },
+  "capsule_build_pins_6keys_contract": {
+    "note": "Strict 6-key contract unchanged; amdhip64.lib is recorded in PP-A0-BUILD-MANIFEST.json only.",
+    "exe": {
+      "path": "C:\\llama-build\\automation\\d53c2cb\\runtime\\evox2-pp-a0.exe",
+      "bytes": 219648,
+      "sha256": "3e938a26e97a726e86c7a50d70abfb650ec814df3c6c9adb5bb73e506dffeadd"
+    },
+    "ggml.lib": {
+      "path": "C:\\llama-build\\automation\\w68\\build-h3n\\ggml\\src\\Release\\ggml.lib",
+      "bytes": 4928,
+      "sha256": "0a80f9d99adc124ae8c8e0ba6da2c33d571dc25d5ba0c7f7ab34c94d599764d7"
+    },
+    "ggml-base.lib": {
+      "path": "C:\\llama-build\\automation\\w68\\build-h3n\\ggml\\src\\Release\\ggml-base.lib",
+      "bytes": 164648,
+      "sha256": "97191f5be920ee100f14152a60dfb2a5fea4b34114e135add92abc21649dbf60"
+    },
+    "ggml.h": {
+      "path": "C:\\llama-build\\automation\\d53r9c\\ggml-include\\ggml.h",
+      "bytes": 110573,
+      "sha256": "af2e60f89e8345415e79ee5719c877864751f953ba4e8e4cbe094ebf3f6a46eb"
+    },
+    "ggml-backend.h": {
+      "path": "C:\\llama-build\\automation\\d53r9c\\ggml-include\\ggml-backend.h",
+      "bytes": 29047,
+      "sha256": "34464da4b46314c710cd634626578c6f2a6811431d41eddaf5e8aa77082fea2a"
+    },
+    "ggml-alloc.h": {
+      "path": "C:\\llama-build\\automation\\d53r9c\\ggml-include\\ggml-alloc.h",
+      "bytes": 3689,
+      "sha256": "d114067f9099c4a0e2bbc0625c676d4894d9cf0ea27168ee072c7de0e71bb51d"
+    }
+  }
+}

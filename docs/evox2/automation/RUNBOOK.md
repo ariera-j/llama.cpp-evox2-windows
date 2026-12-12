@@ -169,3 +169,12 @@ GPU メモリ値は CLI 終了時の内訳で、ピーク値は未計測。ADLX 
 - **最新確認済み実機基準（HIP-5C-2B-R4 終了時点）**: OS `26300.10251`（`KB5143579` 適用後） / boot RecordID `74315`（FILETIME `134414579665000000`）/ LUID `luid_0x00000000_0x0000d880` / System `74533` / Application `48988`。次回開始時は現在値を再確認し、boot 変化時に旧 binding・カーソル・承認を流用しない。
 - **P-MODE 正式採用版（`PMODE-FRESHNESS-1/2`）**: `tools/evox2/experiments/hip-5/r10-qualification/candidate-source/live/` の `connect.py`（SHA-256 `7143dc7af6d76cb78226f24b048c2a45b1405d05689664756ce68ce2c1e3b875`）および `PModeTaskObservation.ps1`（SHA-256 `8b21eb37e8483447f7c6ef3a3d51b1fd6cc4b7c8878c15af505be02d7da92b32`）を正本とする。保護済み `\Evox2\PModeProbe` / `C:\Program Files\Evox2\PModeProbe` / ACL は無変更。
 - **日常の起動時点検（通常権限手動ツール `tools/evox2/startup-check/`）**: 開発再開時は運用者が通常権限 PowerShell 5.1 で `Invoke-Evox2StartupCheck.ps1 -ManifestPath .\configs\startup-manifest.hip5c2b-r4-daily.json` を手動実行し、`SUMMARY.md`（`-Encoding UTF8`）を確認後にレビュー用コピーを Codex へ渡せる。本ツールは情報収集専用であり、正式 `check`・最新安全状態確認・既存 `EventAudit`・個別処置・開始カーソル拘束を省略しない。Codex の正式監督中や P-MODE 観測試験中の並行実行、および管理者 WER 一括読み取り（`Read-Evox2WerLimited.ps1`、HOLD 維持）の実機使用は禁止する。
+
+## HIP-5C-2C-B-SAVE 時点の固定状態（2026-12-12 追記）
+
+- **最新確認済み実機基準（HIP-5C-2C-B-5 終了時点）**: OS `26300.10253` / boot RecordID `75002`（FILETIME `134415142975000000`）/ LUID `luid_0x00000000_0x0000d86a` / System `75226` / Application `49460`。次回開始時は現在値を再確認し、boot 変化時に旧 binding・カーソル・承認を流用しない。
+- **固定監督・バイナリ基準**:
+  - 正式監督: `C:\llama-build\automation\d53c2cb3r3\candidate-source`（`PMODE-FRESHNESS-2` 採用版）
+  - baseline: `C:\llama-build\automation\d53r11c\runtime\evox2-pp-a0.exe`（SHA-256 `b7f6ccbc41768f389a1b63da0bc92e1da7a051c402d373a9e1448723c9196ff5`）
+  - FAST MMQ 通常試作版: `C:\llama-build\automation\d53c2cb\runtime\evox2-pp-a0.exe`（SHA-256 `3e938a26e97a726e86c7a50d70abfb650ec814df3c6c9adb5bb73e506dffeadd`）
+- **新日常用起動時点検マニフェスト**: 旧 `startup-manifest.hip5c2b-r4-daily.json` を保全した上で、`tools/evox2/startup-check/configs/startup-manifest.hip5c2c-b5-daily.json`（55 `fixed_files`）を新設した。実機照合は次回起動時に実施する。配置時は既存の正常動作済み LF 版を利用し、Git の改行変換によるハッシュ不一致を再発させないこと。

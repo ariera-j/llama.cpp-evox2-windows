@@ -1,0 +1,192 @@
+Microsoft (R) COFF/PE Dumper Version 14.44.35229.0
+Copyright (C) Microsoft Corporation.  All rights reserved.
+
+
+Dump of file C:\llama-build\automation\d53c2cbd\build\evox2-pp-a0.exe
+
+PE signature found
+
+File Type: EXECUTABLE IMAGE
+
+FILE HEADER VALUES
+            8664 machine (x64)
+               8 number of sections
+        6B1CC482 time date stamp Sat Dec 12 12:50:26 2026
+               0 file pointer to symbol table
+               0 number of symbols
+              F0 size of optional header
+              22 characteristics
+                   Executable
+                   Application can handle large (>2GB) addresses
+
+OPTIONAL HEADER VALUES
+             20B magic # (PE32+)
+           14.00 linker version
+           20000 size of code
+           16800 size of initialized data
+               0 size of uninitialized data
+           207AC entry point (00000001400207AC)
+            1000 base of code
+       140000000 image base (0000000140000000 to 000000014003BFFF)
+            1000 section alignment
+             200 file alignment
+            6.00 operating system version
+            0.00 image version
+            6.00 subsystem version
+               0 Win32 version
+           3C000 size of image
+             400 size of headers
+               0 checksum
+               3 subsystem (Windows CUI)
+            8160 DLL characteristics
+                   High Entropy Virtual Addresses
+                   Dynamic base
+                   NX compatible
+                   Terminal Server Aware
+          100000 size of stack reserve
+            1000 size of stack commit
+          100000 size of heap reserve
+            1000 size of heap commit
+               0 loader flags
+              10 number of directories
+               0 [       0] RVA [size] of Export Directory
+           26DB8 [     140] RVA [size] of Import Directory
+               0 [       0] RVA [size] of Resource Directory
+           31000 [    1A64] RVA [size] of Exception Directory
+               0 [       0] RVA [size] of Certificates Directory
+           3B000 [     154] RVA [size] of Base Relocation Directory
+               0 [       0] RVA [size] of Debug Directory
+               0 [       0] RVA [size] of Architecture Directory
+               0 [       0] RVA [size] of Global Pointer Directory
+           248B0 [      28] RVA [size] of Thread Storage Directory
+           24770 [     140] RVA [size] of Load Configuration Directory
+               0 [       0] RVA [size] of Bound Import Directory
+           27650 [     758] RVA [size] of Import Address Table Directory
+               0 [       0] RVA [size] of Delay Import Directory
+               0 [       0] RVA [size] of COM Descriptor Directory
+               0 [       0] RVA [size] of Reserved Directory
+
+
+SECTION HEADER #1
+   .text name
+   1FFA6 virtual size
+    1000 virtual address (0000000140001000 to 0000000140020FA5)
+   20000 size of raw data
+     400 file pointer to raw data (00000400 to 000203FF)
+       0 file pointer to relocation table
+       0 file pointer to line numbers
+       0 number of relocations
+       0 number of line numbers
+60000020 flags
+         Code
+         Execute Read
+
+SECTION HEADER #2
+  .rdata name
+    E41C virtual size
+   21000 virtual address (0000000140021000 to 000000014002F41B)
+    E600 size of raw data
+   20400 file pointer to raw data (00020400 to 0002E9FF)
+       0 file pointer to relocation table
+       0 file pointer to line numbers
+       0 number of relocations
+       0 number of line numbers
+40000040 flags
+         Initialized Data
+         Read Only
+
+SECTION HEADER #3
+   .data name
+     ED8 virtual size
+   30000 virtual address (0000000140030000 to 0000000140030ED7)
+     800 size of raw data
+   2EA00 file pointer to raw data (0002EA00 to 0002F1FF)
+       0 file pointer to relocation table
+       0 file pointer to line numbers
+       0 number of relocations
+       0 number of line numbers
+C0000040 flags
+         Initialized Data
+         Read Write
+
+SECTION HEADER #4
+  .pdata name
+    1A64 virtual size
+   31000 virtual address (0000000140031000 to 0000000140032A63)
+    1C00 size of raw data
+   2F200 file pointer to raw data (0002F200 to 00030DFF)
+       0 file pointer to relocation table
+       0 file pointer to line numbers
+       0 number of relocations
+       0 number of line numbers
+40000040 flags
+         Initialized Data
+         Read Only
+
+SECTION HEADER #5
+.hipFatB name
+      18 virtual size
+   33000 virtual address (0000000140033000 to 0000000140033017)
+     200 size of raw data
+   30E00 file pointer to raw data (00030E00 to 00030FFF)
+       0 file pointer to relocation table
+       0 file pointer to line numbers
+       0 number of relocations
+       0 number of line numbers
+40000040 flags
+         Initialized Data
+         Read Only
+
+SECTION HEADER #6
+.hip_fat name
+    5610 virtual size
+   34000 virtual address (0000000140034000 to 000000014003960F)
+    5800 size of raw data
+   31000 file pointer to raw data (00031000 to 000367FF)
+       0 file pointer to relocation table
+       0 file pointer to line numbers
+       0 number of relocations
+       0 number of line numbers
+40000040 flags
+         Initialized Data
+         Read Only
+
+SECTION HEADER #7
+    .tls name
+       9 virtual size
+   3A000 virtual address (000000014003A000 to 000000014003A008)
+     200 size of raw data
+   36800 file pointer to raw data (00036800 to 000369FF)
+       0 file pointer to relocation table
+       0 file pointer to line numbers
+       0 number of relocations
+       0 number of line numbers
+C0000040 flags
+         Initialized Data
+         Read Write
+
+SECTION HEADER #8
+  .reloc name
+     154 virtual size
+   3B000 virtual address (000000014003B000 to 000000014003B153)
+     200 size of raw data
+   36A00 file pointer to raw data (00036A00 to 00036BFF)
+       0 file pointer to relocation table
+       0 file pointer to line numbers
+       0 number of relocations
+       0 number of line numbers
+42000040 flags
+         Initialized Data
+         Discardable
+         Read Only
+
+  Summary
+
+        1000 .data
+        1000 .hipFatB
+        6000 .hip_fat
+        2000 .pdata
+        F000 .rdata
+        1000 .reloc
+       20000 .text
+        1000 .tls

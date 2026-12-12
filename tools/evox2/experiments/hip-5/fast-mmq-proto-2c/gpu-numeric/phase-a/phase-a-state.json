@@ -1,0 +1,468 @@
+{
+    "timestamp_utc":  "2026-12-12T04:07:10.9876720Z",
+    "os":  {
+               "ProductName":  "Windows 10 Pro",
+               "CurrentBuild":  "26300",
+               "UBR":  10253,
+               "DisplayVersion":  "26H2"
+           },
+    "boot":  {
+                 "record_id":  75002,
+                 "event_time_utc":  "2026-12-12T01:58:17.9423523Z",
+                 "start_time_utc":  "2026-12-12T01:58:17.5000000Z",
+                 "start_filetime":  "134415142975000000"
+             },
+    "pending_reboot":  {
+                           "CBS_RebootPending":  false,
+                           "WU_RebootRequired":  false,
+                           "PendingFileRename_exists":  true,
+                           "PendingFileRename_count":  2,
+                           "PendingFileRename_entries":  [
+                                                             "*1\\??\\C:\\Program Files (x86)\\Microsoft\\EdgeUpdate\\1.3.327.23",
+                                                             ""
+                                                         ]
+                       },
+    "watched_processes":  [
+
+                          ],
+    "memory":  {
+                   "physical_total_bytes":  33981009920,
+                   "physical_avail_bytes":  27313737728,
+                   "commit_total_bytes":  8505139200,
+                   "commit_limit_bytes":  137060225024
+               },
+    "gpu_pdh_instances":  [
+                              "luid_0x00000000_0x0000D801_phys_0",
+                              "luid_0x00000000_0x0000D86A_phys_0",
+                              "luid_0x00000000_0x0000F3B1_phys_0"
+                          ],
+    "fixed_exes":  {
+                       "diag":  {
+                                    "path":  "C:\\llama-build\\automation\\d53c2cbd\\runtime\\evox2-pp-a0.exe",
+                                    "exists":  true,
+                                    "bytes":  224256,
+                                    "sha256":  "9c822bd7389140588daa0b17aa3a3cd316e57ebdc5a992b33ffae9be03e2a31a"
+                                },
+                       "normal":  {
+                                      "path":  "C:\\llama-build\\automation\\d53c2cb\\runtime\\evox2-pp-a0.exe",
+                                      "exists":  true,
+                                      "bytes":  219648,
+                                      "sha256":  "3e938a26e97a726e86c7a50d70abfb650ec814df3c6c9adb5bb73e506dffeadd"
+                                  },
+                       "baseline":  {
+                                        "path":  "C:\\llama-build\\automation\\d53r11c\\runtime\\evox2-pp-a0.exe",
+                                        "exists":  true,
+                                        "bytes":  162304,
+                                        "sha256":  "b7f6ccbc41768f389a1b63da0bc92e1da7a051c402d373a9e1448723c9196ff5"
+                                    }
+                   },
+    "supervision_pins":  {
+                             "connect_py":  {
+                                                "path":  "C:\\llama-build\\automation\\d53pmf2\\candidate-source\\live\\connect.py",
+                                                "exists":  true,
+                                                "bytes":  55699,
+                                                "sha256":  "7143dc7af6d76cb78226f24b048c2a45b1405d05689664756ce68ce2c1e3b875"
+                                            },
+                             "pmode_ps1":  {
+                                               "path":  "C:\\llama-build\\automation\\d53pmf2\\candidate-source\\live\\PModeTaskObservation.ps1",
+                                               "exists":  true,
+                                               "bytes":  13356,
+                                               "sha256":  "8b21eb37e8483447f7c6ef3a3d51b1fd6cc4b7c8878c15af505be02d7da92b32"
+                                           },
+                             "events_py":  {
+                                               "path":  "C:\\llama-build\\automation\\d53pmf2\\candidate-source\\r1\\events.py",
+                                               "exists":  true,
+                                               "bytes":  31741,
+                                               "sha256":  "89644998389b4fad39dd1678d8630cb192ec86390ed547ad806b7fb1a57ac44d"
+                                           },
+                             "run_pp_py":  {
+                                               "path":  "C:\\llama-build\\automation\\d53pmf2\\candidate-source\\r1\\run_pp.py",
+                                               "exists":  true,
+                                               "bytes":  68256,
+                                               "sha256":  "bb1557f166f519b4278b6ca5eedfc7132be1173e8118894586680e519ae63c9c"
+                                           }
+                         },
+    "d53pmf2_dirs":  [
+                         "candidate-source",
+                         "observe-cadence.py",
+                         "observe-four.py",
+                         "observe-four-r1.py",
+                         "phase-b",
+                         "phase-b-cadence",
+                         "phase-b-r1",
+                         "pp2-s74533-a48988",
+                         "pp3-s74533-a48988"
+                     ],
+    "existing_locks":  [
+                           {
+                               "path":  "C:\\llama-build\\automation\\adrenalin-post-report-20261126\\common\\file-lock.cpp",
+                               "bytes":  5729,
+                               "mtime_utc":  "2026-11-26T12:00:49.9707687Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\adrenalin-post-report-20261126\\common\\file-lock.h",
+                               "bytes":  1060,
+                               "mtime_utc":  "2026-11-26T12:00:49.9707687Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\adrenalin-report-20261126\\common\\file-lock.cpp",
+                               "bytes":  5729,
+                               "mtime_utc":  "2026-11-26T11:07:32.1323780Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\adrenalin-report-20261126\\common\\file-lock.h",
+                               "bytes":  1060,
+                               "mtime_utc":  "2026-11-26T11:07:32.1323780Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\adrenalin-resume-report-20261126\\common\\file-lock.cpp",
+                               "bytes":  5729,
+                               "mtime_utc":  "2026-11-26T12:52:44.1629964Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\adrenalin-resume-report-20261126\\common\\file-lock.h",
+                               "bytes":  1060,
+                               "mtime_utc":  "2026-11-26T12:52:44.1636895Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\b12651-report-73b9971aeff8483d88ebd2a6a1b23888\\common\\file-lock.cpp",
+                               "bytes":  5729,
+                               "mtime_utc":  "2026-11-23T18:15:01.9313094Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\b12651-report-73b9971aeff8483d88ebd2a6a1b23888\\common\\file-lock.h",
+                               "bytes":  1060,
+                               "mtime_utc":  "2026-11-23T18:15:01.9313094Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\d53c2br1\\pp1-s74529-a48943\\pp-a0-admission.lock",
+                               "bytes":  233,
+                               "mtime_utc":  "2026-12-11T11:16:03.9992350Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\d53c2br1\\pp1-s74529-a48943\\pp-a0-connection.lock",
+                               "bytes":  187,
+                               "mtime_utc":  "2026-12-11T11:16:02.6109985Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\d53c2br3\\pp2-s74533-a48947\\pp-a0-admission.lock",
+                               "bytes":  233,
+                               "mtime_utc":  "2026-12-11T11:53:27.6097010Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\d53c2br3\\pp2-s74533-a48947\\pp-a0-connection.lock",
+                               "bytes":  186,
+                               "mtime_utc":  "2026-12-11T11:53:26.2041885Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\d53r11d2r2b\\small-2-valid-c73526\\pp-a0-admission.lock",
+                               "bytes":  224,
+                               "mtime_utc":  "2026-12-09T15:09:58.3029975Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\d53r11d2r2b\\small-2-valid-c73526\\pp-a0-connection.lock",
+                               "bytes":  177,
+                               "mtime_utc":  "2026-12-09T15:09:55.6602695Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\d53r11d2r2c\\small-2-valid\\pp-a0-admission.lock",
+                               "bytes":  224,
+                               "mtime_utc":  "2026-12-09T15:45:25.2106905Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\d53r11d2r2c\\small-2-valid\\pp-a0-connection.lock",
+                               "bytes":  176,
+                               "mtime_utc":  "2026-12-09T15:45:22.6470238Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\d53r11d2r2d\\small-2-valid\\pp-a0-admission.lock",
+                               "bytes":  223,
+                               "mtime_utc":  "2026-12-09T16:01:29.8754326Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\d53r11d2r2d\\small-2-valid\\pp-a0-connection.lock",
+                               "bytes":  176,
+                               "mtime_utc":  "2026-12-09T16:01:27.2685204Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\d53r11d2r2e\\small-2-valid\\pp-a0-admission.lock",
+                               "bytes":  223,
+                               "mtime_utc":  "2026-12-09T16:15:07.1549689Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\d53r11d2r2e\\small-2-valid\\pp-a0-connection.lock",
+                               "bytes":  177,
+                               "mtime_utc":  "2026-12-09T16:15:04.5201593Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\llama.cpp-evox2-windows\\common\\file-lock.cpp",
+                               "bytes":  5729,
+                               "mtime_utc":  "2026-11-23T02:56:36.5641959Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\llama.cpp-evox2-windows\\common\\file-lock.h",
+                               "bytes":  1060,
+                               "mtime_utc":  "2026-11-23T02:56:36.5641959Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\matrix-b12651-31\\common\\file-lock.cpp",
+                               "bytes":  5729,
+                               "mtime_utc":  "2026-11-25T13:14:02.5649422Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\matrix-b12651-31\\common\\file-lock.h",
+                               "bytes":  1060,
+                               "mtime_utc":  "2026-11-25T13:14:02.5649422Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\w-doc-h6\\common\\file-lock.cpp",
+                               "bytes":  5729,
+                               "mtime_utc":  "2026-11-28T03:40:45.3114050Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\w-doc-h6\\common\\file-lock.h",
+                               "bytes":  1060,
+                               "mtime_utc":  "2026-11-28T03:40:45.3114050Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\w-doc-hip2e\\common\\file-lock.cpp",
+                               "bytes":  5729,
+                               "mtime_utc":  "2026-11-28T16:29:55.3451868Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\w-doc-hip2e\\common\\file-lock.h",
+                               "bytes":  1060,
+                               "mtime_utc":  "2026-11-28T16:29:55.3451868Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\w-doc-rocm002\\common\\file-lock.cpp",
+                               "bytes":  5729,
+                               "mtime_utc":  "2026-11-28T09:30:23.5826830Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\w-doc-rocm002\\common\\file-lock.h",
+                               "bytes":  1060,
+                               "mtime_utc":  "2026-11-28T09:30:23.5831334Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\w-h2b-doc\\common\\file-lock.cpp",
+                               "bytes":  5729,
+                               "mtime_utc":  "2026-11-28T12:12:42.8679464Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\w-h2b-doc\\common\\file-lock.h",
+                               "bytes":  1060,
+                               "mtime_utc":  "2026-11-28T12:12:42.8679464Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\w-h3bdoc\\common\\file-lock.cpp",
+                               "bytes":  5729,
+                               "mtime_utc":  "2026-11-29T04:10:43.0150167Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\w-h3bdoc\\common\\file-lock.h",
+                               "bytes":  1060,
+                               "mtime_utc":  "2026-11-29T04:10:43.0150167Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\w43diag\\common\\file-lock.cpp",
+                               "bytes":  5729,
+                               "mtime_utc":  "2026-11-26T03:45:07.4078929Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\w43diag\\common\\file-lock.h",
+                               "bytes":  1060,
+                               "mtime_utc":  "2026-11-26T03:45:07.4078929Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\w4c2\\common\\file-lock.cpp",
+                               "bytes":  5729,
+                               "mtime_utc":  "2026-12-05T12:57:48.2919170Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\w4c2\\common\\file-lock.h",
+                               "bytes":  1060,
+                               "mtime_utc":  "2026-12-05T12:57:48.2919170Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\w4p1\\common\\file-lock.cpp",
+                               "bytes":  5729,
+                               "mtime_utc":  "2026-12-05T11:02:14.7316668Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\w4p1\\common\\file-lock.h",
+                               "bytes":  1060,
+                               "mtime_utc":  "2026-12-05T11:02:14.7316668Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\w53\\common\\file-lock.cpp",
+                               "bytes":  5729,
+                               "mtime_utc":  "2026-11-26T06:48:41.0586972Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\w53\\common\\file-lock.h",
+                               "bytes":  1060,
+                               "mtime_utc":  "2026-11-26T06:48:41.0586972Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\w54\\common\\file-lock.cpp",
+                               "bytes":  5729,
+                               "mtime_utc":  "2026-11-26T08:44:10.2067410Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\w54\\common\\file-lock.h",
+                               "bytes":  1060,
+                               "mtime_utc":  "2026-11-26T08:44:10.2067410Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\w55\\common\\file-lock.cpp",
+                               "bytes":  5729,
+                               "mtime_utc":  "2026-11-26T14:12:38.4723705Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\w55\\common\\file-lock.h",
+                               "bytes":  1060,
+                               "mtime_utc":  "2026-11-26T14:12:38.4723705Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\w56\\common\\file-lock.cpp",
+                               "bytes":  5729,
+                               "mtime_utc":  "2026-11-27T04:20:18.9719470Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\w56\\common\\file-lock.h",
+                               "bytes":  1060,
+                               "mtime_utc":  "2026-11-27T04:20:18.9719470Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\w57\\common\\file-lock.cpp",
+                               "bytes":  5729,
+                               "mtime_utc":  "2026-11-28T12:33:43.2880108Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\w57\\common\\file-lock.h",
+                               "bytes":  1060,
+                               "mtime_utc":  "2026-11-28T12:33:43.2880108Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\w58\\common\\file-lock.cpp",
+                               "bytes":  5729,
+                               "mtime_utc":  "2026-11-28T12:42:49.4925558Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\w58\\common\\file-lock.h",
+                               "bytes":  1060,
+                               "mtime_utc":  "2026-11-28T12:42:49.4925558Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\w59\\common\\file-lock.cpp",
+                               "bytes":  5729,
+                               "mtime_utc":  "2026-11-28T13:10:57.4527011Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\w59\\common\\file-lock.h",
+                               "bytes":  1060,
+                               "mtime_utc":  "2026-11-28T13:10:57.4527011Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\w5main\\common\\file-lock.cpp",
+                               "bytes":  5729,
+                               "mtime_utc":  "2026-11-26T06:29:08.8412889Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\w5main\\common\\file-lock.h",
+                               "bytes":  1060,
+                               "mtime_utc":  "2026-11-26T06:29:08.8412889Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\w60\\common\\file-lock.cpp",
+                               "bytes":  5729,
+                               "mtime_utc":  "2026-11-28T13:21:32.8218233Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\w60\\common\\file-lock.h",
+                               "bytes":  1060,
+                               "mtime_utc":  "2026-11-28T13:21:32.8218233Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\w61\\common\\file-lock.cpp",
+                               "bytes":  5729,
+                               "mtime_utc":  "2026-11-28T14:10:32.6304456Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\w61\\common\\file-lock.h",
+                               "bytes":  1060,
+                               "mtime_utc":  "2026-11-28T14:10:32.6304456Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\w62\\common\\file-lock.cpp",
+                               "bytes":  5729,
+                               "mtime_utc":  "2026-11-28T14:47:40.2179750Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\w62\\common\\file-lock.h",
+                               "bytes":  1060,
+                               "mtime_utc":  "2026-11-28T14:47:40.2179750Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\w64\\common\\file-lock.cpp",
+                               "bytes":  5729,
+                               "mtime_utc":  "2026-11-28T16:56:34.2080373Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\w64\\common\\file-lock.h",
+                               "bytes":  1060,
+                               "mtime_utc":  "2026-11-28T16:56:34.2080373Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\w65\\common\\file-lock.cpp",
+                               "bytes":  5729,
+                               "mtime_utc":  "2026-11-29T01:58:30.8977450Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\w65\\common\\file-lock.h",
+                               "bytes":  1060,
+                               "mtime_utc":  "2026-11-29T01:58:30.8977450Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\w66\\common\\file-lock.cpp",
+                               "bytes":  5729,
+                               "mtime_utc":  "2026-11-29T03:16:55.5974442Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\w66\\common\\file-lock.h",
+                               "bytes":  1060,
+                               "mtime_utc":  "2026-11-29T03:16:55.5974442Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\w67\\common\\file-lock.cpp",
+                               "bytes":  5729,
+                               "mtime_utc":  "2026-11-29T04:52:11.3461654Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\w67\\common\\file-lock.h",
+                               "bytes":  1060,
+                               "mtime_utc":  "2026-11-29T04:52:11.3481687Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\w68\\common\\file-lock.cpp",
+                               "bytes":  5729,
+                               "mtime_utc":  "2026-11-29T04:52:13.0993946Z"
+                           },
+                           {
+                               "path":  "C:\\llama-build\\automation\\w68\\common\\file-lock.h",
+                               "bytes":  1060,
+                               "mtime_utc":  "2026-11-29T04:52:13.0993946Z"
+                           }
+                       ],
+    "event_summary":  {
+                          "System_before":  74533,
+                          "System_after":  75225,
+                          "System_count":  692,
+                          "System_missing_msg":  0,
+                          "Application_before":  48988,
+                          "Application_after":  49417,
+                          "Application_count":  429,
+                          "Application_missing_msg":  6
+                      }
+}

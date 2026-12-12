@@ -1,0 +1,9 @@
+PP-A0 start run_id=hip-5c-2c-b5-b2 process_index=3 pid=13676 creation_filetime=134415268102971206 utc_ms=1797053210321
+PP-A0 phase=backend_setup utc_ms=1797053210474
+PP-A0 phase=device_alloc utc_ms=1797053210505
+PP-A0 phase=fixture_upload utc_ms=1797053210614
+PP-A0 phase=measure utc_ms=1797053211105
+PP-A0 phase=validate utc_ms=1797053211281 qpc=125139219963
+PP-A0 phase=backend_teardown utc_ms=1797053211392 qpc=125140335431
+PP-A0 phase=file_output utc_ms=1797053211402
+PP-A0 phase=complete utc_ms=1797053211449

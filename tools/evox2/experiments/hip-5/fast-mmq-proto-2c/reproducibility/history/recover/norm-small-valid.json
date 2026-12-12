@@ -1,0 +1,234 @@
+{
+  "state": "hold",
+  "reason": "required producer stale",
+  "supervisor": {
+    "released": true,
+    "exit": 1
+  },
+  "producers": [
+    {
+      "name": "presence",
+      "pid": 17292,
+      "exit": 0,
+      "forced": false,
+      "released": true,
+      "output_error": null,
+      "qpc_diagnostics": {
+        "recorded": 11,
+        "dropped": 0,
+        "rejected": 0,
+        "truncated": false,
+        "last": {
+          "observer": "presence",
+          "request_id": 11,
+          "op": "sample",
+          "issued": 10274456,
+          "received": 10274462,
+          "now": 10274468,
+          "caller_now": 10274467,
+          "timeout": 900,
+          "received_minus_issued": 6,
+          "now_minus_received": 6,
+          "write_age": 250,
+          "ok": true,
+          "violations": []
+        }
+      }
+    },
+    {
+      "name": "gpu-host",
+      "pid": 6256,
+      "exit": 1,
+      "forced": false,
+      "released": true,
+      "output_error": null,
+      "identity_release": {
+        "pid": 6256,
+        "filetime": 134415245633361214,
+        "ppid": 13252,
+        "signal": true,
+        "exit": 1,
+        "handle_closed": true,
+        "pid_open_error": 87,
+        "pid_state": "absent"
+      },
+      "qpc_diagnostics": {
+        "recorded": 5,
+        "dropped": 0,
+        "rejected": 0,
+        "truncated": false,
+        "last": {
+          "observer": "gpu-host",
+          "request_id": 5,
+          "op": "sample",
+          "issued": 10273547,
+          "received": 10273549,
+          "now": 10273561,
+          "caller_now": 10273560,
+          "timeout": 1000,
+          "received_minus_issued": 2,
+          "now_minus_received": 12,
+          "write_age": 250,
+          "ok": true,
+          "violations": []
+        }
+      },
+      "shutdown_audit_ok": false,
+      "shutdown_audit_error": "gpu-host: resource sample missing"
+    },
+    {
+      "name": "pmode",
+      "pid": 9976,
+      "exit": 1,
+      "forced": false,
+      "released": true,
+      "output_error": null,
+      "identity_release": {
+        "pid": 9976,
+        "filetime": 134415245633426796,
+        "ppid": 13252,
+        "signal": true,
+        "exit": 1,
+        "handle_closed": true,
+        "pid_open_error": 87,
+        "pid_state": "absent"
+      },
+      "qpc_diagnostics": {
+        "recorded": 4,
+        "dropped": 0,
+        "rejected": 0,
+        "truncated": false,
+        "last": {
+          "observer": "pmode",
+          "request_id": 4,
+          "op": "sample",
+          "issued": 10273081,
+          "received": 10273620,
+          "now": 10273621,
+          "caller_now": 10273621,
+          "timeout": 2500,
+          "received_minus_issued": 539,
+          "now_minus_received": 1,
+          "write_age": 250,
+          "ok": true,
+          "violations": []
+        }
+      },
+      "shutdown_audit_ok": false,
+      "shutdown_audit_error": "pmode: resource sample missing"
+    }
+  ],
+  "connection_owner": {
+    "run_id": "hip-5c-2c-b3-norm-small-valid-1",
+    "pid": 13252,
+    "token": "[redacted]",
+    "created_utc_ns": 1797050963234581100,
+    "creation_filetime": 134415245629089932
+  },
+  "worker_fallback": null,
+  "authority": "connector_outcome",
+  "external_lease": {
+    "schema": "pp-a0-external-lease-v1",
+    "run_id": "hip-5c-2c-b3-norm-small-valid-1",
+    "generation": "gen-4d3440b2b3764bae",
+    "expiry_ms": 5000,
+    "created_tick": 10265875,
+    "active": false,
+    "revoked": true,
+    "expired": true,
+    "last_seq": 9,
+    "last_renew_tick": 10273697,
+    "deadline_tick": 10278697,
+    "revoke_tick": 10279137,
+    "revoke_reason": "external lease expired",
+    "rejected_count": 1,
+    "events": [
+      {
+        "event": "renewed",
+        "tick": 10267156,
+        "seq": 2,
+        "deadline": 10271581
+      },
+      {
+        "event": "renewed",
+        "tick": 10267621,
+        "seq": 3,
+        "deadline": 10272605
+      },
+      {
+        "event": "renewed",
+        "tick": 10268633,
+        "seq": 4,
+        "deadline": 10273615
+      },
+      {
+        "event": "renewed",
+        "tick": 10269648,
+        "seq": 5,
+        "deadline": 10274634
+      },
+      {
+        "event": "renewed",
+        "tick": 10270667,
+        "seq": 6,
+        "deadline": 10275653
+      },
+      {
+        "event": "renewed",
+        "tick": 10271688,
+        "seq": 7,
+        "deadline": 10276674
+      },
+      {
+        "event": "renewed",
+        "tick": 10272706,
+        "seq": 8,
+        "deadline": 10277682
+      },
+      {
+        "event": "renewed",
+        "tick": 10273712,
+        "seq": 9,
+        "deadline": 10278697
+      },
+      {
+        "event": "expired",
+        "tick": 10279137,
+        "deadline": 10278697
+      },
+      {
+        "event": "rejected",
+        "tick": 10279137,
+        "reason": "external lease expired"
+      }
+    ]
+  },
+  "locks": {
+    "admission": {
+      "exists": true,
+      "belongs_to_run": true,
+      "corrupt_or_foreign": false
+    },
+    "connection": {
+      "exists": true,
+      "belongs_to_run": true,
+      "corrupt_or_foreign": false
+    }
+  },
+  "r1_outcome": {
+    "state": "hold",
+    "reason": "supervisor: resource sample missing",
+    "process_released": true,
+    "post_clean": false,
+    "recovery_points": 0,
+    "external_control_lost": false,
+    "module_evidence_mode": "internal-census-v1",
+    "audit_failure_class": "monitor_fail",
+    "internal_census_verified": false,
+    "census_sha256": null,
+    "candidate_state": "hold",
+    "final_authority": "connector",
+    "admission_lock_deferred": true
+  },
+  "post_clean": false
+}

@@ -1,0 +1,552 @@
+
+File: C:\llama-build\_logs\codex\hip5c2cb2-20261212\diag\static\gfx1151.hsaco
+Format: elf64-amdgpu
+Arch: amdgcn
+AddressSize: 64bit
+LoadName: <Not found>
+Sections [
+  Section {
+    Index: 0
+    Name:  (0)
+    Type: SHT_NULL (0x0)
+    Flags [ (0x0)
+    ]
+    Address: 0x0
+    Offset: 0x0
+    Size: 0
+    Link: 0
+    Info: 0
+    AddressAlignment: 0
+    EntrySize: 0
+  }
+  Section {
+    Index: 1
+    Name: .note (1)
+    Type: SHT_NOTE (0x7)
+    Flags [ (0x2)
+      SHF_ALLOC (0x2)
+    ]
+    Address: 0x238
+    Offset: 0x238
+    Size: 2576
+    Link: 0
+    Info: 0
+    AddressAlignment: 4
+    EntrySize: 0
+  }
+  Section {
+    Index: 2
+    Name: .dynsym (7)
+    Type: SHT_DYNSYM (0xB)
+    Flags [ (0x2)
+      SHF_ALLOC (0x2)
+    ]
+    Address: 0xC48
+    Offset: 0xC48
+    Size: 288
+    Link: 5
+    Info: 1
+    AddressAlignment: 8
+    EntrySize: 24
+  }
+  Section {
+    Index: 3
+    Name: .gnu.hash (15)
+    Type: SHT_GNU_HASH (0x6FFFFFF6)
+    Flags [ (0x2)
+      SHF_ALLOC (0x2)
+    ]
+    Address: 0xD68
+    Offset: 0xD68
+    Size: 100
+    Link: 2
+    Info: 0
+    AddressAlignment: 8
+    EntrySize: 0
+  }
+  Section {
+    Index: 4
+    Name: .hash (25)
+    Type: SHT_HASH (0x5)
+    Flags [ (0x2)
+      SHF_ALLOC (0x2)
+    ]
+    Address: 0xDCC
+    Offset: 0xDCC
+    Size: 104
+    Link: 2
+    Info: 0
+    AddressAlignment: 4
+    EntrySize: 4
+  }
+  Section {
+    Index: 5
+    Name: .dynstr (31)
+    Type: SHT_STRTAB (0x3)
+    Flags [ (0x2)
+      SHF_ALLOC (0x2)
+    ]
+    Address: 0xE34
+    Offset: 0xE34
+    Size: 425
+    Link: 0
+    Info: 0
+    AddressAlignment: 1
+    EntrySize: 0
+  }
+  Section {
+    Index: 6
+    Name: .rodata (39)
+    Type: SHT_PROGBITS (0x1)
+    Flags [ (0x2)
+      SHF_ALLOC (0x2)
+    ]
+    Address: 0x1000
+    Offset: 0x1000
+    Size: 780
+    Link: 0
+    Info: 0
+    AddressAlignment: 64
+    EntrySize: 0
+  }
+  Section {
+    Index: 7
+    Name: .eh_frame (47)
+    Type: SHT_PROGBITS (0x1)
+    Flags [ (0x2)
+      SHF_ALLOC (0x2)
+    ]
+    Address: 0x1310
+    Offset: 0x1310
+    Size: 140
+    Link: 0
+    Info: 0
+    AddressAlignment: 8
+    EntrySize: 0
+  }
+  Section {
+    Index: 8
+    Name: .text (57)
+    Type: SHT_PROGBITS (0x1)
+    Flags [ (0x6)
+      SHF_ALLOC (0x2)
+      SHF_EXECINSTR (0x4)
+    ]
+    Address: 0x2400
+    Offset: 0x1400
+    Size: 10496
+    Link: 0
+    Info: 0
+    AddressAlignment: 256
+    EntrySize: 0
+  }
+  Section {
+    Index: 9
+    Name: .dynamic (63)
+    Type: SHT_DYNAMIC (0x6)
+    Flags [ (0x3)
+      SHF_ALLOC (0x2)
+      SHF_WRITE (0x1)
+    ]
+    Address: 0x5D00
+    Offset: 0x3D00
+    Size: 112
+    Link: 5
+    Info: 0
+    AddressAlignment: 8
+    EntrySize: 16
+  }
+  Section {
+    Index: 10
+    Name: .relro_padding (72)
+    Type: SHT_NOBITS (0x8)
+    Flags [ (0x3)
+      SHF_ALLOC (0x2)
+      SHF_WRITE (0x1)
+    ]
+    Address: 0x5D70
+    Offset: 0x3D70
+    Size: 656
+    Link: 0
+    Info: 0
+    AddressAlignment: 1
+    EntrySize: 0
+  }
+  Section {
+    Index: 11
+    Name: .bss (87)
+    Type: SHT_NOBITS (0x8)
+    Flags [ (0x3)
+      SHF_ALLOC (0x2)
+      SHF_WRITE (0x1)
+    ]
+    Address: 0x6D70
+    Offset: 0x3D70
+    Size: 1
+    Link: 0
+    Info: 0
+    AddressAlignment: 1
+    EntrySize: 0
+  }
+  Section {
+    Index: 12
+    Name: .AMDGPU.gpr_maximums (92)
+    Type: SHT_PROGBITS (0x1)
+    Flags [ (0x0)
+    ]
+    Address: 0x0
+    Offset: 0x3D70
+    Size: 0
+    Link: 0
+    Info: 0
+    AddressAlignment: 1
+    EntrySize: 0
+  }
+  Section {
+    Index: 13
+    Name: .comment (113)
+    Type: SHT_PROGBITS (0x1)
+    Flags [ (0x30)
+      SHF_MERGE (0x10)
+      SHF_STRINGS (0x20)
+    ]
+    Address: 0x0
+    Offset: 0x3D70
+    Size: 220
+    Link: 0
+    Info: 0
+    AddressAlignment: 1
+    EntrySize: 1
+  }
+  Section {
+    Index: 14
+    Name: .symtab (122)
+    Type: SHT_SYMTAB (0x2)
+    Flags [ (0x0)
+    ]
+    Address: 0x0
+    Offset: 0x3E50
+    Size: 312
+    Link: 16
+    Info: 2
+    AddressAlignment: 8
+    EntrySize: 24
+  }
+  Section {
+    Index: 15
+    Name: .shstrtab (130)
+    Type: SHT_STRTAB (0x3)
+    Flags [ (0x0)
+    ]
+    Address: 0x0
+    Offset: 0x3F88
+    Size: 148
+    Link: 0
+    Info: 0
+    AddressAlignment: 1
+    EntrySize: 0
+  }
+  Section {
+    Index: 16
+    Name: .strtab (140)
+    Type: SHT_STRTAB (0x3)
+    Flags [ (0x0)
+    ]
+    Address: 0x0
+    Offset: 0x401C
+    Size: 434
+    Link: 0
+    Info: 0
+    AddressAlignment: 1
+    EntrySize: 0
+  }
+]
+Symbols [
+  Symbol {
+    Name:  (0)
+    Value: 0x0
+    Size: 0
+    Binding: Local (0x0)
+    Type: None (0x0)
+    Other: 0
+    Section: Undefined (0x0)
+  }
+  Symbol {
+    Name: _DYNAMIC (425)
+    Value: 0x5D00
+    Size: 0
+    Binding: Local (0x0)
+    Type: None (0x0)
+    Other [ (0x2)
+      STV_HIDDEN (0x2)
+    ]
+    Section: .dynamic (0x9)
+  }
+  Symbol {
+    Name: _ZN2pp18fast_mmq_group_idsENS_7buffersEPKiii (1)
+    Value: 0x2400
+    Size: 1720
+    Binding: Global (0x1)
+    Type: Function (0x2)
+    Other [ (0x3)
+      STV_PROTECTED (0x3)
+    ]
+    Section: .text (0x8)
+  }
+  Symbol {
+    Name: _ZN2pp18fast_mmq_group_idsENS_7buffersEPKiii.kd (46)
+    Value: 0x1000
+    Size: 64
+    Binding: Global (0x1)
+    Type: Object (0x1)
+    Other [ (0x3)
+      STV_PROTECTED (0x3)
+    ]
+    Section: .rodata (0x6)
+  }
+  Symbol {
+    Name: _ZN2pp23fast_mmq_zero_sentinelsEPKiiPf (94)
+    Value: 0x2B00
+    Size: 284
+    Binding: Global (0x1)
+    Type: Function (0x2)
+    Other [ (0x3)
+      STV_PROTECTED (0x3)
+    ]
+    Section: .text (0x8)
+  }
+  Symbol {
+    Name: _ZN2pp23fast_mmq_zero_sentinelsEPKiiPf.kd (133)
+    Value: 0x1040
+    Size: 64
+    Binding: Global (0x1)
+    Type: Object (0x1)
+    Other [ (0x3)
+      STV_PROTECTED (0x3)
+    ]
+    Section: .rodata (0x6)
+  }
+  Symbol {
+    Name: _ZN2pp22fast_mmq_quantize_q8_1ENS_7buffersEPKf (175)
+    Value: 0x2D00
+    Size: 1472
+    Binding: Global (0x1)
+    Type: Function (0x2)
+    Other [ (0x3)
+      STV_PROTECTED (0x3)
+    ]
+    Section: .text (0x8)
+  }
+  Symbol {
+    Name: _ZN2pp22fast_mmq_quantize_q8_1ENS_7buffersEPKf.kd (222)
+    Value: 0x1080
+    Size: 64
+    Binding: Global (0x1)
+    Type: Object (0x1)
+    Other [ (0x3)
+      STV_PROTECTED (0x3)
+    ]
+    Section: .rodata (0x6)
+  }
+  Symbol {
+    Name: _ZN2pp18fast_mmq_gemm_wmmaENS_7buffersEPKhPf (272)
+    Value: 0x3300
+    Size: 6168
+    Binding: Global (0x1)
+    Type: Function (0x2)
+    Other [ (0x3)
+      STV_PROTECTED (0x3)
+    ]
+    Section: .text (0x8)
+  }
+  Symbol {
+    Name: _ZN2pp3lutE (317)
+    Value: 0x1100
+    Size: 16
+    Binding: Global (0x1)
+    Type: Object (0x1)
+    Other [ (0x3)
+      STV_PROTECTED (0x3)
+    ]
+    Section: .rodata (0x6)
+  }
+  Symbol {
+    Name: _ZN2pp10ue4m3_halfE (329)
+    Value: 0x1110
+    Size: 508
+    Binding: Global (0x1)
+    Type: Object (0x1)
+    Other [ (0x3)
+      STV_PROTECTED (0x3)
+    ]
+    Section: .rodata (0x6)
+  }
+  Symbol {
+    Name: _ZN2pp18fast_mmq_gemm_wmmaENS_7buffersEPKhPf.kd (349)
+    Value: 0x10C0
+    Size: 64
+    Binding: Global (0x1)
+    Type: Object (0x1)
+    Other [ (0x3)
+      STV_PROTECTED (0x3)
+    ]
+    Section: .rodata (0x6)
+  }
+  Symbol {
+    Name: __hip_cuid_ce4d9e1966466ae0 (397)
+    Value: 0x6D70
+    Size: 1
+    Binding: Global (0x1)
+    Type: Object (0x1)
+    Other: 0
+    Section: .bss (0xB)
+  }
+]
+NoteSections [
+  NoteSection {
+    Name: .note
+    Offset: 0x238
+    Size: 0xA10
+    Notes [
+      {
+        Owner: AMDGPU
+        Data size: 0x9FB
+        Type: NT_AMDGPU_METADATA (AMDGPU Metadata)
+        AMDGPU Metadata: ---
+amdhsa.kernels:
+  - .args:
+      - .offset:         0
+        .size:           48
+        .value_kind:     by_value
+      - .address_space:  global
+        .offset:         48
+        .size:           8
+        .value_kind:     global_buffer
+      - .offset:         56
+        .size:           4
+        .value_kind:     by_value
+      - .offset:         60
+        .size:           4
+        .value_kind:     by_value
+    .gfx1250_revision: B0
+    .group_segment_fixed_size: 4096
+    .kernarg_segment_align: 8
+    .kernarg_segment_size: 64
+    .language:       OpenCL C
+    .language_version:
+      - 2
+      - 0
+    .max_flat_workgroup_size: 1024
+    .name:           _ZN2pp18fast_mmq_group_idsENS_7buffersEPKiii
+    .private_segment_fixed_size: 0
+    .sgpr_count:     26
+    .sgpr_spill_count: 0
+    .symbol:         _ZN2pp18fast_mmq_group_idsENS_7buffersEPKiii.kd
+    .uniform_work_group_size: 1
+    .uses_dynamic_stack: false
+    .vgpr_count:     9
+    .vgpr_spill_count: 0
+    .wavefront_size: 32
+    .workgroup_processor_mode: 1
+  - .args:
+      - .address_space:  global
+        .offset:         0
+        .size:           8
+        .value_kind:     global_buffer
+      - .offset:         8
+        .size:           4
+        .value_kind:     by_value
+      - .address_space:  global
+        .offset:         16
+        .size:           8
+        .value_kind:     global_buffer
+    .gfx1250_revision: B0
+    .group_segment_fixed_size: 0
+    .kernarg_segment_align: 8
+    .kernarg_segment_size: 24
+    .language:       OpenCL C
+    .language_version:
+      - 2
+      - 0
+    .max_flat_workgroup_size: 1024
+    .name:           _ZN2pp23fast_mmq_zero_sentinelsEPKiiPf
+    .private_segment_fixed_size: 0
+    .sgpr_count:     10
+    .sgpr_spill_count: 0
+    .symbol:         _ZN2pp23fast_mmq_zero_sentinelsEPKiiPf.kd
+    .uniform_work_group_size: 1
+    .uses_dynamic_stack: false
+    .vgpr_count:     5
+    .vgpr_spill_count: 0
+    .wavefront_size: 32
+    .workgroup_processor_mode: 1
+  - .args:
+      - .offset:         0
+        .size:           48
+        .value_kind:     by_value
+      - .address_space:  global
+        .offset:         48
+        .size:           8
+        .value_kind:     global_buffer
+    .gfx1250_revision: B0
+    .group_segment_fixed_size: 0
+    .kernarg_segment_align: 8
+    .kernarg_segment_size: 56
+    .language:       OpenCL C
+    .language_version:
+      - 2
+      - 0
+    .max_flat_workgroup_size: 1024
+    .name:           _ZN2pp22fast_mmq_quantize_q8_1ENS_7buffersEPKf
+    .private_segment_fixed_size: 0
+    .sgpr_count:     14
+    .sgpr_spill_count: 0
+    .symbol:         _ZN2pp22fast_mmq_quantize_q8_1ENS_7buffersEPKf.kd
+    .uniform_work_group_size: 1
+    .uses_dynamic_stack: false
+    .vgpr_count:     16
+    .vgpr_spill_count: 0
+    .wavefront_size: 32
+    .workgroup_processor_mode: 1
+  - .args:
+      - .offset:         0
+        .size:           48
+        .value_kind:     by_value
+      - .address_space:  global
+        .offset:         48
+        .size:           8
+        .value_kind:     global_buffer
+      - .address_space:  global
+        .offset:         56
+        .size:           8
+        .value_kind:     global_buffer
+    .gfx1250_revision: B0
+    .group_segment_fixed_size: 24192
+    .kernarg_segment_align: 8
+    .kernarg_segment_size: 64
+    .language:       OpenCL C
+    .language_version:
+      - 2
+      - 0
+    .max_flat_workgroup_size: 128
+    .name:           _ZN2pp18fast_mmq_gemm_wmmaENS_7buffersEPKhPf
+    .private_segment_fixed_size: 16
+    .sgpr_count:     28
+    .sgpr_spill_count: 0
+    .symbol:         _ZN2pp18fast_mmq_gemm_wmmaENS_7buffersEPKhPf.kd
+    .uniform_work_group_size: 1
+    .uses_dynamic_stack: false
+    .vgpr_count:     256
+    .vgpr_spill_count: 3
+    .wavefront_size: 32
+    .workgroup_processor_mode: 1
+amdhsa.target:   amdgcn-amd-amdhsa--gfx1151
+amdhsa.version:
+  - 1
+  - 2
+...
+
+      }
+    ]
+  }
+]

@@ -1,0 +1,236 @@
+﻿{
+    "timestamp_utc":  "2026-12-12T03:47:45.8588475Z",
+    "payload_zip":  {
+                        "path":  "C:\\llama-build\\_logs\\codex\\b1-stage-payload.zip",
+                        "bytes":  44088,
+                        "sha256":  "43797a341250c158e903c79301be8cb3a0708264422af32c3095396a10b8b109",
+                        "expected_sha256":  "43797a341250c158e903c79301be8cb3a0708264422af32c3095396a10b8b109",
+                        "match":  true
+                    },
+    "roots":  {
+                  "C:\\llama-build\\automation\\d53c2cbd":  {
+                                                                "file_count":  13,
+                                                                "all_match":  true,
+                                                                "build_dir_created":  true,
+                                                                "runtime_dir_created":  true,
+                                                                "files":  [
+                                                                              {
+                                                                                  "relative_path":  "MANIFEST.json",
+                                                                                  "bytes":  6302,
+                                                                                  "expected_bytes":  6302,
+                                                                                  "sha256":  "907206ce58b9a0dece987bdca7e0622111250151418842f8da8dc37564b2fbda",
+                                                                                  "expected_sha256":  "907206ce58b9a0dece987bdca7e0622111250151418842f8da8dc37564b2fbda",
+                                                                                  "match":  true
+                                                                              },
+                                                                              {
+                                                                                  "relative_path":  "pp-source/fast_mmq_proto.h",
+                                                                                  "bytes":  1320,
+                                                                                  "expected_bytes":  1320,
+                                                                                  "sha256":  "b0eb78ff80d4c4fcf2a675f4e0432565cc34ebe12c06e6abaf3a2efbbf614113",
+                                                                                  "expected_sha256":  "b0eb78ff80d4c4fcf2a675f4e0432565cc34ebe12c06e6abaf3a2efbbf614113",
+                                                                                  "match":  true
+                                                                              },
+                                                                              {
+                                                                                  "relative_path":  "pp-source/fast_mmq_proto.hip",
+                                                                                  "bytes":  11912,
+                                                                                  "expected_bytes":  11912,
+                                                                                  "sha256":  "820d780e80bcbd34383a54147a70f89ed95451bb3cb80ebf728df12c3872607e",
+                                                                                  "expected_sha256":  "820d780e80bcbd34383a54147a70f89ed95451bb3cb80ebf728df12c3872607e",
+                                                                                  "match":  true
+                                                                              },
+                                                                              {
+                                                                                  "relative_path":  "pp-source/fixture.cpp",
+                                                                                  "bytes":  23397,
+                                                                                  "expected_bytes":  23397,
+                                                                                  "sha256":  "ba831ffeb361d36d4f023ebc874c6ffbe7792b7ddf9c87738900fd07675fc71c",
+                                                                                  "expected_sha256":  "ba831ffeb361d36d4f023ebc874c6ffbe7792b7ddf9c87738900fd07675fc71c",
+                                                                                  "match":  true
+                                                                              },
+                                                                              {
+                                                                                  "relative_path":  "pp-source/fixture.h",
+                                                                                  "bytes":  4358,
+                                                                                  "expected_bytes":  4358,
+                                                                                  "sha256":  "a9bca2ef74953fe0f90c47862f53575628d3aa9012657b0627db5e73ff3f96d4",
+                                                                                  "expected_sha256":  "a9bca2ef74953fe0f90c47862f53575628d3aa9012657b0627db5e73ff3f96d4",
+                                                                                  "match":  true
+                                                                              },
+                                                                              {
+                                                                                  "relative_path":  "pp-source/gpu.cpp",
+                                                                                  "bytes":  19569,
+                                                                                  "expected_bytes":  19569,
+                                                                                  "sha256":  "8c3ad2ac8c0d91beaef058ada7775d5a1ef38a6a2a8c44494c738481cc6cd374",
+                                                                                  "expected_sha256":  "8c3ad2ac8c0d91beaef058ada7775d5a1ef38a6a2a8c44494c738481cc6cd374",
+                                                                                  "match":  true
+                                                                              },
+                                                                              {
+                                                                                  "relative_path":  "pp-source/gpu.h",
+                                                                                  "bytes":  273,
+                                                                                  "expected_bytes":  273,
+                                                                                  "sha256":  "750c231d437d3cd12f1dcdc8c0243dfcd9f04fbbd23cb6d092f8031ad85db352",
+                                                                                  "expected_sha256":  "750c231d437d3cd12f1dcdc8c0243dfcd9f04fbbd23cb6d092f8031ad85db352",
+                                                                                  "match":  true
+                                                                              },
+                                                                              {
+                                                                                  "relative_path":  "pp-source/h3n-expected-runtime.tsv",
+                                                                                  "bytes":  46962,
+                                                                                  "expected_bytes":  46962,
+                                                                                  "sha256":  "2c57e1b631edc1a75a843cedfdfc0ada2fc236382eb8e8b75480fb0a615cfeba",
+                                                                                  "expected_sha256":  "2c57e1b631edc1a75a843cedfdfc0ada2fc236382eb8e8b75480fb0a615cfeba",
+                                                                                  "match":  true
+                                                                              },
+                                                                              {
+                                                                                  "relative_path":  "pp-source/main.cpp",
+                                                                                  "bytes":  5824,
+                                                                                  "expected_bytes":  5824,
+                                                                                  "sha256":  "22d4b71c1b9ab333326b0eb4e87180683152156a6e669823603baa996320445c",
+                                                                                  "expected_sha256":  "22d4b71c1b9ab333326b0eb4e87180683152156a6e669823603baa996320445c",
+                                                                                  "match":  true
+                                                                              },
+                                                                              {
+                                                                                  "relative_path":  "pp-source/report.cpp",
+                                                                                  "bytes":  14116,
+                                                                                  "expected_bytes":  14116,
+                                                                                  "sha256":  "487802710d5e012b4659ba357a6ecae6d94ca8b638bec66aea031e95786fa012",
+                                                                                  "expected_sha256":  "487802710d5e012b4659ba357a6ecae6d94ca8b638bec66aea031e95786fa012",
+                                                                                  "match":  true
+                                                                              },
+                                                                              {
+                                                                                  "relative_path":  "pp-source/report.h",
+                                                                                  "bytes":  2078,
+                                                                                  "expected_bytes":  2078,
+                                                                                  "sha256":  "347a4552a2f3b1e814fc970ba274d25cbc025dbb7fe73c0f16588a3d7ad538c8",
+                                                                                  "expected_sha256":  "347a4552a2f3b1e814fc970ba274d25cbc025dbb7fe73c0f16588a3d7ad538c8",
+                                                                                  "match":  true
+                                                                              },
+                                                                              {
+                                                                                  "relative_path":  "pp-source/required-abi.txt",
+                                                                                  "bytes":  932,
+                                                                                  "expected_bytes":  932,
+                                                                                  "sha256":  "c2d350f2b7289a0526652bc910fe844967e1a1fbe3151083e533b0b47489f051",
+                                                                                  "expected_sha256":  "c2d350f2b7289a0526652bc910fe844967e1a1fbe3151083e533b0b47489f051",
+                                                                                  "match":  true
+                                                                              },
+                                                                              {
+                                                                                  "relative_path":  "SHA256SUMS",
+                                                                                  "bytes":  2529,
+                                                                                  "expected_bytes":  2529,
+                                                                                  "sha256":  "f932f12110f9a5c4260f8a76085424af743dcbfa1432cdc6d1ce6e962080cb39",
+                                                                                  "expected_sha256":  "f932f12110f9a5c4260f8a76085424af743dcbfa1432cdc6d1ce6e962080cb39",
+                                                                                  "match":  true
+                                                                              }
+                                                                          ]
+                                                            },
+                  "C:\\llama-build\\automation\\d53c2cb":  {
+                                                               "file_count":  13,
+                                                               "all_match":  true,
+                                                               "build_dir_created":  true,
+                                                               "runtime_dir_created":  true,
+                                                               "files":  [
+                                                                             {
+                                                                                 "relative_path":  "MANIFEST.json",
+                                                                                 "bytes":  6302,
+                                                                                 "expected_bytes":  6302,
+                                                                                 "sha256":  "907206ce58b9a0dece987bdca7e0622111250151418842f8da8dc37564b2fbda",
+                                                                                 "expected_sha256":  "907206ce58b9a0dece987bdca7e0622111250151418842f8da8dc37564b2fbda",
+                                                                                 "match":  true
+                                                                             },
+                                                                             {
+                                                                                 "relative_path":  "pp-source/fast_mmq_proto.h",
+                                                                                 "bytes":  1320,
+                                                                                 "expected_bytes":  1320,
+                                                                                 "sha256":  "b0eb78ff80d4c4fcf2a675f4e0432565cc34ebe12c06e6abaf3a2efbbf614113",
+                                                                                 "expected_sha256":  "b0eb78ff80d4c4fcf2a675f4e0432565cc34ebe12c06e6abaf3a2efbbf614113",
+                                                                                 "match":  true
+                                                                             },
+                                                                             {
+                                                                                 "relative_path":  "pp-source/fast_mmq_proto.hip",
+                                                                                 "bytes":  11912,
+                                                                                 "expected_bytes":  11912,
+                                                                                 "sha256":  "820d780e80bcbd34383a54147a70f89ed95451bb3cb80ebf728df12c3872607e",
+                                                                                 "expected_sha256":  "820d780e80bcbd34383a54147a70f89ed95451bb3cb80ebf728df12c3872607e",
+                                                                                 "match":  true
+                                                                             },
+                                                                             {
+                                                                                 "relative_path":  "pp-source/fixture.cpp",
+                                                                                 "bytes":  23397,
+                                                                                 "expected_bytes":  23397,
+                                                                                 "sha256":  "ba831ffeb361d36d4f023ebc874c6ffbe7792b7ddf9c87738900fd07675fc71c",
+                                                                                 "expected_sha256":  "ba831ffeb361d36d4f023ebc874c6ffbe7792b7ddf9c87738900fd07675fc71c",
+                                                                                 "match":  true
+                                                                             },
+                                                                             {
+                                                                                 "relative_path":  "pp-source/fixture.h",
+                                                                                 "bytes":  4358,
+                                                                                 "expected_bytes":  4358,
+                                                                                 "sha256":  "a9bca2ef74953fe0f90c47862f53575628d3aa9012657b0627db5e73ff3f96d4",
+                                                                                 "expected_sha256":  "a9bca2ef74953fe0f90c47862f53575628d3aa9012657b0627db5e73ff3f96d4",
+                                                                                 "match":  true
+                                                                             },
+                                                                             {
+                                                                                 "relative_path":  "pp-source/gpu.cpp",
+                                                                                 "bytes":  19569,
+                                                                                 "expected_bytes":  19569,
+                                                                                 "sha256":  "8c3ad2ac8c0d91beaef058ada7775d5a1ef38a6a2a8c44494c738481cc6cd374",
+                                                                                 "expected_sha256":  "8c3ad2ac8c0d91beaef058ada7775d5a1ef38a6a2a8c44494c738481cc6cd374",
+                                                                                 "match":  true
+                                                                             },
+                                                                             {
+                                                                                 "relative_path":  "pp-source/gpu.h",
+                                                                                 "bytes":  273,
+                                                                                 "expected_bytes":  273,
+                                                                                 "sha256":  "750c231d437d3cd12f1dcdc8c0243dfcd9f04fbbd23cb6d092f8031ad85db352",
+                                                                                 "expected_sha256":  "750c231d437d3cd12f1dcdc8c0243dfcd9f04fbbd23cb6d092f8031ad85db352",
+                                                                                 "match":  true
+                                                                             },
+                                                                             {
+                                                                                 "relative_path":  "pp-source/h3n-expected-runtime.tsv",
+                                                                                 "bytes":  46962,
+                                                                                 "expected_bytes":  46962,
+                                                                                 "sha256":  "2c57e1b631edc1a75a843cedfdfc0ada2fc236382eb8e8b75480fb0a615cfeba",
+                                                                                 "expected_sha256":  "2c57e1b631edc1a75a843cedfdfc0ada2fc236382eb8e8b75480fb0a615cfeba",
+                                                                                 "match":  true
+                                                                             },
+                                                                             {
+                                                                                 "relative_path":  "pp-source/main.cpp",
+                                                                                 "bytes":  5824,
+                                                                                 "expected_bytes":  5824,
+                                                                                 "sha256":  "22d4b71c1b9ab333326b0eb4e87180683152156a6e669823603baa996320445c",
+                                                                                 "expected_sha256":  "22d4b71c1b9ab333326b0eb4e87180683152156a6e669823603baa996320445c",
+                                                                                 "match":  true
+                                                                             },
+                                                                             {
+                                                                                 "relative_path":  "pp-source/report.cpp",
+                                                                                 "bytes":  14116,
+                                                                                 "expected_bytes":  14116,
+                                                                                 "sha256":  "487802710d5e012b4659ba357a6ecae6d94ca8b638bec66aea031e95786fa012",
+                                                                                 "expected_sha256":  "487802710d5e012b4659ba357a6ecae6d94ca8b638bec66aea031e95786fa012",
+                                                                                 "match":  true
+                                                                             },
+                                                                             {
+                                                                                 "relative_path":  "pp-source/report.h",
+                                                                                 "bytes":  2078,
+                                                                                 "expected_bytes":  2078,
+                                                                                 "sha256":  "347a4552a2f3b1e814fc970ba274d25cbc025dbb7fe73c0f16588a3d7ad538c8",
+                                                                                 "expected_sha256":  "347a4552a2f3b1e814fc970ba274d25cbc025dbb7fe73c0f16588a3d7ad538c8",
+                                                                                 "match":  true
+                                                                             },
+                                                                             {
+                                                                                 "relative_path":  "pp-source/required-abi.txt",
+                                                                                 "bytes":  932,
+                                                                                 "expected_bytes":  932,
+                                                                                 "sha256":  "c2d350f2b7289a0526652bc910fe844967e1a1fbe3151083e533b0b47489f051",
+                                                                                 "expected_sha256":  "c2d350f2b7289a0526652bc910fe844967e1a1fbe3151083e533b0b47489f051",
+                                                                                 "match":  true
+                                                                             },
+                                                                             {
+                                                                                 "relative_path":  "SHA256SUMS",
+                                                                                 "bytes":  2529,
+                                                                                 "expected_bytes":  2529,
+                                                                                 "sha256":  "f932f12110f9a5c4260f8a76085424af743dcbfa1432cdc6d1ce6e962080cb39",
+                                                                                 "expected_sha256":  "f932f12110f9a5c4260f8a76085424af743dcbfa1432cdc6d1ce6e962080cb39",
+                                                                                 "match":  true
+                                                                             }
+                                                                         ]
+                                                           }
+              }
+}

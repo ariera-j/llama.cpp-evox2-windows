@@ -1,0 +1,266 @@
+{
+  "state": "candidate_pass",
+  "reason": null,
+  "supervisor": {
+    "released": true,
+    "exit": 0
+  },
+  "producers": [
+    {
+      "name": "presence",
+      "pid": 7232,
+      "exit": 0,
+      "forced": false,
+      "released": true,
+      "output_error": null,
+      "qpc_diagnostics": {
+        "recorded": 52,
+        "dropped": 0,
+        "rejected": 0,
+        "truncated": false,
+        "last": {
+          "observer": "presence",
+          "request_id": 52,
+          "op": "sample",
+          "issued": 12739516,
+          "received": 12739526,
+          "now": 12739529,
+          "caller_now": 12739527,
+          "timeout": 900,
+          "received_minus_issued": 10,
+          "now_minus_received": 3,
+          "write_age": 250,
+          "ok": true,
+          "violations": []
+        }
+      }
+    },
+    {
+      "name": "gpu-host",
+      "pid": 11736,
+      "exit": 0,
+      "forced": false,
+      "released": true,
+      "output_error": null,
+      "identity_release": {
+        "pid": 11736,
+        "filetime": 134415270176192443,
+        "ppid": 9348,
+        "signal": true,
+        "exit": 0,
+        "handle_closed": true,
+        "pid_open_error": 87,
+        "pid_state": "absent"
+      },
+      "qpc_diagnostics": {
+        "recorded": 13,
+        "dropped": 0,
+        "rejected": 0,
+        "truncated": false,
+        "last": {
+          "observer": "gpu-host",
+          "request_id": 13,
+          "op": "shutdown",
+          "issued": 12739780,
+          "received": 12739814,
+          "now": 12739821,
+          "caller_now": 12739821,
+          "timeout": 2000,
+          "received_minus_issued": 34,
+          "now_minus_received": 7,
+          "write_age": 250,
+          "ok": true,
+          "violations": []
+        }
+      },
+      "shutdown_audit_ok": true
+    },
+    {
+      "name": "pmode",
+      "pid": 6884,
+      "exit": 0,
+      "forced": false,
+      "released": true,
+      "output_error": null,
+      "identity_release": {
+        "pid": 6884,
+        "filetime": 134415270176260276,
+        "ppid": 9348,
+        "signal": true,
+        "exit": 0,
+        "handle_closed": true,
+        "pid_open_error": 87,
+        "pid_state": "absent"
+      },
+      "qpc_diagnostics": {
+        "recorded": 13,
+        "dropped": 0,
+        "rejected": 0,
+        "truncated": false,
+        "last": {
+          "observer": "pmode",
+          "request_id": 13,
+          "op": "shutdown",
+          "issued": 12739829,
+          "received": 12739899,
+          "now": 12739901,
+          "caller_now": 12739901,
+          "timeout": 2000,
+          "received_minus_issued": 70,
+          "now_minus_received": 2,
+          "write_age": 250,
+          "ok": true,
+          "violations": []
+        }
+      },
+      "shutdown_audit_ok": true
+    }
+  ],
+  "connection_owner": {
+    "run_id": "hip-5c-2c-b5-a2",
+    "pid": 9348,
+    "token": "[redacted]",
+    "created_utc_ns": 1797053417519994700,
+    "creation_filetime": 134415270170077772
+  },
+  "worker_fallback": {
+    "pid": 10048,
+    "forced": false,
+    "worker_exit_confirmed": true
+  },
+  "authority": "connector_candidate",
+  "external_lease": {
+    "schema": "pp-a0-external-lease-v1",
+    "run_id": "hip-5c-2c-b5-a2",
+    "generation": "gen-aa3ef0760a944a0b",
+    "expiry_ms": 5000,
+    "created_tick": 12720160,
+    "active": true,
+    "revoked": false,
+    "expired": false,
+    "last_seq": 20,
+    "last_renew_tick": 12738960,
+    "deadline_tick": 12743960,
+    "revoke_tick": null,
+    "revoke_reason": null,
+    "rejected_count": 0,
+    "events": [
+      {
+        "event": "renewed",
+        "tick": 12721440,
+        "seq": 2,
+        "deadline": 12725660
+      },
+      {
+        "event": "renewed",
+        "tick": 12721689,
+        "seq": 3,
+        "deadline": 12726673
+      },
+      {
+        "event": "renewed",
+        "tick": 12722713,
+        "seq": 4,
+        "deadline": 12727696
+      },
+      {
+        "event": "renewed",
+        "tick": 12723728,
+        "seq": 5,
+        "deadline": 12728709
+      },
+      {
+        "event": "renewed",
+        "tick": 12724742,
+        "seq": 6,
+        "deadline": 12729724
+      },
+      {
+        "event": "renewed",
+        "tick": 12725748,
+        "seq": 7,
+        "deadline": 12730737
+      },
+      {
+        "event": "renewed",
+        "tick": 12726767,
+        "seq": 8,
+        "deadline": 12731748
+      },
+      {
+        "event": "renewed",
+        "tick": 12727791,
+        "seq": 9,
+        "deadline": 12732770
+      },
+      {
+        "event": "renewed",
+        "tick": 12728796,
+        "seq": 10,
+        "deadline": 12733778
+      },
+      {
+        "event": "renewed",
+        "tick": 12729812,
+        "seq": 11,
+        "deadline": 12734801
+      },
+      {
+        "event": "renewed",
+        "tick": 12730829,
+        "seq": 12,
+        "deadline": 12735810
+      },
+      {
+        "event": "renewed",
+        "tick": 12731844,
+        "seq": 13,
+        "deadline": 12736827
+      },
+      {
+        "event": "renewed",
+        "tick": 12732853,
+        "seq": 14,
+        "deadline": 12737840
+      },
+      {
+        "event": "renewed",
+        "tick": 12733875,
+        "seq": 15,
+        "deadline": 12738858
+      },
+      {
+        "event": "renewed",
+        "tick": 12734889,
+        "seq": 16,
+        "deadline": 12739881
+      },
+      {
+        "event": "renewed",
+        "tick": 12735921,
+        "seq": 17,
+        "deadline": 12740901
+      },
+      {
+        "event": "renewed",
+        "tick": 12736940,
+        "seq": 18,
+        "deadline": 12741924
+      },
+      {
+        "event": "renewed",
+        "tick": 12737962,
+        "seq": 19,
+        "deadline": 12742943
+      },
+      {
+        "event": "renewed",
+        "tick": 12738980,
+        "seq": 20,
+        "deadline": 12743960
+      }
+    ]
+  },
+  "run_id": "hip-5c-2c-b5-a2",
+  "r1_candidate_state": "candidate_pass"
+}

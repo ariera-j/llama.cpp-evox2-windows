@@ -1,0 +1,1 @@
+python3 -B inputs/b1/verify_mmq_sidecar.py reference/ab-b-proto/capsule.json reference/b1-audit/worker/hip-5c-2c-b4-ab-proto-1/result.json reference/b1-audit/worker/hip-5c-2c-b4-ab-proto-1/mmq-numeric.json

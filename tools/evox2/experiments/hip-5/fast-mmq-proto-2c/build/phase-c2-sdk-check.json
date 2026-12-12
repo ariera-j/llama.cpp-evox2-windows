@@ -1,0 +1,75 @@
+﻿{
+    "rocm_sdk_version":  "10.0.0",
+    "rocm_sdk_root":  "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel",
+    "devel_amdhip64_lib":  [
+                               {
+                                   "path":  "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel\\lib\\amdhip64.lib",
+                                   "exists":  true,
+                                   "bytes":  167150,
+                                   "sha256":  "1776377bb0aa4455ab9f8dbdc7967eab93cc23a4b31e95b08fb6777d140d39a4"
+                               }
+                           ],
+    "devel_hip_runtime_h":  [
+                                {
+                                    "path":  "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel\\include\\hip\\hip_runtime.h",
+                                    "exists":  true,
+                                    "bytes":  1870,
+                                    "sha256":  "d8f2980c757faef2045c58d36774a1af26a93c9de8be5558c616fa9231f01cd2"
+                                }
+                            ],
+    "bitcode":  {
+                    "dir":  "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel\\lib\\llvm\\amdgcn\\bitcode",
+                    "total_bc_count":  70,
+                    "matched_files":  [
+                                          "oclc_finite_only_off.bc",
+                                          "oclc_finite_only_on.bc",
+                                          "oclc_isa_version_1151.bc",
+                                          "oclc_unsafe_math_off.bc",
+                                          "oclc_unsafe_math_on.bc",
+                                          "oclc_wavefrontsize64_off.bc",
+                                          "oclc_wavefrontsize64_on.bc"
+                                      ]
+                },
+    "amdhip64_7_dll":  {
+                           "baseline_runtime":  {
+                                                    "path":  "C:\\llama-build\\automation\\d53r11c\\runtime\\amdhip64_7.dll",
+                                                    "exists":  true,
+                                                    "bytes":  16555520,
+                                                    "sha256":  "546fb3d6e2d2194a9526fb94ec2fd3aa5b92a48a7595f04efece80162047ef69"
+                                                },
+                           "sdk_bin":  {
+                                           "path":  "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel\\bin\\amdhip64_7.dll",
+                                           "exists":  true,
+                                           "bytes":  16555520,
+                                           "sha256":  "546fb3d6e2d2194a9526fb94ec2fd3aa5b92a48a7595f04efece80162047ef69"
+                                       }
+                       },
+    "amdhip64_lib_dumpbin":  {
+                                 "path":  "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel\\lib\\amdhip64.lib",
+                                 "dll_names":  [
+                                                   "amdhip64_7.dll"
+                                               ],
+                                 "machines":  [
+                                                  "8664 (x64)"
+                                              ],
+                                 "needed_apis":  {
+                                                     "hipGetDevice":  true,
+                                                     "hipGetDeviceProperties":  true,
+                                                     "hipMalloc":  true,
+                                                     "hipFree":  true,
+                                                     "hipStreamCreateWithFlags":  true,
+                                                     "hipStreamDestroy":  true,
+                                                     "hipStreamSynchronize":  true,
+                                                     "hipMemsetAsync":  true,
+                                                     "hipMemcpyAsync":  true,
+                                                     "hipMemcpy":  true,
+                                                     "hipGetLastError":  true,
+                                                     "hipLaunchKernel":  true,
+                                                     "__hipRegisterFatBinary":  true,
+                                                     "__hipRegisterFunction":  true,
+                                                     "__hipUnregisterFatBinary":  true,
+                                                     "__hipPushCallConfiguration":  true,
+                                                     "__hipPopCallConfiguration":  true
+                                                 }
+                             }
+}

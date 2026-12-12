@@ -1,0 +1,94 @@
+{"event": "reserved", "tick": 11401265, "run_id": "hip-5c-2c-b4-ab-baseline-r1-1"}
+{"event": "process_memory", "role": "supervisor", "pid": 1184, "tick": 11401372, "private": 29319168, "working_set": 38322176, "handles": 143}
+{"event": "process_memory", "role": "supervisor", "pid": 1184, "tick": 11401631, "private": 29319168, "working_set": 38330368, "handles": 143}
+{"event": "process_memory", "role": "supervisor", "pid": 1184, "tick": 11401888, "private": 29319168, "working_set": 38330368, "handles": 143}
+{"event": "event_classification", "tick": 11402054, "rows": [], "counts": {"safety_hold": 0, "perf_disturbance": 0, "allowed_info": 0, "known_wer_repost": 0}, "cursors": {"System": 75226, "Application": 49458}}
+{"event": "process_memory", "role": "supervisor", "pid": 1184, "tick": 11402159, "private": 29319168, "working_set": 38334464, "handles": 143}
+{"event": "process_memory", "role": "supervisor", "pid": 1184, "tick": 11402431, "private": 29319168, "working_set": 38334464, "handles": 143}
+{"event": "process_memory", "role": "supervisor", "pid": 1184, "tick": 11402699, "private": 29319168, "working_set": 38334464, "handles": 143}
+{"event": "process_memory", "role": "supervisor", "pid": 1184, "tick": 11402954, "private": 29319168, "working_set": 38334464, "handles": 143}
+{"event": "admitted", "tick": 11403201, "commit_charge": 1577607464, "device_required": 1186283776, "arena": 578814208, "device_runtime_reserve": 134217728}
+{"event": "worker_bound", "tick": 11403208, "pid": 4220, "filetime": 134415257005635602, "ppid": 1184}
+{"event": "worker_handle", "tick": 11403210, "handle": 608, "pid": 4220, "filetime": 134415257005635602, "ppid": 1184}
+{"event": "process_memory", "role": "worker", "pid": 4220, "tick": 11403212, "private": 966656, "working_set": 5283840, "handles": 62}
+{"event": "start_confirmed", "tick": 11403214}
+{"event": "process_memory", "role": "supervisor", "pid": 1184, "tick": 11403254, "private": 29429760, "working_set": 38625280, "handles": 151}
+{"event": "worker_phase", "tick": 11403380, "phase": "backend_setup", "utc_ms": 1797052100723}
+{"event": "worker_phase", "tick": 11403444, "phase": "device_alloc", "utc_ms": 1797052100777}
+{"event": "event_classification", "tick": 11403462, "rows": [], "counts": {"safety_hold": 0, "perf_disturbance": 0, "allowed_info": 0, "known_wer_repost": 0}, "cursors": {"System": 75226, "Application": 49458}}
+{"event": "process_memory", "role": "worker", "pid": 4220, "tick": 11403464, "private": 131661824, "working_set": 141213696, "handles": 211}
+{"event": "process_memory", "role": "supervisor", "pid": 1184, "tick": 11403524, "private": 29429760, "working_set": 38629376, "handles": 151}
+{"event": "worker_phase", "tick": 11403526, "phase": "fixture_upload", "utc_ms": 1797052100876}
+{"event": "process_memory", "role": "worker", "pid": 4220, "tick": 11403745, "private": 148852736, "working_set": 146169856, "handles": 240}
+{"event": "process_memory", "role": "supervisor", "pid": 1184, "tick": 11403776, "private": 29429760, "working_set": 38629376, "handles": 151}
+{"event": "process_memory", "role": "worker", "pid": 4220, "tick": 11404012, "private": 170987520, "working_set": 154087424, "handles": 271}
+{"event": "worker_phase", "tick": 11404015, "phase": "measure", "utc_ms": 1797052101364}
+{"event": "process_memory", "role": "supervisor", "pid": 1184, "tick": 11404043, "private": 29429760, "working_set": 38629376, "handles": 151}
+{"event": "process_memory", "role": "worker", "pid": 4220, "tick": 11404282, "private": 193122304, "working_set": 177819648, "handles": 274}
+{"event": "process_memory", "role": "supervisor", "pid": 1184, "tick": 11404313, "private": 29429760, "working_set": 38629376, "handles": 151}
+{"event": "process_memory", "role": "worker", "pid": 4220, "tick": 11404534, "private": 191021056, "working_set": 175763456, "handles": 274}
+{"event": "process_memory", "role": "supervisor", "pid": 1184, "tick": 11404565, "private": 29429760, "working_set": 38629376, "handles": 151}
+{"event": "process_memory", "role": "worker", "pid": 4220, "tick": 11404784, "private": 191021056, "working_set": 175763456, "handles": 274}
+{"event": "process_memory", "role": "supervisor", "pid": 1184, "tick": 11404816, "private": 29429760, "working_set": 38629376, "handles": 151}
+{"event": "event_classification", "tick": 11404859, "rows": [], "counts": {"safety_hold": 0, "perf_disturbance": 0, "allowed_info": 0, "known_wer_repost": 0}, "cursors": {"System": 75226, "Application": 49458}}
+{"event": "process_memory", "role": "worker", "pid": 4220, "tick": 11405053, "private": 191021056, "working_set": 175767552, "handles": 274}
+{"event": "process_memory", "role": "supervisor", "pid": 1184, "tick": 11405085, "private": 29429760, "working_set": 38629376, "handles": 151}
+{"event": "process_memory", "role": "worker", "pid": 4220, "tick": 11405323, "private": 191021056, "working_set": 175767552, "handles": 274}
+{"event": "process_memory", "role": "supervisor", "pid": 1184, "tick": 11405352, "private": 29429760, "working_set": 38629376, "handles": 151}
+{"event": "worker_phase_qpc", "tick": 11405355, "phase": "validate", "qpc": "114053477714"}
+{"event": "worker_phase", "tick": 11405355, "phase": "validate", "utc_ms": 1797052102706}
+{"event": "worker_phase_qpc", "tick": 11405513, "phase": "backend_teardown", "qpc": "114054948302"}
+{"event": "worker_phase", "tick": 11405513, "phase": "backend_teardown", "utc_ms": 1797052102853}
+{"event": "worker_phase", "tick": 11405517, "phase": "file_output", "utc_ms": 1797052102861}
+{"event": "worker_phase", "tick": 11405560, "phase": "complete", "utc_ms": 1797052102906}
+{"event": "process_memory", "role": "worker", "pid": 4220, "tick": 11405592, "private": 7282688, "working_set": 30867456, "handles": 0}
+{"event": "process_memory", "role": "supervisor", "pid": 1184, "tick": 11405614, "private": 29319168, "working_set": 38596608, "handles": 149}
+{"event": "worker_exit", "tick": 11405617, "code": 0, "process_wall_ms": 2414, "stop_to_exit_ms": null, "pid": 4220, "filetime": 134415257005635602, "ppid": 1184}
+{"event": "process_memory", "role": "supervisor", "pid": 1184, "tick": 11405869, "private": 29319168, "working_set": 38600704, "handles": 147}
+{"event": "process_memory", "role": "supervisor", "pid": 1184, "tick": 11406122, "private": 29319168, "working_set": 38600704, "handles": 147}
+{"event": "event_classification", "tick": 11406261, "rows": [], "counts": {"safety_hold": 0, "perf_disturbance": 0, "allowed_info": 0, "known_wer_repost": 0}, "cursors": {"System": 75226, "Application": 49458}}
+{"event": "process_memory", "role": "supervisor", "pid": 1184, "tick": 11406384, "private": 29319168, "working_set": 38600704, "handles": 147}
+{"event": "process_memory", "role": "supervisor", "pid": 1184, "tick": 11406641, "private": 29319168, "working_set": 38604800, "handles": 147}
+{"event": "process_memory", "role": "supervisor", "pid": 1184, "tick": 11406902, "private": 29319168, "working_set": 38604800, "handles": 147}
+{"event": "process_memory", "role": "supervisor", "pid": 1184, "tick": 11407157, "private": 29319168, "working_set": 38604800, "handles": 147}
+{"event": "process_memory", "role": "supervisor", "pid": 1184, "tick": 11407410, "private": 29319168, "working_set": 38604800, "handles": 147}
+{"event": "process_memory", "role": "supervisor", "pid": 1184, "tick": 11407660, "private": 29319168, "working_set": 38604800, "handles": 147}
+{"event": "recovery", "tick": 11407663, "passed": true, "streak": 1}
+{"event": "event_classification", "tick": 11407665, "rows": [], "counts": {"safety_hold": 0, "perf_disturbance": 0, "allowed_info": 0, "known_wer_repost": 0}, "cursors": {"System": 75226, "Application": 49458}}
+{"event": "process_memory", "role": "supervisor", "pid": 1184, "tick": 11407919, "private": 29319168, "working_set": 38604800, "handles": 147}
+{"event": "process_memory", "role": "supervisor", "pid": 1184, "tick": 11408177, "private": 29319168, "working_set": 38604800, "handles": 147}
+{"event": "process_memory", "role": "supervisor", "pid": 1184, "tick": 11408429, "private": 29319168, "working_set": 38604800, "handles": 147}
+{"event": "process_memory", "role": "supervisor", "pid": 1184, "tick": 11408680, "private": 29319168, "working_set": 38604800, "handles": 147}
+{"event": "process_memory", "role": "supervisor", "pid": 1184, "tick": 11408942, "private": 29319168, "working_set": 38604800, "handles": 147}
+{"event": "event_classification", "tick": 11409067, "rows": [], "counts": {"safety_hold": 0, "perf_disturbance": 0, "allowed_info": 0, "known_wer_repost": 0}, "cursors": {"System": 75226, "Application": 49458}}
+{"event": "process_memory", "role": "supervisor", "pid": 1184, "tick": 11409202, "private": 29319168, "working_set": 38604800, "handles": 147}
+{"event": "process_memory", "role": "supervisor", "pid": 1184, "tick": 11409460, "private": 29319168, "working_set": 38604800, "handles": 147}
+{"event": "process_memory", "role": "supervisor", "pid": 1184, "tick": 11409711, "private": 29319168, "working_set": 38604800, "handles": 147}
+{"event": "process_memory", "role": "supervisor", "pid": 1184, "tick": 11409964, "private": 29319168, "working_set": 38604800, "handles": 147}
+{"event": "process_memory", "role": "supervisor", "pid": 1184, "tick": 11410222, "private": 29319168, "working_set": 38604800, "handles": 147}
+{"event": "recovery", "tick": 11410225, "passed": true, "streak": 2}
+{"event": "process_memory", "role": "supervisor", "pid": 1184, "tick": 11410475, "private": 29319168, "working_set": 38604800, "handles": 147}
+{"event": "event_classification", "tick": 11410477, "rows": [], "counts": {"safety_hold": 0, "perf_disturbance": 0, "allowed_info": 0, "known_wer_repost": 0}, "cursors": {"System": 75226, "Application": 49458}}
+{"event": "process_memory", "role": "supervisor", "pid": 1184, "tick": 11410730, "private": 29319168, "working_set": 38604800, "handles": 147}
+{"event": "process_memory", "role": "supervisor", "pid": 1184, "tick": 11410980, "private": 29319168, "working_set": 38604800, "handles": 147}
+{"event": "process_memory", "role": "supervisor", "pid": 1184, "tick": 11411232, "private": 29319168, "working_set": 38604800, "handles": 147}
+{"event": "process_memory", "role": "supervisor", "pid": 1184, "tick": 11411489, "private": 29319168, "working_set": 38604800, "handles": 147}
+{"event": "process_memory", "role": "supervisor", "pid": 1184, "tick": 11411745, "private": 29319168, "working_set": 38604800, "handles": 147}
+{"event": "event_classification", "tick": 11411870, "rows": [], "counts": {"safety_hold": 0, "perf_disturbance": 0, "allowed_info": 0, "known_wer_repost": 0}, "cursors": {"System": 75226, "Application": 49458}}
+{"event": "process_memory", "role": "supervisor", "pid": 1184, "tick": 11411995, "private": 29319168, "working_set": 38604800, "handles": 147}
+{"event": "process_memory", "role": "supervisor", "pid": 1184, "tick": 11412248, "private": 29319168, "working_set": 38604800, "handles": 147}
+{"event": "process_memory", "role": "supervisor", "pid": 1184, "tick": 11412510, "private": 29319168, "working_set": 38604800, "handles": 147}
+{"event": "process_memory", "role": "supervisor", "pid": 1184, "tick": 11412760, "private": 29319168, "working_set": 38604800, "handles": 147}
+{"event": "recovery", "tick": 11412769, "passed": true, "streak": 3}
+{"event": "process_memory", "role": "supervisor", "pid": 1184, "tick": 11413013, "private": 29319168, "working_set": 38604800, "handles": 147}
+{"event": "process_memory", "role": "supervisor", "pid": 1184, "tick": 11413266, "private": 29319168, "working_set": 38604800, "handles": 147}
+{"event": "event_classification", "tick": 11413276, "rows": [], "counts": {"safety_hold": 0, "perf_disturbance": 0, "allowed_info": 0, "known_wer_repost": 0}, "cursors": {"System": 75226, "Application": 49458}}
+{"event": "process_memory", "role": "supervisor", "pid": 1184, "tick": 11413520, "private": 29319168, "working_set": 38604800, "handles": 147}
+{"event": "process_memory", "role": "supervisor", "pid": 1184, "tick": 11413770, "private": 29319168, "working_set": 38604800, "handles": 147}
+{"event": "process_memory", "role": "supervisor", "pid": 1184, "tick": 11414024, "private": 29319168, "working_set": 38604800, "handles": 147}
+{"event": "process_memory", "role": "supervisor", "pid": 1184, "tick": 11414274, "private": 29319168, "working_set": 38604800, "handles": 147}
+{"event": "process_memory", "role": "supervisor", "pid": 1184, "tick": 11414529, "private": 29319168, "working_set": 38604800, "handles": 147}
+{"event": "native_ram_closed", "tick": 11414538, "sequence": 52, "capture": 11414306}
+{"event": "event_final", "tick": 11414540, "rows": [], "counts": {"safety_hold": 0, "perf_disturbance": 0, "allowed_info": 0, "known_wer_repost": 0}, "cursors": {"System": 75226, "Application": 49458}}
+{"event": "recovery_closed", "tick": 11414540, "passed": true, "streak": 3, "captures": {"ram": 11414306, "gpu": 11412958, "events": 11413161, "pmode": 11413928}, "presence_capture": 11414520}
+{"event": "internal_census_verified", "tick": 11414743, "sidecar_sha256": "3a4a2278bc589c8a60a15ea97aa9dd2b3139333ed4bdee4d6c1251aea9571b97", "module_count": 55}

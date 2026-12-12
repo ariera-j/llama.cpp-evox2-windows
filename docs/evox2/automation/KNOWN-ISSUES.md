@@ -176,3 +176,10 @@ host配置制限付きROCM-002を採用した。旧D0でOriginalのjoined PLEが
 - **OS レジストリ `ProductName` 表記差**: Windows 11 26H2（実 build `26300.10251`）でもレジストリ `ProductName` は `Windows 10 Pro` を返すため、原値を保持し `CurrentBuild`/`UBR` と併記する。
 - **`AppXDeploymentServer` 2562 のメッセージ欠測**: 通常権限 `ai` で `Application 48938–48943` のメッセージが取得不能（`missing_msg_count=6`）となり `is_complete_clean_delta=false` となる。原 XML は取得済みだが、`Convert-Evox2StartupEvents.py` は不完全入力として拒否する。
 - **別ユーザー実行時の Git `dubious ownership`**: 実行ユーザー `ai` と clone 所有者 `evox2-runner` が異なるため `git status` は exit 128 となる（`safe.directory` や ACL 変更は禁止し、`skipped_ownership_mismatch` として扱う）。
+
+## 2026-12-12 HIP-5C-2C-B で確認された制約・知見
+
+- **B-3 新規バイナリ初回起動遅延と初期手順不整合（HOLD 保全・正式手順で PASS）**: B3-2 適格化（1〜3 回目）および診断版・通常試作版の初回起動（`diag-small-valid-r2`, `norm-small-valid`）で `resource sample missing`・`required producer stale` による HOLD が発生した。OS/Defender の初回スキャンは推定要因であり直接的な因果関係は未確定。初期手順時の `runtime_env` 不一致・`ExternalLease` heartbeat 接続不整合・SSH 起動時の環境変数未設定を解消し、既存監督・安全閾値・期限を変更せず確立済み 6 環境変数・`ssh_control_driver.py`・`ExternalLease`・`check/recover` 正式手順で再開して B3-2 および GPU 数値検証 7/7 PASS を達成した。旧 HOLD 原本・両 lock は変更せず保全している。
+- **B-5 B2 起動前補助 P-MODE 読取り失敗**: 直接モジュール読み込みが既定のスクリプトポリシーで拒否され、`RemoteSigned` 読み込み後の単独呼び出しもトレース変数未初期化で停止したため、既存の正式 P-MODE observer（`ready/sample/shutdown`）で確認を完了した。
+- **B1 第 3 steady 点 `8.4285 ms`（CV `6.618%`）**: B-4 の `ops.csv` と `journal.jsonl` から原因は確定できなかったが、除外せず全 120 点に採用した。
+- **FAST MMQ カーネルの静的リソース所見**: `fast_mmq_gemm_wmma` は `VGPR=256`、`VGPR spill=3`、`LDS=24,192 B`。VGPR 削減・タイル最適化・F16 代替案は初回製品統合後の BACKLOG 候補として記録する。

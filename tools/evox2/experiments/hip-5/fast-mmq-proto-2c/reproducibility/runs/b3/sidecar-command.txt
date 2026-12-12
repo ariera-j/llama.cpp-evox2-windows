@@ -1,0 +1,1 @@
+python3 -B inputs/b1/verify_mmq_sidecar.py prepared/b3/capsule.json evidence/b3/worker/hip-5c-2c-b5-b3/result.json evidence/b3/worker/hip-5c-2c-b5-b3/mmq-numeric.json

@@ -1,0 +1,567 @@
+Microsoft (R) COFF/PE Dumper Version 14.44.35229.0
+Copyright (C) Microsoft Corporation.  All rights reserved.
+
+
+Dump of file C:\llama-build\automation\d53c2cbd\build\fast_mmq_proto.obj
+
+File Type: COFF OBJECT
+
+COFF SYMBOL TABLE
+000 00000000 SECT1  notype       Static       | .text
+    Section length 1E95, #relocs   D8, #linenums    0, checksum 7069D001
+002 00000000 SECT2  notype       Static       | .data
+    Section length    0, #relocs    0, #linenums    0, checksum        0
+004 00000000 SECT3  notype       Static       | .bss
+    Section length  219, #relocs    0, #linenums    0, checksum        0
+006 00000000 SECT4  notype       Static       | .xdata
+    Section length  57C, #relocs   51, #linenums    0, checksum 1FE97125
+008 00000000 SECT5  notype       Static       | .text
+    Section length   AD, #relocs    5, #linenums    0, checksum CED72539, selection    2 (pick any)
+00A 00000000 SECT5  notype ()    External     | ??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QEAA@QEBD@Z (public: __cdecl std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> >::basic_string<char,struct std::char_traits<char>,class std::allocator<char> >(char const * const))
+00B 00000000 SECT66 notype       Static       | .xdata
+    Section length   10, #relocs    0, #linenums    0, checksum  FD4199A, selection    5 (pick associative Section 0x5)
+00D 00000000 SECT6  notype       Static       | .text
+    Section length   94, #relocs    3, #linenums    0, checksum A4862E1E, selection    2 (pick any)
+00F 00000000 SECT6  notype ()    External     | ??1?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QEAA@XZ (public: __cdecl std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> >::~basic_string<char,struct std::char_traits<char>,class std::allocator<char> >(void))
+010 00000000 SECT67 notype       Static       | .xdata
+    Section length   64, #relocs    8, #linenums    0, checksum 1CC313E3, selection    5 (pick associative Section 0x6)
+012 00000000 SECT7  notype       Static       | .text
+    Section length   F3, #relocs    5, #linenums    0, checksum 12252D26, selection    2 (pick any)
+014 00000000 SECT7  notype ()    External     | ??$?HDU?$char_traits@D@std@@V?$allocator@D@1@@std@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@QEBD$$QEAV10@@Z (class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > __cdecl std::operator+<char,struct std::char_traits<char>,class std::allocator<char> >(char const * const,class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > &&))
+015 00000000 SECT68 notype       Static       | .xdata
+    Section length   14, #relocs    0, #linenums    0, checksum 8C213830, selection    5 (pick associative Section 0x7)
+017 00000000 SECT8  notype       Static       | .text
+    Section length   75, #relocs    4, #linenums    0, checksum 27E2A508, selection    2 (pick any)
+019 00000000 SECT8  notype ()    External     | ??0runtime_error@std@@QEAA@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@@Z (public: __cdecl std::runtime_error::runtime_error(class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const &))
+01A 00000000 SECT69 notype       Static       | .xdata
+    Section length   68, #relocs    8, #linenums    0, checksum 6FBC6394, selection    5 (pick associative Section 0x8)
+01C 00000000 SECT9  notype       Static       | .text
+    Section length   65, #relocs    4, #linenums    0, checksum ED52DF52, selection    2 (pick any)
+01E 00000000 SECT9  notype ()    External     | ??0runtime_error@std@@QEAA@AEBV01@@Z (public: __cdecl std::runtime_error::runtime_error(class std::runtime_error const &))
+01F 00000000 SECT6A notype       Static       | .xdata
+    Section length   68, #relocs    8, #linenums    0, checksum C3E8DCF2, selection    5 (pick associative Section 0x9)
+021 00000000 SECTA  notype       Static       | .text
+    Section length   65, #relocs    3, #linenums    0, checksum 4024C60D, selection    2 (pick any)
+023 00000000 SECTA  notype ()    External     | ??0exception@std@@QEAA@AEBV01@@Z (public: __cdecl std::exception::exception(class std::exception const &))
+024 00000000 SECT6B notype       Static       | .xdata
+    Section length   68, #relocs    8, #linenums    0, checksum C3E8DCF2, selection    5 (pick associative Section 0xA)
+026 00000000 SECTB  notype       Static       | .text
+    Section length   44, #relocs    3, #linenums    0, checksum BA8E42BE, selection    2 (pick any)
+028 00000000 SECTB  notype ()    External     | ??1exception@std@@UEAA@XZ (public: virtual __cdecl std::exception::~exception(void))
+029 00000000 SECT6C notype       Static       | .xdata
+    Section length   64, #relocs    8, #linenums    0, checksum 925305C5, selection    5 (pick associative Section 0xB)
+02B 00000000 SECTC  notype       Static       | .text
+    Section length   46, #relocs    2, #linenums    0, checksum 77C69054, selection    2 (pick any)
+02D 00000000 SECTC  notype ()    External     | fprintf
+02E 00000000 SECT6D notype       Static       | .xdata
+    Section length    C, #relocs    0, #linenums    0, checksum 881E32FB, selection    5 (pick associative Section 0xC)
+030 00000000 SECTD  notype       Static       | .text
+    Section length   A0, #relocs    3, #linenums    0, checksum 157069F2, selection    2 (pick any)
+032 00000000 SECTD  notype ()    External     | ??$?HDU?$char_traits@D@std@@V?$allocator@D@1@@std@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@$$QEAV10@QEBD@Z (class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > __cdecl std::operator+<char,struct std::char_traits<char>,class std::allocator<char> >(class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > &&,char const * const))
+033 00000000 SECT6E notype       Static       | .xdata
+    Section length   10, #relocs    0, #linenums    0, checksum 5F008FA2, selection    5 (pick associative Section 0xD)
+035 00000000 SECTE  notype       Static       | .text
+    Section length  1BB, #relocs    7, #linenums    0, checksum 7857E57D, selection    2 (pick any)
+037 00000000 SECTE  notype ()    External     | ??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QEAA@U_String_constructor_concat_tag@1@AEAV01@1@Z (public: __cdecl std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> >::basic_string<char,struct std::char_traits<char>,class std::allocator<char> >(struct std::_String_constructor_concat_tag,class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > &,class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > &))
+038 00000000 SECT6F notype       Static       | .xdata
+    Section length   18, #relocs    0, #linenums    0, checksum C985800F, selection    5 (pick associative Section 0xE)
+03A 00000000 SECTF  notype       Static       | .text
+    Section length   11, #relocs    2, #linenums    0, checksum C3A57F85, selection    2 (pick any)
+03C 00000000 SECTF  notype ()    External     | ?_Xlen_string@std@@YAXXZ (void __cdecl std::_Xlen_string(void))
+03D 00000000 SECT70 notype       Static       | .xdata
+    Section length    8, #relocs    0, #linenums    0, checksum  FC539D1, selection    5 (pick associative Section 0xF)
+03F 00000000 SECT10 notype       Static       | .text
+    Section length   37, #relocs    4, #linenums    0, checksum A26DA61B, selection    2 (pick any)
+041 00000000 SECT10 notype ()    External     | ?_Throw_bad_array_new_length@std@@YAXXZ (void __cdecl std::_Throw_bad_array_new_length(void))
+042 00000000 SECT71 notype       Static       | .xdata
+    Section length    8, #relocs    0, #linenums    0, checksum 37887F31, selection    5 (pick associative Section 0x10)
+044 00000000 SECT11 notype       Static       | .text
+    Section length   65, #relocs    4, #linenums    0, checksum ED52DF52, selection    2 (pick any)
+046 00000000 SECT11 notype ()    External     | ??0bad_array_new_length@std@@QEAA@AEBV01@@Z (public: __cdecl std::bad_array_new_length::bad_array_new_length(class std::bad_array_new_length const &))
+047 00000000 SECT72 notype       Static       | .xdata
+    Section length   68, #relocs    8, #linenums    0, checksum C3E8DCF2, selection    5 (pick associative Section 0x11)
+049 00000000 SECT12 notype       Static       | .text
+    Section length   65, #relocs    4, #linenums    0, checksum ED52DF52, selection    2 (pick any)
+04B 00000000 SECT12 notype ()    External     | ??0bad_alloc@std@@QEAA@AEBV01@@Z (public: __cdecl std::bad_alloc::bad_alloc(class std::bad_alloc const &))
+04C 00000000 SECT73 notype       Static       | .xdata
+    Section length   68, #relocs    8, #linenums    0, checksum C3E8DCF2, selection    5 (pick associative Section 0x12)
+04E 00000000 SECT13 notype       Static       | .text
+    Section length   13, #relocs    1, #linenums    0, checksum 3A28D927, selection    2 (pick any)
+050 00000000 SECT13 notype ()    External     | ?what@exception@std@@UEBAPEBDXZ (public: virtual char const * __cdecl std::exception::what(void)const )
+051 00000000 SECT14 notype       Static       | .text
+    Section length   66, #relocs    4, #linenums    0, checksum  C15419E, selection    2 (pick any)
+053 00000000 SECT14 notype ()    External     | ??_Gexception@std@@UEAAPEAXI@Z (public: virtual void * __cdecl std::exception::`scalar deleting destructor'(unsigned int))
+054 00000000 SECT74 notype       Static       | .xdata
+    Section length   6C, #relocs    8, #linenums    0, checksum DFD13CB0, selection    5 (pick associative Section 0x14)
+056 00000000 SECT15 notype       Static       | .text
+    Section length   66, #relocs    4, #linenums    0, checksum  C15419E, selection    2 (pick any)
+058 00000000 SECT15 notype ()    External     | ??_Gbad_alloc@std@@UEAAPEAXI@Z (public: virtual void * __cdecl std::bad_alloc::`scalar deleting destructor'(unsigned int))
+059 00000000 SECT75 notype       Static       | .xdata
+    Section length   6C, #relocs    8, #linenums    0, checksum DFD13CB0, selection    5 (pick associative Section 0x15)
+05B 00000000 SECT16 notype       Static       | .text
+    Section length   66, #relocs    4, #linenums    0, checksum  C15419E, selection    2 (pick any)
+05D 00000000 SECT16 notype ()    External     | ??_Gbad_array_new_length@std@@UEAAPEAXI@Z (public: virtual void * __cdecl std::bad_array_new_length::`scalar deleting destructor'(unsigned int))
+05E 00000000 SECT76 notype       Static       | .xdata
+    Section length   6C, #relocs    8, #linenums    0, checksum DFD13CB0, selection    5 (pick associative Section 0x16)
+060 00000000 SECT17 notype       Static       | .text
+    Section length  1BF, #relocs    B, #linenums    0, checksum DF9E1C20, selection    2 (pick any)
+062 00000000 SECT17 notype ()    External     | ??$_Reallocate_grow_by@V<lambda_1>@?0??append@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QEAAAEAV34@QEBD_K@Z@PEBD_K@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AEAAAEAV01@_KV<lambda_1>@?0??append@01@QEAAAEAV01@QEBD0@Z@PEBD_K@Z (private: class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > & __cdecl std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> >::_Reallocate_grow_by<class `public: class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > & __cdecl std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> >::append(char const * const,unsigned __int64)'::`1'::<lambda_1>,char const *,unsigned __int64>(unsigned __int64,class `public: class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > & __cdecl std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> >::append(char const * const,unsigned __int64)'::`1'::<lambda_1>,char const *,unsigned __int64))
+063 00000000 SECT77 notype       Static       | .xdata
+    Section length   80, #relocs    8, #linenums    0, checksum B4FF0058, selection    5 (pick associative Section 0x17)
+065 00000000 SECT18 notype       Static       | .text
+    Section length  15C, #relocs    4, #linenums    0, checksum  4B54988, selection    2 (pick any)
+067 00000000 SECT18 notype ()    External     | ??$_Integral_to_string@DH@std@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@H@Z (class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > __cdecl std::_Integral_to_string<char,int>(int))
+068 00000000 SECT78 notype       Static       | .xdata
+    Section length   10, #relocs    0, #linenums    0, checksum D99C0075, selection    5 (pick associative Section 0x18)
+06A 00000000 SECT19 notype       Static       | .text
+    Section length   66, #relocs    4, #linenums    0, checksum  C15419E, selection    2 (pick any)
+06C 00000000 SECT19 notype ()    External     | ??_Gruntime_error@std@@UEAAPEAXI@Z (public: virtual void * __cdecl std::runtime_error::`scalar deleting destructor'(unsigned int))
+06D 00000000 SECT79 notype       Static       | .xdata
+    Section length   6C, #relocs    8, #linenums    0, checksum DFD13CB0, selection    5 (pick associative Section 0x19)
+06F 00000000 SECT1A notype       Static       | .text
+    Section length    8, #relocs    1, #linenums    0, checksum 411950D3, selection    2 (pick any)
+071 00000000 SECT1A notype ()    External     | __local_stdio_printf_options
+072 00000000 SECT1B notype       Static       | .text
+    Section length  1EF, #relocs    D, #linenums    0, checksum 65023341, selection    2 (pick any)
+074 00000000 SECT1B notype ()    External     | ??$_Reallocate_grow_by@V<lambda_1>@?0??insert@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QEAAAEAV34@_KQEBD0@Z@_KPEBD_K@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AEAAAEAV01@_KV<lambda_1>@?0??insert@01@QEAAAEAV01@0QEBD0@Z@_KPEBD3@Z (private: class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > & __cdecl std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> >::_Reallocate_grow_by<class `public: class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > & __cdecl std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> >::insert(unsigned __int64,char const * const,unsigned __int64)'::`1'::<lambda_1>,unsigned __int64,char const *,unsigned __int64>(unsigned __int64,class `public: class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > & __cdecl std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> >::insert(unsigned __int64,char const * const,unsigned __int64)'::`1'::<lambda_1>,unsigned __int64,char const *,unsigned __int64))
+075 00000000 SECT7A notype       Static       | .xdata
+    Section length   80, #relocs    8, #linenums    0, checksum 17DA27D8, selection    5 (pick associative Section 0x1B)
+077 00000000 SECT1C notype       Static       | .text
+    Section length   11, #relocs    2, #linenums    0, checksum C3A57F85, selection    2 (pick any)
+079 00000000 SECT1C notype ()    External     | ?_Xlength@?$vector@HV?$allocator@H@std@@@std@@CAXXZ (private: static void __cdecl std::vector<int,class std::allocator<int> >::_Xlength(void))
+07A 00000000 SECT7B notype       Static       | .xdata
+    Section length    8, #relocs    0, #linenums    0, checksum  FC539D1, selection    5 (pick associative Section 0x1C)
+07C 00000000 SECT1D notype       Static       | .text
+    Section length   11, #relocs    2, #linenums    0, checksum C3A57F85, selection    2 (pick any)
+07E 00000000 SECT1D notype ()    External     | ?_Xlength@?$vector@Ud4@pp@@V?$allocator@Ud4@pp@@@std@@@std@@CAXXZ (private: static void __cdecl std::vector<struct pp::d4,class std::allocator<struct pp::d4> >::_Xlength(void))
+07F 00000000 SECT7C notype       Static       | .xdata
+    Section length    8, #relocs    0, #linenums    0, checksum  FC539D1, selection    5 (pick associative Section 0x1D)
+081 00000000 SECT1E notype       Static       | .bss
+    Section length    4, #relocs    0, #linenums    0, checksum        0, selection    2 (pick any)
+083 00000000 SECT1E notype       External     | _Avx2WmemEnabledWeakValue
+084 00000000 SECT1F notype       Static       | .rdata
+    Section length   F0, #relocs    4, #linenums    0, checksum F9B06714
+086 00000000 SECT20 notype       Static       | .rdata
+    Section length   11, #relocs    0, #linenums    0, checksum 62D12D3A, selection    2 (pick any)
+088 00000000 SECT20 notype       External     | ??_C@_0BB@FEMBCDHI@MMQ?5shape?1budget?$AA@ (`string')
+089 00000000 SECT21 notype       Static       | .rdata
+    Section length   16, #relocs    0, #linenums    0, checksum DA46A464, selection    2 (pick any)
+08B 00000000 SECT21 notype       External     | ??_C@_0BG@INJAOKHL@hipGetDevice?$CI?$CGdevice?$CJ?$AA@ (`string')
+08C 00000000 SECT22 notype       Static       | .rdata
+    Section length    F, #relocs    0, #linenums    0, checksum 94FB485D, selection    2 (pick any)
+08E 00000000 SECT22 notype       External     | ??_C@_0P@LMNHLEEF@expected?5ROCm0?$AA@ (`string')
+08F 00000000 SECT23 notype       Static       | .rdata
+    Section length   25, #relocs    0, #linenums    0, checksum C0DDB9DB, selection    2 (pick any)
+091 00000000 SECT23 notype       External     | ??_C@_0CF@BLPDDJEA@hipGetDeviceProperties?$CI?$CGprop?0dev@ (`string')
+092 00000000 SECT24 notype       Static       | .rdata
+    Section length   18, #relocs    0, #linenums    0, checksum  800970B, selection    2 (pick any)
+094 00000000 SECT24 notype       External     | ??_C@_0BI@FEDOKCNE@expected?5gfx1151?5wave32?$AA@ (`string')
+095 00000000 SECT25 notype       Static       | .rdata
+    Section length   33, #relocs    0, #linenums    0, checksum  FBEF3FB, selection    2 (pick any)
+097 00000000 SECT25 notype       External     | ??_C@_0DD@NIFDFJJG@hipStreamCreateWithFlags?$CI?$CGst?0hip@ (`string')
+098 00000000 SECT26 notype       Static       | .rdata
+    Section length   23, #relocs    0, #linenums    0, checksum 59725D27, selection    2 (pick any)
+09A 00000000 SECT26 notype       External     | ??_C@_0CD@KPHFPFOP@hipMalloc?$CI?$CGws?4pool?0pool_size?$CIr?0e@ (`string')
+09B 00000000 SECT27 notype       Static       | .rdata
+    Section length    F, #relocs    0, #linenums    0, checksum  D2B147C, selection    2 (pick any)
+09D 00000000 SECT27 notype       External     | ??_C@_0P@CFAHOIGE@pool?5alignment?$AA@ (`string')
+09E 00000000 SECT28 notype       Static       | .rdata
+    Section length   2C, #relocs    0, #linenums    0, checksum 258AB1BA, selection    2 (pick any)
+0A0 00000000 SECT28 notype       External     | ??_C@_0CM@FJFBCIFJ@hipMemsetAsync?$CIws?4pool?00?0pool_si@ (`string')
+0A1 00000000 SECT29 notype       Static       | .rdata
+    Section length   19, #relocs    0, #linenums    0, checksum EAD735A8, selection    2 (pick any)
+0A3 00000000 SECT29 notype       External     | ??_C@_0BJ@PMOHMENI@hipStreamSynchronize?$CIst?$CJ?$AA@ (`string')
+0A4 00000000 SECT2A notype       Static       | .rdata
+    Section length    A, #relocs    0, #linenums    0, checksum 58B3E112, selection    2 (pick any)
+0A6 00000000 SECT2A notype       External     | ??_C@_09EEMGHGJL@MMQ?5route?$AA@ (`string')
+0A7 00000000 SECT2B notype       Static       | .rdata
+    Section length   12, #relocs    0, #linenums    0, checksum FE483B15, selection    2 (pick any)
+0A9 00000000 SECT2B notype       External     | ??_C@_0BC@GGKMALKH@hipGetLastError?$CI?$CJ?$AA@ (`string')
+0AA 00000000 SECT2C notype       Static       | .rdata
+    Section length   30, #relocs    0, #linenums    0, checksum D7CFCA3C, selection    2 (pick any)
+0AC 00000000 SECT2C notype       External     | ??_C@_0DA@NKLIIGFG@hipMemcpy?$CI?$CGflag?0b?4flag?04?0hipMemc@ (`string')
+0AD 00000000 SECT2D notype       Static       | .rdata
+    Section length   11, #relocs    0, #linenums    0, checksum E58D7EB6, selection    2 (pick any)
+0AF 00000000 SECT2D notype       External     | ??_C@_0BB@NDJNHAPE@sticky?5MMQ?5flag?5?$AA@ (`string')
+0B0 00000000 SECT2E notype       Static       | .data
+    Section length   28, #relocs    1, #linenums    0, checksum D357CA60, selection    2 (pick any)
+0B2 00000000 SECT2E notype       External     | ??_R0?AVruntime_error@std@@@8 (class std::runtime_error `RTTI Type Descriptor')
+0B3 00000000 SECT2F notype       Static       | .xdata
+    Section length   1C, #relocs    2, #linenums    0, checksum BC1A9E34, selection    2 (pick any)
+0B5 00000000 SECT2F notype       External     | _CT??_R0?AVruntime_error@std@@@8??0runtime_error@std@@QEAA@AEBV01@@Z24
+0B6 00000000 SECT30 notype       Static       | .data
+    Section length   28, #relocs    1, #linenums    0, checksum 626E462E, selection    2 (pick any)
+0B8 00000000 SECT30 notype       External     | ??_R0?AVexception@std@@@8 (class std::exception `RTTI Type Descriptor')
+0B9 00000000 SECT31 notype       Static       | .xdata
+    Section length   1C, #relocs    2, #linenums    0, checksum BC1A9E34, selection    2 (pick any)
+0BB 00000000 SECT31 notype       External     | _CT??_R0?AVexception@std@@@8??0exception@std@@QEAA@AEBV01@@Z24
+0BC 00000000 SECT32 notype       Static       | .xdata
+    Section length    C, #relocs    2, #linenums    0, checksum EC3B9E9F, selection    2 (pick any)
+0BE 00000000 SECT32 notype       External     | _CTA2?AVruntime_error@std@@
+0BF 00000000 SECT33 notype       Static       | .xdata
+    Section length   10, #relocs    2, #linenums    0, checksum        0, selection    2 (pick any)
+0C1 00000000 SECT33 notype       External     | _TI2?AVruntime_error@std@@
+0C2 00000000 SECT34 notype       Static       | .rdata
+    Section length   38, #relocs    0, #linenums    0, checksum B4862EBA, selection    2 (pick any)
+0C4 00000000 SECT34 notype       External     | ??_C@_0DI@JILBHEAM@hipMemcpy?$CIsrc?4data?$CI?$CJ?0b?4src?04?$CKb?4r@ (`string')
+0C5 00000000 SECT35 notype       Static       | .rdata
+    Section length   38, #relocs    0, #linenums    0, checksum 558DA451, selection    2 (pick any)
+0C7 00000000 SECT35 notype       External     | ??_C@_0DI@HJLKPOOH@hipMemcpy?$CIdst?4data?$CI?$CJ?0b?4dst?04?$CKb?4r@ (`string')
+0C8 00000000 SECT36 notype       Static       | .rdata
+    Section length   42, #relocs    0, #linenums    0, checksum  2C2AAE4, selection    2 (pick any)
+0CA 00000000 SECT36 notype       External     | ??_C@_0EC@OBEDJDPO@hipMemcpy?$CIbounds?4data?$CI?$CJ?0b?4bounds@ (`string')
+0CB 00000000 SECT37 notype       Static       | .rdata
+    Section length   48, #relocs    0, #linenums    0, checksum C5057EEF, selection    2 (pick any)
+0CD 00000000 SECT37 notype       External     | ??_C@_0EI@DFDIDKEC@hipMemcpy?$CIdata?4data?$CI?$CJ?0b?4q?0data?4s@ (`string')
+0CE 00000000 SECT38 notype       Static       | .rdata
+    Section length   12, #relocs    0, #linenums    0, checksum 362A8B55, selection    2 (pick any)
+0D0 00000000 SECT38 notype       External     | ??_C@_0BC@KOMOLLOH@diagnostic?5bounds?$AA@ (`string')
+0D1 00000000 SECT39 notype       Static       | .rdata
+    Section length   11, #relocs    0, #linenums    0, checksum 615342D8, selection    2 (pick any)
+0D3 00000000 SECT39 notype       External     | ??_C@_0BB@FHEDEMJK@diagnostic?5count?$AA@ (`string')
+0D4 00000000 SECT3A notype       Static       | .rdata
+    Section length    F, #relocs    0, #linenums    0, checksum 58F5F8F5, selection    2 (pick any)
+0D6 00000000 SECT3A notype       External     | ??_C@_0P@HANJAEON@diagnostic?5map?$AA@ (`string')
+0D7 00000000 SECT3B notype       Static       | .rdata
+    Section length   2E, #relocs    0, #linenums    0, checksum A124FAF6, selection    2 (pick any)
+0D9 00000000 SECT3B notype       External     | ??_C@_0CO@FNKEANOC@Q8?5mismatch?5n?$DN?$CFd?5block?$DN?$CFd?5i?$DN?$CFd?5c@ (`string')
+0DA 00000000 SECT3C notype       Static       | .rdata
+    Section length    E, #relocs    0, #linenums    0, checksum D254D63C, selection    2 (pick any)
+0DC 00000000 SECT3C notype       External     | ??_C@_0O@PMBAFAAE@Q8?5diagnostic?$AA@ (`string')
+0DD 00000000 SECT3D notype       Static       | .rdata
+    Section length   28, #relocs    0, #linenums    0, checksum 19258823, selection    2 (pick any)
+0DF 00000000 SECT3D notype       External     | ??_C@_0CI@PDGEKGN@MMQ?5cleanup?5sync?1free?1destroy?5?$CFd@ (`string')
+0E0 00000000 SECT3E notype       Static       | .rdata
+    Section length    C, #relocs    0, #linenums    0, checksum 2FD29F83, selection    2 (pick any)
+0E2 00000000 SECT3E notype       External     | ??_C@_0M@KLPIKGBD@MMQ?5cleanup?$AA@ (`string')
+0E3 00000000 SECT3F notype       Static       | .rdata
+    Section length    6, #relocs    0, #linenums    0, checksum 700B0B1B, selection    2 (pick any)
+0E5 00000000 SECT3F notype       External     | ??_C@_05DODGFFEH@?5HIP?5?$AA@ (`string')
+0E6 00000000 SECT40 notype       Static       | .rdata
+    Section length   10, #relocs    0, #linenums    0, checksum 869C5FA0, selection    2 (pick any)
+0E8 00000000 SECT40 notype       External     | ??_C@_0BA@JFNIOLAK@string?5too?5long?$AA@ (`string')
+0E9 00000000 SECT41 notype       Static       | .data
+    Section length   30, #relocs    1, #linenums    0, checksum FDA7A3F4, selection    2 (pick any)
+0EB 00000000 SECT41 notype       External     | ??_R0?AVbad_array_new_length@std@@@8 (class std::bad_array_new_length `RTTI Type Descriptor')
+0EC 00000000 SECT42 notype       Static       | .xdata
+    Section length   1C, #relocs    2, #linenums    0, checksum BC1A9E34, selection    2 (pick any)
+0EE 00000000 SECT42 notype       External     | _CT??_R0?AVbad_array_new_length@std@@@8??0bad_array_new_length@std@@QEAA@AEBV01@@Z24
+0EF 00000000 SECT43 notype       Static       | .data
+    Section length   28, #relocs    1, #linenums    0, checksum 7D73AB94, selection    2 (pick any)
+0F1 00000000 SECT43 notype       External     | ??_R0?AVbad_alloc@std@@@8 (class std::bad_alloc `RTTI Type Descriptor')
+0F2 00000000 SECT44 notype       Static       | .xdata
+    Section length   1C, #relocs    2, #linenums    0, checksum A7454FE4, selection    2 (pick any)
+0F4 00000000 SECT44 notype       External     | _CT??_R0?AVbad_alloc@std@@@8??0bad_alloc@std@@QEAA@AEBV01@@Z24
+0F5 00000000 SECT45 notype       Static       | .xdata
+    Section length   10, #relocs    3, #linenums    0, checksum 29C8B4F2, selection    2 (pick any)
+0F7 00000000 SECT45 notype       External     | _CTA3?AVbad_array_new_length@std@@
+0F8 00000000 SECT46 notype       Static       | .xdata
+    Section length   10, #relocs    2, #linenums    0, checksum        0, selection    2 (pick any)
+0FA 00000000 SECT46 notype       External     | _TI3?AVbad_array_new_length@std@@
+0FB 00000000 SECT47 notype       Static       | .rdata
+    Section length   15, #relocs    0, #linenums    0, checksum 16290EAD, selection    2 (pick any)
+0FD 00000000 SECT47 notype       External     | ??_C@_0BF@KINCDENJ@bad?5array?5new?5length?$AA@ (`string')
+0FE 00000000 SECT48 notype       Static       | .rdata
+    Section length   18, #relocs    3, #linenums    0, checksum        0, selection    6 (pick largest)
+100 00000008 SECT48 notype       External     | ??_7bad_array_new_length@std@@6B@ (const std::bad_array_new_length::`vftable')
+101 00000000 SECT49 notype       Static       | .rdata
+    Section length   18, #relocs    3, #linenums    0, checksum 81256527, selection    2 (pick any)
+103 00000000 SECT49 notype       External     | ??_R4bad_array_new_length@std@@6B@ (const std::bad_array_new_length::`RTTI Complete Object Locator')
+104 00000000 SECT4A notype       Static       | .rdata
+    Section length   10, #relocs    1, #linenums    0, checksum 8E8F07E3, selection    2 (pick any)
+106 00000000 SECT4A notype       External     | ??_R3bad_array_new_length@std@@8 (std::bad_array_new_length::`RTTI Class Hierarchy Descriptor')
+107 00000000 SECT4B notype       Static       | .rdata
+    Section length   10, #relocs    3, #linenums    0, checksum        0, selection    2 (pick any)
+109 00000000 SECT4B notype       External     | ??_R2bad_array_new_length@std@@8 (std::bad_array_new_length::`RTTI Base Class Array')
+10A 00000000 SECT4C notype       Static       | .rdata
+    Section length   1C, #relocs    2, #linenums    0, checksum E3E2BA48, selection    2 (pick any)
+10C 00000000 SECT4C notype       External     | ??_R1A@?0A@EA@bad_array_new_length@std@@8 (std::bad_array_new_length::`RTTI Base Class Descriptor at (0,-1,0,64)')
+10D 00000000 SECT4D notype       Static       | .rdata
+    Section length   1C, #relocs    2, #linenums    0, checksum BBFC1360, selection    2 (pick any)
+10F 00000000 SECT4D notype       External     | ??_R1A@?0A@EA@bad_alloc@std@@8 (std::bad_alloc::`RTTI Base Class Descriptor at (0,-1,0,64)')
+110 00000000 SECT4E notype       Static       | .rdata
+    Section length   10, #relocs    1, #linenums    0, checksum 4225077D, selection    2 (pick any)
+112 00000000 SECT4E notype       External     | ??_R3bad_alloc@std@@8 (std::bad_alloc::`RTTI Class Hierarchy Descriptor')
+113 00000000 SECT4F notype       Static       | .rdata
+    Section length    C, #relocs    2, #linenums    0, checksum        0, selection    2 (pick any)
+115 00000000 SECT4F notype       External     | ??_R2bad_alloc@std@@8 (std::bad_alloc::`RTTI Base Class Array')
+116 00000000 SECT50 notype       Static       | .rdata
+    Section length   1C, #relocs    2, #linenums    0, checksum 3AD97647, selection    2 (pick any)
+118 00000000 SECT50 notype       External     | ??_R1A@?0A@EA@exception@std@@8 (std::exception::`RTTI Base Class Descriptor at (0,-1,0,64)')
+119 00000000 SECT51 notype       Static       | .rdata
+    Section length   10, #relocs    1, #linenums    0, checksum CCAA009E, selection    2 (pick any)
+11B 00000000 SECT51 notype       External     | ??_R3exception@std@@8 (std::exception::`RTTI Class Hierarchy Descriptor')
+11C 00000000 SECT52 notype       Static       | .rdata
+    Section length    8, #relocs    1, #linenums    0, checksum        0, selection    2 (pick any)
+11E 00000000 SECT52 notype       External     | ??_R2exception@std@@8 (std::exception::`RTTI Base Class Array')
+11F 00000000 SECT53 notype       Static       | .rdata
+    Section length   18, #relocs    3, #linenums    0, checksum        0, selection    6 (pick largest)
+121 00000008 SECT53 notype       External     | ??_7bad_alloc@std@@6B@ (const std::bad_alloc::`vftable')
+122 00000000 SECT54 notype       Static       | .rdata
+    Section length   18, #relocs    3, #linenums    0, checksum 81256527, selection    2 (pick any)
+124 00000000 SECT54 notype       External     | ??_R4bad_alloc@std@@6B@ (const std::bad_alloc::`RTTI Complete Object Locator')
+125 00000000 SECT55 notype       Static       | .rdata
+    Section length   18, #relocs    3, #linenums    0, checksum        0, selection    6 (pick largest)
+127 00000008 SECT55 notype       External     | ??_7exception@std@@6B@ (const std::exception::`vftable')
+128 00000000 SECT56 notype       Static       | .rdata
+    Section length   18, #relocs    3, #linenums    0, checksum 81256527, selection    2 (pick any)
+12A 00000000 SECT56 notype       External     | ??_R4exception@std@@6B@ (const std::exception::`RTTI Complete Object Locator')
+12B 00000000 SECT57 notype       Static       | .rdata
+    Section length   12, #relocs    0, #linenums    0, checksum D6073BF9, selection    2 (pick any)
+12D 00000000 SECT57 notype       External     | ??_C@_0BC@EOODALEL@Unknown?5exception?$AA@ (`string')
+12E 00000000 SECT58 notype       Static       | .rdata
+    Section length   18, #relocs    3, #linenums    0, checksum        0, selection    6 (pick largest)
+130 00000008 SECT58 notype       External     | ??_7runtime_error@std@@6B@ (const std::runtime_error::`vftable')
+131 00000000 SECT59 notype       Static       | .rdata
+    Section length   18, #relocs    3, #linenums    0, checksum 81256527, selection    2 (pick any)
+133 00000000 SECT59 notype       External     | ??_R4runtime_error@std@@6B@ (const std::runtime_error::`RTTI Complete Object Locator')
+134 00000000 SECT5A notype       Static       | .rdata
+    Section length   10, #relocs    1, #linenums    0, checksum 4225077D, selection    2 (pick any)
+136 00000000 SECT5A notype       External     | ??_R3runtime_error@std@@8 (std::runtime_error::`RTTI Class Hierarchy Descriptor')
+137 00000000 SECT5B notype       Static       | .rdata
+    Section length    C, #relocs    2, #linenums    0, checksum        0, selection    2 (pick any)
+139 00000000 SECT5B notype       External     | ??_R2runtime_error@std@@8 (std::runtime_error::`RTTI Base Class Array')
+13A 00000000 SECT5C notype       Static       | .rdata
+    Section length   1C, #relocs    2, #linenums    0, checksum BBFC1360, selection    2 (pick any)
+13C 00000000 SECT5C notype       External     | ??_R1A@?0A@EA@runtime_error@std@@8 (std::runtime_error::`RTTI Base Class Descriptor at (0,-1,0,64)')
+13D 00000000 SECT5D notype       Static       | .bss
+    Section length    8, #relocs    0, #linenums    0, checksum        0, selection    2 (pick any)
+13F 00000000 SECT5D notype       External     | ?_OptionsStorage@?1??__local_stdio_printf_options@@9@4_KA (unsigned __int64 `__local_stdio_printf_options'::`2'::_OptionsStorage)
+140 00000000 SECT5E notype       Static       | .rdata
+    Section length   10, #relocs    0, #linenums    0, checksum 4DCEF949, selection    2 (pick any)
+142 00000000 SECT5E notype       External     | ??_C@_0BA@FOIKENOD@vector?5too?5long?$AA@ (`string')
+143 00000000 SECT5F notype       Static       | .hip_fatbin
+    Section length 5610, #relocs    0, #linenums    0, checksum B2D110AD
+145 00000000 SECT60 notype       Static       | .hipFatBinSegment
+    Section length   18, #relocs    1, #linenums    0, checksum 4208295F
+147 00000000 SECT61 notype       Static       | .CRT$XCU
+    Section length    8, #relocs    1, #linenums    0, checksum        0
+149 00000000 SECT62 notype       Static       | .drectve
+    Section length  17A, #relocs    0, #linenums    0, checksum 4DDE80A6
+14B 00000000 SECT63 notype       Static       | .debug$S
+    Section length   A4, #relocs    0, #linenums    0, checksum 12FCC4E2
+14D 00000000 SECT64 notype       Static       | .pdata
+    Section length  18C, #relocs   63, #linenums    0, checksum CC3E789C
+14F 00000000 SECT7D notype       Static       | .pdata
+    Section length    C, #relocs    3, #linenums    0, checksum 3148F25D, selection    5 (pick associative Section 0x5)
+151 00000000 SECT7E notype       Static       | .pdata
+    Section length   18, #relocs    6, #linenums    0, checksum 117A3897, selection    5 (pick associative Section 0x6)
+153 00000000 SECT7F notype       Static       | .pdata
+    Section length    C, #relocs    3, #linenums    0, checksum 71E413A9, selection    5 (pick associative Section 0x7)
+155 00000000 SECT80 notype       Static       | .pdata
+    Section length   18, #relocs    6, #linenums    0, checksum DF5F7360, selection    5 (pick associative Section 0x8)
+157 00000000 SECT81 notype       Static       | .pdata
+    Section length   18, #relocs    6, #linenums    0, checksum 9DC5A9E6, selection    5 (pick associative Section 0x9)
+159 00000000 SECT82 notype       Static       | .pdata
+    Section length   18, #relocs    6, #linenums    0, checksum 843DE281, selection    5 (pick associative Section 0xA)
+15B 00000000 SECT83 notype       Static       | .pdata
+    Section length   18, #relocs    6, #linenums    0, checksum AF4F573B, selection    5 (pick associative Section 0xB)
+15D 00000000 SECT84 notype       Static       | .pdata
+    Section length    C, #relocs    3, #linenums    0, checksum EFF2CB6A, selection    5 (pick associative Section 0xC)
+15F 00000000 SECT85 notype       Static       | .pdata
+    Section length    C, #relocs    3, #linenums    0, checksum AA4DE78C, selection    5 (pick associative Section 0xD)
+161 00000000 SECT86 notype       Static       | .pdata
+    Section length    C, #relocs    3, #linenums    0, checksum 2DEBC145, selection    5 (pick associative Section 0xE)
+163 00000000 SECT87 notype       Static       | .pdata
+    Section length    C, #relocs    3, #linenums    0, checksum B01131B5, selection    5 (pick associative Section 0xF)
+165 00000000 SECT88 notype       Static       | .pdata
+    Section length    C, #relocs    3, #linenums    0, checksum 8F085A64, selection    5 (pick associative Section 0x10)
+167 00000000 SECT89 notype       Static       | .pdata
+    Section length   18, #relocs    6, #linenums    0, checksum 9DC5A9E6, selection    5 (pick associative Section 0x11)
+169 00000000 SECT8A notype       Static       | .pdata
+    Section length   18, #relocs    6, #linenums    0, checksum 9DC5A9E6, selection    5 (pick associative Section 0x12)
+16B 00000000 SECT8B notype       Static       | .pdata
+    Section length   18, #relocs    6, #linenums    0, checksum B8D8B72E, selection    5 (pick associative Section 0x14)
+16D 00000000 SECT8C notype       Static       | .pdata
+    Section length   18, #relocs    6, #linenums    0, checksum B8D8B72E, selection    5 (pick associative Section 0x15)
+16F 00000000 SECT8D notype       Static       | .pdata
+    Section length   18, #relocs    6, #linenums    0, checksum B8D8B72E, selection    5 (pick associative Section 0x16)
+171 00000000 SECT8E notype       Static       | .pdata
+    Section length   18, #relocs    6, #linenums    0, checksum A2D38B51, selection    5 (pick associative Section 0x17)
+173 00000000 SECT8F notype       Static       | .pdata
+    Section length    C, #relocs    3, #linenums    0, checksum A4FEED3D, selection    5 (pick associative Section 0x18)
+175 00000000 SECT90 notype       Static       | .pdata
+    Section length   18, #relocs    6, #linenums    0, checksum B8D8B72E, selection    5 (pick associative Section 0x19)
+177 00000000 SECT91 notype       Static       | .pdata
+    Section length   18, #relocs    6, #linenums    0, checksum 82A26F85, selection    5 (pick associative Section 0x1B)
+179 00000000 SECT92 notype       Static       | .pdata
+    Section length    C, #relocs    3, #linenums    0, checksum B01131B5, selection    5 (pick associative Section 0x1C)
+17B 00000000 SECT93 notype       Static       | .pdata
+    Section length    C, #relocs    3, #linenums    0, checksum B01131B5, selection    5 (pick associative Section 0x1D)
+17D 00000000 SECT65 notype       Static       | .llvm_addrsig
+    Section length   5C, #relocs    0, #linenums    0, checksum C0DD8C1F
+17F 00000000 ABS    notype       Static       | @feat.00
+180 00000000 SECT1  notype ()    External     | ?__device_stub__fast_mmq_group_ids@pp@@YAXUbuffers@1@PEBHHH@Z (void __cdecl pp::__device_stub__fast_mmq_group_ids(struct pp::buffers,int const *,int,int))
+181 00000000 UNDEF  notype       External     | __hipPopCallConfiguration
+182 00000000 SECT1F notype       External     | ?fast_mmq_group_ids@pp@@YAXUbuffers@1@PEBHHH@Z (void __cdecl pp::fast_mmq_group_ids(struct pp::buffers,int const *,int,int))
+183 00000000 UNDEF  notype       External     | hipLaunchKernel
+184 000000A0 SECT1  notype ()    External     | ?__device_stub__fast_mmq_zero_sentinels@pp@@YAXPEBHHPEAM@Z (void __cdecl pp::__device_stub__fast_mmq_zero_sentinels(int const *,int,float *))
+185 00000008 SECT1F notype       External     | ?fast_mmq_zero_sentinels@pp@@YAXPEBHHPEAM@Z (void __cdecl pp::fast_mmq_zero_sentinels(int const *,int,float *))
+186 00000130 SECT1  notype ()    External     | ?__device_stub__fast_mmq_quantize_q8_1@pp@@YAXUbuffers@1@PEBM@Z (void __cdecl pp::__device_stub__fast_mmq_quantize_q8_1(struct pp::buffers,float const *))
+187 00000010 SECT1F notype       External     | ?fast_mmq_quantize_q8_1@pp@@YAXUbuffers@1@PEBM@Z (void __cdecl pp::fast_mmq_quantize_q8_1(struct pp::buffers,float const *))
+188 000001B0 SECT1  notype ()    External     | ?__device_stub__fast_mmq_gemm_wmma@pp@@YAXUbuffers@1@PEBEPEAM@Z (void __cdecl pp::__device_stub__fast_mmq_gemm_wmma(struct pp::buffers,unsigned char const *,float *))
+189 00000018 SECT1F notype       External     | ?fast_mmq_gemm_wmma@pp@@YAXUbuffers@1@PEBEPEAM@Z (void __cdecl pp::fast_mmq_gemm_wmma(struct pp::buffers,unsigned char const *,float *))
+18A 00000240 SECT1  notype ()    External     | ?fast_mmq_init@pp@@YAXAEAUfast_mmq_workspace@1@HHHHHH_K@Z (void __cdecl pp::fast_mmq_init(struct pp::fast_mmq_workspace &,int,int,int,int,int,int,unsigned __int64))
+18B 00000000 UNDEF  notype       External     | ?require@pp@@YAX_NPEBD@Z (void __cdecl pp::require(bool,char const *))
+18C 00000000 UNDEF  notype       External     | hipGetDevice
+18D 000007E0 SECT1  notype ()    Static       | ?check@pp@@YAXW4hipError_t@@PEBD@Z (void __cdecl pp::check(enum hipError_t,char const *))
+18E 00000000 UNDEF  notype       External     | memset
+18F 00000000 UNDEF  notype       External     | hipGetDevicePropertiesR0600
+190 00000000 UNDEF  notype       External     | strlen
+191 00000000 UNDEF  notype       External     | ??2@YAPEAX_K@Z (void * __cdecl operator new(unsigned __int64))
+192 00000000 UNDEF  notype       External     | memcpy
+193 00000000 UNDEF  notype       External     | ??3@YAXPEAX_K@Z (void __cdecl operator delete(void *,unsigned __int64))
+194 00000000 UNDEF  notype       External     | hipStreamCreateWithFlags
+195 00000000 UNDEF  notype       External     | hipMalloc
+196 00000000 UNDEF  notype       External     | hipMemsetAsync
+197 00000000 UNDEF  notype       External     | hipStreamSynchronize
+198 00000000 UNDEF  notype       External     | __imp__invoke_watson
+199 00000000 UNDEF  notype       External     | __CxxFrameHandler3
+19A 0000009C SECT4  notype       Static       | $cppxdata$?fast_mmq_init@pp@@YAXAEAUfast_mmq_workspace@1@HHHHHH_K@Z
+19B 00000730 SECT1  notype ()    Static       | ?dtor$31@?0??fast_mmq_init@pp@@YAXAEAUfast_mmq_workspace@1@HHHHHH_K@Z@4HA (int `void __cdecl pp::fast_mmq_init(struct fast_mmq_init::fast_mmq_workspace &,int,int,int,int,int,int,unsigned __int64)'::`1'::dtor$31)
+19C 00000000 UNDEF  notype       External     | __std_terminate
+19D 00000760 SECT1  notype ()    Static       | ?dtor$39@?0??fast_mmq_init@pp@@YAXAEAUfast_mmq_workspace@1@HHHHHH_K@Z@4HA (int `void __cdecl pp::fast_mmq_init(struct fast_mmq_init::fast_mmq_workspace &,int,int,int,int,int,int,unsigned __int64)'::`1'::dtor$39)
+19E 00000790 SECT1  notype ()    Static       | ?dtor$43@?0??fast_mmq_init@pp@@YAXAEAUfast_mmq_workspace@1@HHHHHH_K@Z@4HA (int `void __cdecl pp::fast_mmq_init(struct fast_mmq_init::fast_mmq_workspace &,int,int,int,int,int,int,unsigned __int64)'::`1'::dtor$43)
+19F 000000C4 SECT4  notype       Static       | $stateUnwindMap$?fast_mmq_init@pp@@YAXAEAUfast_mmq_workspace@1@HHHHHH_K@Z
+1A0 000000DC SECT4  notype       Static       | $ip2state$?fast_mmq_init@pp@@YAXAEAUfast_mmq_workspace@1@HHHHHH_K@Z
+1A1 00000000 UNDEF  notype       External     | _CxxThrowException
+1A2 00000154 SECT4  notype       Static       | $cppxdata$?check@pp@@YAXW4hipError_t@@PEBD@Z
+1A3 00000880 SECT1  notype ()    Static       | ?dtor$5@?0??check@pp@@YAXW4hipError_t@@PEBD@Z@4HA (int `void __cdecl pp::check(enum hipError_t,char const *)'::`1'::dtor$5)
+1A4 000008B0 SECT1  notype ()    Static       | ?dtor$6@?0??check@pp@@YAXW4hipError_t@@PEBD@Z@4HA (int `void __cdecl pp::check(enum hipError_t,char const *)'::`1'::dtor$6)
+1A5 000008E0 SECT1  notype ()    Static       | ?dtor$7@?0??check@pp@@YAXW4hipError_t@@PEBD@Z@4HA (int `void __cdecl pp::check(enum hipError_t,char const *)'::`1'::dtor$7)
+1A6 00000910 SECT1  notype ()    Static       | ?dtor$8@?0??check@pp@@YAXW4hipError_t@@PEBD@Z@4HA (int `void __cdecl pp::check(enum hipError_t,char const *)'::`1'::dtor$8)
+1A7 0000017C SECT4  notype       Static       | $stateUnwindMap$?check@pp@@YAXW4hipError_t@@PEBD@Z
+1A8 0000019C SECT4  notype       Static       | $ip2state$?check@pp@@YAXW4hipError_t@@PEBD@Z
+1A9 0000001C SECT67 notype       Static       | $cppxdata$??1?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QEAA@XZ
+1AA 00000080 SECT6  notype ()    Static       | ?dtor$5@?0???1?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QEAA@XZ@4HA (int `public: __cdecl std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> >::~basic_string<char,struct std::char_traits<char>,class std::allocator<char> >(void)'::`1'::dtor$5)
+1AB 00000044 SECT67 notype       Static       | $stateUnwindMap$??1?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QEAA@XZ
+1AC 0000004C SECT67 notype       Static       | $ip2state$??1?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QEAA@XZ
+1AD 00000940 SECT1  notype ()    External     | ?fast_mmq_run@pp@@YAXAEAUfast_mmq_workspace@1@PEBX11PEAXHI_N@Z (void __cdecl pp::fast_mmq_run(struct pp::fast_mmq_workspace &,void const *,void const *,void const *,void *,int,unsigned int,bool))
+1AE 00000000 UNDEF  notype       External     | __hipPushCallConfiguration
+1AF 00000000 UNDEF  notype       External     | hipGetLastError
+1B0 00000EA0 SECT1  notype ()    External     | ?fast_mmq_check_invalid@pp@@YAXAEAUfast_mmq_workspace@1@AEBUschedule@1@PEBM@Z (void __cdecl pp::fast_mmq_check_invalid(struct pp::fast_mmq_workspace &,struct pp::schedule const &,float const *))
+1B1 00000000 UNDEF  notype       External     | hipMemcpy
+1B2 00000000 UNDEF  notype       External     | ?quant32@pp@@YA?AUqblock@1@PEBM@Z (struct pp::qblock __cdecl pp::quant32(float const *))
+1B3 00000000 UNDEF  notype       External     | ?float_bits@pp@@YAIM@Z (unsigned int __cdecl pp::float_bits(float))
+1B4 00000000 UNDEF  notype       External     | __imp___acrt_iob_func
+1B5 0000035C SECT4  notype       Static       | $cppxdata$?fast_mmq_check_invalid@pp@@YAXAEAUfast_mmq_workspace@1@AEBUschedule@1@PEBM@Z
+1B6 00001770 SECT1  notype ()    Static       | ?dtor$119@?0??fast_mmq_check_invalid@pp@@YAXAEAUfast_mmq_workspace@1@AEBUschedule@1@PEBM@Z@4HA (int `void __cdecl pp::fast_mmq_check_invalid(struct fast_mmq_check_invalid::fast_mmq_workspace &,struct fast_mmq_check_invalid::schedule const &,float const *)'::`1'::dtor$119)
+1B7 000017A0 SECT1  notype ()    Static       | ?dtor$120@?0??fast_mmq_check_invalid@pp@@YAXAEAUfast_mmq_workspace@1@AEBUschedule@1@PEBM@Z@4HA (int `void __cdecl pp::fast_mmq_check_invalid(struct fast_mmq_check_invalid::fast_mmq_workspace &,struct fast_mmq_check_invalid::schedule const &,float const *)'::`1'::dtor$120)
+1B8 000017D0 SECT1  notype ()    Static       | ?dtor$121@?0??fast_mmq_check_invalid@pp@@YAXAEAUfast_mmq_workspace@1@AEBUschedule@1@PEBM@Z@4HA (int `void __cdecl pp::fast_mmq_check_invalid(struct fast_mmq_check_invalid::fast_mmq_workspace &,struct fast_mmq_check_invalid::schedule const &,float const *)'::`1'::dtor$121)
+1B9 00001800 SECT1  notype ()    Static       | ?dtor$122@?0??fast_mmq_check_invalid@pp@@YAXAEAUfast_mmq_workspace@1@AEBUschedule@1@PEBM@Z@4HA (int `void __cdecl pp::fast_mmq_check_invalid(struct fast_mmq_check_invalid::fast_mmq_workspace &,struct fast_mmq_check_invalid::schedule const &,float const *)'::`1'::dtor$122)
+1BA 00001830 SECT1  notype ()    Static       | ?dtor$123@?0??fast_mmq_check_invalid@pp@@YAXAEAUfast_mmq_workspace@1@AEBUschedule@1@PEBM@Z@4HA (int `void __cdecl pp::fast_mmq_check_invalid(struct fast_mmq_check_invalid::fast_mmq_workspace &,struct fast_mmq_check_invalid::schedule const &,float const *)'::`1'::dtor$123)
+1BB 00001860 SECT1  notype ()    Static       | ?dtor$124@?0??fast_mmq_check_invalid@pp@@YAXAEAUfast_mmq_workspace@1@AEBUschedule@1@PEBM@Z@4HA (int `void __cdecl pp::fast_mmq_check_invalid(struct fast_mmq_check_invalid::fast_mmq_workspace &,struct fast_mmq_check_invalid::schedule const &,float const *)'::`1'::dtor$124)
+1BC 000018A0 SECT1  notype ()    Static       | ?dtor$125@?0??fast_mmq_check_invalid@pp@@YAXAEAUfast_mmq_workspace@1@AEBUschedule@1@PEBM@Z@4HA (int `void __cdecl pp::fast_mmq_check_invalid(struct fast_mmq_check_invalid::fast_mmq_workspace &,struct fast_mmq_check_invalid::schedule const &,float const *)'::`1'::dtor$125)
+1BD 000018E0 SECT1  notype ()    Static       | ?dtor$126@?0??fast_mmq_check_invalid@pp@@YAXAEAUfast_mmq_workspace@1@AEBUschedule@1@PEBM@Z@4HA (int `void __cdecl pp::fast_mmq_check_invalid(struct fast_mmq_check_invalid::fast_mmq_workspace &,struct fast_mmq_check_invalid::schedule const &,float const *)'::`1'::dtor$126)
+1BE 00001990 SECT1  notype ()    Static       | ?dtor$133@?0??fast_mmq_check_invalid@pp@@YAXAEAUfast_mmq_workspace@1@AEBUschedule@1@PEBM@Z@4HA (int `void __cdecl pp::fast_mmq_check_invalid(struct fast_mmq_check_invalid::fast_mmq_workspace &,struct fast_mmq_check_invalid::schedule const &,float const *)'::`1'::dtor$133)
+1BF 00001A20 SECT1  notype ()    Static       | ?dtor$140@?0??fast_mmq_check_invalid@pp@@YAXAEAUfast_mmq_workspace@1@AEBUschedule@1@PEBM@Z@4HA (int `void __cdecl pp::fast_mmq_check_invalid(struct fast_mmq_check_invalid::fast_mmq_workspace &,struct fast_mmq_check_invalid::schedule const &,float const *)'::`1'::dtor$140)
+1C0 00001AB0 SECT1  notype ()    Static       | ?dtor$147@?0??fast_mmq_check_invalid@pp@@YAXAEAUfast_mmq_workspace@1@AEBUschedule@1@PEBM@Z@4HA (int `void __cdecl pp::fast_mmq_check_invalid(struct fast_mmq_check_invalid::fast_mmq_workspace &,struct fast_mmq_check_invalid::schedule const &,float const *)'::`1'::dtor$147)
+1C1 00001B50 SECT1  notype ()    Static       | ?dtor$154@?0??fast_mmq_check_invalid@pp@@YAXAEAUfast_mmq_workspace@1@AEBUschedule@1@PEBM@Z@4HA (int `void __cdecl pp::fast_mmq_check_invalid(struct fast_mmq_check_invalid::fast_mmq_workspace &,struct fast_mmq_check_invalid::schedule const &,float const *)'::`1'::dtor$154)
+1C2 00000384 SECT4  notype       Static       | $stateUnwindMap$?fast_mmq_check_invalid@pp@@YAXAEAUfast_mmq_workspace@1@AEBUschedule@1@PEBM@Z
+1C3 000003E4 SECT4  notype       Static       | $ip2state$?fast_mmq_check_invalid@pp@@YAXAEAUfast_mmq_workspace@1@AEBUschedule@1@PEBM@Z
+1C4 00000000 UNDEF  notype       External     | memmove
+1C5 00000000 UNDEF  notype       External     | __std_exception_copy
+1C6 00000020 SECT69 notype       Static       | $cppxdata$??0runtime_error@std@@QEAA@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@@Z
+1C7 00000060 SECT8  notype ()    Static       | ?dtor$4@?0???0runtime_error@std@@QEAA@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@@Z@4HA (int `public: __cdecl std::runtime_error::runtime_error(class runtime_error::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const &)'::`1'::dtor$4)
+1C8 00000048 SECT69 notype       Static       | $stateUnwindMap$??0runtime_error@std@@QEAA@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@@Z
+1C9 00000050 SECT69 notype       Static       | $ip2state$??0runtime_error@std@@QEAA@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@@Z
+1CA 00000020 SECT6A notype       Static       | $cppxdata$??0runtime_error@std@@QEAA@AEBV01@@Z
+1CB 00000050 SECT9  notype ()    Static       | ?dtor$2@?0???0runtime_error@std@@QEAA@AEBV01@@Z@4HA (int `public: __cdecl std::runtime_error::runtime_error(class runtime_error::dtor$2 const &)'::`1'::dtor$2)
+1CC 00000048 SECT6A notype       Static       | $stateUnwindMap$??0runtime_error@std@@QEAA@AEBV01@@Z
+1CD 00000050 SECT6A notype       Static       | $ip2state$??0runtime_error@std@@QEAA@AEBV01@@Z
+1CE 00000020 SECT6B notype       Static       | $cppxdata$??0exception@std@@QEAA@AEBV01@@Z
+1CF 00000050 SECTA  notype ()    Static       | ?dtor$2@?0???0exception@std@@QEAA@AEBV01@@Z@4HA (int `public: __cdecl std::exception::exception(class exception::dtor$2 const &)'::`1'::dtor$2)
+1D0 00000048 SECT6B notype       Static       | $stateUnwindMap$??0exception@std@@QEAA@AEBV01@@Z
+1D1 00000050 SECT6B notype       Static       | $ip2state$??0exception@std@@QEAA@AEBV01@@Z
+1D2 00000000 UNDEF  notype       External     | __std_exception_destroy
+1D3 0000001C SECT6C notype       Static       | $cppxdata$??1exception@std@@UEAA@XZ
+1D4 00000030 SECTB  notype ()    Static       | ?dtor$2@?0???1exception@std@@UEAA@XZ@4HA (int `public: virtual __cdecl std::exception::~exception(void)'::`1'::dtor$2)
+1D5 00000044 SECT6C notype       Static       | $stateUnwindMap$??1exception@std@@UEAA@XZ
+1D6 0000004C SECT6C notype       Static       | $ip2state$??1exception@std@@UEAA@XZ
+1D7 00000000 UNDEF  notype       External     | __imp___stdio_common_vfprintf
+1D8 00001BE0 SECT1  notype ()    External     | ?fast_mmq_free@pp@@YAXAEAUfast_mmq_workspace@1@@Z (void __cdecl pp::fast_mmq_free(struct pp::fast_mmq_workspace &))
+1D9 00000000 UNDEF  notype       External     | hipFree
+1DA 00000000 UNDEF  notype       External     | hipStreamDestroy
+1DB 00001C80 SECT1  notype ()    External     | ??1fast_mmq_workspace@pp@@QEAA@XZ (public: __cdecl pp::fast_mmq_workspace::~fast_mmq_workspace(void))
+1DC 00001C98 SECT1  notype       Static       | $ehgcr_17_1
+1DD 000004E0 SECT4  notype       Static       | $cppxdata$??1fast_mmq_workspace@pp@@QEAA@XZ
+1DE 00001CA0 SECT1  notype ()    Static       | ?dtor$2@?0???1fast_mmq_workspace@pp@@QEAA@XZ@4HA (int `public: __cdecl pp::fast_mmq_workspace::~fast_mmq_workspace(void)'::`1'::dtor$2)
+1DF 00001CC0 SECT1  notype ()    Static       | ?catch$3@?0???1fast_mmq_workspace@pp@@QEAA@XZ@4HA (int `public: __cdecl pp::fast_mmq_workspace::~fast_mmq_workspace(void)'::`1'::catch$3)
+1E0 00000508 SECT4  notype       Static       | $stateUnwindMap$??1fast_mmq_workspace@pp@@QEAA@XZ
+1E1 00000520 SECT4  notype       Static       | $tryMap$??1fast_mmq_workspace@pp@@QEAA@XZ
+1E2 00000548 SECT4  notype       Static       | $ip2state$??1fast_mmq_workspace@pp@@QEAA@XZ
+1E3 00000534 SECT4  notype       Static       | $handlerMap$0$??1fast_mmq_workspace@pp@@QEAA@XZ
+1E4 00000000 UNDEF  notype       External     | ?_Xlength_error@std@@YAXPEBD@Z (void __cdecl std::_Xlength_error(char const *))
+1E5 00000020 SECT72 notype       Static       | $cppxdata$??0bad_array_new_length@std@@QEAA@AEBV01@@Z
+1E6 00000050 SECT11 notype ()    Static       | ?dtor$2@?0???0bad_array_new_length@std@@QEAA@AEBV01@@Z@4HA (int `public: __cdecl std::bad_array_new_length::bad_array_new_length(class bad_array_new_length::dtor$2 const &)'::`1'::dtor$2)
+1E7 00000048 SECT72 notype       Static       | $stateUnwindMap$??0bad_array_new_length@std@@QEAA@AEBV01@@Z
+1E8 00000050 SECT72 notype       Static       | $ip2state$??0bad_array_new_length@std@@QEAA@AEBV01@@Z
+1E9 00000020 SECT73 notype       Static       | $cppxdata$??0bad_alloc@std@@QEAA@AEBV01@@Z
+1EA 00000050 SECT12 notype ()    Static       | ?dtor$2@?0???0bad_alloc@std@@QEAA@AEBV01@@Z@4HA (int `public: __cdecl std::bad_alloc::bad_alloc(class bad_alloc::dtor$2 const &)'::`1'::dtor$2)
+1EB 00000048 SECT73 notype       Static       | $stateUnwindMap$??0bad_alloc@std@@QEAA@AEBV01@@Z
+1EC 00000050 SECT73 notype       Static       | $ip2state$??0bad_alloc@std@@QEAA@AEBV01@@Z
+1ED 00000024 SECT74 notype       Static       | $cppxdata$??_Gexception@std@@UEAAPEAXI@Z
+1EE 00000050 SECT14 notype ()    Static       | ?dtor$4@?0???_Gexception@std@@UEAAPEAXI@Z@4HA (int `public: virtual void * __cdecl std::exception::`scalar deleting destructor'(unsigned int)'::`1'::dtor$4)
+1EF 0000004C SECT74 notype       Static       | $stateUnwindMap$??_Gexception@std@@UEAAPEAXI@Z
+1F0 00000054 SECT74 notype       Static       | $ip2state$??_Gexception@std@@UEAAPEAXI@Z
+1F1 00000024 SECT75 notype       Static       | $cppxdata$??_Gbad_alloc@std@@UEAAPEAXI@Z
+1F2 00000050 SECT15 notype ()    Static       | ?dtor$4@?0???_Gbad_alloc@std@@UEAAPEAXI@Z@4HA (int `public: virtual void * __cdecl std::bad_alloc::`scalar deleting destructor'(unsigned int)'::`1'::dtor$4)
+1F3 0000004C SECT75 notype       Static       | $stateUnwindMap$??_Gbad_alloc@std@@UEAAPEAXI@Z
+1F4 00000054 SECT75 notype       Static       | $ip2state$??_Gbad_alloc@std@@UEAAPEAXI@Z
+1F5 00000024 SECT76 notype       Static       | $cppxdata$??_Gbad_array_new_length@std@@UEAAPEAXI@Z
+1F6 00000050 SECT16 notype ()    Static       | ?dtor$4@?0???_Gbad_array_new_length@std@@UEAAPEAXI@Z@4HA (int `public: virtual void * __cdecl std::bad_array_new_length::`scalar deleting destructor'(unsigned int)'::`1'::dtor$4)
+1F7 0000004C SECT76 notype       Static       | $stateUnwindMap$??_Gbad_array_new_length@std@@UEAAPEAXI@Z
+1F8 00000054 SECT76 notype       Static       | $ip2state$??_Gbad_array_new_length@std@@UEAAPEAXI@Z
+1F9 00000038 SECT77 notype       Static       | $cppxdata$??$_Reallocate_grow_by@V<lambda_1>@?0??append@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QEAAAEAV34@QEBD_K@Z@PEBD_K@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AEAAAEAV01@_KV<lambda_1>@?0??append@01@QEAAAEAV01@QEBD0@Z@PEBD_K@Z
+1FA 000001A0 SECT17 notype ()    Static       | ?dtor$14@?0???$_Reallocate_grow_by@V<lambda_1>@?0??append@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QEAAAEAV34@QEBD_K@Z@PEBD_K@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AEAAAEAV01@_KV<lambda_1>@?0??append@01@QEAAAEAV01@QEBD0@Z@PEBD_K@Z@4HA (int `private: class basic_string<char,struct std::char_traits<char>,class std::allocator<char> >::dtor$14 & __cdecl std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> >::_Reallocate_grow_by<class `public: class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > & __cdecl std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> >::append(char const * const,unsigned __int64)'::`1'::<lambda_1>,char const *,unsigned __int64>(unsigned __int64,class `public: class basic_string<char,struct std::char_traits<char>,class std::allocator<char> >::dtor$14 & __cdecl basic_string<char,struct std::char_traits<char>,class std::allocator<char> >::dtor$14::append(char const * const,unsigned __int64)'::`1'::<lambda_1>,char const *,unsigned __int64)'::`1'::dtor$14)
+1FB 00000060 SECT77 notype       Static       | $stateUnwindMap$??$_Reallocate_grow_by@V<lambda_1>@?0??append@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QEAAAEAV34@QEBD_K@Z@PEBD_K@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AEAAAEAV01@_KV<lambda_1>@?0??append@01@QEAAAEAV01@QEBD0@Z@PEBD_K@Z
+1FC 00000068 SECT77 notype       Static       | $ip2state$??$_Reallocate_grow_by@V<lambda_1>@?0??append@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QEAAAEAV34@QEBD_K@Z@PEBD_K@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AEAAAEAV01@_KV<lambda_1>@?0??append@01@QEAAAEAV01@QEBD0@Z@PEBD_K@Z
+1FD 00000024 SECT79 notype       Static       | $cppxdata$??_Gruntime_error@std@@UEAAPEAXI@Z
+1FE 00000050 SECT19 notype ()    Static       | ?dtor$4@?0???_Gruntime_error@std@@UEAAPEAXI@Z@4HA (int `public: virtual void * __cdecl std::runtime_error::`scalar deleting destructor'(unsigned int)'::`1'::dtor$4)
+1FF 0000004C SECT79 notype       Static       | $stateUnwindMap$??_Gruntime_error@std@@UEAAPEAXI@Z
+200 00000054 SECT79 notype       Static       | $ip2state$??_Gruntime_error@std@@UEAAPEAXI@Z
+201 00000038 SECT7A notype       Static       | $cppxdata$??$_Reallocate_grow_by@V<lambda_1>@?0??insert@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QEAAAEAV34@_KQEBD0@Z@_KPEBD_K@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AEAAAEAV01@_KV<lambda_1>@?0??insert@01@QEAAAEAV01@0QEBD0@Z@_KPEBD3@Z
+202 000001D0 SECT1B notype ()    Static       | ?dtor$14@?0???$_Reallocate_grow_by@V<lambda_1>@?0??insert@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QEAAAEAV34@_KQEBD0@Z@_KPEBD_K@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AEAAAEAV01@_KV<lambda_1>@?0??insert@01@QEAAAEAV01@0QEBD0@Z@_KPEBD3@Z@4HA (int `private: class basic_string<char,struct std::char_traits<char>,class std::allocator<char> >::dtor$14 & __cdecl std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> >::_Reallocate_grow_by<class `public: class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > & __cdecl std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> >::insert(unsigned __int64,char const * const,unsigned __int64)'::`1'::<lambda_1>,unsigned __int64,char const *,unsigned __int64>(unsigned __int64,class `public: class basic_string<char,struct std::char_traits<char>,class std::allocator<char> >::dtor$14 & __cdecl basic_string<char,struct std::char_traits<char>,class std::allocator<char> >::dtor$14::insert(unsigned __int64,char const * const,unsigned __int64)'::`1'::<lambda_1>,unsigned __int64,char const *,unsigned __int64)'::`1'::dtor$14)
+203 00000060 SECT7A notype       Static       | $stateUnwindMap$??$_Reallocate_grow_by@V<lambda_1>@?0??insert@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QEAAAEAV34@_KQEBD0@Z@_KPEBD_K@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AEAAAEAV01@_KV<lambda_1>@?0??insert@01@QEAAAEAV01@0QEBD0@Z@_KPEBD3@Z
+204 00000068 SECT7A notype       Static       | $ip2state$??$_Reallocate_grow_by@V<lambda_1>@?0??insert@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QEAAAEAV34@_KQEBD0@Z@_KPEBD_K@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AEAAAEAV01@_KV<lambda_1>@?0??insert@01@QEAAAEAV01@0QEBD0@Z@_KPEBD3@Z
+205 00001CE0 SECT1  notype ()    Static       | __hip_module_ctor
+206 00000210 SECT3  notype       Static       | __hip_gpubin_handle_ce4d9e1966466ae0
+207 00000000 SECT60 notype       Static       | __hip_fatbin_wrapper
+208 00000000 UNDEF  notype       External     | __hipRegisterFatBinary
+209 00000000 UNDEF  notype       External     | __hipRegisterFunction
+20A 00000000 SECT3  notype       Static       | ?lut@pp@@3PACA (signed char * pp::lut)
+20B 00000000 UNDEF  notype       External     | __hipRegisterVar
+20C 00000010 SECT3  notype       Static       | ?ue4m3_half@pp@@3PAMA (float * pp::ue4m3_half)
+20D 00001E70 SECT1  notype ()    Static       | __hip_module_dtor
+20E 00000000 UNDEF  notype       External     | atexit
+20F 00000000 UNDEF  notype       External     | __hipUnregisterFatBinary
+210 00000000 UNDEF  notype       External     | ??_7type_info@@6B@ (const type_info::`vftable')
+211 00000000 UNDEF  notype       WeakExternal | ??_Ebad_array_new_length@std@@UEAAPEAXI@Z (public: virtual void * __cdecl std::bad_array_new_length::`vector deleting destructor'(unsigned int))
+    Default index       5D Alias record
+213 00000000 UNDEF  notype       WeakExternal | ??_Ebad_alloc@std@@UEAAPEAXI@Z (public: virtual void * __cdecl std::bad_alloc::`vector deleting destructor'(unsigned int))
+    Default index       58 Alias record
+215 00000000 UNDEF  notype       WeakExternal | ??_Eexception@std@@UEAAPEAXI@Z (public: virtual void * __cdecl std::exception::`vector deleting destructor'(unsigned int))
+    Default index       53 Alias record
+217 00000000 UNDEF  notype       WeakExternal | ??_Eruntime_error@std@@UEAAPEAXI@Z (public: virtual void * __cdecl std::runtime_error::`vector deleting destructor'(unsigned int))
+    Default index       6C Alias record
+219 00000218 SECT3  notype       External     | __hip_cuid_ce4d9e1966466ae0
+21A 00000000 UNDEF  notype       External     | _fltused
+21B 00000000 DEBUG  notype       Filename     | .file
+    fast_mmq_proto.hip
+
+String Table Size = 0x2FCE bytes
+
+  Summary
+
+           8 .CRT$XCU
+         225 .bss
+          A8 .data
+          A4 .debug$S
+         17A .drectve
+          18 .hipFatBinSegment
+        5610 .hip_fatbin
+          5C .llvm_addrsig
+         33C .pdata
+         5F3 .rdata
+        2CDE .text
+         C30 .xdata

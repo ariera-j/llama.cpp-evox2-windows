@@ -1,6 +1,17 @@
 # Evo-X2 optimization roadmap
 
-## 2026-12-11 現行ロードマップ（HIP-5C-2B-SAVE 完了後）
+## 2026-12-12 現行ロードマップ（HIP-5C-2C-B-SAVE 完了後）
+
+> 全体の現在地と 4 軸分離は [STATUS.md](STATUS.md)、PP 高速化再開の入口は [ROCMFP4-FAST-PLE16-HIP-PP-OPTIMIZATION-20261210.md](ROCMFP4-FAST-PLE16-HIP-PP-OPTIMIZATION-20261210.md) を参照。
+
+- **HIP-5C-2C-A〜B-5 到達点**: FAST MMQ 限定試作（`d53c2cb/runtime/evox2-pp-a0.exe`）が GPU 数値検証 7/7 PASS および同一 boot (`75002`)・同一監督版 (`d53c2cb3r3`) 独立 3 対 steady 計 120 点で PASS。代表値は A **`46.16050 ms`** → B **`6.49930 ms`**（**`7.1024×`** 高速化、全 60 点中央値比 `7.1373×`）。実モデル全体 PP `tok/s` 改善率・製品品質・製品統合は未判定 / 未着手。 [FAST MMQ 2C 保存索引](../../tools/evox2/experiments/hip-5/fast-mmq-proto-2c/README.md) · [2C-C 引き継ぎ](../../tools/evox2/experiments/hip-5/fast-mmq-proto-2c/HANDOVER-HIP-5C-2C-C.md)
+- **次工程の優先項目**:
+  1. **`HIP-5C-2C-C`（実モデル shape・routing 分布・ubatch 条件の特定 → 最小限追加 fixture 確認 → 製品 `MUL_MAT_ID` 限定 opt-in 統合設計・SGEMM fallback・TG/既存量子化回帰防止 → 実モデル PP 計測 → Q8_1 実モデル品質評価）**。VGPR 削減・タイル最適化・F16 代替案は初回製品統合後の検討候補とする。
+  2. **TG 直接 dot 残余検証 6 項目**: 全 48 層適用証明、長文品質/MH 回帰、128k/256k、既存量子化非干渉、OFF 等価性/累積回帰、製品統合・既定値判断（既定 OFF 維持）。
+  3. **BACKLOG**: PP 高速化・製品統合に必要な項目と監督ツール保守・汎用化項目を分離して管理（[BACKLOG](BENCHMARK-AND-MONITORING-BACKLOG-20261206.md)）。
+  4. **HIP 完了後の Gemma 4 比較**: 条件付き方針（[PERFORMANCE-RESEARCH-LOG.md](PERFORMANCE-RESEARCH-LOG.md) §2026-11-30）に基づく r6 / b12651 MTP ON/OFF 比較。
+
+## 2026-12-11 歴史的ロードマップ（HIP-5C-2B-SAVE 完了後）
 
 > 全体の現在地と 4 軸分離は [STATUS.md](STATUS.md)、PP 高速化再開の入口は [ROCMFP4-FAST-PLE16-HIP-PP-OPTIMIZATION-20261210.md](ROCMFP4-FAST-PLE16-HIP-PP-OPTIMIZATION-20261210.md) を参照。
 

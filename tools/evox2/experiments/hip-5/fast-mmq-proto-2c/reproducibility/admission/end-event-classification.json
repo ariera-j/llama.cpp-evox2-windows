@@ -1,0 +1,13 @@
+{
+  "cursors": {
+    "System": 75226,
+    "Application": 49460
+  },
+  "totals": {
+    "safety_hold": 0,
+    "perf_disturbance": 0,
+    "allowed_info": 0,
+    "known_wer_repost": 0
+  },
+  "classified": []
+}

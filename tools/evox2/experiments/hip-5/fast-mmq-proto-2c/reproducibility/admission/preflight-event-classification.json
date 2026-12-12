@@ -1,0 +1,24 @@
+{
+  "cursors": {
+    "System": 75226,
+    "Application": 49460
+  },
+  "totals": {
+    "safety_hold": 0,
+    "perf_disturbance": 0,
+    "allowed_info": 2,
+    "known_wer_repost": 0
+  },
+  "classified": [
+    {
+      "channel": "Application",
+      "record": 49459,
+      "class": "allowed_info"
+    },
+    {
+      "channel": "Application",
+      "record": 49460,
+      "class": "allowed_info"
+    }
+  ]
+}

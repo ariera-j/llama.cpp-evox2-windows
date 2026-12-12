@@ -1,5 +1,7 @@
 # llama.cpp Evo-X2 Windows fork
 
+> **2026-12-12 案内:** `HIP-5C-2C-A〜B-5` にて FAST MMQ 限定試作（`d53c2cb`）が単一演算 `balanced512-fixed` で **`7.1024×`**（`46.16050 ms` → `6.49930 ms`、steady 120 点）の再現性確認 PASS を達成しました（[保存索引](tools/evox2/experiments/hip-5/fast-mmq-proto-2c/README.md)）。公開配布物（r6 `b11908`）および製品ブランチは未変更で、実モデル全体 PP・製品品質・製品統合は未判定です。
+
 > **2026-12-06 案内:** 本 README は公開配布物（r6 `b11908` Vulkan ZIP）を中心に説明しています。開発中の製品ブランチ、未採用の実験実装（HIP 移植等）、最新の検証状況・安全制約・BACKLOG については **[現行ステータス (docs/evox2/STATUS.md)](docs/evox2/STATUS.md)** を参照してください（実験候補は公開配布版に含まれません）。
 
 > **2026-11-23 文書・研究状況:** [文書差分統合と現行ステータス](docs/evox2/DOCUMENTATION-RECONCILIATION-2026-11-23.md)を参照。r6の実験履歴、11月のMH-Hard／Strata／Gemma4 RGP、Codex接続・ビルドの状態を時点別に整理。**COMMON-005の128k検索品質18runは11/03に限定検証済み**（MTP-ON、Vulkan active path、数値完全一致は引き続き未検証）。実験用worktreeや文書の取り込みは公開b11908配布物の更新を意味しない。

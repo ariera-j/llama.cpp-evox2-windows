@@ -1,0 +1,304 @@
+﻿{
+    "timestamp_utc":  "2026-12-12T03:45:21.2055405Z",
+    "computer":  "NUCBOX_EVO-X2",
+    "user":  "evox2-runner",
+    "os":  {
+               "ProductName":  "Windows 10 Pro",
+               "CurrentBuild":  "26300",
+               "UBR":  10253,
+               "DisplayVersion":  "26H2"
+           },
+    "events":  {
+                   "boot_record_id":  75002,
+                   "boot_time_utc":  "2026-12-12T01:58:17.9423523Z",
+                   "system_latest_record_id":  75225,
+                   "system_latest_time_utc":  "2026-12-12T03:00:00.0776643Z",
+                   "application_latest_record_id":  49415,
+                   "application_latest_time_utc":  "2026-12-12T03:37:43.4338971Z"
+               },
+    "pending_reboot":  {
+                           "CBS_RebootPending":  false,
+                           "WU_RebootRequired":  false,
+                           "PendingFileRename":  true
+                       },
+    "watched_processes":  [
+
+                          ],
+    "memory":  {
+                   "physical_total_bytes":  33981009920,
+                   "physical_avail_bytes":  27348910080,
+                   "commit_total_bytes":  8502255616,
+                   "commit_limit_bytes":  137060225024
+               },
+    "remote_repo":  {
+                        "path":  "C:\\llama-build\\automation\\llama.cpp-evox2-windows",
+                        "branch":  "codex/b12651-rocmfp4-hip2-20261128",
+                        "head":  "a8b8a6ffd4e74f50de9d9d9a1704c47f38c3f959",
+                        "porcelain_count":  0,
+                        "porcelain":  [
+
+                                      ]
+                    },
+    "target_roots":  {
+                         "d53c2cb_exists":  false,
+                         "d53c2cbd_exists":  false
+                     },
+    "automation_dirs":  [
+                            "_deps",
+                            "adlx-b3-bld",
+                            "adlx-b3-src",
+                            "adrenalin-post-report-20261126",
+                            "adrenalin-report-20261126",
+                            "adrenalin-resume-report-20261126",
+                            "b12651-report-73b9971aeff8483d88ebd2a6a1b23888",
+                            "benchmark-configs",
+                            "benchmark-integration-20261126",
+                            "d53c2br1",
+                            "d53c2br3",
+                            "d53pmf2",
+                            "d53r10a-7dc1",
+                            "d53r10ar1-a82c",
+                            "d53r10ar1-b31f",
+                            "d53r10ar2-6fd0",
+                            "d53r10br1-17d2",
+                            "d53r10br1-71eb",
+                            "d53r10br1-834a",
+                            "d53r10br1-da21",
+                            "d53r10br2-2e81",
+                            "d53r10br2-40cb",
+                            "d53r10br2-621b",
+                            "d53r10br2-936a",
+                            "d53r10br2-a741",
+                            "d53r10br2-e813",
+                            "d53r10br3b-c01",
+                            "d53r10br4-c01",
+                            "d53r11c",
+                            "d53r11c-r1",
+                            "d53r11d1-b",
+                            "d53r11d1-c",
+                            "d53r11d1-d",
+                            "d53r11d1-e",
+                            "d53r11d1r1",
+                            "d53r11d2",
+                            "d53r11d2r1",
+                            "d53r11d2r2b",
+                            "d53r11d2r2c",
+                            "d53r11d2r2d",
+                            "d53r11d2r2e",
+                            "d53r11d2r2fr1",
+                            "d53r5a",
+                            "d53r6b",
+                            "d53r6c",
+                            "d53r7a",
+                            "d53r8a",
+                            "d53r8b",
+                            "d53r9a",
+                            "d53r9b",
+                            "d53r9c",
+                            "evox2-r4-audit",
+                            "hip-i3b2",
+                            "hip-i3c3",
+                            "hip-i3c3-b12da",
+                            "hip-i3c3-b12ea",
+                            "hip-i3c3-b3",
+                            "hip-i3c3-c0a2",
+                            "iq2s-matvec-20261125",
+                            "llama.cpp-evox2-windows",
+                            "matrix-b12651-31",
+                            "p52b6",
+                            "p53r5",
+                            "r4c4",
+                            "t4b1",
+                            "t4c2",
+                            "t4c2-edges",
+                            "t4p1",
+                            "t4p2",
+                            "w43diag",
+                            "w4c2",
+                            "w4p1",
+                            "w53",
+                            "w54",
+                            "w55",
+                            "w56",
+                            "w57",
+                            "w58",
+                            "w59",
+                            "w5main",
+                            "w60",
+                            "w61",
+                            "w62",
+                            "w64",
+                            "w65",
+                            "w66",
+                            "w67",
+                            "w68",
+                            "wddm-id-b3",
+                            "wddm-id-b3-r1",
+                            "wddm-physical-count-b3",
+                            "w-doc-h6",
+                            "w-doc-hip2e",
+                            "w-doc-rocm002",
+                            "w-h2b-doc",
+                            "w-h3bdoc",
+                            "work4-1-review-preserved-20261126-131628-038bc12f"
+                        ],
+    "fixed_pins":  {
+                       "baseline_exe":  {
+                                            "path":  "C:\\llama-build\\automation\\d53r11c\\runtime\\evox2-pp-a0.exe",
+                                            "exists":  true,
+                                            "bytes":  162304,
+                                            "sha256":  "b7f6ccbc41768f389a1b63da0bc92e1da7a051c402d373a9e1448723c9196ff5"
+                                        },
+                       "ggml_lib":  {
+                                        "path":  "C:\\llama-build\\automation\\w68\\build-h3n\\ggml\\src\\Release\\ggml.lib",
+                                        "exists":  true,
+                                        "bytes":  4928,
+                                        "sha256":  "0a80f9d99adc124ae8c8e0ba6da2c33d571dc25d5ba0c7f7ab34c94d599764d7"
+                                    },
+                       "ggml_base_lib":  {
+                                             "path":  "C:\\llama-build\\automation\\w68\\build-h3n\\ggml\\src\\Release\\ggml-base.lib",
+                                             "exists":  true,
+                                             "bytes":  164648,
+                                             "sha256":  "97191f5be920ee100f14152a60dfb2a5fea4b34114e135add92abc21649dbf60"
+                                         },
+                       "ggml_h":  {
+                                      "path":  "C:\\llama-build\\automation\\d53r9c\\ggml-include\\ggml.h",
+                                      "exists":  true,
+                                      "bytes":  110573,
+                                      "sha256":  "af2e60f89e8345415e79ee5719c877864751f953ba4e8e4cbe094ebf3f6a46eb"
+                                  },
+                       "ggml_backend_h":  {
+                                              "path":  "C:\\llama-build\\automation\\d53r9c\\ggml-include\\ggml-backend.h",
+                                              "exists":  true,
+                                              "bytes":  29047,
+                                              "sha256":  "34464da4b46314c710cd634626578c6f2a6811431d41eddaf5e8aa77082fea2a"
+                                          },
+                       "ggml_alloc_h":  {
+                                            "path":  "C:\\llama-build\\automation\\d53r9c\\ggml-include\\ggml-alloc.h",
+                                            "exists":  true,
+                                            "bytes":  3689,
+                                            "sha256":  "d114067f9099c4a0e2bbc0625c676d4894d9cf0ea27168ee072c7de0e71bb51d"
+                                        },
+                       "bcrypt_lib":  {
+                                          "path":  "C:\\Program Files (x86)\\Windows Kits\\10\\Lib\\10.0.26100.0\\um\\x64\\bcrypt.lib",
+                                          "exists":  true,
+                                          "bytes":  14576,
+                                          "sha256":  "9fe31df255d17b0339391ff80a71bf2c5d442cc301bd2fe6eeea00b626f10785"
+                                      },
+                       "clangpp":  {
+                                       "path":  "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel\\lib\\llvm\\bin\\clang++.exe",
+                                       "exists":  true,
+                                       "bytes":  110282240,
+                                       "sha256":  "812397316720f03d66425d660f4e861c620125ce3d9c5447035062a442c5ab29"
+                                   },
+                       "lld_link":  {
+                                        "path":  "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel\\lib\\llvm\\bin\\lld-link.exe",
+                                        "exists":  true,
+                                        "bytes":  78923776,
+                                        "sha256":  "7f231732b0ec93611e983d9de857c9cd75c0b6103c87067d6534bd9ebe728b05"
+                                    },
+                       "llvm_objdump":  {
+                                            "path":  "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel\\lib\\llvm\\bin\\llvm-objdump.exe",
+                                            "exists":  true,
+                                            "bytes":  25513472,
+                                            "sha256":  "00dddb251144c7cbef84c27b782c50f159ccbe9f1924c3e691ae691405c06d8b"
+                                        },
+                       "llvm_readobj":  {
+                                            "path":  "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel\\lib\\llvm\\bin\\llvm-readobj.exe",
+                                            "exists":  true,
+                                            "bytes":  7945728,
+                                            "sha256":  "afe634cb2f36b995a6719ba338d977a37832195b230b2136f9e3ba6d95fbccd7"
+                                        },
+                       "clang_offload_bundler":  {
+                                                     "path":  "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel\\lib\\llvm\\bin\\clang-offload-bundler.exe",
+                                                     "exists":  true,
+                                                     "bytes":  4920832,
+                                                     "sha256":  "39b77d1e8d59a8eccd6f5ba492603f37be9dc2256afa1bd9bbd29686c8c5683b"
+                                                 },
+                       "dumpbin":  {
+                                       "path":  "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\dumpbin.exe",
+                                       "exists":  true,
+                                       "bytes":  23376,
+                                       "sha256":  "cfee7ed764b7b0866aae0be12f9c0ad2a7f5aecc4046ba2b7de26335827ca815"
+                                   }
+                   },
+    "external_dlls":  [
+                          {
+                              "path":  "C:\\windows\\system32\\msvcp140.dll",
+                              "exists":  true,
+                              "bytes":  643512,
+                              "sha256":  "7c26614e1d733892c2deac7e245ce115504b1d80592dd0a01b08e3e5a55f89ca",
+                              "file_version":  "14.51.36247.0"
+                          },
+                          {
+                              "path":  "C:\\windows\\system32\\vcruntime140.dll",
+                              "exists":  true,
+                              "bytes":  178616,
+                              "sha256":  "d1f4225df2cd877dbf130d5668a021dce3f94118455ff5ec952061c30afc9ce7",
+                              "file_version":  "14.51.36247.0"
+                          },
+                          {
+                              "path":  "C:\\windows\\system32\\vcruntime140_1.dll",
+                              "exists":  true,
+                              "bytes":  50112,
+                              "sha256":  "a7146c08f89fe5b04541ab507cdb59ff7b44534d4ba3c668a426c6450a03434e",
+                              "file_version":  "14.51.36247.0"
+                          },
+                          {
+                              "path":  "C:\\windows\\system32\\ucrtbase.dll",
+                              "exists":  true,
+                              "bytes":  1399664,
+                              "sha256":  "451c810612d344d6727d165bf859ac11b5519cd0b771d6adbad38abea30d06a2",
+                              "file_version":  "10.0.26100.10248 (WinBuild.160101.0800)"
+                          },
+                          {
+                              "path":  "C:\\windows\\system32\\libomp140.x86_64.dll",
+                              "exists":  true,
+                              "bytes":  661856,
+                              "sha256":  "4a20c1e5c115c29771a12324513eb109badac72180f79481527ad79d996ffb33",
+                              "file_version":  "20140926"
+                          }
+                      ],
+    "therock_sdk":  {
+                        "amdhip64_lib_candidates":  [
+                                                        {
+                                                            "path":  "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_core\\lib\\amdhip64.lib",
+                                                            "exists":  true,
+                                                            "bytes":  167150,
+                                                            "sha256":  "1776377bb0aa4455ab9f8dbdc7967eab93cc23a4b31e95b08fb6777d140d39a4"
+                                                        },
+                                                        {
+                                                            "path":  "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel\\lib\\amdhip64.lib",
+                                                            "exists":  true,
+                                                            "bytes":  167150,
+                                                            "sha256":  "1776377bb0aa4455ab9f8dbdc7967eab93cc23a4b31e95b08fb6777d140d39a4"
+                                                        }
+                                                    ],
+                        "hip_runtime_h_candidates":  [
+                                                         {
+                                                             "path":  "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_core\\include\\hip\\hip_runtime.h",
+                                                             "exists":  true,
+                                                             "bytes":  1870,
+                                                             "sha256":  "d8f2980c757faef2045c58d36774a1af26a93c9de8be5558c616fa9231f01cd2"
+                                                         },
+                                                         {
+                                                             "path":  "C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel\\include\\hip\\hip_runtime.h",
+                                                             "exists":  true,
+                                                             "bytes":  1870,
+                                                             "sha256":  "d8f2980c757faef2045c58d36774a1af26a93c9de8be5558c616fa9231f01cd2"
+                                                         }
+                                                     ],
+                        "bitcode_dir_exists":  true,
+                        "gfx1151_bitcode":  [
+
+                                            ]
+                    },
+    "vs_env":  {
+                   "VSCMD_VER":  "17.14.41",
+                   "VSCMD_ARG_HOST_ARCH":  "x64",
+                   "VSCMD_ARG_TGT_ARCH":  "x64",
+                   "VCToolsVersion":  "14.44.35207",
+                   "WindowsSDKVersion":  "10.0.26100.0\\"
+               },
+    "clang_version":  "AMD clang version 23.0.0git (https://github.com/ROCm/llvm-project.git 8f497e0992fb7513f7f78a6f6b6f1056c375e961)\nTarget: x86_64-pc-windows-msvc\nThread model: posix\nInstalledDir: C:\\TheRock\\build\\.venv\\Lib\\site-packages\\_rocm_sdk_devel\\lib\\llvm\\bin"
+}

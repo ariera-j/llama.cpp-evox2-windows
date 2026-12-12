@@ -1,0 +1,15 @@
+{
+  "representative_speedup": 7.102380256335298,
+  "pooled_speedup": 7.137296155861772,
+  "pair_speedup": {
+    "1": 7.084286130849153,
+    "2": 7.161661545146971,
+    "3": 7.168064253073409
+  },
+  "previous_reference_ms": 46.4916,
+  "a_difference_ms": -0.3310999999999993,
+  "a_difference_pct": -0.7121716611172779,
+  "b_difference_ms": -39.9923,
+  "b_difference_pct": -86.0204854210223,
+  "previous_ref_over_b": 7.153324204145061
+}

@@ -1,0 +1,9 @@
+{
+  "boot_record": 75002,
+  "boot_filetime": "134415142975000000",
+  "run_id": "hip-5c-2c-b5-b3",
+  "event_cursors": {
+    "System": 75226,
+    "Application": 49460
+  }
+}
