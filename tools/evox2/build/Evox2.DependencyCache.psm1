@@ -588,11 +588,13 @@ function Assert-Evox2DependencyInputs {
     # against the pinned b12651 audit baseline and tracked status):
     # - ggml/src/CMakeLists.txt: enables the ROCmFPx codecs in ggml-base.
     # - ggml/src/ggml-hip/CMakeLists.txt: adds the Windows-only GGML_HIP_ROCMFP4_TEST harness target.
+    # - The FAST PP MMQ variant adds Windows-only floating-point flags to one source file.
     $reviewedB12651Baseline = 'f5e6915c28f10330885fcb9243a93ae98d3115ab'
     $reviewedCMakeExceptions = @(
         @{ Path = 'ggml/src/CMakeLists.txt'; Blob = 'cfdb9a0ac0fe698592cf448657fc81bf7d247cdc' },
         @{ Path = 'ggml/src/ggml-hip/CMakeLists.txt'; Blob = 'b683a1d32fd8cf8e3bf15a788b16b1f2c083bd76' },
-        @{ Path = 'ggml/src/ggml-hip/CMakeLists.txt'; Blob = 'aa9d2956cee703af4e7821532a1055f396b3d0ff' }
+        @{ Path = 'ggml/src/ggml-hip/CMakeLists.txt'; Blob = 'aa9d2956cee703af4e7821532a1055f396b3d0ff' },
+        @{ Path = 'ggml/src/ggml-hip/CMakeLists.txt'; Blob = '9a308d9276d1661d61402dd3afeef936f690a416' }
     )
     $approvedTrackedPaths = @()
     if ($AuditedCommit -ceq $reviewedB12651Baseline) {

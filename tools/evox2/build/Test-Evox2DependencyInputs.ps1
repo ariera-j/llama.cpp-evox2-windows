@@ -4,6 +4,7 @@ Prerequisites for HIP-2C-1A audit exception tests:
   - f5e6915c28f10330885fcb9243a93ae98d3115ab (pinned b12651 audit baseline)
   - f19d5c75f68ae25bbd5a95b223e67d816c97e2fc (reviewed HIP-2 implementation)
   - dfc49b218c97d978256507f23acf8c9f8032a5b2 (reviewed HIP-3B-1 implementation)
+  - 8f0a1a823ae1722a8ee182aca0f4c8c74ffaf820 (reviewed FAST PP MMQ integration)
 - No network access or external downloads are performed; objects are borrowed read-only via alternates.
 #>
 [CmdletBinding()]
@@ -211,6 +212,30 @@ try {
     # Deleting ggml/src/ggml-hip/CMakeLists.txt must be rejected
     Remove-Item -LiteralPath $hip3CmakePath
     Assert-Audit @('ggml/src/ggml-hip/CMakeLists.txt: CMake configuration') -TargetRepo $hip3Repo -Base $auditBaseline
+
+    # Reuse the isolated HIP-3 fixture for the reviewed FAST PP MMQ variant.
+    $reviewedFastPpCommit = '8f0a1a823ae1722a8ee182aca0f4c8c74ffaf820'
+    $fastPpCmake = 'ggml/src/ggml-hip/CMakeLists.txt'
+    $null = Invoke-FixtureGit $hip3Repo @('checkout', '--quiet', $reviewedFastPpCommit, '--', $fastPpCmake)
+    $actualFastPpBlob = (Invoke-FixtureGit $hip3Repo @('hash-object', "--path=$fastPpCmake", '--', $fastPpCmake)).Trim()
+    if ($actualFastPpBlob -cne '9a308d9276d1661d61402dd3afeef936f690a416') {
+        throw "Unexpected reviewed FAST PP MMQ CMake blob: $actualFastPpBlob"
+    }
+    Assert-Audit -TargetRepo $hip3Repo -Base $auditBaseline
+    Assert-Audit @("${fastPpCmake}: CMake configuration") -TargetRepo $hip3Repo -Base $otherBaseline3
+
+    $originalFastPpCmake = [IO.File]::ReadAllText($hip3CmakePath)
+    [IO.File]::WriteAllText($hip3CmakePath, $originalFastPpCmake.Replace('-ffp-contract=off', '-ffp-contract=fast'))
+    Assert-Audit @("${fastPpCmake}: CMake configuration") -TargetRepo $hip3Repo -Base $auditBaseline
+    [IO.File]::WriteAllText($hip3CmakePath, $originalFastPpCmake)
+
+    Set-FixtureFile $hip3Repo 'ggml/src/unreviewed/CMakeLists.txt' 'include(FetchContent)'
+    Assert-Audit @('ggml/src/unreviewed/CMakeLists.txt: CMake configuration') -TargetRepo $hip3Repo -Base $auditBaseline
+    Remove-Item -LiteralPath (Join-Path $hip3Repo 'ggml/src/unreviewed/CMakeLists.txt')
+    Assert-Audit -TargetRepo $hip3Repo -Base $auditBaseline
+
+    $null = Invoke-FixtureGit $hip3Repo @('rm', '--cached', '--quiet', '--', $fastPpCmake)
+    Assert-Audit @("${fastPpCmake}: CMake configuration") -TargetRepo $hip3Repo -Base $auditBaseline
 
     Write-Host 'Dependency audit tests passed.'
 } finally {
