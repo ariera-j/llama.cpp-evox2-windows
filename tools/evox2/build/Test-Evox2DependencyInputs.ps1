@@ -73,3 +73,46 @@ try {
 } finally {
     Remove-Item -LiteralPath $repo -Recurse -Force
 }
+
+# Exercise the actual product blob against the audited upstream tree, offline.
+$repo = Join-Path ([IO.Path]::GetTempPath()) ('evox2-product-' + [Guid]::NewGuid().ToString('N'))
+$baseline = 'f5e6915c28f10330885fcb9243a93ae98d3115ab'
+$product = '3c3746570983f39c673531f28b16500a3bdeb6de'
+$hip = 'ggml/src/ggml-hip/CMakeLists.txt'
+$expectedIssue = @("${hip}: CMake configuration")
+$objects = & git -C $PSScriptRoot rev-parse --path-format=absolute --git-path objects
+if ($LASTEXITCODE -ne 0) { throw 'Cannot locate local Git objects.' }
+[IO.Directory]::CreateDirectory($repo) | Out-Null
+try {
+    Invoke-FixtureGit init --quiet
+    [IO.File]::WriteAllText((Join-Path $repo '.git/objects/info/alternates'), "$objects`n")
+    Invoke-FixtureGit sparse-checkout init --no-cone
+    Invoke-FixtureGit sparse-checkout set "/$hip"
+    Invoke-FixtureGit checkout --quiet --detach $baseline
+    Invoke-FixtureGit -c user.name=Fixture -c user.email=fixture@example.invalid -c commit.gpgsign=false commit --quiet --allow-empty -m other
+    $other = Invoke-FixtureGit rev-parse HEAD
+    Invoke-FixtureGit checkout --quiet $product -- $hip
+    $blob = Invoke-FixtureGit hash-object "--path=$hip" -- $hip
+    if ($blob -cne 'b34b2a4239ec9978c004e62b021c9c221c034336') { throw "Unexpected HIP blob $blob" }
+    Assert-Audit
+    $baseline, $other = $other, $baseline
+    Assert-Audit $expectedIssue
+    $baseline, $other = $other, $baseline
+
+    $path = Join-Path $repo $hip
+    $original = [IO.File]::ReadAllText($path)
+    [IO.File]::WriteAllText($path, $original.Replace('-ffp-contract=off', '-ffp-contract=fast'))
+    Assert-Audit $expectedIssue
+    [IO.File]::WriteAllText($path, $original)
+    Set-FixtureFile 'ggml/src/unreviewed/CMakeLists.txt' 'include(FetchContent)'
+    Assert-Audit @('ggml/src/unreviewed/CMakeLists.txt: CMake configuration')
+    Remove-Item -LiteralPath (Join-Path $repo 'ggml/src/unreviewed/CMakeLists.txt')
+    Assert-Audit
+    Invoke-FixtureGit rm --quiet --cached -- $hip
+    Assert-Audit $expectedIssue
+    Remove-Item -LiteralPath $path
+    Assert-Audit $expectedIssue
+    Write-Host 'Product HIP audit passed (exact blob, baseline, flags, addition, untracked, deletion).'
+} finally {
+    Remove-Item -LiteralPath $repo -Recurse -Force
+}
