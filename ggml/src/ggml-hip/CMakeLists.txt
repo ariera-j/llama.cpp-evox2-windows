@@ -142,3 +142,9 @@ if (GGML_HIP_RCCL)
 endif()
 
 target_link_libraries(ggml-hip PRIVATE ggml-base hip::host roc::rocblas roc::hipblas)
+
+if (WIN32)
+    # Preserve Q8_1 tie rounding only in the opt-in FAST PP translation unit.
+    set_property(SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/../ggml-cuda/rocmfp4-fast-mmq.cu"
+        APPEND PROPERTY COMPILE_OPTIONS -fno-fast-math -ffp-contract=off -fhip-fp32-correctly-rounded-divide-sqrt)
+endif()
