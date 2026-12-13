@@ -3,6 +3,15 @@
 #define CUDA_GET_ROWS_BLOCK_SIZE 256
 #define CUDA_GET_ROWS_BACK_BLOCK_SIZE 256
 
+#if defined(GGML_USE_HIP) && defined(_WIN32)
+inline bool ggml_hip_fp3_get_rows_width(int64_t width) {
+    // The generic kernel's second pass starts at column 256 and can overlap its first pass.
+    return width == 32 || width == 160;
+}
+
+bool ggml_hip_fp3_get_rows_supported(const ggml_tensor * dst, int device, bool executing);
+#endif
+
 void get_rows_cuda(
         const void * src0_d, ggml_type src0_type, const int32_t * src1_d, void * dst_d, ggml_type dst_type,
         int64_t ne00, size_t nb01, size_t nb02, size_t nb03,
