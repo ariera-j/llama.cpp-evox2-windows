@@ -103,7 +103,7 @@
                 UBatch           = 1024
                 GenerationTokens = 1024
                 Fit              = 'off'
-                ExtraArgs        = @('-tb', '4', '--ctx-checkpoints', '0t', '--seed', '1234')
+                ExtraArgs        = @('-tb', '4', '--ctx-checkpoints', '0t', '--seed', '1234', '--no-host', '--load-mode', 'none', '-dev', 'ROCm0')
             }
             Cases      = @(
                 @{ Name = '64k';  Parameters = @{ Context = 65536;  InputKey = '64k' } }
