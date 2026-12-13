@@ -187,3 +187,9 @@ GPU メモリ値は CLI 終了時の内訳で、ピーク値は未計測。ADLX 
   - 固定 worktree: `C:\llama-build\automation\w71` / 固定 runtime: `C:\llama-build\automation\w71\build-r-fmmq1\bin\Release`（`BuildIdentity=Verified`）
 - **日常用起動時点検マニフェストとの区別**: 既存の `startup-manifest.hip5c2b-r4-daily.json` および `startup-manifest.hip5c2c-b5-daily.json` は無変更で保全する。今回の探索終点（`75248 / 49579`）および探索バイナリは正式採用済み基準と混同せず、必要時は別案の探索環境用マニフェストとして分離記録する（[HANDOVER-NEXT.md](../../../tools/evox2/experiments/hip-5/fast-mmq-product-2c-c/HANDOVER-NEXT.md#3-日常用起動時点検マニフェストの扱い探索環境用別案)）。
 - **ローカル運用方針**: R6/R7 の在席ローカル安全監視・停止（Win32 Job 所有・STOP latch・RAM/commit 16 GiB）・結果保存を再利用し、R7 の BITS 7040 限定処置は通常 `EventAudit` へ恒久採用しない。
+
+## HIP-5C-2C-D/E-SAVE 時点の固定状態と運用方針（2026-12-13 追記）
+
+- **最新確認済み F1 完了観測カーソル（`D-2F` 終了時点）**: OS `26300.10253` / boot RecordID `75335` / LUID `luid_0x00000000_0x0000d6b7` / **System `75528` / Application `49973`**（その後 2026-12-13 合同 50 run および夜間 44 run 計測を実施するため、次回実機作業時は最新値を再確認すること）。
+- **製品移植候補ブランチ（未採用・Windows PS 5.1 Gate 0 再試験待ち）**: `candidate/hip-5c-2c-e1-product-porting-20261213`（HEAD `119aeaaab1ad07490f0c1d499a34c42d2ef0bbed`, Tree `00559ec70549ddef2bd6e30b839a05f5fc676dee`, `CMakeLists.txt` blob `b34b2a4239ec9978c004e62b021c9c221c034336`, `GGML_HIP_FAST_PP_MMQ` 既定 OFF、TG 直接 dot 不含）。現行製品基準 `a650d641ee99198543697e1e3913c593059721f7` は不変。
+- **環境継承と計測方針**: `D-2B`〜`D-2E` の知見に基づき、ローカル実行時は正常ユーザー環境（`TEMP`, `TMP`, `LOCALAPPDATA`, `USERPROFILE` 等）を継承する。通常のベンチマークは既存手動計測スクリプトを優先し、新規遠隔監督システムの開発は当面行わない。

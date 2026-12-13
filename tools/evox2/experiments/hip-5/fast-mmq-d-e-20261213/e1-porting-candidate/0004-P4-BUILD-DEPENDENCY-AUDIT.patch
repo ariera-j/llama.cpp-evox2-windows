@@ -1,0 +1,115 @@
+From 119aeaaab1ad07490f0c1d499a34c42d2ef0bbed Mon Sep 17 00:00:00 2001
+From: EVO-X2 Controller <controller@example.invalid>
+Date: Sun, 13 Dec 2026 20:24:39 +0900
+Subject: [PATCH 4/4] P4-BUILD-DEPENDENCY-AUDIT
+
+---
+ tools/evox2/build/Evox2.DependencyCache.psm1  | 36 ++++++++++------
+ .../build/Test-Evox2DependencyInputs.ps1      | 43 +++++++++++++++++++
+ 2 files changed, 67 insertions(+), 12 deletions(-)
+
+diff --git a/tools/evox2/build/Evox2.DependencyCache.psm1 b/tools/evox2/build/Evox2.DependencyCache.psm1
+index be4d0e524ecf9570903a717d62160d2ed1a7d57e..cce4c558bb6354a0412acf0b26da2f5417080fa1 100644
+--- a/tools/evox2/build/Evox2.DependencyCache.psm1
++++ b/tools/evox2/build/Evox2.DependencyCache.psm1
+@@ -584,16 +584,28 @@ function Assert-Evox2DependencyInputs {
+         ':(icase,literal)ui/apps/chat/.npmrc'
+     )
+     $gitArgs = @('-C', $RepoRoot, '-c', 'core.quotePath=false')
+-    # This reviewed ggml-base source-list addition enables the ROCmFPx codecs.
+-    # Any other change to the file still requires a dependency review.
+-    $rocmfpxBuildPath = 'ggml/src/CMakeLists.txt'
+-    $rocmfpxBuildBlob = 'cfdb9a0ac0fe698592cf448657fc81bf7d247cdc'
+-    $reviewedRocmFpxBuild = $false
+-    if (Test-Path -LiteralPath (Join-Path $RepoRoot $rocmfpxBuildPath) -PathType Leaf) {
+-        $blob = Invoke-Evox2DependencyCommand git ($gitArgs + @(
+-            'hash-object', "--path=$rocmfpxBuildPath", '--', $rocmfpxBuildPath
+-        ))
+-        $reviewedRocmFpxBuild = $blob -ceq $rocmfpxBuildBlob
++    # Reviewed b12651 CMake additions (each requires an exact working-tree blob match
++    # against the pinned b12651 audit baseline and tracked status):
++    # - ggml/src/CMakeLists.txt: enables the ROCmFPx codecs in ggml-base.
++    # - The FAST PP MMQ variant adds Windows-only floating-point flags to one source file.
++    $reviewedB12651Baseline = 'f5e6915c28f10330885fcb9243a93ae98d3115ab'
++    $reviewedCMakeExceptions = @(
++        @{ Path = 'ggml/src/CMakeLists.txt'; Blob = 'cfdb9a0ac0fe698592cf448657fc81bf7d247cdc' },
++        @{ Path = 'ggml/src/ggml-hip/CMakeLists.txt'; Blob = 'b34b2a4239ec9978c004e62b021c9c221c034336' }
++    )
++    $approvedTrackedPaths = @()
++    if ($AuditedCommit -ceq $reviewedB12651Baseline) {
++        foreach ($entry in $reviewedCMakeExceptions) {
++            $fullPath = Join-Path $RepoRoot $entry.Path
++            if (Test-Path -LiteralPath $fullPath -PathType Leaf) {
++                $blob = Invoke-Evox2DependencyCommand git ($gitArgs + @(
++                    'hash-object', "--path=$($entry.Path)", '--', $entry.Path
++                ))
++                if ($blob -ceq $entry.Blob) {
++                    $approvedTrackedPaths += $entry.Path
++                }
++            }
++        }
+     }
+ 
+     $issues = @(foreach ($inputGroup in @(
+@@ -603,8 +615,8 @@ function Assert-Evox2DependencyInputs {
+         $tracked = Invoke-Evox2DependencyCommand git ($gitArgs + @(
+             'diff', '--name-only', '--no-ext-diff', '--no-renames', '--ignore-submodules=none', $AuditedCommit, '--'
+         ) + $inputGroup.Paths)
+-        if ($reviewedRocmFpxBuild -and $AuditedCommit -ceq 'f5e6915c28f10330885fcb9243a93ae98d3115ab') {
+-            $tracked = @($tracked | Where-Object { $_ -cne $rocmfpxBuildPath })
++        if ($approvedTrackedPaths.Count -gt 0) {
++            $tracked = @($tracked | Where-Object { $approvedTrackedPaths -cnotcontains $_ })
+         }
+         $untracked = Invoke-Evox2DependencyCommand git ($gitArgs + @(
+             'ls-files', '--others', '--exclude-standard', '--'
+diff --git a/tools/evox2/build/Test-Evox2DependencyInputs.ps1 b/tools/evox2/build/Test-Evox2DependencyInputs.ps1
+index 4c6362f6adab7914eb29cac3a5ebed747a6656c6..0c3e9cd6057cdc3ed61fa42e7810fb59cdc1c866 100644
+--- a/tools/evox2/build/Test-Evox2DependencyInputs.ps1
++++ b/tools/evox2/build/Test-Evox2DependencyInputs.ps1
+@@ -73,3 +73,46 @@ try {
+ } finally {
+     Remove-Item -LiteralPath $repo -Recurse -Force
+ }
++
++# Exercise the actual product blob against the audited upstream tree, offline.
++$repo = Join-Path ([IO.Path]::GetTempPath()) ('evox2-product-' + [Guid]::NewGuid().ToString('N'))
++$baseline = 'f5e6915c28f10330885fcb9243a93ae98d3115ab'
++$product = '3c3746570983f39c673531f28b16500a3bdeb6de'
++$hip = 'ggml/src/ggml-hip/CMakeLists.txt'
++$expectedIssue = @("${hip}: CMake configuration")
++$objects = & git -C $PSScriptRoot rev-parse --path-format=absolute --git-path objects
++if ($LASTEXITCODE -ne 0) { throw 'Cannot locate local Git objects.' }
++[IO.Directory]::CreateDirectory($repo) | Out-Null
++try {
++    Invoke-FixtureGit init --quiet
++    [IO.File]::WriteAllText((Join-Path $repo '.git/objects/info/alternates'), "$objects`n")
++    Invoke-FixtureGit sparse-checkout init --no-cone
++    Invoke-FixtureGit sparse-checkout set "/$hip"
++    Invoke-FixtureGit checkout --quiet --detach $baseline
++    Invoke-FixtureGit -c user.name=Fixture -c user.email=fixture@example.invalid -c commit.gpgsign=false commit --quiet --allow-empty -m other
++    $other = Invoke-FixtureGit rev-parse HEAD
++    Invoke-FixtureGit checkout --quiet $product -- $hip
++    $blob = Invoke-FixtureGit hash-object "--path=$hip" -- $hip
++    if ($blob -cne 'b34b2a4239ec9978c004e62b021c9c221c034336') { throw "Unexpected HIP blob $blob" }
++    Assert-Audit
++    $baseline, $other = $other, $baseline
++    Assert-Audit $expectedIssue
++    $baseline, $other = $other, $baseline
++
++    $path = Join-Path $repo $hip
++    $original = [IO.File]::ReadAllText($path)
++    [IO.File]::WriteAllText($path, $original.Replace('-ffp-contract=off', '-ffp-contract=fast'))
++    Assert-Audit $expectedIssue
++    [IO.File]::WriteAllText($path, $original)
++    Set-FixtureFile 'ggml/src/unreviewed/CMakeLists.txt' 'include(FetchContent)'
++    Assert-Audit @('ggml/src/unreviewed/CMakeLists.txt: CMake configuration')
++    Remove-Item -LiteralPath (Join-Path $repo 'ggml/src/unreviewed/CMakeLists.txt')
++    Assert-Audit
++    Invoke-FixtureGit rm --quiet --cached -- $hip
++    Assert-Audit $expectedIssue
++    Remove-Item -LiteralPath $path
++    Assert-Audit $expectedIssue
++    Write-Host 'Product HIP audit passed (exact blob, baseline, flags, addition, untracked, deletion).'
++} finally {
++    Remove-Item -LiteralPath $repo -Recurse -Force
++}

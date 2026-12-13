@@ -1,6 +1,18 @@
 # Evo-X2 optimization roadmap
 
-## 2026-12-12 現行ロードマップ（HIP-5C-2C-C-SAVE 完了後）
+## 2026-12-13 現行ロードマップ（HIP-5C-2C-D/E-SAVE 完了後）
+
+> 全体の現在地と 4 軸分離は [STATUS.md](STATUS.md)、PP 高速化再開の入口は [ROCMFP4-FAST-PLE16-HIP-PP-OPTIMIZATION-20261210.md](ROCMFP4-FAST-PLE16-HIP-PP-OPTIMIZATION-20261210.md) を参照。
+
+- **HIP-5C-2C-D1〜E-1 到達点**: `D1`（32k PP `R2` OFF `268.73`・ON `507.77/507.82 tok/s` PASS、試行 4 `transfer-heartbeat.json` `Permission denied` 停止で 6 試行未完了）、`D2`（`D-2A`〜`D-2F` 経て正式 F1 GPU 数値検証 PASS：Stage 1 `1066/1066`、全 `26,214,400` 有限、`d5ce68deba999aa0`、56 module census PASS＋追加 26 System32 DLL 運用者承認、原監査 `exit 3` 保全）、`D3`（合同 50 run のうち Qwen3.8 20 run 初回 MH 品質スクリーニング報告値：MH-128k `56/56` 一致・PP `1.796×`、MH-Hard `68/84 -> 69/84`・PP `1.870×`、原ログ独立未検証・3 反復未完了）、`E-0`（現行製品 `a650d641...` 移植設計）、`E-1`（隔離候補ブランチ `candidate/hip-5c-2c-e1-product-porting-20261213` `119aeaaab1ad07490f0c1d499a34c42d2ef0bbed` 作成、`GGML_HIP_FAST_PP_MMQ` 既定 OFF・TG 直接 dot 不含・Gate 0 残 2 試験は Windows PS 5.1 再試験待ち）を完了。 [D/E 累積記録](ROCMFP4-FAST-PLE16-HIP-5C-2C-DE-CUMULATIVE-20261213.md) · [D/E 保存索引](../../tools/evox2/experiments/hip-5/fast-mmq-d-e-20261213/README.md) · [次工程引継](../../tools/evox2/experiments/hip-5/fast-mmq-d-e-20261213/HANDOVER-NEXT.md)
+- **次工程の優先項目（夜間 44 run 完了後・翌日再開）**:
+  1. **夜間 44 run（MH 残り 2 セット 40 run＋日本語要約 64k/128k 各 2 run）の結果回収・独立採点** → 非公開実験リポジトリ `evox2-llm-experiments` へ全モデル比較を保存。
+  2. **MH 各 3 反復の品質評価・日本語要約の品質評価**（ROCm 非決定性の切り分け含む）。
+  3. **PPL 検証・MTP ON 実測**（Gate 3）。
+  4. **E-1 候補の Windows ビルド・Gate 0 残試験（`RuntimeDependencies`, `VulkanCpuAllVariants`）・製品累積回帰（Gate 1〜5）→ 正式採用判定**（採用時も初期は既定 OFF 維持）。
+  5. **TG 直接 dot（`GGML_HIP_FAST_TG_DIRECT_DOT=1`）製品採用と追加 TG 高速化、および BACKLOG 項目（D1 監視競合・F1 4 環境変数/QPC 問題等）**は後続工程として保持。通常のベンチマークは既存手動計測スクリプトを優先し、新規遠隔監督システムの開発は当面行わない。
+
+## 2026-12-12 歴史的ロードマップ（HIP-5C-2C-C-SAVE 完了後）
 
 > 全体の現在地と 4 軸分離は [STATUS.md](STATUS.md)、PP 高速化再開の入口は [ROCMFP4-FAST-PLE16-HIP-PP-OPTIMIZATION-20261210.md](ROCMFP4-FAST-PLE16-HIP-PP-OPTIMIZATION-20261210.md) を参照。
 

@@ -1,0 +1,124 @@
+{
+  "schema": "evox2-f1-operator-dll-approval-v1",
+  "task": "HIP-5C-2C-D-2F",
+  "run_id": "f1-d2f-20261213-01",
+  "approved_at_local": "2026-12-13T15:35:37+09:00",
+  "operator_decision": "APPROVED",
+  "final_f1_status": "COMPLETED_PASS",
+  "original_audit_preserved_unmodified": true,
+  "original_audit_exit_code": 3,
+  "original_audit_overall_verdict": "NUMERIC_AND_SAFETY_PASS_PENDING_DLL_REVIEW",
+  "original_audit_json_sha256": "8175eff759b0b97af1fe0761580d7a9030cfcfeaf8b6228b6773f9044877811f",
+  "module_census_json_sha256": "2f7bf572b6999406885c44f9fdb4c0fb553a00f04d0ea9cb33b24853c5cdb6df",
+  "d2f_review_zip": "/srv/evox2-handover/HIP-5C-2C-D-2F-F1-OFFICIAL-RESULT-20261213.zip",
+  "d2f_review_zip_sha256": "1492bdd6e38f8e25f7a893cbd89fd58f14a90f0c3dd8f0a72aca271ca6eb1283",
+  "independent_verification": "ChatGPT verified outer SHA-256, CRC, 18 files, SHA256SUMS 16/16, MANIFEST 16/16, D-2E/D-2F output hash and numeric metric identity.",
+  "operator_av_scan_note": "Virus scan prompt appeared right after Invoke-F1Official.ps1 started; operator ran the scan after F1 completion and no issues were detected.",
+  "approved_additional_system_modules_count": 26,
+  "approved_additional_system_modules": [
+    {
+      "path": "C:\\windows\\SYSTEM32\\dbgcore.DLL",
+      "sha256": "133437b8989029ec6ab4c14a5f2ebd1393522af057ac580452cf573a9a05a0cb"
+    },
+    {
+      "path": "C:\\windows\\SYSTEM32\\Dbghelp.dll",
+      "sha256": "547a1a6b57ca6c3d77bf8a1ab1096377c11e7c35d28622463729daf28841e578"
+    },
+    {
+      "path": "C:\\windows\\SYSTEM32\\apphelp.dll",
+      "sha256": "41b8e3241c7df94f46198523ab21360122217c370b8d421883c3d5cd577368b3"
+    },
+    {
+      "path": "C:\\windows\\SYSTEM32\\dxcore.dll",
+      "sha256": "4a970a6f77e8d3601934f71188e673054c2e2811c12a32cdde58dc75d186aade"
+    },
+    {
+      "path": "C:\\windows\\SYSTEM32\\dwmapi.dll",
+      "sha256": "7eefd2c1beebf140f663a5e0fa7afeaf5c4aeb320cf15f175b30d5ef3cf5a935"
+    },
+    {
+      "path": "C:\\windows\\SYSTEM32\\windows.storage.dll",
+      "sha256": "548ea605a0321f4500e1266eced4b9de115f475b14449530f967e7aea640f3d4"
+    },
+    {
+      "path": "C:\\Windows\\system32\\rsaenh.dll",
+      "sha256": "315135ee6de4c9bc7ab128b2ba82266f7e2fd4deb09e8419ba5ac263fa3b5d84"
+    },
+    {
+      "path": "C:\\windows\\SYSTEM32\\CRYPTBASE.dll",
+      "sha256": "40d40726b56dc36594a5f66aa6e768bcb8a0606dec64b70a4a17f40063091ebf"
+    },
+    {
+      "path": "C:\\windows\\System32\\CRYPTSP.dll",
+      "sha256": "98f811299042ab4bcb3e649210ca34b8fd95f33524cc27ec4568f3b1972a64d1"
+    },
+    {
+      "path": "C:\\windows\\SYSTEM32\\MSASN1.dll",
+      "sha256": "38d29b39f0988a897390b1619ca981e2a4686add868577ce3d1aa4e5ca2be93b"
+    },
+    {
+      "path": "C:\\windows\\SYSTEM32\\DEVOBJ.dll",
+      "sha256": "d38fddcd798520eb185be4efc9a7af94b88224cefba43a85ef2a563a7b5b9a25"
+    },
+    {
+      "path": "C:\\windows\\SYSTEM32\\cfgmgr32.dll",
+      "sha256": "2c6ffd5c4969b22247b6cabd02de320f8ff674f1e589831181b0dd3b3a723817"
+    },
+    {
+      "path": "C:\\windows\\SYSTEM32\\profapi.dll",
+      "sha256": "c7a137075aa1c7d8773cab2e62517adc4a4e48408bc171ecdd33387861e75dbe"
+    },
+    {
+      "path": "C:\\windows\\System32\\KERNELBASE.dll",
+      "sha256": "fdc5194a65b53456e86d50a1d287f2f3687ba3ccda787bd6d4344cf5c479a1e5"
+    },
+    {
+      "path": "C:\\windows\\System32\\win32u.dll",
+      "sha256": "afe2fc25fe61706bc77d41d3e77aecaa3a40f561a4281a8abed70eba3c9cd245"
+    },
+    {
+      "path": "C:\\windows\\System32\\WINTRUST.dll",
+      "sha256": "2de26b4c20680ae57e0e723b27e70bfeb9cb3d33f8e79e88a0b51a7e19a5a1c8"
+    },
+    {
+      "path": "C:\\windows\\System32\\gdi32full.dll",
+      "sha256": "dac9c548bdfd23a0e6b8150869c4868a94484f25c9fb3459efda80cb1b8a01a3"
+    },
+    {
+      "path": "C:\\windows\\System32\\msvcp_win.dll",
+      "sha256": "d22385d1f536586558bccd7bdbe5e1360fee2ced0d2f49d1b2187c0a182e61bc"
+    },
+    {
+      "path": "C:\\windows\\System32\\bcryptprimitives.dll",
+      "sha256": "83eee5bd532db3fcfdad1ac7482a8175acead5a7726e9307fe756f146ff57384"
+    },
+    {
+      "path": "C:\\windows\\System32\\combase.dll",
+      "sha256": "760ac8db83a3c80bdb488068a9fe487b1446018748c5f1f8f740b4486e22bb2c"
+    },
+    {
+      "path": "C:\\windows\\System32\\RPCRT4.dll",
+      "sha256": "ef2659839f09392846c24488d498f6cf0da8a34db433f07fc7e374d46f16f538"
+    },
+    {
+      "path": "C:\\windows\\System32\\msvcrt.dll",
+      "sha256": "e045e776fe219818f50793ceb5024cb020f3e6a04c04d97a7712e4117025e9d9"
+    },
+    {
+      "path": "C:\\windows\\System32\\SHCORE.dll",
+      "sha256": "65133bf3b5b68460d1e074d8e04350bf8e68e3f1c660f62d717d8b2f04ef8684"
+    },
+    {
+      "path": "C:\\windows\\System32\\PSAPI.DLL",
+      "sha256": "6c8ebe6621224d11ded0c920873d67b5255fd515e8c4ea803cd587c8232bee5c"
+    },
+    {
+      "path": "C:\\windows\\System32\\IMM32.DLL",
+      "sha256": "a0a5953dbe06dc43af9bc617139bf2cfe1c3976403f9682ee8d8d470a94a2364"
+    },
+    {
+      "path": "C:\\windows\\System32\\sechost.dll",
+      "sha256": "491d49236344977589ab79614220671124b56d98dd8167a5335180d32e1d4d9f"
+    }
+  ]
+}

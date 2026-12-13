@@ -233,3 +233,18 @@
 - **BITS `7040` 等の情報イベントと安全異常の区別（恒久 `EventAudit` ルール検討）**: Microsoft Learn 公式文書 [BITS Startup Type](https://learn.microsoft.com/en-us/windows/win32/bits/bits-startup-type) を根拠とし、実転送・更新負荷と通常の開始種別遷移を区別する恒久ルールを別途検討する（R7 の限定処置は恒久採用しない）。
 - **F1 起動前遅延（`2,288 ms`）および R6 `followup-pre-create-gate.patch`**: F1 向け待機契約付き起動機構の要否、および CLI 待機 PID 作成直前の既存 Assert 追加パッチの採否。
 - **実モデル後続検証**: 32k 再現性確認、MTP ON、F1 正式 GPU 数値検証、実モデル品質（PPL・検索・要約・64k）、現行製品ブランチ（`a650d641...`）への移植判断。
+
+### 7.10 HIP-5C-2C-D/E-SAVE 追記（2026-12-13）
+
+[D/E 累積検証記録](ROCMFP4-FAST-PLE16-HIP-5C-2C-DE-CUMULATIVE-20261213.md) および [D/E 保存索引](../../tools/evox2/experiments/hip-5/fast-mmq-d-e-20261213/README.md) の保存に伴い、以下を記録する（既存 42 件の件数・状態は変更せず、今回 BACKLOG 項目の新規実装は行わない）。
+
+- **解消・完了した項目**:
+  - **正式 F1 GPU 数値検証（`D-2F`）**: `f1-d2f-20261213-01` で Stage 1 `1066/1066` 一致・全 `26,214,400` 要素有限・56 モジュール census PASS・追加 26 System32 DLL 運用者承認（原監査 `exit 3` 保全）により完了。
+- **新規・継続 BACKLOG 項目**:
+  - **D1 監視 `transfer-heartbeat.json` の読み取り競合候補**: `Watch-Transfers.ps1` の `File.Replace` と `model-events.py` の `read_bytes()` の並行動作候補（非 GPU 試験での共有モード・タイミング照合待ち、`MONITORING-BACKLOG.md`）。
+  - **F1 人工環境変数制限と HIP クラッシュの関係**: `amdhip64_7.dll + 0x472fd0`（`0xC0000005`）に対する `TEMP`, `TMP`, `LOCALAPPDATA`, `USERPROFILE` 4 変数の個別必須性確認と根本原因解析。
+  - **QPC 同一 tick による厳密順序判定問題**: 短時間区間の QPC 判定における同一 tick 許容・時計契約の整理。
+  - **正常ユーザー環境の継承**: 最小子環境での人工的な環境変数剥離を避け、正常ユーザー環境継承を前提とした実行契約の整理。
+  - **`ROCm_Host` compute buffer サイズ不一致警告**: 発生条件と影響範囲の切り分け。
+  - **遠隔監督の複雑化と手動承認コスト**: 通常のベンチマークは既存手動計測スクリプトを優先し、新規遠隔監督システムの開発は当面行わない（ローカル手動計測と ThinkPad 上の並行開発の有効性を活用）。
+  - **製品移植候補（E-1）残余ゲート**: Windows PowerShell 5.1 での Gate 0 残 2 試験（`Test-Evox2RuntimeDependencies.ps1`, `Test-Evox2VulkanCpuAllVariants.ps1`）、夜間 44 run 回収・独立採点、MH 3 反復・日本語要約・PPL・MTP ON・製品累積回帰（Gate 1〜5）。

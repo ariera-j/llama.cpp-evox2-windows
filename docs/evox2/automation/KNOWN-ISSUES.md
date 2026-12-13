@@ -190,3 +190,11 @@ host配置制限付きROCM-002を採用した。旧D0でOriginalのjoined PLEが
 - **Watch 停止通知後の CLI 起動（R5 HOLD → R6 Win32 Job・STOP 連携で遮断）**: R5 では Matrix 準備中に `System 75238`（SCM 7040, BITS）が発生し Watch が STOP 通知を出した約 `8.536` 秒後に CLI が起動した。R6 で初期スレッド停止作成＋解放直前監査＋Win32 Job 回収を実装し、`System 75244` 検出時に 0.481 秒で解放せず回収して起動点で遮断した（待機 PID 作成前にも Assert を置く `followup-pre-create-gate.patch` を保全）。
 - **SCM `7040`（BITS 開始種別変更）の R7 限定処置**: R7 の 32k OFF/ON 探索では、管理者転送監視（5 秒周期、OFF 55 件・ON 46 件すべて転送 0・対象更新プロセス 0）を併用した上で、原 `EventAudit` 判定・原 XML 付きで BITS 7040 往復 2 件のみを R7 停止数から除外した。通常 `EventAudit` の恒久ルールは変更していない（過去 HOLD・旧 lock・既存監督原本は無変更）。
 - **32k 探索計測と未評価項目の区別**: `C-4-R7` 32k（`29,557` tokens, `MTP OFF`）の PP `268.68 → 508.33 tok/s`（`1.891953×`）は各条件 1 試行の探索的結果であり、TG（生成長 `614` vs `567`）の厳密同条件比較・再現性・MTP ON・F1 正式 GPU 数値・実モデル品質（PPL/検索/要約/64k）は未実施。詳細は [HOLD-CUMULATIVE-RECORD.md](../../../tools/evox2/experiments/hip-5/fast-mmq-product-2c-c/hold-cumulative/HOLD-CUMULATIVE-RECORD.md) を参照。
+
+## 2026-12-13 HIP-5C-2C-D1〜E-1 で確認された制約・知見
+
+- **D1 監視 `transfer-heartbeat.json` 読み取り競合候補（R2 試行 4 HOLD）**: `D1-R2` 試行 4 の PP 途中で Event Watch が `transfer-heartbeat.json` 読み取り時に `Permission denied` を記録し安全停止した（直前の BITS・更新転送サンプルは 0 件）。管理者監視 `Watch-Transfers.ps1` の `File.Replace` と `model-events.py` の `read_bytes()` の並行動作が原因候補だが、根本原因は未確定（R2 試行 4 HOLD 保全、独立 `MONITORING-BACKLOG.md` へ移管）。
+- **F1 人工環境変数制限と `amdhip64_7.dll + 0x472fd0` クラッシュ（D-2B〜D-2E）**: 最小子環境での `f1-host.exe` 実行（`D-2B`）で `amdhip64_7.dll + 0x472fd0` の `0xC0000005`（`alloc_ctx_tensors_begin` 直後 `ggml_backend_cuda_buffer_init_tensor`）が発生。ユーザー環境変数 4 点（`TEMP`, `TMP`, `LOCALAPPDATA`, `USERPROFILE`）の追加により `D-2E` で解消したが、4 変数の個別必須性および `amdhip64_7.dll` 内部の根本原因は未確定（正常ユーザー環境の継承を前提とし、不要な人工環境変数剥離を避ける）。
+- **QPC 同一 tick による厳密順序判定問題（D-2E → D-2F）**: `D-2E` で数値比較後の `QueryPerformanceCounter` が同一 tick となり厳密不等号判定で `ExitCode=1`（`DIAG_QPC_FAIL_PRESERVED`）となった。`D-2F` の非診断最小修正ホスト `f1-host-qpcfix.exe` で解消し正式 F1 PASS を達成した。
+- **`ROCm_Host` compute buffer サイズ不一致警告**: 既存環境で観測される `ROCm_Host` compute buffer サイズ不一致警告について、背景・影響範囲の整理を継続監視項目として保持する。
+- **遠隔監督の複雑化と手動承認コスト**: 遠隔監督の複雑化と手動承認コストを踏まえ、通常のベンチマークは既存手動計測スクリプトを優先し、新規遠隔監督システムの開発は当面行わない（ローカル手動計測と ThinkPad 上の並行開発を活用する）。

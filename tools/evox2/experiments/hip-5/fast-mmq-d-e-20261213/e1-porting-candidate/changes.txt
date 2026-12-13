@@ -1,0 +1,22 @@
+009a1764385b17fbd94c76802c5a22930ca29d7c 78aafe60391f9ebf63a832aed9516e3e34ecfd5c P1-HIP2-FAST-CORE
+
+7	0	ggml/src/ggml-cuda/common.cuh
+28	0	ggml/src/ggml-cuda/convert.cu
+24	0	ggml/src/ggml-cuda/dequantize.cuh
+265	2	ggml/src/ggml-cuda/ggml-cuda.cu
+699622d4ca5ea7f92a11372a0864b306e31e3356 cee68d6a8a34140d18484d230e781791248045a3 P2-HIP3-FP3-GETROWS
+
+25	0	ggml/src/ggml-cuda/dequantize.cuh
+31	2	ggml/src/ggml-cuda/getrows.cu
+9	0	ggml/src/ggml-cuda/getrows.cuh
+124	1	ggml/src/ggml-cuda/ggml-cuda.cu
+3c3746570983f39c673531f28b16500a3bdeb6de 8dd8eba14265706f4f086548da5de05d6b29f090 P3-HIP5-FAST-PP-MMQ
+
+5	0	ggml/src/ggml-cuda/ggml-cuda.cu
+336	0	ggml/src/ggml-cuda/rocmfp4-fast-mmq.cu
+7	0	ggml/src/ggml-cuda/rocmfp4-fast-mmq.cuh
+6	0	ggml/src/ggml-hip/CMakeLists.txt
+119aeaaab1ad07490f0c1d499a34c42d2ef0bbed 00559ec70549ddef2bd6e30b839a05f5fc676dee P4-BUILD-DEPENDENCY-AUDIT
+
+24	12	tools/evox2/build/Evox2.DependencyCache.psm1
+43	0	tools/evox2/build/Test-Evox2DependencyInputs.ps1

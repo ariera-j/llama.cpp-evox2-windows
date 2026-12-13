@@ -1,0 +1,7 @@
+phase	handover_zip	zip_sha256	evox2_raw_path	status
+D-2A	/srv/evox2-handover/HIP-5C-2C-D-2A-F1-MANUAL-PREP-20261213.zip	7641878461a262c9ee244f5b70ae727c996e86ec2a2910f4cbc889f3561a3beb	(prep only, no GPU run)	COMPLETED
+D-2B	/srv/evox2-handover/HIP-5C-2C-D-2B-F1-RESULT-20261213.zip	7a4c2bd18d3344230e2acf2e45eff4157a6393752530c62f9df92173e6851e5f	C:\llama-build\automation\f1r2\runs\f1-d2b-20261213-01	FAIL_HOLD_PRESERVED
+D-2C	/srv/evox2-handover/HIP-5C-2C-D-2C-CRASH-INVESTIGATION-20261213.zip	b0fe674eef0f3ffabdaab6d0b310e553f9e8cff35380e6a4e2272b2e883aeedd	(readonly forensic analysis, no GPU run)	COMPLETED
+D-2D	/srv/evox2-handover/HIP-5C-2C-D-2D-F1-DIAG-RESULT-20261213.zip	fb0cfb175dba3eae0512bfdf99deb059611fb482104f10978d9d135bc8c6bfb4	C:\llama-build\automation\f1r2\runs\f1-d2d-20261213-01	DIAG_CRASH_PRESERVED
+D-2E	/srv/evox2-handover/HIP-5C-2C-D-2E-F1-ENV-RESULT-20261213.zip	9fdc6ed01f25837adc34bab66c22036c2284573f71e1eca93c2478033e7ad66d	C:\llama-build\automation\f1r2\runs\f1-d2e-20261213-01	DIAG_QPC_FAIL_PRESERVED
+D-2F	/srv/evox2-handover/HIP-5C-2C-D-2F-F1-OFFICIAL-RESULT-20261213.zip	1492bdd6e38f8e25f7a893cbd89fd58f14a90f0c3dd8f0a72aca271ca6eb1283	C:\llama-build\automation\f1r2\runs\f1-d2f-20261213-01	OFFICIAL_PASS_OPERATOR_DLL_APPROVED
