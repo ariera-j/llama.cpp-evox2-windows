@@ -21,5 +21,6 @@
 | PR #30904 移植前調査 | [IQ3_XXS の経路・テンソル調査](pr30904-preport-20261125/README.md) |
 | IQ2_S Vulkan MatVec | [A1/A2 実験結果](iq2-s-vulkan-matvec-20261125/README.md) |
 | b12651 系モデルロード | [既存ログ・ソース解析（作業4-1）](automation/B12651-MODEL-LOAD-INVESTIGATION-20261126.md) · [基準計測・診断設計案（作業4-2）](automation/B12651-MODEL-LOAD-BASELINE-20261126.md) · [診断実装・ビルド検証（作業4-3）](automation/B12651-MODEL-LOAD-DIAG-20261126.md) · [実モデルの診断計測（作業4-4）](automation/B12651-MODEL-LOAD-DIAG-RESULTS-20261126.md) |
+| b13171 公式プレビルド Qwen3.8 | [2026-12-13 Vulkan/ROCm・r6/FAST HIP比較](B13171-QWEN38-PP-TG-COMPARISON-20261213.md)（MTP OFF、全10件完走・全件RAM安全床逸脱、参考計測） |
 
 共通の計測方法は [BENCHMARKING.md](BENCHMARKING.md)、文書命名規則は [DOCUMENT-NAMING.md](DOCUMENT-NAMING.md)。新しい基準計測の結果は実際に使用したソースバージョン（または upstream build 番号）を先頭につけた独立した文書として記録する。
