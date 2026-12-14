@@ -1,6 +1,17 @@
 # Evo-X2 optimization roadmap
 
-## 2026-12-13 現行ロードマップ（HIP-5C-2C-D/E-SAVE 完了後）
+## 2026-12-14 現行ロードマップ（HIP-5C-2C-D3-SAVE 完了後）
+
+> 全体の現在地と 4 軸分離は [STATUS.md](STATUS.md)、PP 高速化再開の入口は [ROCMFP4-FAST-PLE16-HIP-PP-OPTIMIZATION-20261210.md](ROCMFP4-FAST-PLE16-HIP-PP-OPTIMIZATION-20261210.md) を参照。
+
+- **HIP-5C-2C-D3 到達点**: 初回 50 run＋夜間 46 run 計 96 run（Qwen3.8 66 run 全正常終了）を独立検証・採点完了。MH-128k OFF/ON `168/168`、MH-Hard `204/252 -> 207/252`、PP 平均 `164.314 -> 295.785 tok/s`（約 `1.800×`）、R1/R2/R3 反復一致。ただし MH-Hard に **再現的退行 4 件**（`MHH_20261110_A Q06`, `MHH_20261113_B Q08`, `MHH_20261114_A Q04`, `MHH_20261114_A Q06`）を確認し、事前固定基準（再現的退行 0 件）により **FAST MMQ 正式採用は `HOLD`**（`Q8_1` 誤差 vs 実装不具合は未確定）。日本語要約 64k/128k/256k は ON 固有の重大欠陥なし（256k PP `702.126` 秒短縮）。 [D3 独立検証](../../tools/evox2/experiments/hip-5/fast-mmq-d-e-20261213/d3-mh-3rep-longctx/D3-INDEPENDENT-VERIFICATION-REPORT.md) · [次工程引継](../../tools/evox2/experiments/hip-5/fast-mmq-d-e-20261213/HANDOVER-NEXT.md)
+- **次工程の優先項目**:
+  1. **PPL 検証**（`w71\build-r-fmmq1\bin\Release` に `llama-perplexity.exe` 不在を確認済み。最小追加ビルド後に 4k〜32k・`ubatch=1024`・`MTP OFF`・事前基準 `<= +0.5%` で計測し、`Q8_1` 誤差と退行 4 件の原因を切り分け）。
+  2. **MTP ON 実測**（Gate 3）。
+  3. **E-1 候補（`119aeaaab1ad07490f0c1d499a34c42d2ef0bbed`）の Windows ビルド・Gate 0 残 2 試験・製品累積回帰（Gate 1〜5）→ 正式採用判定**（採用時も初期は既定 OFF 維持）。
+  4. **TG 直接 dot 製品採用・追加 TG 高速化・BACKLOG 項目**は後続工程として保持。
+
+## 2026-12-13 歴史的ロードマップ（HIP-5C-2C-D/E-SAVE 完了後）
 
 > 全体の現在地と 4 軸分離は [STATUS.md](STATUS.md)、PP 高速化再開の入口は [ROCMFP4-FAST-PLE16-HIP-PP-OPTIMIZATION-20261210.md](ROCMFP4-FAST-PLE16-HIP-PP-OPTIMIZATION-20261210.md) を参照。
 

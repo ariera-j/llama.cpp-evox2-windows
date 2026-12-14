@@ -1,6 +1,8 @@
 # Evo-X2 documentation index
 
-> **現行ステータス入口（2026-12-13）:** 4 軸別の最新状態・製品/実験分離・最小読解セットは **[STATUS.md](STATUS.md)** を参照。PP 高速化再開の入口は **[ROCMFP4-FAST-PLE16-HIP-PP-OPTIMIZATION-20261210.md](ROCMFP4-FAST-PLE16-HIP-PP-OPTIMIZATION-20261210.md)** を参照。
+> **現行ステータス入口（2026-12-14）:** 4 軸別の最新状態・製品/実験分離・最小読解セットは **[STATUS.md](STATUS.md)** を参照。PP 高速化再開の入口は **[ROCMFP4-FAST-PLE16-HIP-PP-OPTIMIZATION-20261210.md](ROCMFP4-FAST-PLE16-HIP-PP-OPTIMIZATION-20261210.md)** を参照。
+
+> **HIP-5C-2C-D3-SAVE（2026-12-14）:** 初回 50 run＋夜間 46 run 計 96 run を独立検証・採点完了（Qwen3.8 66 run 全正常終了）。MH-128k `168/168` 一致、MH-Hard `204/252 -> 207/252`、PP 平均 `164.314 -> 295.785 tok/s`（約 `1.800×`）、64k/128k/256k 要約は ON 固有欠陥なし（256k PP `702.126` 秒短縮）。ただし MH-Hard **再現的退行 4 件** により **FAST MMQ 正式採用は `HOLD`**（`Q8_1` 誤差 vs 実装不具合未確定）。PPL（`llama-perplexity.exe` 最小追加ビルド後）・MTP ON・E-1 累積回帰は未完了。 [D3 独立検証](../../tools/evox2/experiments/hip-5/fast-mmq-d-e-20261213/d3-mh-3rep-longctx/D3-INDEPENDENT-VERIFICATION-REPORT.md) · [D/E 累積記録](ROCMFP4-FAST-PLE16-HIP-5C-2C-DE-CUMULATIVE-20261213.md) · [次工程引継](../../tools/evox2/experiments/hip-5/fast-mmq-d-e-20261213/HANDOVER-NEXT.md)
 
 > **HIP-5C-2C-D/E-SAVE（2026-12-13）:** `D1`（32k PP `R2` OFF `268.73`・ON `507.77/507.82 tok/s`、試行 4 `transfer-heartbeat.json` `Permission denied` で 6 試行未完了）、`D2`（`D-2F` 正式 F1 GPU 数値検証 PASS・追加 26 System32 DLL 運用者承認・原監査 `exit 3` 保全）、`D3`（合同 50 run のうち Qwen3.8 20 run 初回 MH 報告値：MH-128k `56/56`・PP `1.796×`、MH-Hard `68/84 -> 69/84`・PP `1.870×`、原ログ ThinkPad 不在のため独立未検証・3 反復未完了）、`E-0`（移植設計）、`E-1`（隔離候補ブランチ `candidate/hip-5c-2c-e1-product-porting-20261213` `119aeaaab1ad07490f0c1d499a34c42d2ef0bbed`、既定 OFF・TG 直接 dot 不含・Gate 0 残 2 試験 Windows PS 5.1 待ち）を保存。夜間 44 run 完了後に回収・独立採点・製品累積回帰を再開。 [D/E 累積記録](ROCMFP4-FAST-PLE16-HIP-5C-2C-DE-CUMULATIVE-20261213.md) · [D/E 保存索引](../../tools/evox2/experiments/hip-5/fast-mmq-d-e-20261213/README.md) · [次工程引継](../../tools/evox2/experiments/hip-5/fast-mmq-d-e-20261213/HANDOVER-NEXT.md)
 

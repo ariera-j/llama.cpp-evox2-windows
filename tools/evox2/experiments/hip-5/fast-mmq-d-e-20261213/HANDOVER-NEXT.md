@@ -1,41 +1,39 @@
-# HIP-5C-2C-D/E 次工程引継書（2026-12-13 夜間 44 run 〜 翌日再開）
+# HIP-5C-2C-D3 次工程引継書（PPL 検証・MTP ON・E-1 累積回帰）
 
-- **作成日**: `2026-12-13`
-- **基準 `main`**: `7c78766d708a57a5067298755237df86b663bd30`（本保存準備コミットの親）
+- **作成日**: `2026-12-13`（`2026-12-14` `HIP-5C-2C-D3-SAVE` 更新）
+- **基準 `main`**: `0129ec8e2be2eefa5dbcf36ca57fd49f8969cbbb`（本保存コミットの親）
 - **製品候補ブランチ**: `candidate/hip-5c-2c-e1-product-porting-20261213`（HEAD `119aeaaab1ad07490f0c1d499a34c42d2ef0bbed`, Tree `00559ec70549ddef2bd6e30b839a05f5fc676dee`）
 - **現行製品ブランチ**: `codex/vulkan-manifest-cpu-variants-20261124`（`a650d641ee99198543697e1e3913c593059721f7`、不変）
+- **D3 品質判定**: Qwen3.8 MH 3 反復（`372/420 -> 375/420`）で総正答率は非劣化だが、`MH-Hard` に **再現的退行 4 件**（`MHH_20261110_A Q06`, `MHH_20261113_B Q08`, `MHH_20261114_A Q04`, `MHH_20261114_A Q06`）を確認したため、**FAST MMQ 正式採用は `HOLD`**（`Q8_1` 量子化誤差 vs 実装不具合は未確定）。
 
 ---
 
-## 1. 2026-12-13 夜間計測予定（EVO-X2）
+## 1. 次工程：PPL（Perplexity）計測計画・確認事項
 
-- **Qwen3.8 MH-128k・MH-Hard 残り 2 セット**: `40 run`
-- **日本語要約 64k OFF/ON**: `2 run`
-- **日本語要約 128k OFF/ON**: `2 run`
-- **合計**: `44 run`
-- **運用予定**: 翌朝、運用者が正常終了を確認後に EVO-X2 をシャットダウンする。夜間計測中は EVO-X2 への SSH/SCP・状態確認・ビルド・GPU 起動・push を行わない。
+1. **`w71` 固定 runtime の `llama-perplexity.exe` 有無**:
+   - `C:\llama-build\automation\w71\build-r-fmmq1\bin\Release` には `llama-bench.exe`, `llama-cli.exe`, `llama-server.exe` のみが存在し、**`llama-perplexity.exe` は存在しない**（2026-12-14 実機確認済み）。
+2. **最小追加ビルド方法**:
+   - 既存 `w71\build-r-fmmq1` のソース・既存 EXE/DLL を変更せず、`Build-ROCm.ps1 -BuildOnly -ExtraTargets @('llama-perplexity')`（または既存 Release 構成に対する `cmake --build ... --config Release --target llama-perplexity`）で `llama-perplexity` のみを最小追加ビルドする（E-1 候補評価時は `119aeaaab1ad07490f0c1d499a34c42d2ef0bbed` 隔離 worktree で実施）。
+3. **固定評価コーパス**:
+   - 固定の標準評価コーパス（例: WikiText-2 等の固定テキスト、同一ファイル・SHA-256 記録）を使用し、OFF / ON で同一入力・同一チャンク条件とする。
+4. **計測条件**:
+   - コンテキスト `4k`〜`32k`、`ubatch=1024`、`MTP OFF`、同一バイナリ・同一設定での `GGML_HIP_FAST_PP_MMQ=0` (OFF) vs `1` (ON) 比較。
+5. **事前提案基準（`MODEL-VALIDATION-PLAN.md` §4.1）**:
+   - PPL 相対増加率 **`+0.5%` 以内**（`(PPL_on - PPL_off) / PPL_off <= 0.005`）。
+6. **実行時間の概算と必要反復**:
+   - 1 条件あたり約 `1`〜`5` 分程度（チャンク数・コンテキスト長に依存）。`1`〜`3` 反復（PPL は生成より ROCm 非決定性の影響が小さいが、再現性確認のためペア比較を実施）。
+7. **計測方式**:
+   - 新規遠隔監督は開発せず、**既存のローカル手動計測方式**（正常ユーザー環境継承・ADLX/リソース監視併用）を使用する。
 
 ---
 
-## 2. 翌日夜の再開手順（優先順）
+## 2. 後続工程の優先順
 
-1. **夜間 44 run の結果回収・独立採点**
-   - 先行 50 run（うち Qwen3.8 20 run）の原ログと合わせて EVO-X2 から回収・照合し、非公開実験リポジトリ `https://github.com/ariera-j/evox2-llm-experiments/` へ保存する（全モデル比較、入力別・設問別正答率、PP/TG・全体時間、メモリ・温度・電力、採点条件、制約）。
-2. **MH 各 3 反復の品質評価**
-   - OFF 同士・ON 同士の反復差と OFF/ON 差を分離し、ROCm 非決定性（`temperature=0`）の影響を切り分ける。
-3. **日本語要約の品質評価**
-   - 64k / 128k OFF/ON の出力品質・要約精度を確認する。
-4. **PPL 検証**
-   - `CUMULATIVE-REGRESSION-PLAN.md` Gate 3（G3-4）に従い、FAST MMQ OFF vs ON の PPL 比較を実施する。
-5. **MTP ON 実測**
-   - Gate 3（G3-2）に従い、MTP ON 時の受理率・PP/TG・`16 <= T <= 2048` fallback 挙動を確認する。
-6. **E-1 候補の Windows ビルド・Gate 0 残試験**
-   - `candidate/hip-5c-2c-e1-product-porting-20261213`（`119aeaaab1ad07490f0c1d499a34c42d2ef0bbed`）について、Windows PowerShell 5.1 で Gate 0 残 2 試験（`Test-Evox2RuntimeDependencies.ps1`, `Test-Evox2VulkanCpuAllVariants.ps1`）および `Test-Evox2DependencyInputs.ps1` を再試験する。
-   - `Invoke-CodexBuild.ps1 -Worktree -SourceCommit 119aeaaab1ad07490f0c1d499a34c42d2ef0bbed -PreflightOnly -Offline` 後に Vulkan / ROCm Release ビルドを実施する（Gate 1）。
-7. **製品累積回帰（Gate 2〜Gate 5）**
-   - 移植版 DLL での正式 F1 数値検証・OFF/ON 発火/fallback・32k 正式 6 試行（同生成長 ABBA）・`COMMON-001` / `ROCM-002` / Original / Gemma 4 / Vulkan 退行確認・メモリ/回復/イベント監査を実施する。
-8. **正式採用判定**
-   - 全ゲート結果を踏まえて運用者が製品採用を判断する（採用時も初期は `GGML_HIP_FAST_PP_MMQ` 既定 OFF を維持）。
+1. **PPL 検証**（上記 §1 計画に従い実施、`Q8_1` 誤差の定量評価と MH-Hard 再現的退行 4 件の原因切り分け）。
+2. **MTP ON 実測**（Gate 3：受理率・PP/TG・`16 <= T <= 2048` fallback 挙動）。
+3. **E-1 候補の Windows ビルド・Gate 0 残試験**（Windows PowerShell 5.1 で `Test-Evox2RuntimeDependencies.ps1`, `Test-Evox2VulkanCpuAllVariants.ps1`, `Test-Evox2DependencyInputs.ps1` を再試験後、`-Worktree -SourceCommit 119aeaaab1ad07490f0c1d499a34c42d2ef0bbed -PreflightOnly -Offline` → Release ビルド）。
+4. **製品累積回帰（Gate 2〜Gate 5）**（移植版 DLL での正式 F1・32k 正式 6 試行 ABBA・`COMMON-001` / `ROCM-002` / Original / Gemma 4 / Vulkan 退行確認）。
+5. **正式採用判定**（再現的退行 4 件の原因解明および全ゲート完了後に運用者が判断。初期採用時も `GGML_HIP_FAST_PP_MMQ` 既定 OFF 維持）。
 
 ---
 

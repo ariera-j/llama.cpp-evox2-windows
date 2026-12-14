@@ -37,14 +37,17 @@
 
 ---
 
-## 3. D3：初回 MH 品質評価（2026-12-13 合同 50 run 報告値）
+## 3. D3：MH 3 反復品質検証・長コンテキスト評価（初回 50 run ＋ 夜間 46 run 独立検証）
 
-- 詳細は [MH-50RUN-SCREENING-SUMMARY.md](../../tools/evox2/experiments/hip-5/fast-mmq-d-e-20261213/d3-mh-screening/MH-50RUN-SCREENING-SUMMARY.md) を参照。
-- **報告値（ChatGPT 集計、原ログは ThinkPad 不在のため独立未検証）**:
-  - `Qwen3.8 ROCmFP4 FAST PLE16` MH-128k（4 入力 × 14 問）：OFF `56/56`, ON `56/56`、全 4 入力で回答一致、PP 平均 `164.21 → 294.91 tok/s`（約 `1.796` 倍）。
-  - 同 MH-Hard（6 入力 × 14 問）：OFF `68/84`, ON `69/84`（改善 5 問、悪化 4 問）、PP 平均 `158.34 → 296.10 tok/s`（約 `1.870` 倍）。
-  - 全 10 入力で PP 高速化、TG 顕著な低下なし、全 20 run 正常終了、最小空き物理 RAM OFF 約 `24.52 GiB` / ON 約 `24.48 GiB`。
-- **制約**: 初回品質スクリーニングは良好だが、正式な 3 反復品質判定は未完了。従来の ROCm 経路では `temperature=0` でも非決定性が観測されており、設問別正誤差の原因は未確定。全モデル比較（Qwen4 3 種含む）は夜間 44 run 完了後に非公開実験リポジトリ `evox2-llm-experiments` へ保存する。
+- 詳細は [D3-INDEPENDENT-VERIFICATION-REPORT.md](../../tools/evox2/experiments/hip-5/fast-mmq-d-e-20261213/d3-mh-3rep-longctx/D3-INDEPENDENT-VERIFICATION-REPORT.md) を参照。
+- **独立検証結果（全 96 run `Status=OK`, `ExitCode=0`, 残留 PID `0`, `PModeChanged=False`）**:
+  - `Qwen3.8 ROCmFP4 FAST PLE16` MH-128k（4 入力 × 3 反復）：OFF `168/168`, ON `168/168`、PP 平均 `165.424 → 295.174 tok/s`、TG 平均 `9.138 → 9.126 tok/s`。
+  - 同 MH-Hard（6 入力 × 3 反復）：OFF `204/252 (80.95%)`, ON `207/252 (82.14%)`、PP 平均 `163.574 → 296.193 tok/s`、TG 平均 `9.157 → 9.158 tok/s`。
+  - 全 MH 30 ペア合計：OFF `372/420 (88.57%)`, ON `375/420 (89.29%)`、PP 平均 `164.314 → 295.785 tok/s`（約 `1.800` 倍）。
+  - R1/R2/R3 反復間で全条件の `OutputFingerprintSha256` と正誤パターンが完全一致（不一致 `0`）。再現的改善 `5` 件、**再現的退行 `4` 件**（`MHH_20261110_A Q06`, `MHH_20261113_B Q08`, `MHH_20261114_A Q04`, `MHH_20261114_A Q06`、いずれも OFF 3/3 → ON 0/3）。
+  - 日本語論文要約（`ubatch=1024`, `MTP OFF`）：64k（`61,789` tokens, PP `236.39 → 413.92`, TG `10.04 → 10.04`）、128k（`126,253` tokens, PP `195.67 → 306.21`, TG `8.92 → 8.91`）、256k（`255,181` tokens, PP `107.45 → 152.55`, TG `3.95 → 3.95`, PP 時間 **702.126 秒短縮**）。ON 固有の重大欠陥なし（入力は同一抜粋の反復であり 256k の独立情報理解は不証明）。
+  - 安定性：256k 最小空き RAM OFF `23.012 GiB` / ON `23.105 GiB`、最小 commit 余裕 OFF `20.053 GiB` / ON `20.152 GiB`、ADLX 最大 VRAM `97,370 MB`、ADLX `Complete 62/66` / `Partial 4/66`（Resource `Partial 96/96`、正式 `EventAudit` 未確認、監視品質 `Partial` を無条件 `PASS` に変更しない）。モデルファイル SHA-256 は `conditions.json`/`result.json` に未記録。
+- **品質判定**: 総正答率は非劣化だが、C-1 `MODEL-VALIDATION-PLAN.md` の事前固定基準「再現的退行 0 件」に 4 件違反するため、**FAST MMQ 正式採用は `HOLD`**（`Q8_1` 追加量子化誤差と実装不具合の区別は未確定）。PPL、MTP ON、製品累積回帰は未完了。
 
 ---
 
@@ -72,6 +75,6 @@
 
 ---
 
-## 6. 翌日の引継ぎ
+## 6. 翌日の引継ぎ（PPL 検証・MTP ON・E-1 累積回帰）
 
-- 詳細は [HANDOVER-NEXT.md](../../tools/evox2/experiments/hip-5/fast-mmq-d-e-20261213/HANDOVER-NEXT.md) を参照。夜間 44 run（MH 残り 2 セット 40 run＋日本語要約 64k/128k 各 2 run）完了後、結果回収・独立採点、MH 3 反復・日本語要約評価、PPL、MTP ON、E-1 Windows ビルド・Gate 0 残試験、製品累積回帰、正式採用判定の順で進める。
+- 詳細は [HANDOVER-NEXT.md](../../tools/evox2/experiments/hip-5/fast-mmq-d-e-20261213/HANDOVER-NEXT.md) を参照。`w71\build-r-fmmq1\bin\Release` に `llama-perplexity.exe` が存在しない（2026-12-14 実機確認）ため、最小追加ビルド後に 4k〜32k・`ubatch=1024`・`MTP OFF` で PPL（事前基準 `<= +0.5%`）を計測し、MTP ON・E-1 Gate 0 残 2 試験（Windows PS 5.1）・製品累積回帰へ進める。
