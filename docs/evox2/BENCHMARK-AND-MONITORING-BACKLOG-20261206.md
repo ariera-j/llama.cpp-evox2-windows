@@ -248,3 +248,14 @@
   - **`ROCm_Host` compute buffer サイズ不一致警告**: 発生条件と影響範囲の切り分け。
   - **遠隔監督の複雑化と手動承認コスト**: 通常のベンチマークは既存手動計測スクリプトを優先し、新規遠隔監督システムの開発は当面行わない（ローカル手動計測と ThinkPad 上の並行開発の有効性を活用）。
   - **製品移植候補（E-1）残余ゲート**: Windows PowerShell 5.1 での Gate 0 残 2 試験（`Test-Evox2RuntimeDependencies.ps1`, `Test-Evox2VulkanCpuAllVariants.ps1`）、夜間 44 run 回収・独立採点、MH 3 反復・日本語要約・PPL・MTP ON・製品累積回帰（Gate 1〜5）。
+
+### 7.11 HIP-5C-2C-D4-SAVE 追記（2026-12-14）
+
+[D4 PPL 検証報告](../../tools/evox2/experiments/hip-5/fast-mmq-d-e-20261213/d4-ppl-validation/D4-PPL-VALIDATION-REPORT.md) の保存に伴い、以下を記録する（既存 42 件の件数・状態は変更せず、今回新規実装は行わない）。
+
+- **解消・完了した項目**:
+  - **WikiText-2 PPL 検証（`D4A02`）**: OFF `3.9969` → ON `4.0015`（`+0.1151%`, `+0.5%` 基準 `PASS`）、PP `2.000×`。
+- **継続・新規項目**:
+  - **独立レビュー・未分離要因**: `Q8_1` 量子化誤差による MH-Hard 再現的退行 4 件と実装不具合の可能性の切り分け（Neon/Opus 独立レビュー対象）。
+  - **`PerfMonPidGpuStatus` `Partial` / `ROCm_Host` compute buffer 警告 / `Application 50464` (`RADAR_PRE_LEAK_64`)**: `D4A02` で保全。
+  - **次期 TG 高速化（FAST MMQ 統合完了後）**: 統一条件下での `32k/64k/128k/256k` `HIP-4` TG 直接 dot OFF/ON 比較・FAST MMQ 併用・長コンテキスト TG ボトルネック切り分け。

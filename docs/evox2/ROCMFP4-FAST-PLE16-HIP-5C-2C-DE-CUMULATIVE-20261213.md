@@ -75,6 +75,12 @@
 
 ---
 
-## 6. 翌日の引継ぎ（PPL 検証・MTP ON・E-1 累積回帰）
+## 6. D4：PPL 精度検証（D4A / D4A01 / D4A02）と次工程引継ぎ
 
-- 詳細は [HANDOVER-NEXT.md](../../tools/evox2/experiments/hip-5/fast-mmq-d-e-20261213/HANDOVER-NEXT.md) を参照。`w71\build-r-fmmq1\bin\Release` に `llama-perplexity.exe` が存在しない（2026-12-14 実機確認）ため、最小追加ビルド後に 4k〜32k・`ubatch=1024`・`MTP OFF` で PPL（事前基準 `<= +0.5%`）を計測し、MTP ON・E-1 Gate 0 残 2 試験（Windows PS 5.1）・製品累積回帰へ進める。
+- 詳細は [D4-PPL-VALIDATION-REPORT.md](../../tools/evox2/experiments/hip-5/fast-mmq-d-e-20261213/d4-ppl-validation/D4-PPL-VALIDATION-REPORT.md) および [HANDOVER-NEXT.md](../../tools/evox2/experiments/hip-5/fast-mmq-d-e-20261213/HANDOVER-NEXT.md) を参照。
+- **D4A01 初回 HOLD 保全**: Step 1 は `ExitCode=0`, PPL `2.0549` で完走したが、`FAST_PP_MMQ` 診断ログ不在により `Valid=False`（既定 `verbosity=3`, `TRACE=4`, `GGML_LOG_LEVEL_INFO` が `TRACE` 割当のため `-lv 4` が必要）。元の D4A01 は書き換えず HOLD 保全し、`Ppl-R1.ps1` で `-lv 4` のみを追加した。
+- **D4A02 独立検証結果（全 6 Step `ExitCode=0`, `Valid=True`）**:
+  - 診断（Step 1/2, 2 チャンク・`4,094` 採点 tokens）: OFF `2.0549` / ON `2.0563`（`+0.0681%`）、`T=1024` dispatch/fallback 各 `380` 件、全 48 層到達、小トークン fallback `48` 件確認。
+  - 本計測（Step 3〜6, 48 チャンク・`196,608` 処理・`98,256` 採点 tokens）: OFF `3.9969`（MeanNLL `1.385518`）/ ON `4.0015`（MeanNLL `1.386680`）、2 反復で 48 チャンク別累積値まで完全一致、相対 PPL 増加率 **`+0.1151%`**（事前提案基準 `+0.5%` 以内 → **PPL ゲート `PASS`**）。
+  - 性能・安定性: OFF 平均 PP `306.65` → ON 平均 PP `613.29 tok/s`（**約 `2.000` 倍**、`641.14 → 320.58 s`）、最小空き RAM `19.521 GiB`、最小 commit 余裕 `20.383 GiB`、最高温度 `79.0 ℃`、終了後回復良好。`PerfMon Partial`・`ROCm_Host` 警告・Application `50464`/`50466` を保全。
+- **総合判定**: **FAST MMQ 正式採用は `HOLD` 維持**（MH-Hard 再現的退行 4 件が残存）。翌日は Neon または Opus による独立レビューから再開する。また、次期 TG 高速化（`HIP-4` TG 直接 dot および長コンテキスト 32k/64k/128k/256k TG ボトルネック切り分け）を後続調査項目に追加した。

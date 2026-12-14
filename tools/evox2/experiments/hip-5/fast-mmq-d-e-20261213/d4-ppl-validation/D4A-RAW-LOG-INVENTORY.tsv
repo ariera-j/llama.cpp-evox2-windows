@@ -1,0 +1,8 @@
+item	path_or_ref	sha256	notes
+d4a_prep_zip	/srv/evox2-handover/HIP-5C-2C-D4A-PPL-PREPARATION-20261214.zip	eb84b13330e4f11652b661241e12b89d53cdc5c4d33ec8f8f702ee501c390074	D4A build/runtime/corpus preparation review ZIP
+ppl_ps1	C:\llama-build\automation\d4a\Ppl.ps1	1f87b5e20efc90f2c79a0a6d40db369a7a5f5f3ad96288f309ea0e9db5102658	Original script (D4A01 Step 1 HOLD)
+ppl_r1_ps1	C:\llama-build\automation\d4a\Ppl-R1.ps1	d274ab9c2d66e141021c845eaa97707911b6556f66c1b73d1edc1aacb538d92a	Operator-fixed script (-lv 4, UTF-8 BOM)
+wikitext2_zip	https://huggingface.co/datasets/ggml-org/ci/resolve/927b3642933080f2c79a0a6d40db369a7a5f5f3ad96288f309ea0e9db5102658 (see D4A README)	ef7edb566e3e2b2d31b29c1fdb0c89a4cc683597484c3dc2517919c615435a11	Upstream zip (URL ref: 927b3642933080f2c79a0a6d40db369a7a5f5f3ad96288f309ea0e9db5102658 -> wikitext-2-raw-v1.zip)
+wiki_test_raw	C:\llama-build\automation\d4a\wiki.test.raw	173c87a53759e0201f33e0ccf978e510c2042d7f2cb78229d9a50d79b9e7dd08	1290590 bytes, not committed to Git
+d4a01_logs	C:\llama-build\_logs\codex\ppl-D4A01\	(external raw logs on EVO-X2)	Step 1 HOLD (Valid=False, ExitCode=0, PPL=2.0549)
+d4a02_logs	C:\llama-build\_logs\codex\ppl-D4A02\	(external raw logs on EVO-X2)	Steps 1-6 Valid=True, ExitCode=0

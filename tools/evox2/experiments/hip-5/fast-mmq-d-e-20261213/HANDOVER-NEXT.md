@@ -1,44 +1,48 @@
-# HIP-5C-2C-D3 次工程引継書（PPL 検証・MTP ON・E-1 累積回帰）
+# HIP-5C-2C-D4 次工程引継書（独立レビュー・MTP ON・E-1 累積回帰・次期 TG 高速化）
 
-- **作成日**: `2026-12-13`（`2026-12-14` `HIP-5C-2C-D3-SAVE` 更新）
-- **基準 `main`**: `0129ec8e2be2eefa5dbcf36ca57fd49f8969cbbb`（本保存コミットの親）
+- **作成日**: `2026-12-14`（`HIP-5C-2C-D4-SAVE`）
+- **基準 `main`**: `05e004b7cf0294d23838d5759de3a4d931ae449d`（本保存コミットの親）
 - **製品候補ブランチ**: `candidate/hip-5c-2c-e1-product-porting-20261213`（HEAD `119aeaaab1ad07490f0c1d499a34c42d2ef0bbed`, Tree `00559ec70549ddef2bd6e30b839a05f5fc676dee`）
 - **現行製品ブランチ**: `codex/vulkan-manifest-cpu-variants-20261124`（`a650d641ee99198543697e1e3913c593059721f7`、不変）
-- **D3 品質判定**: Qwen3.8 MH 3 反復（`372/420 -> 375/420`）で総正答率は非劣化だが、`MH-Hard` に **再現的退行 4 件**（`MHH_20261110_A Q06`, `MHH_20261113_B Q08`, `MHH_20261114_A Q04`, `MHH_20261114_A Q06`）を確認したため、**FAST MMQ 正式採用は `HOLD`**（`Q8_1` 量子化誤差 vs 実装不具合は未確定）。
+- **現在の判定**: PPL ゲートは **`PASS`**（`+0.1151% <= +0.5%`）、ただし MH-Hard 再現的退行 4 件が残存するため **FAST MMQ 正式採用は `HOLD` 維持**。
 
 ---
 
-## 1. 次工程：PPL（Perplexity）計測計画・確認事項
+## 1. 翌日の再開：Neon または Opus による独立レビュー
 
-1. **`w71` 固定 runtime の `llama-perplexity.exe` 有無**:
-   - `C:\llama-build\automation\w71\build-r-fmmq1\bin\Release` には `llama-bench.exe`, `llama-cli.exe`, `llama-server.exe` のみが存在し、**`llama-perplexity.exe` は存在しない**（2026-12-14 実機確認済み）。
-2. **最小追加ビルド方法**:
-   - 既存 `w71\build-r-fmmq1` のソース・既存 EXE/DLL を変更せず、`Build-ROCm.ps1 -BuildOnly -ExtraTargets @('llama-perplexity')`（または既存 Release 構成に対する `cmake --build ... --config Release --target llama-perplexity`）で `llama-perplexity` のみを最小追加ビルドする（E-1 候補評価時は `119aeaaab1ad07490f0c1d499a34c42d2ef0bbed` 隔離 worktree で実施）。
-3. **固定評価コーパス**:
-   - 固定の標準評価コーパス（例: WikiText-2 等の固定テキスト、同一ファイル・SHA-256 記録）を使用し、OFF / ON で同一入力・同一チャンク条件とする。
-4. **計測条件**:
-   - コンテキスト `4k`〜`32k`、`ubatch=1024`、`MTP OFF`、同一バイナリ・同一設定での `GGML_HIP_FAST_PP_MMQ=0` (OFF) vs `1` (ON) 比較。
-5. **事前提案基準（`MODEL-VALIDATION-PLAN.md` §4.1）**:
-   - PPL 相対増加率 **`+0.5%` 以内**（`(PPL_on - PPL_off) / PPL_off <= 0.005`）。
-6. **実行時間の概算と必要反復**:
-   - 1 条件あたり約 `1`〜`5` 分程度（チャンク数・コンテキスト長に依存）。`1`〜`3` 反復（PPL は生成より ROCm 非決定性の影響が小さいが、再現性確認のためペア比較を実施）。
-7. **計測方式**:
-   - 新規遠隔監督は開発せず、**既存のローカル手動計測方式**（正常ユーザー環境継承・ADLX/リソース監視併用）を使用する。
+レビュー完了前に正式採用を確定しない。以下の 9 項目を独立レビュー対象とする：
+
+1. `Q8_1` 活性値量子化の数値精度
+2. 量子化・scale・丸め・補正項の正しさ
+3. WMMA 積和・累積順序
+4. expert grouping と出力対応
+5. F1 の参照検証範囲
+6. PPL `+0.1151%` と MH-Hard の再現的正誤変化（改善 5 件・退行 4 件）の整合性
+7. 追加量子化による想定内の変化か、実装上の問題か
+8. 追加品質改善の余地
+9. 既定 OFF の実験機能としての採用可否
 
 ---
 
-## 2. 後続工程の優先順
+## 2. 後続検証計画（維持）
 
-1. **PPL 検証**（上記 §1 計画に従い実施、`Q8_1` 誤差の定量評価と MH-Hard 再現的退行 4 件の原因切り分け）。
-2. **MTP ON 実測**（Gate 3：受理率・PP/TG・`16 <= T <= 2048` fallback 挙動）。
-3. **E-1 候補の Windows ビルド・Gate 0 残試験**（Windows PowerShell 5.1 で `Test-Evox2RuntimeDependencies.ps1`, `Test-Evox2VulkanCpuAllVariants.ps1`, `Test-Evox2DependencyInputs.ps1` を再試験後、`-Worktree -SourceCommit 119aeaaab1ad07490f0c1d499a34c42d2ef0bbed -PreflightOnly -Offline` → Release ビルド）。
-4. **製品累積回帰（Gate 2〜Gate 5）**（移植版 DLL での正式 F1・32k 正式 6 試行 ABBA・`COMMON-001` / `ROCM-002` / Original / Gemma 4 / Vulkan 退行確認）。
-5. **正式採用判定**（再現的退行 4 件の原因解明および全ゲート完了後に運用者が判断。初期採用時も `GGML_HIP_FAST_PP_MMQ` 既定 OFF 維持）。
+1. **MTP ON 実測**（Gate 3：受理率・PP/TG・`16 <= T <= 2048` fallback 挙動）
+2. **E-1 候補の Windows ビルド・Gate 0 残試験**（Windows PowerShell 5.1 で `Test-Evox2RuntimeDependencies.ps1`, `Test-Evox2VulkanCpuAllVariants.ps1`, `Test-Evox2DependencyInputs.ps1` を再試験後、`-Worktree -SourceCommit 119aeaaab1ad07490f0c1d499a34c42d2ef0bbed -PreflightOnly -Offline` → Release ビルド）
+3. **製品累積回帰（Gate 2〜Gate 5）**（移植版 DLL での正式 F1・32k 正式 6 試行 ABBA・`COMMON-001` / `ROCM-002` / Original / Gemma 4 / Vulkan 退行確認）
 
 ---
 
-## 3. 保留・後続工程（今回スコープ外）
+## 3. 次期 TG 高速化の調査項目追加（FAST MMQ 統合完了後）
 
-- **TG 直接 dot（`GGML_HIP_FAST_TG_DIRECT_DOT=1`）**: 製品採用と追加 TG 高速化は後続工程として保持（E-1 候補には 1 行も含めない）。
-- **新規遠隔監督システム開発**: 通常のベンチマークは既存手動計測スクリプトを優先し、新規遠隔監督システムの開発は当面行わない。
-- **GitHub push**: 運用者が別途許可したタイミングで EVO-X2 経由（bundle 方式）で実施する。
+今回の FAST MMQ 統合完了後、`HIP-4` TG 直接 dot の統合および追加高速化（特に長コンテキスト TG 性能）を優先調査項目として進める。
+
+- **既存実測参考値**（異なる工程・計測条件の参考値であり、直接比較の制約あり）:
+  - `HIP-4` 32k: `10.75 → 22.56 tok/s`
+  - `HIP-4` 64k: `10.08 → 20.16 tok/s`
+  - `D3` 128k（FAST MMQ ON、直接 dot なし）: `8.91 tok/s`
+  - `D3` 256k（FAST MMQ ON、直接 dot なし）: `3.95 tok/s`
+- **今後の調査計画**:
+  1. 統一条件下で `32k / 64k / 128k / 256k` の直接 dot OFF/ON を比較する。
+  2. FAST MMQ との併用時の品質・性能・MTP 受理率を確認する。
+  3. 長コンテキストでの残存 TG ボトルネックについて、expert 演算と Attention・KV アクセス・GPU 同期等を切り分ける。
+  4. **注記**: 256k での直接 dot 高速化率は未計測であり、2 倍になると仮定しない。

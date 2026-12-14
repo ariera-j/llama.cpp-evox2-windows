@@ -1,6 +1,16 @@
 # Evo-X2 optimization roadmap
 
-## 2026-12-14 現行ロードマップ（HIP-5C-2C-D3-SAVE 完了後）
+## 2026-12-14 現行ロードマップ（HIP-5C-2C-D4-SAVE 完了後）
+
+> 全体の現在地と 4 軸分離は [STATUS.md](STATUS.md)、PP 高速化再開の入口は [ROCMFP4-FAST-PLE16-HIP-PP-OPTIMIZATION-20261210.md](ROCMFP4-FAST-PLE16-HIP-PP-OPTIMIZATION-20261210.md) を参照。
+
+- **HIP-5C-2C-D4 到達点**: `D4A`（`llama-perplexity.exe` 最小追加ビルド）および `D4A01` Step 1 HOLD（`-lv 4` 欠落による診断ログ不在）を経て、`-lv 4` 追加の `Ppl-R1.ps1` で `D4A02` 全 6 Step `Valid=True` 完走。WikiText-2 48 チャンクで OFF `3.9969` → ON `4.0015`（**`+0.1151%`**, `+0.5%` 基準 **`PASS`**）、PP 平均 `306.65 → 613.29 tok/s`（**約 `2.000×`**）。ただし MH-Hard 再現的退行 4 件が残存するため **FAST MMQ 正式採用は `HOLD` 維持**。 [D4 PPL 検証](../../tools/evox2/experiments/hip-5/fast-mmq-d-e-20261213/d4-ppl-validation/D4-PPL-VALIDATION-REPORT.md) · [次工程引継](../../tools/evox2/experiments/hip-5/fast-mmq-d-e-20261213/HANDOVER-NEXT.md)
+- **次工程の優先項目**:
+  1. **Neon または Opus による独立レビュー**（`Q8_1` 精度・scale/丸め・WMMA 積和・grouping・F1 範囲・PPL `+0.1151%` と MH-Hard 退行 4 件の整合性・既定 OFF 実験機能としての採用可否）。
+  2. **MTP ON 実測 → E-1 候補（`119aeaaab1ad07490f0c1d499a34c42d2ef0bbed`）Windows ビルド・Gate 0 残 2 試験・製品累積回帰（Gate 1〜5）**。
+  3. **次期 TG 高速化（FAST MMQ 統合完了後）**: `HIP-4` TG 直接 dot 統合および長コンテキスト TG 性能調査（統一条件下での `32k/64k/128k/256k` 直接 dot OFF/ON 比較、FAST MMQ 併用時の品質/性能/MTP 受理率、expert 演算 vs Attention/KV アクセス/GPU 同期のボトルネック切り分け。256k 高速化率は未計測であり 2 倍と仮定しない）。
+
+## 2026-12-14 歴史的ロードマップ（HIP-5C-2C-D3-SAVE 完了後）
 
 > 全体の現在地と 4 軸分離は [STATUS.md](STATUS.md)、PP 高速化再開の入口は [ROCMFP4-FAST-PLE16-HIP-PP-OPTIMIZATION-20261210.md](ROCMFP4-FAST-PLE16-HIP-PP-OPTIMIZATION-20261210.md) を参照。
 
