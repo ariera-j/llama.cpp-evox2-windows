@@ -161,7 +161,8 @@ __global__ void fast_mmq_quantize_q8_1(buffers b,const float * x) {
     #pragma unroll
     for (int off=4;off;off>>=1) a=fmaxf(a,__shfl_xor(a,off,32));
     const float inv=a>0 ? __fdiv_rn(127.f,a) : 0.f;
-    if (!__builtin_isfinite(inv)) { __trap(); return; }
+    // A finite tiny block can overflow 127/a. Use the zero block path.
+    if (!__builtin_isfinite(inv)) { a=0.f; }
     d4 & out=b.q[(i/128)*b.r+col];
     if (!(i%32)) out.d[(i%128)/32]=a>0 ? __fdiv_rn(1.f,inv) : 0.f;
     #pragma unroll
