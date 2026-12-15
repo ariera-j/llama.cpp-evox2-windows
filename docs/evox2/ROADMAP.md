@@ -1,6 +1,16 @@
 # Evo-X2 optimization roadmap
 
-## 2026-12-14 現行ロードマップ（HIP-5C-2C-D4-SAVE 完了後）
+## 2026-12-15 現行ロードマップ（HIP-5C-2C-D5B-SAVE 完了後）
+
+> 全体の現在地と 4 軸分離は [STATUS.md](STATUS.md)、PP 高速化再開の入口は [ROCMFP4-FAST-PLE16-HIP-PP-OPTIMIZATION-20261210.md](ROCMFP4-FAST-PLE16-HIP-PP-OPTIMIZATION-20261210.md) を参照。
+
+- **HIP-5C-2C-D5 到達点**: `D5A` 独立レビュー（重み decode ビット一致、誤差の 99.997% 以上が Q8_1 由来、`F-A01` 有限極小値 `__trap()` 特定、`MH-Hard` 9/9 件が部分一致ディストラクタ混同と整合）、`D5B-1` 方式 A 限定修正（`b77fb184`、`0x02fe0000` 境界・CPU 244,533 一致 / 292 ゼロ化 PASS）、`D5B-2A` `w72` (`b12708`) Windows ビルド PASS、`D5B-2B` 実 GPU 数値回帰 6/6 PASS（`51,942,400` finite, `3,566/3,566` Stage 1、`tail-001` 安全 HOLD 別保存、DLL `PENDING_OPERATOR_REVIEW`）、`D5B-2B-R1` `Invoke-PP.ps1` カーソル引継ぎ修正＋32k PP 非退行 PASS（Old `506.330` vs Fixed `506.337` tok/s、ペア比中央値 `0.999526`）。**FAST MMQ 正式採用は `HOLD`（既定 `OFF`）維持**。 [D5 累積記録](ROCMFP4-FAST-PLE16-HIP-5C-2C-D5-CUMULATIVE-20261215.md) · [次工程引継](../../tools/evox2/experiments/hip-5/fast-mmq-d5-20261215/HANDOVER-NEXT.md)
+- **次工程の優先項目**:
+  1. **`D5C`（`MTP ON` 検証、`MODEL-VALIDATION-PLAN.md` Gate 3）**: `w72` (`b77fb184`) を用いて 64k / `MTP ON` / `DraftMax=2` / FAST MMQ OFF vs ON を計測（PP/TG・draft acceptance `<= 2pp`・`T=2..3` fallback・prefill dispatch・回復確認）。
+  2. **`E-2` 製品移植・累積回帰**: `F-A01` 修正の製品候補への適用、Windows ビルド、Gate 0 残試験、製品累積回帰（Gate 1〜5）。
+  3. **`HIP-6` TG 高速化**: TG 直接 dot 統合および `32k/64k/128k/256k` 性能比較。
+
+## 2026-12-14 歴史的ロードマップ（HIP-5C-2C-D4-SAVE 完了後）
 
 > 全体の現在地と 4 軸分離は [STATUS.md](STATUS.md)、PP 高速化再開の入口は [ROCMFP4-FAST-PLE16-HIP-PP-OPTIMIZATION-20261210.md](ROCMFP4-FAST-PLE16-HIP-PP-OPTIMIZATION-20261210.md) を参照。
 

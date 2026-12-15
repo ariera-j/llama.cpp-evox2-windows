@@ -1,0 +1,20 @@
+﻿{
+    "Command":  [
+                    "C:\\llama-build\\automation\\w72\\tools\\evox2\\automation\\Invoke-CodexBuild.ps1",
+                    "-Backend",
+                    "ROCm",
+                    "-BuildDir",
+                    "build-r-d5b2",
+                    "-PreflightOnly",
+                    "-Offline",
+                    "-Worktree",
+                    "-SourceCommit",
+                    "b77fb184453124bb4e0d7173417548b0d70f928f"
+                ],
+    "Stdout":  "C:\\llama-build\\_logs\\codex\\build-ROCm-Preflight-16d849c8f20a47489f05a83b9da04886.stdout.log",
+    "Stderr":  "C:\\llama-build\\_logs\\codex\\build-ROCm-Preflight-16d849c8f20a47489f05a83b9da04886.stderr.log",
+    "ExitCode":  0,
+    "ElapsedSeconds":  11.375620399999999,
+    "ExecutionId":  "build-ROCm-Preflight-16d849c8f20a47489f05a83b9da04886",
+    "Outcome":  "Succeeded"
+}

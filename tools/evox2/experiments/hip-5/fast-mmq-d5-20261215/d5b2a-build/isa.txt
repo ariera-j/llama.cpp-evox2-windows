@@ -1,0 +1,13 @@
+kernel wave LDS private VGPR SGPR Vspill Sspill static_sv branches WMMA div_fixup trap
+c3
+group_ids_tiled 32 4096 0 6 32 0 0 284 33 0 0 0
+zero_sentinels 32 0 0 5 11 0 0 72 8 0 0 0
+quantize_q8_1 32 0 0 39 35 0 0 648 43 0 2 3
+gemm_wmma 32 24192 16 256 29 3 0 1086 20 32 0 0
+151 ['--offload-arch=gfx1151', '-fno-fast-math', '-ffp-contract=off', '-fhip-fp32-correctly-rounded-divide-sqrt']
+static
+group_ids_tiled 32 4096 0 6 32 0 0 284 33 0 0 0
+zero_sentinels 32 0 0 5 11 0 0 72 8 0 0 0
+quantize_q8_1 32 0 0 39 35 0 0 631 40 0 2 2
+gemm_wmma 32 24192 16 256 29 3 0 1086 20 32 0 0
+151 ['--offload-arch=gfx1151', '-fno-fast-math', '-ffp-contract=off', '-fhip-fp32-correctly-rounded-divide-sqrt']

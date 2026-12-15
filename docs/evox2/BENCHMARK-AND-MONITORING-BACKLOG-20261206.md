@@ -259,3 +259,13 @@
   - **独立レビュー・未分離要因**: `Q8_1` 量子化誤差による MH-Hard 再現的退行 4 件と実装不具合の可能性の切り分け（Neon/Opus 独立レビュー対象）。
   - **`PerfMonPidGpuStatus` `Partial` / `ROCm_Host` compute buffer 警告 / `Application 50464` (`RADAR_PRE_LEAK_64`)**: `D4A02` で保全。
   - **次期 TG 高速化（FAST MMQ 統合完了後）**: 統一条件下での `32k/64k/128k/256k` `HIP-4` TG 直接 dot OFF/ON 比較・FAST MMQ 併用・長コンテキスト TG ボトルネック切り分け。
+
+### 7.12 HIP-5C-2C-D5B-SAVE 追記（2026-12-15）
+
+[D5 累積記録](ROCMFP4-FAST-PLE16-HIP-5C-2C-D5-CUMULATIVE-20261215.md) および [D5 保存索引](../../tools/evox2/experiments/hip-5/fast-mmq-d5-20261215/README.md) の保存に伴い、以下を記録する（既存 42 件の件数・状態は変更せず、今回監視ツールの追加実装や自動判定緩和は行わない）。
+
+- **新規・継続 BACKLOG 候補（監視・計測ツール関連）**:
+  - **Delivery Optimization 残存接続と実転送の区別**: `Get-DeliveryOptimizationPerfSnap` 等の複数時点比較を利用し、完了済みキャッシュファイルの残存接続（`HttpConnectionCount=1` / `CacheServerConnectionCount=1`・実転送 0）と実転送を区別する改善候補（SSH 権限は拡大せず管理者対話読み取り維持）。
+  - **Preflight HOLD 時の監査 JSON 永続化（`Invoke-D5B.ps1`）**: `finally` による一時監査 JSON 削除を改め、HOLD 時の JSON 永続化・監査カーソル引継ぎ手順・カーソル更新理由/承認記録の保存を追加する改善候補。
+  - **ローカル手動計測の継続優先**: 既存の手動計測方式を優先し、新規監督システムや権限変更を行わない方針を維持。
+- **過去記録の軽微不備修正**: `ppl_d4a02_summary.csv` の `chunks` 列 `0` を原ログ照合値 `2, 2, 48, 48, 48, 48` へ修正（原因は集計スクリプト `parse_chunk_ppls()` が `[idx]val` 形式のみを一致対象とし、`stdout.log` の空白区切り `offset ppl mean_nll std_nll` 形式に一致しなかったため。原ログ・既存 PPL 判定は無変更）。

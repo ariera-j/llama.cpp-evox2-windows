@@ -1,0 +1,5 @@
+id	D5A_finding	D5A_recommendation	D5B1_status
+F-A01	Valid finite tiny activations (0 < amax <= 3.732e-37) trigger __trap() in Q8_1 quantization	Treat a <= FLT_MIN*32 (or !isfinite(inv) when a is finite) as zero block (d=0, q=0) instead of __trap()	CPU_FIX_PASS_GPU_PENDING
+F-B01	Non-finite or tiny-amax __trap() in quantize kernel does not poison output buffer y prior to trap	Fix F-A01 so finite tiny values never trap; keep __trap() for genuine NaN/Inf	CPU_REJECTION_PRESERVED
+F-C01	Stage 1 reference quant32 shares the same inv=127/a and d=1/inv formula with GPU kernel	Keep Stage 1 / Stage 2 separation explicit; add boundary unit test for tiny finite amax	INDEPENDENT_RN_CHECK_PASS
+F-C03	F1 official GPU test uses uniform [-0.984,0.984] activations and single case (T=1024, sentinel=0, pitch=2048B)	Add heavy-tail/outlier synthetic fixture and GPU sentinel/compact-pitch check in future regression	CPU_ONLY_GPU_PENDING

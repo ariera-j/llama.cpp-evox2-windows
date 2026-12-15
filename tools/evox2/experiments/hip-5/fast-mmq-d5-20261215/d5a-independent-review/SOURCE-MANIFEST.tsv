@@ -1,0 +1,16 @@
+kind	path_or_ref	sha_or_commit	note
+git-ref	origin/main (ls-remote 2026-12-15T19:22+09:00)	c45b12794df858952f1a9aa2427ce265782b76b1	equals previously saved main; no operator additions
+git-commit	experiment/hip-5c-2c-c3-fast-mmq-20261212	c161aacf586d6c122795d955f48e7211e15bff12	tree 971522d7522d5081dec6ebbcffef4599229b95a6 verified (fetched depth=1 into scratch/fetch.git)
+git-commit	candidate/hip-5c-2c-e1-product-porting-20261213	119aeaaab1ad07490f0c1d499a34c42d2ef0bbed	tree 00559ec70549ddef2bd6e30b839a05f5fc676dee verified
+git-commit	codex/vulkan-manifest-cpu-variants-20261124 (product)	a650d641ee99198543697e1e3913c593059721f7	tree f4128aceb1c21881f8cb2ad1db07de11fad789c1
+git-blob	exp+cand ggml/src/ggml-cuda/rocmfp4-fast-mmq.cu	dc0c947998b56decbc3479ea6989167608fe9087	identical in exp, cand, main integration/source copy; sha256 6c82b9bd9f35032c8bb4ec57838b13b646a0d7ef6be983d5c527a331977016f1
+git-blob	exp+cand ggml/src/ggml-cuda/rocmfp4-fast-mmq.cuh	9cdad7e61fbd9aa61d1c0f1f032fcc35ed8c6ea5	identical exp/cand
+git-blob	exp ggml/src/ggml-cuda/ggml-cuda.cu	e1ddd59f797d12284299b977ae056cdf6e52474c	cand=033b741425ce42d84a3ac7fcb0089258d03fa9d3
+git-blob	exp ggml/src/ggml-hip/CMakeLists.txt	9a308d9276d1661d61402dd3afeef936f690a416	cand=b34b2a4239ec9978c004e62b021c9c221c034336
+local-repo	rules-main (reference, unmodified)	c45b12794df858952f1a9aa2427ce265782b76b1	docs/records read from here
+handover-zip	/srv/evox2-handover/HIP-5C-2C-D-2F-F1-OFFICIAL-RESULT-20261213.zip	1492bdd6e38f8e25f7a893cbd89fd58f14a90f0c3dd8f0a72aca271ca6eb1283	copied to evidence/ and verified SHA-256
+handover-zip	/srv/evox2-handover/HIP-5C-2C-C-2-REVIEW-20261212.zip	2b537c059ea52c9d277927968abd5750a6d1f58dcc6cb28bc716f8fd26f42b18	copied to evidence/ and verified SHA-256
+local-copy	_work/d3-inputs/qwen4-qwen38-mh-128k-mk-hard-20261213.zip	f3b5831a025a64bed96858ccb03b4e5b67ab2ec316b35f61805a5abecf6edc04	D3 first 50 runs raw archive
+local-copy	_work/d3-inputs/qwen38-20261213-night.zip	9b2904b68f87ce2d0f17fa87e53482a1c0f7baf5a86657a04ee8a9b692459cb6	D3 night 46 runs raw archive
+local-copy	_work/d3-inputs/test_input/	(dir)	MH-128k / MH-Hard prompts and .answers.txt
+local-copy	_work/d4-collected/ppl-D4A02/	(dir)	D4A02 PPL raw logs

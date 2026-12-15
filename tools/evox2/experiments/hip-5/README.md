@@ -15,6 +15,7 @@
 | [pp-optimization-2a](pp-optimization-2a/REPORT.md) | **HIP-5C-2A**：FAST HIP PP 高速化候補のオフライン静的調査（PASS、コード経路比較・候補整理・次工程 `HIP-5C-2B` 計測計画） |
 | [fast-mmq-proto-2c](fast-mmq-proto-2c/README.md) | **HIP-5C-2C-A〜B-5**：FAST MMQ 限定試作（設計・Opus/Neon レビュー・Linux 実装・Windows ビルド・GPU 数値検証 7/7・独立 3 対 steady 120 点 **`7.1024×`** PASS） |
 | [fast-mmq-product-2c-c](fast-mmq-product-2c-c/README.md) | **HIP-5C-2C-C-1〜C-4-R7**：FAST PP MMQ 限定製品統合（`c161aacf5`）・Windows ビルド・HOLD 累積・在席 32k 実モデル探索（PP `268.68 → 508.33 tok/s`, **`1.892×`**） |
+| [fast-mmq-d5-20261215](fast-mmq-d5-20261215/README.md) | **HIP-5C-2C-D5A〜D5B-2B-R1**：独立レビュー（`F-A01` 特定）・限定修正（`b77fb184`）・`w72` (`b12708`) ビルド・GPU 数値回帰 6/6 PASS・32k PP 非退行 PASS（`0.999526`） |
 
 ## 参照 SHA と適用関係
 

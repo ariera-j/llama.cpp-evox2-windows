@@ -1,0 +1,128 @@
+{
+    "schema":  "evox2-f1-manual-meta-v2",
+    "run_id":  "f1-tiny-001",
+    "census_dir":  "C:\\llama-build\\automation\\d5b2a\\runs\\f1-tiny-001\\worker\\f1-tiny-001",
+    "wall_ms":  60000,
+    "stop_floor_gib":  16,
+    "worker_pid":  11876,
+    "worker_creation_filetime":  "134418092810285517",
+    "spawn_qpc":  "73926682681",
+    "release_qpc":  "74017839784",
+    "exit_observed_qpc":  "74017839784",
+    "exit_observed_qpc_note":  "Captured after child exit wait, NOT at Resume()",
+    "qpc_frequency_hz":  "10000000",
+    "exit_code":  0,
+    "stop_latched":  false,
+    "stop_reason":  "",
+    "adlx_enabled":  true,
+    "adlx_ready":  true,
+    "adlx_exit_code":  0,
+    "adlx_sample_count":  18,
+    "adlx_ok":  true,
+    "wddm_dedicated_delta_bytes":  0,
+    "wddm_shared_delta_bytes":  0,
+    "wddm_recovery_ok":  true,
+    "recovery_ok":  true,
+    "child_env_count":  17,
+    "child_env_keys":  [
+                           "F1_CENSUS_DIR",
+                           "F1_RUN_ID",
+                           "GGML_CUDA_DISABLE_GRAPHS",
+                           "GGML_HIP_FAST_PP_MMQ",
+                           "GGML_HIP_FAST_PP_MMQ_LOG",
+                           "HIP_DEVICE_LIB_PATH",
+                           "HIP_PATH",
+                           "HIPBLASLT_TENSILE_LIBPATH",
+                           "LOCALAPPDATA",
+                           "PATH",
+                           "ROCBLAS_TENSILE_LIBPATH",
+                           "ROCM_PATH",
+                           "SYSTEMROOT",
+                           "TEMP",
+                           "TMP",
+                           "USERPROFILE",
+                           "WINDIR"
+                       ],
+    "child_env_added_4vars":  {
+                                  "TEMP":  "C:\\Users\\ai\\AppData\\Local\\Temp",
+                                  "TMP":  "C:\\Users\\ai\\AppData\\Local\\Temp",
+                                  "LOCALAPPDATA":  "C:\\Users\\ai\\AppData\\Local",
+                                  "USERPROFILE":  "C:\\Users\\ai"
+                              },
+    "pre_event_cursors":  {
+                              "System":  76073,
+                              "Application":  50776
+                          },
+    "pre_state":  {
+                      "utc":  "2026-12-15T11:54:40.5174343Z",
+                      "os_build":  "26300.10253",
+                      "gpu_drivers":  [
+                                          "32.0.32029.2010"
+                                      ],
+                      "boot_record_id":  75900,
+                      "boot_time_utc":  "2026-12-15T09:51:28.9441792Z",
+                      "event_cursors":  {
+                                            "System":  76073,
+                                            "Application":  50776
+                                        },
+                      "ram_total_bytes":  33981009920,
+                      "ram_available_bytes":  27589488640,
+                      "commit_limit_bytes":  137060225024,
+                      "commit_available_bytes":  127748362240,
+                      "pmode_ok":  true,
+                      "pmode_method_id":  2,
+                      "pmode_mode":  "Performance",
+                      "wddm_luid":  "luid_0x00000000_0x0000d65a",
+                      "wddm_dedicated_bytes":  518979584,
+                      "wddm_shared_bytes":  72085504,
+                      "competing_processes":  [
+
+                                              ],
+                      "update_processes":  [
+
+                                           ],
+                      "admission_budget":  {
+                                               "host_reserve_gib":  2,
+                                               "device_reserve_gib":  2,
+                                               "stop_floor_gib":  16,
+                                               "min_admission_ram_gib":  18,
+                                               "min_admission_commit_gib":  18,
+                                               "wddm_recovery_max_delta_gib":  4
+                                           },
+                      "pre_event_audit_totals":  {
+                                                     "safety_hold":  0,
+                                                     "perf_disturbance":  0,
+                                                     "allowed_info":  4,
+                                                     "known_wer_repost":  0
+                                                 }
+                  },
+    "post_state":  {
+                       "utc":  "2026-12-15T11:54:52.1624794Z",
+                       "os_build":  "26300.10253",
+                       "gpu_drivers":  [
+                                           "32.0.32029.2010"
+                                       ],
+                       "boot_record_id":  75900,
+                       "boot_time_utc":  "2026-12-15T09:51:28.9441792Z",
+                       "event_cursors":  {
+                                             "System":  76073,
+                                             "Application":  50776
+                                         },
+                       "ram_total_bytes":  33981009920,
+                       "ram_available_bytes":  27591405568,
+                       "commit_limit_bytes":  137060225024,
+                       "commit_available_bytes":  127706816512,
+                       "pmode_ok":  true,
+                       "pmode_method_id":  2,
+                       "pmode_mode":  "Performance",
+                       "wddm_luid":  "luid_0x00000000_0x0000d65a",
+                       "wddm_dedicated_bytes":  518979584,
+                       "wddm_shared_bytes":  72085504,
+                       "competing_processes":  [
+
+                                               ],
+                       "update_processes":  [
+
+                                            ]
+                   }
+}

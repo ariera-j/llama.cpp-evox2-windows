@@ -1,0 +1,21 @@
+--- Invoke-PP.before.ps1
++++ Invoke-PP.ps1
+@@ -1,6 +1,8 @@
+ #requires -Version 5.1
+ param([Parameter(Mandatory=$true)][ValidateSet('Old','Fixed')][string]$Variant,
+-      [Parameter(Mandatory=$true)][switch]$NumericAndSafetyApproved)
++      [Parameter(Mandatory=$true)][switch]$NumericAndSafetyApproved,
++      [long]$SystemBefore = 76073,
++      [long]$ApplicationBefore = 50772)
+ $ErrorActionPreference='Stop'
+ if(!$NumericAndSafetyApproved){throw 'Numerical and safety approval required'}
+ $base='C:\llama-build\automation'
+@@ -12,7 +14,7 @@
+ $modelPath='C:\llama\models\agentionai\Qwen3.8-Flash-Next-ROCmFP4-FAST-v2-ple16.gguf'
+ if((Get-FileHash $promptPath).Hash -ne '1709ebfd6f2e005d94af03fe7029e8d4d87f66ba1a22a226d9f63da6a003b601' -or (Get-Item $modelPath).Length -ne 93484237760){throw 'Input identity'}
+ if(Test-Path Env:GGML_CUDA_ENABLE_UNIFIED_MEMORY){throw 'Unexpected unified memory override'}
+-& powershell.exe -NoProfile -File "$PSScriptRoot\Invoke-D5B.ps1" -Action Preflight
++& powershell.exe -NoProfile -File "$PSScriptRoot\Invoke-D5B.ps1" -Action Preflight -SystemBefore $SystemBefore -ApplicationBefore $ApplicationBefore
+ if($LASTEXITCODE -ne 0){throw 'Preflight HOLD'}
+ $env:GGML_HIP_FAST_PP_MMQ='1'
+ $env:GGML_HIP_FAST_PP_MMQ_LOG='0'

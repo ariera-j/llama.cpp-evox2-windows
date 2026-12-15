@@ -1,0 +1,358 @@
+{
+  "pass_cases": [
+    {
+      "run_id": "f1-base-001",
+      "case": "base",
+      "T": 1024,
+      "overall_verdict": "NUMERIC_AND_SAFETY_PASS_PENDING_DLL_REVIEW",
+      "numeric_verdict": "PASS",
+      "safety_audit_verdict": "PASS",
+      "additional_dll_review_status": "PENDING_OPERATOR_REVIEW",
+      "exit_code": 0,
+      "finite_checked": 26214400,
+      "stage1_compared": 1066,
+      "mismatch": 0,
+      "nonfinite": 0,
+      "sentinel_checked": 0,
+      "sentinel_mismatch": 0,
+      "output_hash": "d5ce68deba999aa0",
+      "stage2_rms": 0.28205854019438764,
+      "max_abs": 1.0529747009277344,
+      "cosine": 0.9999932834067273,
+      "p99_rel": 0.23480043106956805,
+      "census_module_count": 56,
+      "census_sha256": "d76a6bc9e3b63232066120dd02d139d1bfb69ca8d034fd671c6496bad238b71c",
+      "additional_system_modules_count": 26,
+      "d2f_approved_26_match": "26/26",
+      "d2f_mismatches": [],
+      "recovery_ok": true,
+      "wddm_recovery_ok": true,
+      "adlx_ok": true,
+      "events": {
+        "cursors_before": {
+          "System": 76073,
+          "Application": 50776
+        },
+        "cursors_after": {
+          "System": 76073,
+          "Application": 50776
+        },
+        "totals": {
+          "safety_hold": 0,
+          "perf_disturbance": 0,
+          "allowed_info": 0,
+          "known_wer_repost": 0
+        },
+        "pending_count": 0,
+        "classification": [],
+        "stop_required": false
+      }
+    },
+    {
+      "run_id": "f1-tiny-001",
+      "case": "tiny",
+      "T": 16,
+      "overall_verdict": "NUMERIC_AND_SAFETY_PASS_PENDING_DLL_REVIEW",
+      "numeric_verdict": "PASS",
+      "safety_audit_verdict": "PASS",
+      "additional_dll_review_status": "PENDING_OPERATOR_REVIEW",
+      "exit_code": 0,
+      "finite_checked": 409600,
+      "stage1_compared": 810,
+      "mismatch": 0,
+      "nonfinite": 0,
+      "sentinel_checked": 0,
+      "sentinel_mismatch": 0,
+      "output_hash": "b1abf3082298dbbd",
+      "stage2_rms": 0.1108483846557065,
+      "max_abs": 0.5409889221191406,
+      "cosine": 0.9999940663952999,
+      "p99_rel": 1.0,
+      "census_module_count": 55,
+      "census_sha256": "18f855520ff8b66390d6c839ae59e9a818bdea2f9d77d9894e9fa0aaf02a40a1",
+      "additional_system_modules_count": 25,
+      "d2f_approved_26_match": "25/25",
+      "d2f_mismatches": [],
+      "recovery_ok": true,
+      "wddm_recovery_ok": true,
+      "adlx_ok": true,
+      "events": {
+        "cursors_before": {
+          "System": 76073,
+          "Application": 50776
+        },
+        "cursors_after": {
+          "System": 76073,
+          "Application": 50776
+        },
+        "totals": {
+          "safety_hold": 0,
+          "perf_disturbance": 0,
+          "allowed_info": 0,
+          "known_wer_repost": 0
+        },
+        "pending_count": 0,
+        "classification": [],
+        "stop_required": false
+      }
+    },
+    {
+      "run_id": "f1-tail-002",
+      "case": "tail",
+      "T": 349,
+      "overall_verdict": "NUMERIC_AND_SAFETY_PASS_PENDING_DLL_REVIEW",
+      "numeric_verdict": "PASS",
+      "safety_audit_verdict": "PASS",
+      "additional_dll_review_status": "PENDING_OPERATOR_REVIEW",
+      "exit_code": 0,
+      "finite_checked": 8934400,
+      "stage1_compared": 648,
+      "mismatch": 0,
+      "nonfinite": 0,
+      "sentinel_checked": 448000,
+      "sentinel_mismatch": 0,
+      "output_hash": "f926fa3e1632245e",
+      "stage2_rms": 0.26939284835441446,
+      "max_abs": 0.9058818817138672,
+      "cosine": 0.9999935223999631,
+      "p99_rel": 0.14403312728249815,
+      "census_module_count": 55,
+      "census_sha256": "d9bf5640a32d9366e411d59285520a4bf6decb8d8e666c731e9feae561a6da2f",
+      "additional_system_modules_count": 25,
+      "d2f_approved_26_match": "25/25",
+      "d2f_mismatches": [],
+      "recovery_ok": true,
+      "wddm_recovery_ok": true,
+      "adlx_ok": true,
+      "events": {
+        "cursors_before": {
+          "System": 76074,
+          "Application": 50776
+        },
+        "cursors_after": {
+          "System": 76074,
+          "Application": 50776
+        },
+        "totals": {
+          "safety_hold": 0,
+          "perf_disturbance": 0,
+          "allowed_info": 0,
+          "known_wer_repost": 0
+        },
+        "pending_count": 0,
+        "classification": [],
+        "stop_required": false
+      }
+    },
+    {
+      "run_id": "f1-compact-001",
+      "case": "compact",
+      "T": 64,
+      "overall_verdict": "NUMERIC_AND_SAFETY_PASS_PENDING_DLL_REVIEW",
+      "numeric_verdict": "PASS",
+      "safety_audit_verdict": "PASS",
+      "additional_dll_review_status": "PENDING_OPERATOR_REVIEW",
+      "exit_code": 0,
+      "finite_checked": 1638400,
+      "stage1_compared": 78,
+      "mismatch": 0,
+      "nonfinite": 0,
+      "sentinel_checked": 40960,
+      "sentinel_mismatch": 0,
+      "output_hash": "3d251ed433f6ce14",
+      "stage2_rms": 0.2710849292070951,
+      "max_abs": 0.6780099868774414,
+      "cosine": 0.9999926804114859,
+      "p99_rel": 0.16249073831938632,
+      "census_module_count": 55,
+      "census_sha256": "a2d48dc14df7f197ed29c10d4e6f16fd8bb51e7871decf27e52456868604e462",
+      "additional_system_modules_count": 25,
+      "d2f_approved_26_match": "25/25",
+      "d2f_mismatches": [],
+      "recovery_ok": true,
+      "wddm_recovery_ok": true,
+      "adlx_ok": true,
+      "events": {
+        "cursors_before": {
+          "System": 76074,
+          "Application": 50776
+        },
+        "cursors_after": {
+          "System": 76074,
+          "Application": 50776
+        },
+        "totals": {
+          "safety_hold": 0,
+          "perf_disturbance": 0,
+          "allowed_info": 0,
+          "known_wer_repost": 0
+        },
+        "pending_count": 0,
+        "classification": [],
+        "stop_required": false
+      }
+    },
+    {
+      "run_id": "f1-heavy-001",
+      "case": "heavy",
+      "T": 512,
+      "overall_verdict": "NUMERIC_AND_SAFETY_PASS_PENDING_DLL_REVIEW",
+      "numeric_verdict": "PASS",
+      "safety_audit_verdict": "PASS",
+      "additional_dll_review_status": "PENDING_OPERATOR_REVIEW",
+      "exit_code": 0,
+      "finite_checked": 13107200,
+      "stage1_compared": 886,
+      "mismatch": 0,
+      "nonfinite": 0,
+      "sentinel_checked": 0,
+      "sentinel_mismatch": 0,
+      "output_hash": "37c9961b3e65ab02",
+      "stage2_rms": 1.788504974425797,
+      "max_abs": 15.9959716796875,
+      "cosine": 0.9999553395699275,
+      "p99_rel": 0.5769553486057991,
+      "census_module_count": 55,
+      "census_sha256": "2d6d63a0308a0776c9524ab7f53655a77a449711f105a39efbdd4630d098a5ea",
+      "additional_system_modules_count": 25,
+      "d2f_approved_26_match": "25/25",
+      "d2f_mismatches": [],
+      "recovery_ok": true,
+      "wddm_recovery_ok": true,
+      "adlx_ok": true,
+      "events": {
+        "cursors_before": {
+          "System": 76074,
+          "Application": 50776
+        },
+        "cursors_after": {
+          "System": 76074,
+          "Application": 50776
+        },
+        "totals": {
+          "safety_hold": 0,
+          "perf_disturbance": 0,
+          "allowed_info": 0,
+          "known_wer_repost": 0
+        },
+        "pending_count": 0,
+        "classification": [],
+        "stop_required": false
+      }
+    },
+    {
+      "run_id": "f1-outlier-001",
+      "case": "outlier",
+      "T": 64,
+      "overall_verdict": "NUMERIC_AND_SAFETY_PASS_PENDING_DLL_REVIEW",
+      "numeric_verdict": "PASS",
+      "safety_audit_verdict": "PASS",
+      "additional_dll_review_status": "PENDING_OPERATOR_REVIEW",
+      "exit_code": 0,
+      "finite_checked": 1638400,
+      "stage1_compared": 78,
+      "mismatch": 0,
+      "nonfinite": 0,
+      "sentinel_checked": 40960,
+      "sentinel_mismatch": 0,
+      "output_hash": "1870a93d083778a9",
+      "stage2_rms": 25.64551253146026,
+      "max_abs": 58.693115234375,
+      "cosine": 0.9999280279860677,
+      "p99_rel": 0.4120122894465452,
+      "census_module_count": 55,
+      "census_sha256": "f157f78d3a13d33f51e00c6d336fc57be4c0be2367f6c3fc5bb7b99c9fa9a5d6",
+      "additional_system_modules_count": 25,
+      "d2f_approved_26_match": "25/25",
+      "d2f_mismatches": [],
+      "recovery_ok": true,
+      "wddm_recovery_ok": true,
+      "adlx_ok": true,
+      "events": {
+        "cursors_before": {
+          "System": 76074,
+          "Application": 50776
+        },
+        "cursors_after": {
+          "System": 76074,
+          "Application": 50776
+        },
+        "totals": {
+          "safety_hold": 0,
+          "perf_disturbance": 0,
+          "allowed_info": 0,
+          "known_wer_repost": 0
+        },
+        "pending_count": 0,
+        "classification": [],
+        "stop_required": false
+      }
+    }
+  ],
+  "hold_cases": [
+    {
+      "run_id": "f1-tail-001",
+      "case": "tail",
+      "T": 349,
+      "overall_verdict": "HOLD",
+      "numeric_verdict": "PASS",
+      "safety_audit_verdict": "HOLD",
+      "additional_dll_review_status": "PENDING_OPERATOR_REVIEW",
+      "exit_code": 0,
+      "finite_checked": 8934400,
+      "stage1_compared": 648,
+      "mismatch": 0,
+      "nonfinite": 0,
+      "sentinel_checked": 448000,
+      "sentinel_mismatch": 0,
+      "output_hash": "f926fa3e1632245e",
+      "stage2_rms": 0.26939284835441446,
+      "max_abs": 0.9058818817138672,
+      "cosine": 0.9999935223999631,
+      "p99_rel": 0.14403312728249815,
+      "census_module_count": 55,
+      "census_sha256": "c3db4b136165b86985c59d7e143fb0648d6ad087854ccbda2827d29ccf519e9d",
+      "additional_system_modules_count": 25,
+      "d2f_approved_26_match": "25/25",
+      "d2f_mismatches": [],
+      "recovery_ok": false,
+      "wddm_recovery_ok": true,
+      "adlx_ok": true,
+      "events": {
+        "cursors_before": {
+          "System": 76073,
+          "Application": 50776
+        },
+        "cursors_after": {
+          "System": 76074,
+          "Application": 50776
+        },
+        "totals": {
+          "safety_hold": 1,
+          "perf_disturbance": 0,
+          "allowed_info": 0,
+          "known_wer_repost": 0
+        },
+        "pending_count": 0,
+        "classification": [
+          {
+            "channel": "System",
+            "record": 76074,
+            "class": "safety_hold"
+          }
+        ],
+        "stop_required": true
+      }
+    }
+  ],
+  "totals_pass_6": {
+    "cases_passed": 6,
+    "finite_checked_total": 51942400,
+    "stage1_compared_total": 3566,
+    "sentinel_checked_total": 529920,
+    "tiny_checks_matched": "150/150",
+    "mismatch_total": 0,
+    "nonfinite_total": 0,
+    "sentinel_mismatch_total": 0
+  }
+}

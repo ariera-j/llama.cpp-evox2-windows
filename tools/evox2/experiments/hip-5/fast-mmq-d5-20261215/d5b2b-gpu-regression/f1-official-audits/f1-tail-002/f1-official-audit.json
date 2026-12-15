@@ -1,0 +1,199 @@
+{
+  "schema": "evox2-f1-manual-audit-v2",
+  "overall_verdict": "NUMERIC_AND_SAFETY_PASS_PENDING_DLL_REVIEW",
+  "numeric_verdict": "PASS",
+  "safety_audit_verdict": "PASS",
+  "additional_dll_review_status": "PENDING_OPERATOR_REVIEW",
+  "event_audit_scope": "post_run_only_not_realtime_midrun",
+  "run_id": "f1-tail-002",
+  "f1_host_exe": "C:\\llama-build\\automation\\d5b2a\\f1-host-d5b.exe",
+  "f1_host_sha256": "c21a3799a028b66c93ce90207556e210974825478d4b5e0dddbcc49655ac5f24",
+  "stop_latched": false,
+  "recovery_ok": true,
+  "adlx": {
+    "enabled": true,
+    "ok": true,
+    "ready": true,
+    "exit_code": 0,
+    "sample_count": 18
+  },
+  "wddm_recovery": {
+    "dedicated_delta_bytes": 0,
+    "shared_delta_bytes": 0,
+    "wddm_recovery_ok": true
+  },
+  "markers": {
+    "pid": 7948,
+    "creation_filetime": 134418100499803267,
+    "start_qpc": 81619718272,
+    "frequency_hz": 10000000,
+    "phases": {
+      "backend_setup": 81619719056,
+      "compute": 81620652555,
+      "validate": 81627331018,
+      "teardown": 81629134114,
+      "file_output": 81707147186,
+      "complete": 81707185960
+    },
+    "complete_qpc_ms": 9098.513,
+    "release_qpc_ms": 9117.872
+  },
+  "numeric": {
+    "weights": "abeccd49a987fc71",
+    "activation": "d97a3742af43a51a",
+    "ids": "d1750533a786a815",
+    "output": "f926fa3e1632245e",
+    "max_bound_fraction": 0.02579852290924625,
+    "stage2_rms": 0.26939284835441446,
+    "max_abs": 0.9058818817138672,
+    "cosine": 0.9999935223999631,
+    "p99_rel": 0.14403312728249815,
+    "finite_checked": 8934400,
+    "compared": 648,
+    "mismatch": 0,
+    "nonfinite": 0,
+    "sentinel_mismatch": 0,
+    "sentinel_checked": 448000,
+    "dispatch": "FAST_PP_MMQ weight=F1.ffn_down_exps.weight node=F1.output T=349 stream=0 action=dispatch reason=eligible",
+    "exit_code": 0,
+    "stdout_sha256": "a3dd179701cbb52613bfd4cd19cba9063011d0fc8ef140f2db62ddda28edac71",
+    "stderr_sha256": "75b049a7ed102fa02dba74f3b8d576f8f8e02be2616dc9ce1d77dbf95e2cc489"
+  },
+  "case": "tail",
+  "fixture": {
+    "tokens": 349,
+    "pitch": 2048,
+    "sentinel_checked": 448000,
+    "compared": 648,
+    "finite_checked": 8934400,
+    "hashes": {
+      "weights": "abeccd49a987fc71",
+      "activation": "d97a3742af43a51a",
+      "ids": "d1750533a786a815"
+    }
+  },
+  "census_sha256": "d9bf5640a32d9366e411d59285520a4bf6decb8d8e666c731e9feae561a6da2f",
+  "census_module_count": 55,
+  "additional_system_modules_count": 25,
+  "additional_system_modules": [
+    {
+      "path": "C:\\windows\\SYSTEM32\\dbgcore.DLL",
+      "sha256": "133437b8989029ec6ab4c14a5f2ebd1393522af057ac580452cf573a9a05a0cb"
+    },
+    {
+      "path": "C:\\windows\\SYSTEM32\\Dbghelp.dll",
+      "sha256": "547a1a6b57ca6c3d77bf8a1ab1096377c11e7c35d28622463729daf28841e578"
+    },
+    {
+      "path": "C:\\windows\\SYSTEM32\\dxcore.dll",
+      "sha256": "4a970a6f77e8d3601934f71188e673054c2e2811c12a32cdde58dc75d186aade"
+    },
+    {
+      "path": "C:\\windows\\SYSTEM32\\dwmapi.dll",
+      "sha256": "7eefd2c1beebf140f663a5e0fa7afeaf5c4aeb320cf15f175b30d5ef3cf5a935"
+    },
+    {
+      "path": "C:\\windows\\SYSTEM32\\windows.storage.dll",
+      "sha256": "548ea605a0321f4500e1266eced4b9de115f475b14449530f967e7aea640f3d4"
+    },
+    {
+      "path": "C:\\Windows\\system32\\rsaenh.dll",
+      "sha256": "315135ee6de4c9bc7ab128b2ba82266f7e2fd4deb09e8419ba5ac263fa3b5d84"
+    },
+    {
+      "path": "C:\\windows\\SYSTEM32\\CRYPTBASE.dll",
+      "sha256": "40d40726b56dc36594a5f66aa6e768bcb8a0606dec64b70a4a17f40063091ebf"
+    },
+    {
+      "path": "C:\\windows\\System32\\CRYPTSP.dll",
+      "sha256": "98f811299042ab4bcb3e649210ca34b8fd95f33524cc27ec4568f3b1972a64d1"
+    },
+    {
+      "path": "C:\\windows\\SYSTEM32\\MSASN1.dll",
+      "sha256": "38d29b39f0988a897390b1619ca981e2a4686add868577ce3d1aa4e5ca2be93b"
+    },
+    {
+      "path": "C:\\windows\\SYSTEM32\\DEVOBJ.dll",
+      "sha256": "d38fddcd798520eb185be4efc9a7af94b88224cefba43a85ef2a563a7b5b9a25"
+    },
+    {
+      "path": "C:\\windows\\SYSTEM32\\cfgmgr32.dll",
+      "sha256": "2c6ffd5c4969b22247b6cabd02de320f8ff674f1e589831181b0dd3b3a723817"
+    },
+    {
+      "path": "C:\\windows\\SYSTEM32\\profapi.dll",
+      "sha256": "c7a137075aa1c7d8773cab2e62517adc4a4e48408bc171ecdd33387861e75dbe"
+    },
+    {
+      "path": "C:\\windows\\System32\\KERNELBASE.dll",
+      "sha256": "fdc5194a65b53456e86d50a1d287f2f3687ba3ccda787bd6d4344cf5c479a1e5"
+    },
+    {
+      "path": "C:\\windows\\System32\\WINTRUST.dll",
+      "sha256": "2de26b4c20680ae57e0e723b27e70bfeb9cb3d33f8e79e88a0b51a7e19a5a1c8"
+    },
+    {
+      "path": "C:\\windows\\System32\\msvcp_win.dll",
+      "sha256": "d22385d1f536586558bccd7bdbe5e1360fee2ced0d2f49d1b2187c0a182e61bc"
+    },
+    {
+      "path": "C:\\windows\\System32\\gdi32full.dll",
+      "sha256": "dac9c548bdfd23a0e6b8150869c4868a94484f25c9fb3459efda80cb1b8a01a3"
+    },
+    {
+      "path": "C:\\windows\\System32\\bcryptprimitives.dll",
+      "sha256": "83eee5bd532db3fcfdad1ac7482a8175acead5a7726e9307fe756f146ff57384"
+    },
+    {
+      "path": "C:\\windows\\System32\\win32u.dll",
+      "sha256": "afe2fc25fe61706bc77d41d3e77aecaa3a40f561a4281a8abed70eba3c9cd245"
+    },
+    {
+      "path": "C:\\windows\\System32\\SHCORE.dll",
+      "sha256": "65133bf3b5b68460d1e074d8e04350bf8e68e3f1c660f62d717d8b2f04ef8684"
+    },
+    {
+      "path": "C:\\windows\\System32\\RPCRT4.dll",
+      "sha256": "ef2659839f09392846c24488d498f6cf0da8a34db433f07fc7e374d46f16f538"
+    },
+    {
+      "path": "C:\\windows\\System32\\sechost.dll",
+      "sha256": "491d49236344977589ab79614220671124b56d98dd8167a5335180d32e1d4d9f"
+    },
+    {
+      "path": "C:\\windows\\System32\\IMM32.DLL",
+      "sha256": "a0a5953dbe06dc43af9bc617139bf2cfe1c3976403f9682ee8d8d470a94a2364"
+    },
+    {
+      "path": "C:\\windows\\System32\\combase.dll",
+      "sha256": "760ac8db83a3c80bdb488068a9fe487b1446018748c5f1f8f740b4486e22bb2c"
+    },
+    {
+      "path": "C:\\windows\\System32\\PSAPI.DLL",
+      "sha256": "6c8ebe6621224d11ded0c920873d67b5255fd515e8c4ea803cd587c8232bee5c"
+    },
+    {
+      "path": "C:\\windows\\System32\\msvcrt.dll",
+      "sha256": "e045e776fe219818f50793ceb5024cb020f3e6a04c04d97a7712e4117025e9d9"
+    }
+  ],
+  "events": {
+    "cursors_before": {
+      "System": 76074,
+      "Application": 50776
+    },
+    "cursors_after": {
+      "System": 76074,
+      "Application": 50776
+    },
+    "totals": {
+      "safety_hold": 0,
+      "perf_disturbance": 0,
+      "allowed_info": 0,
+      "known_wer_repost": 0
+    },
+    "pending_count": 0,
+    "classification": [],
+    "stop_required": false
+  }
+}

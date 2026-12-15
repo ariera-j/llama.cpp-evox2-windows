@@ -1,0 +1,13 @@
+F1_START run_id=f1-base-001 process_index=1 pid=3436 creation_filetime=134418090408398776 qpc=71534101403 frequency=10000000
+F1_PHASE backend_setup qpc=71534102189
+F1_MODULE path=C:\llama-build\automation\w72\build-r-d5b2\bin\Release\ggml-base.dll sha256=c49b2e5076e67d198dc88c4d2e5f611877b1571d281426a696e0de4deb9b70d7
+F1_MODULE path=C:\llama-build\automation\w72\build-r-d5b2\bin\Release\ggml.dll sha256=5baeab75c115fef7b244d9b61ce305e3f815edc0b42d8e04c1765fb7cc5f06f5
+F1_MODULE path=C:\llama-build\automation\w72\build-r-d5b2\bin\Release\ggml-hip.dll sha256=939b113d748f9169139a25e3711b5031d4743801fea76c09be0671a674489450
+F1_DEVICE name=ROCm0 description=AMD Radeon(TM) 8060S Graphics
+F1_PHASE compute qpc=71535055985
+F1 weights=abeccd49a987fc71 activation=f54f70064fdc8140 ids=bd05ee020c10fcdc output=d5ce68deba999aa0 finite_checked=26214400 compared=1066 mismatch=0 nonfinite=0 sentinel_mismatch=0 first=0 max_bound_fraction=0.026619711111337797 stage2_rms=0.28205854019438764 max_abs=1.0529747009277344 cosine=0.99999328340672733 p99_rel=0.23480043106956805
+F1_PHASE validate qpc=71542842120
+F1_PHASE teardown qpc=71545087971
+F1_PHASE file_output qpc=71621901157
+F1_PHASE complete qpc=71621949785
+F1_NUMERIC_PASS backend_released=1

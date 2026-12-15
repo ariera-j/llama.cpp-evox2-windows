@@ -200,3 +200,10 @@ host配置制限付きROCM-002を採用した。旧D0でOriginalのjoined PLEが
 - **遠隔監督の複雑化と手動承認コスト**: 遠隔監督の複雑化と手動承認コストを踏まえ、通常のベンチマークは既存手動計測スクリプトを優先し、新規遠隔監督システムの開発は当面行わない（ローカル手動計測と ThinkPad 上の並行開発を活用する）。
 - **PPL 計測での `FAST_PP_MMQ` 診断ログと `-lv 4` 要件（`D4A01` HOLD → `D4A02` 解消）**: `common/common.h` の既定 `verbosity = 3` (`LOG_LEVEL_INFO`) に対し、`common/log.cpp` は `GGML_LOG_LEVEL_INFO` を `LOG_LEVEL_TRACE` (`4`) に割り当てるため、`llama-perplexity` で `FAST_PP_MMQ` 診断ログを出力するには `-lv 4` の明示指定が必要（`D4A01` Step 1 HOLD 保全、`Ppl-R1.ps1` で `-fa on -lv 4 --fit off` へ修正し `D4A02` Step 1/2 正常取得）。
 - **`llama-perplexity` での `PerfMon Partial` と `ROCm_Host` 警告（`D4A02`）**: `D4A02` 全 6 Step で `PerfMonPidGpuStatus` に `Partial` が混在（`NativeMemoryStatus` / `PerfMonSystemStatus` は `Complete`）し、全 Step の `stderr.log` で既知の `ROCm_Host` compute buffer サイズ不一致警告（各 2 行）を確認・保全。また実行中の `Application` 増分として Step 3 `50464`（WER `1001` `RADAR_PRE_LEAK_64`, `llama-perplexity.exe`）および Step 5 `50466`（`Security-SPP 16384`）を確認（正式 `EventAudit` 未実施・`PerfMon Partial` のため安全監査を無条件 `PASS` と扱わない）。
+
+## 2026-12-15 HIP-5C-2C-D5B-2A〜D5B-2B-R1 で確認された監視・計測上の制約
+
+- **Delivery Optimization の完了済み残存接続（実転送 0 との区別）**: 管理者 PowerShell で確認した結果、BITS Edge Component Updater は `Transferred`（`15,253/15,253 bytes`）、Delivery Optimization は 15 件すべて `Caching`、うち完了済み 1 ファイル（`32,236,168/32,236,168 bytes`）で `HttpConnectionCount=1`・`CacheServerConnectionCount=1` が継続していたが、30 秒間の累積ダウンロード量 `127,675,818 bytes`・アップロード量 `0 bytes` は不変、Downlink/UplinkUsageBps `0`、実行中・待機中 DL 全 `0` だった。残存接続と実転送は区別すべきであり、SSH からは全ユーザー BITS / DO 照会に制約があるため権限を拡大せず管理者対話環境での読み取り確認を維持する（今回は運用者の限定的確認に基づき計測継続。自動安全判定基準は変更していない）。
+- **Preflight HOLD 時の監査 JSON 消失（`Invoke-D5B.ps1`）**: `Invoke-D5B.ps1` の `finally` 処理により、Preflight HOLD 時にも一時監査 JSON が削除され、エラー表示が案内する JSON を運用者が確認時点で参照できなかった（改善候補を `BACKLOG` に記録）。
+- **PP 監査カーソル引継ぎ修正（`D5B-2B-R1`）**: `Invoke-PP.ps1` に `-SystemBefore` / `-ApplicationBefore` を追加し内部 Preflight へ伝播（既定値 `76073`/`50772` 維持、最新カーソルへの自動更新なし。PS 5.1 構文・UTF-8 BOM・引数伝播 PASS）。
+- **ローカル手動計測の優先維持**: SSH から取得できない管理者情報が引き続き存在するため、新規監督システムや権限変更を行わず既存の手動計測方式を優先する。

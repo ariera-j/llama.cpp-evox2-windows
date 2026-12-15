@@ -1,6 +1,8 @@
 # Evo-X2 documentation index
 
-> **現行ステータス入口（2026-12-14）:** 4 軸別の最新状態・製品/実験分離・最小読解セットは **[STATUS.md](STATUS.md)** を参照。PP 高速化再開の入口は **[ROCMFP4-FAST-PLE16-HIP-PP-OPTIMIZATION-20261210.md](ROCMFP4-FAST-PLE16-HIP-PP-OPTIMIZATION-20261210.md)** を参照。
+> **現行ステータス入口（2026-12-15）:** 4 軸別の最新状態・製品/実験分離・最小読解セットは **[STATUS.md](STATUS.md)** を参照。PP 高速化再開の入口は **[ROCMFP4-FAST-PLE16-HIP-PP-OPTIMIZATION-20261210.md](ROCMFP4-FAST-PLE16-HIP-PP-OPTIMIZATION-20261210.md)** を参照。
+
+> **HIP-5C-2C-D5B-SAVE（2026-12-15）:** `D5A` 独立レビュー（`F-A01` 特定）・`D5B-1` 方式 A 限定修正（`b77fb184`）・`D5B-2A` `w72` (`b12708`) Windows ビルド・`D5B-2B` 実 GPU 数値回帰 6/6 PASS（`51,942,400` finite, `3,566/3,566` Stage 1、`tail-001` HOLD 別保存、DLL `PENDING_OPERATOR_REVIEW`）・`D5B-2B-R1` 32k PP 非退行 PASS（`506.330` vs `506.337` tok/s、ペア比中央値 `0.999526`）を保存。**FAST MMQ 正式採用 `HOLD`（既定 `OFF`）維持**、次は `D5C`（`MTP ON` 検証）。 [D5 累積記録](ROCMFP4-FAST-PLE16-HIP-5C-2C-D5-CUMULATIVE-20261215.md) · [D5 保存索引](../../tools/evox2/experiments/hip-5/fast-mmq-d5-20261215/README.md) · [次工程引継](../../tools/evox2/experiments/hip-5/fast-mmq-d5-20261215/HANDOVER-NEXT.md)
 
 > **HIP-5C-2C-D3-SAVE（2026-12-14）:** 初回 50 run＋夜間 46 run 計 96 run を独立検証・採点完了（Qwen3.8 66 run 全正常終了）。MH-128k `168/168` 一致、MH-Hard `204/252 -> 207/252`、PP 平均 `164.314 -> 295.785 tok/s`（約 `1.800×`）、64k/128k/256k 要約は ON 固有欠陥なし（256k PP `702.126` 秒短縮）。ただし MH-Hard **再現的退行 4 件** により **FAST MMQ 正式採用は `HOLD`**（`Q8_1` 誤差 vs 実装不具合未確定）。PPL（`llama-perplexity.exe` 最小追加ビルド後）・MTP ON・E-1 累積回帰は未完了。 [D3 独立検証](../../tools/evox2/experiments/hip-5/fast-mmq-d-e-20261213/d3-mh-3rep-longctx/D3-INDEPENDENT-VERIFICATION-REPORT.md) · [D/E 累積記録](ROCMFP4-FAST-PLE16-HIP-5C-2C-DE-CUMULATIVE-20261213.md) · [次工程引継](../../tools/evox2/experiments/hip-5/fast-mmq-d-e-20261213/HANDOVER-NEXT.md)
 
