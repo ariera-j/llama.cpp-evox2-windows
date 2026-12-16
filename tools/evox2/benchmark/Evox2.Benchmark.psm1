@@ -624,12 +624,136 @@ function Get-Evox2QsaNoopInvalidationEvidence {
     }
 }
 
+# Resolve the legacy switch and explicit modes through one validation path.
+function Resolve-Evox2SpeculativeMode {
+    [CmdletBinding()]
+    param(
+        [bool]$Mtp = $false,
+        [string]$SpecType = '',
+        [string]$DraftModel = '',
+        [string]$DraftModelKey = '',
+        [string[]]$ExtraArgs = @()
+    )
+
+    $explicit = -not [string]::IsNullOrWhiteSpace($SpecType)
+    $mode = if ($explicit) { $SpecType.ToLowerInvariant() }
+        elseif ($Mtp) { 'draft-mtp' } else { 'none' }
+    if ($mode -notin @('none', 'draft-mtp', 'draft-dflash2')) {
+        throw "Unsupported SpecType '$SpecType'."
+    }
+    if ($Mtp -and $mode -ne 'draft-mtp') {
+        throw '-Mtp conflicts with the requested SpecType.'
+    }
+    $external = -not [string]::IsNullOrWhiteSpace($DraftModel) -or
+                -not [string]::IsNullOrWhiteSpace($DraftModelKey)
+    if ($external -and $mode -eq 'none') {
+        throw 'A draft model requires -Mtp or an enabled -SpecType.'
+    }
+    if (-not $external -and ($mode -eq 'draft-dflash2' -or ($Mtp -and -not $explicit))) {
+        throw 'Legacy -Mtp and draft-dflash2 require -DraftModel or -DraftModelKey.'
+    }
+
+    # Options owned by the wrapper must not be supplied again in ExtraArgs.
+    $managed = '^(?:--spec-type|-md|--model-draft|--spec-draft-model|--spec-draft-hf|--hf-repo-draft|--spec-draft-hf-repo|-ngld|--gpu-layers-draft|--n-gpu-layers-draft|--spec-draft-ngl|--spec-draft-n-max|--draft-max|--draft-n|--spec-draft-p-min|--draft-p-min|--cache-type-k-draft|--cache-type-v-draft|--spec-draft-cache-type-k|--spec-draft-cache-type-v|--ctkd|--ctvd)(?:=|$)'
+    foreach ($arg in $ExtraArgs) {
+        if ($arg -match $managed) {
+            throw "Speculative option '$arg' belongs to the wrapper parameters, not ExtraArgs."
+        }
+    }
+
+    [pscustomobject]@{
+        Type = $mode
+        Enabled = $mode -ne 'none'
+        Mtp = $mode -eq 'draft-mtp'
+        Source = if ($external) { 'external' } elseif ($mode -eq 'draft-mtp') { 'embedded' } else { 'none' }
+        Explicit = $explicit
+    }
+}
+
+function New-Evox2SpeculativeArguments {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory = $true)]$Mode,
+        [string]$DraftModel = '',
+        [int]$GpuLayers = 999,
+        [string]$KvType = 'f16',
+        [int]$DraftMax = 2,
+        [double]$DraftPMin = 0.0
+    )
+    if (-not $Mode.Enabled) { return @('--spec-type', 'none') }
+    $argsOut = @()
+    if ($Mode.Source -eq 'external') {
+        if ([string]::IsNullOrWhiteSpace($DraftModel)) { throw 'External draft path is required.' }
+        $argsOut += @('-md', $DraftModel)
+    }
+    $argsOut += @(
+        '--spec-type', $Mode.Type,
+        '--n-gpu-layers-draft', "$GpuLayers",
+        '--spec-draft-n-max', "$DraftMax",
+        '--spec-draft-p-min', $DraftPMin.ToString('0.################', [Globalization.CultureInfo]::InvariantCulture),
+        '--cache-type-k-draft', $KvType,
+        '--cache-type-v-draft', $KvType
+    )
+    return $argsOut
+}
+
+function Get-Evox2SpeculativeEvidence {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory = $true)]$Mode,
+        [Parameter(Mandatory = $true)]$Parsed
+    )
+
+    $types = @($Parsed.ObservedSpecTypes | Where-Object { $_ })
+    $source = $Parsed.ObservedDraftSource
+    $observed = $types.Count -gt 0 -or $Parsed.SpeculativeContextInitialized -or
+                $null -ne $source -or $null -ne $Parsed.DraftGenerated
+    $status = if (-not $Mode.Enabled) {
+        if ($observed) { 'Mismatch' } else { 'NotRequested' }
+    } elseif (($types.Count -gt 0 -and ($types.Count -ne 1 -or $types[0] -ne $Mode.Type)) -or
+              ($null -ne $source -and $source -ne $Mode.Source)) {
+        'Mismatch'
+    } elseif ($types.Count -eq 1 -and $Parsed.SpeculativeContextInitialized -and $source -eq $Mode.Source) {
+        'Verified'
+    } else {
+        'Unverified'
+    }
+    [pscustomobject]@{
+        RequestedType = $Mode.Type
+        RequestedSource = $Mode.Source
+        ObservedTypes = $types
+        ObservedSource = $source
+        ContextInitialized = $Parsed.SpeculativeContextInitialized
+        Status = $status
+    }
+}
+
 function ConvertFrom-Evox2LlamaCliResult {
     [CmdletBinding()]
     param(
         [Parameter(Mandatory = $true)]
-        [string]$Text
+        [string]$Text,
+        [AllowEmptyString()][string]$MetadataText = ''
     )
+
+    # The wrapper supplies stderr; standalone callers may pass a combined log.
+    if (-not $PSBoundParameters.ContainsKey('MetadataText')) { $MetadataText = $Text }
+    $draftLoad = [regex]::Match($MetadataText, '(?m)^.*\bloading draft model\b[^\r\n]*$')
+    $embeddedLoad = [regex]::Match($MetadataText, '(?m)^.*\bcreating MTP draft context against the target model\b[^\r\n]*$')
+    $targetText = $MetadataText
+    $draftText = ''
+    if ($draftLoad.Success) {
+        $targetText = $MetadataText.Substring(0, $draftLoad.Index)
+        $draftText = $MetadataText.Substring($draftLoad.Index)
+    } elseif ($embeddedLoad.Success) {
+        $targetText = $MetadataText.Substring(0, $embeddedLoad.Index)
+    }
+    $observedSource = if ($draftLoad.Success -and $embeddedLoad.Success) { 'ambiguous' }
+        elseif ($draftLoad.Success) { 'external' }
+        elseif ($embeddedLoad.Success) { 'embedded' } else { $null }
+    $observedTypes = @([regex]::Matches($MetadataText, "adding speculative implementation '([^']+)'") |
+        ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique)
+
 
     $prompt = Get-Evox2LastRegexMatch -Text $Text -Pattern (
         'prompt eval time\s*=\s*([\d.]+)\s*ms\s*/\s*(\d+)\s*tokens' +
@@ -645,8 +769,8 @@ function ConvertFrom-Evox2LlamaCliResult {
         'total time\s*=\s*([\d.]+)\s*ms\s*/\s*(\d+)\s*tokens'
     )
 
-    $actualContextMatch = Get-Evox2LastRegexMatch -Text $Text `
-        -Pattern 'llama_context:\s+n_ctx\s*=\s*(\d+)'
+    $actualContextMatch = [regex]::Match($targetText, 'llama_context:\s+n_ctx\s*=\s*(\d+)')
+    $draftContextMatch = [regex]::Match($draftText, 'llama_context:\s+n_ctx\s*=\s*(\d+)')
 
     $taskTokensMatch = Get-Evox2LastRegexMatch -Text $Text `
         -Pattern 'task\.n_tokens\s*=\s*(\d+)'
@@ -654,20 +778,19 @@ function ConvertFrom-Evox2LlamaCliResult {
     $summaryMatch = Get-Evox2LastRegexMatch -Text $Text `
         -Pattern '\[\s*Prompt:\s*([\d.]+)\s*t/s\s*\|\s*Generation:\s*([\d.]+)\s*t/s\s*\]'
 
-    $cpuMappedMatch = Get-Evox2LastRegexMatch -Text $Text `
+    $cpuMappedMatch = Get-Evox2LastRegexMatch -Text $targetText `
         -Pattern 'CPU_Mapped model buffer size\s*=\s*([\d.]+)\s*MiB'
 
-    $acceptanceMatch = Get-Evox2LastRegexMatch -Text $Text `
+    $acceptanceMatch = Get-Evox2LastRegexMatch -Text $MetadataText `
         -Pattern 'draft acceptance\s*=\s*([\d.]+)\s*\(\s*(\d+)\s+accepted\s*/\s*(\d+)\s+generated\)'
 
-    $modelArchMatch = Get-Evox2LastRegexMatch -Text $Text `
-        -Pattern '(?m)print_info:\s+arch\s*=\s*(\S+)'
-
-    $fileTypeMatch = Get-Evox2LastRegexMatch -Text $Text `
-        -Pattern '(?m)print_info:\s+file type\s*=\s*(.+?)\s*$'
-
-    $fileSizeMatch = Get-Evox2LastRegexMatch -Text $Text `
-        -Pattern '(?m)print_info:\s+file size\s*=\s*([\d.]+)\s+GiB'
+    $modelArchMatch = [regex]::Match($targetText, '(?m)print_info:\s+arch\s*=\s*(\S+)')
+    $fileTypeMatch = [regex]::Match($targetText, '(?m)print_info:\s+file type\s*=\s*(.+?)\s*$')
+    $fileSizeMatch = [regex]::Match($targetText, '(?m)print_info:\s+file size\s*=\s*([\d.]+)\s+GiB')
+    $draftArchMatch = [regex]::Match($draftText, '(?m)print_info:\s+arch\s*=\s*(\S+)')
+    $draftTypeMatch = [regex]::Match($draftText, '(?m)print_info:\s+file type\s*=\s*(.+?)\s*$')
+    $draftSizeMatch = [regex]::Match($draftText, '(?m)print_info:\s+file size\s*=\s*([\d.]+)\s+GiB')
+    $meanLengthMatch = Get-Evox2LastRegexMatch -Text $MetadataText -Pattern 'draft acceptance[^\r\n]*mean len\s*=\s*([\d.]+)'
 
     $memoryLines = @(
         $Text -split "`r?`n" |
@@ -685,7 +808,7 @@ function ConvertFrom-Evox2LlamaCliResult {
     )
 
     [PSCustomObject]@{
-        ActualContext = if ($actualContextMatch) {
+        ActualContext = if ($actualContextMatch.Success) {
             ConvertFrom-Evox2InvariantInt64 $actualContextMatch.Groups[1].Value
         } else { $null }
 
@@ -749,17 +872,26 @@ function ConvertFrom-Evox2LlamaCliResult {
             ConvertFrom-Evox2InvariantInt64 $acceptanceMatch.Groups[3].Value
         } else { $null }
 
-        ModelArchitecture = if ($modelArchMatch) {
+        ModelArchitecture = if ($modelArchMatch.Success) {
             $modelArchMatch.Groups[1].Value.Trim()
         } else { $null }
 
-        ModelFileType = if ($fileTypeMatch) {
+        ModelFileType = if ($fileTypeMatch.Success) {
             $fileTypeMatch.Groups[1].Value.Trim()
         } else { $null }
 
-        ModelFileSizeGiB = if ($fileSizeMatch) {
+        ModelFileSizeGiB = if ($fileSizeMatch.Success) {
             ConvertFrom-Evox2InvariantDouble $fileSizeMatch.Groups[1].Value
         } else { $null }
+
+        DraftModelArchitecture = if ($draftArchMatch.Success) { $draftArchMatch.Groups[1].Value.Trim() } else { $null }
+        DraftModelFileType = if ($draftTypeMatch.Success) { $draftTypeMatch.Groups[1].Value.Trim() } else { $null }
+        DraftModelFileSizeGiB = if ($draftSizeMatch.Success) { ConvertFrom-Evox2InvariantDouble $draftSizeMatch.Groups[1].Value } else { $null }
+        DraftActualContext = if ($draftContextMatch.Success) { ConvertFrom-Evox2InvariantInt64 $draftContextMatch.Groups[1].Value } else { $null }
+        DraftMeanLength = if ($meanLengthMatch) { ConvertFrom-Evox2InvariantDouble $meanLengthMatch.Groups[1].Value } else { $null }
+        ObservedSpecTypes = $observedTypes
+        ObservedDraftSource = $observedSource
+        SpeculativeContextInitialized = $MetadataText -match 'speculative decoding context initialized'
 
         MemoryBreakdownLines = $memoryLines
         BufferLines          = $bufferLines
@@ -1272,6 +1404,9 @@ Export-ModuleMember -Function @(
     'Get-Evox2PModeWarnings',
     'Get-Evox2MtpDenseIndexerEvidence',
     'Get-Evox2QsaNoopInvalidationEvidence',
+    'Resolve-Evox2SpeculativeMode',
+    'New-Evox2SpeculativeArguments',
+    'Get-Evox2SpeculativeEvidence',
     'ConvertFrom-Evox2LlamaCliResult',
     'ConvertFrom-Evox2LlamaBenchJson',
     'Get-Evox2LlamaBenchTestLabel',

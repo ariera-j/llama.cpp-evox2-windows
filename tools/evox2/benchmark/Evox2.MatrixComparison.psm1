@@ -72,6 +72,12 @@ function Get-MatrixMeasurements {
         InputFile = $Row.InputFile; PromptSlice = $Row.PromptSlice; Mtp = $Row.MTP
         Test = $Row.BenchTest; Repetitions = $Row.RepetitionSamples
     }
+    # Prevent new speculative workloads from pairing with legacy OFF/external MTP.
+    if ($Row.Tool -eq 'cli' -and $Row.PSObject.Properties['SpecType'] -and
+        $Row.SpecType -and ($Row.SpecType -eq 'draft-dflash2' -or $Row.DraftSource -eq 'embedded')) {
+        $shape['SpecType'] = $Row.SpecType
+        $shape['DraftSource'] = $Row.DraftSource
+    }
     foreach ($metric in $entries.Keys) {
         $usableShape = ($null -ne $shape.Prompt -and $null -ne $shape.Generation)
         $value = Get-MatrixNumericValue $entries[$metric]

@@ -213,11 +213,12 @@ function Get-Evox2MatrixWorkloadLabel {
             'input?'
         }
 
-        $mtp = if ($Parameters.ContainsKey('Mtp') -and [bool]$Parameters.Mtp) {
-            'mtp'
-        } else {
-            'nomtp'
-        }
+        $mode = Resolve-Evox2SpeculativeMode -Mtp ([bool]$Parameters.Mtp) `
+            -SpecType ([string]$Parameters.SpecType) -DraftModel ([string]$Parameters.DraftModel) `
+            -DraftModelKey ([string]$Parameters.DraftModelKey) -ExtraArgs @($Parameters.ExtraArgs)
+        $mtp = if ($mode.Type -eq 'none') { 'nomtp' }
+            elseif ($mode.Type -eq 'draft-mtp' -and $mode.Source -eq 'external') { 'mtp' }
+            else { "$($mode.Type)/$($mode.Source)" }
 
         return "ctx=$context input=$inputLabel $mtp"
     }
@@ -377,6 +378,25 @@ function ConvertTo-Evox2MatrixResultRow {
             NativeSeconds = $null
             PromptSeconds = $(if ($null -ne $ChildRow.PromptMilliseconds) { $ChildRow.PromptMilliseconds / 1000 } else { $null })
             GenerationSeconds = $(if ($null -ne $ChildRow.GenerationMilliseconds) { $ChildRow.GenerationMilliseconds / 1000 } else { $null })
+            SpecType = $ChildRow.SpecType
+            SpeculativeEnabled = $ChildRow.SpeculativeEnabled
+            DraftSource = $ChildRow.DraftSource
+            DraftMax = $ChildRow.DraftMax
+            DraftPMin = $ChildRow.DraftPMin
+            SpeculativeEvidenceStatus = $ChildRow.SpeculativeEvidenceStatus
+            ObservedSpecTypes = $ChildRow.ObservedSpecTypes
+            ObservedDraftSource = $ChildRow.ObservedDraftSource
+            SpeculativeContextInitialized = $ChildRow.SpeculativeContextInitialized
+            DraftGenerated = $ChildRow.DraftGenerated
+            DraftAccepted = $ChildRow.DraftAccepted
+            DraftMeanLength = $ChildRow.DraftMeanLength
+            ModelArchitecture = $ChildRow.ModelArchitecture
+            ModelFileType = $ChildRow.ModelFileType
+            ModelFileSizeGiB = $ChildRow.ModelFileSizeGiB
+            DraftModelArchitecture = $ChildRow.DraftModelArchitecture
+            DraftModelFileType = $ChildRow.DraftModelFileType
+            DraftModelFileSizeGiB = $ChildRow.DraftModelFileSizeGiB
+            DraftActualContext = $ChildRow.DraftActualContext
         }
     }
 
@@ -439,6 +459,25 @@ function ConvertTo-Evox2MatrixResultRow {
         ActualContext = $ChildRow.Context; InputSha256 = $ChildRow.InputSha256; PromptSlice = $ChildRow.PromptSlice
         NativeSeconds = $(if ($null -ne $ChildRow.AvgNanoseconds) { $ChildRow.AvgNanoseconds / 1e9 } else { $null })
         PromptSeconds = $null; GenerationSeconds = $null
+        SpecType = $null
+        SpeculativeEnabled = $null
+        DraftSource = $null
+        DraftMax = $null
+        DraftPMin = $null
+        SpeculativeEvidenceStatus = $null
+        ObservedSpecTypes = $null
+        ObservedDraftSource = $null
+        SpeculativeContextInitialized = $null
+        DraftGenerated = $null
+        DraftAccepted = $null
+        DraftMeanLength = $null
+        ModelArchitecture = $null
+        ModelFileType = $null
+        ModelFileSizeGiB = $null
+        DraftModelArchitecture = $null
+        DraftModelFileType = $null
+        DraftModelFileSizeGiB = $null
+        DraftActualContext = $null
     }
 }
 
@@ -829,35 +868,17 @@ foreach ($rawJob in $Jobs) {
                             }
                         }
 
-                        $mtp = (
-                            $effectiveParameters.ContainsKey('Mtp') -and
-                            [bool]$effectiveParameters.Mtp
-                        )
-
-                        if ($mtp) {
-                            $hasDraftKey = (
-                                $effectiveParameters.ContainsKey('DraftModelKey') -and
-                                -not [string]::IsNullOrWhiteSpace(
-                                    [string]$effectiveParameters.DraftModelKey
-                                )
-                            )
-                            $hasDraftPath = (
-                                $effectiveParameters.ContainsKey('DraftModel') -and
-                                -not [string]::IsNullOrWhiteSpace(
-                                    [string]$effectiveParameters.DraftModel
-                                )
-                            )
-
-                            if (-not $hasDraftKey -and -not $hasDraftPath) {
-                                throw "MTP run '$jobName/$caseName/$variantName' requires DraftModelKey or DraftModel."
-                            }
-
-                            if ($hasDraftKey) {
-                                [void](Get-Evox2ConfigEntry `
-                                    -Config $Local `
-                                    -Section Models `
-                                    -Key ([string]$effectiveParameters.DraftModelKey))
-                            }
+                        $mode = Resolve-Evox2SpeculativeMode -Mtp ([bool]$effectiveParameters.Mtp) `
+                            -SpecType ([string]$effectiveParameters.SpecType) `
+                            -DraftModel ([string]$effectiveParameters.DraftModel) `
+                            -DraftModelKey ([string]$effectiveParameters.DraftModelKey) `
+                            -ExtraArgs @($effectiveParameters.ExtraArgs)
+                        if ($mode.Source -eq 'external' -and
+                            -not [string]::IsNullOrWhiteSpace([string]$effectiveParameters.DraftModelKey)) {
+                            [void](Get-Evox2ConfigEntry `
+                                -Config $Local `
+                                -Section Models `
+                                -Key ([string]$effectiveParameters.DraftModelKey))
                         }
                     } else {
                         Assert-Evox2KnownParameters `

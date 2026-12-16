@@ -115,7 +115,10 @@ param(
     [ValidateRange(1, 60)][int]$RamDetailReadyTimeoutSeconds = 10,
     [ValidateRange(1, 86400)][int]$RamDetailTimeoutSeconds = 3600,
     [ValidateRange(1, 1048576)][int]$RamDetailPeakThresholdMiB = 64,
-    [ValidateRange(0, 1048576)][int]$RamDetailRecoveryToleranceMiB = 128
+    [ValidateRange(0, 1048576)][int]$RamDetailRecoveryToleranceMiB = 128,
+
+    [ValidateSet('', 'none', 'draft-mtp', 'draft-dflash2')]
+    [string]$SpecType = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -231,7 +234,18 @@ if ($AllocationOnly) {
     }
 }
 
-if ($Mtp) {
+$SpecMode = Resolve-Evox2SpeculativeMode -Mtp ([bool]$Mtp) -SpecType $SpecType `
+    -DraftModel $DraftModel -DraftModelKey $DraftModelKey -ExtraArgs $ExtraArgs
+$Mtp = [System.Management.Automation.SwitchParameter]$SpecMode.Mtp
+
+# A hidden external draft or alternate mode can invalidate the condition.
+foreach ($name in @('LLAMA_ARG_SPEC_TYPE', 'LLAMA_ARG_SPEC_DRAFT_MODEL', 'LLAMA_ARG_SPEC_DRAFT_HF_REPO', 'LLAMA_ARG_MODEL_DRAFT')) {
+    if (-not [string]::IsNullOrWhiteSpace([Environment]::GetEnvironmentVariable($name))) {
+        throw "Clear $name and use the explicit wrapper parameters."
+    }
+}
+
+if ($SpecMode.Source -eq 'external') {
     if (-not [string]::IsNullOrWhiteSpace($DraftModelKey)) {
         $draftEntry = Get-Evox2ConfigEntry -Config $Config -Section Models -Key $DraftModelKey
 
@@ -242,13 +256,9 @@ if ($Mtp) {
             $DraftModel = [string]$draftEntry.Path
         }
     }
-
     if ([string]::IsNullOrWhiteSpace($DraftModel)) {
-        throw 'MTP requires -DraftModel or -DraftModelKey.'
+        throw 'External draft requires a model path.'
     }
-} elseif (-not [string]::IsNullOrWhiteSpace($DraftModel) -or
-          -not [string]::IsNullOrWhiteSpace($DraftModelKey)) {
-    throw 'Draft model was supplied but -Mtp was not specified.'
 }
 
 if ([string]::IsNullOrWhiteSpace($UmaLabel) -and
@@ -269,7 +279,7 @@ $RequiredFiles = @($LlamaCli, $ModelFile)
 if (-not $AllocationOnly) {
     $RequiredFiles += $InputFile
 }
-if ($Mtp) {
+if ($SpecMode.Source -eq 'external') {
     $RequiredFiles += $DraftModel
 }
 
@@ -284,7 +294,7 @@ $ModelFile = (Resolve-Path -LiteralPath $ModelFile).Path
 if (-not $AllocationOnly) {
     $InputFile = (Resolve-Path -LiteralPath $InputFile).Path
 }
-if ($Mtp) {
+if ($SpecMode.Source -eq 'external') {
     $DraftModel = (Resolve-Path -LiteralPath $DraftModel).Path
 }
 
@@ -310,7 +320,7 @@ if (-not $AllocationOnly) {
 }
 
 $DraftIdentity = $null
-if ($Mtp) {
+if ($SpecMode.Source -eq 'external') {
     $DraftIdentity = Get-Evox2FileIdentity -Path $DraftModel
 }
 
@@ -352,19 +362,8 @@ if (-not $NoSingleTurn) {
     $LlamaArguments += '--single-turn'
 }
 
-if ($Mtp) {
-    $LlamaArguments += @(
-        '-md', $DraftModel,
-        '--spec-type', 'draft-mtp',
-        '--n-gpu-layers-draft', "$GpuLayers",
-        '--spec-draft-n-max', "$DraftMax",
-        '--spec-draft-p-min', $DraftPMin.ToString('0.################', $Culture),
-        '--cache-type-k-draft', $KvType,
-        '--cache-type-v-draft', $KvType
-    )
-} else {
-    $LlamaArguments += @('--spec-type', 'none')
-}
+$LlamaArguments += @(New-Evox2SpeculativeArguments -Mode $SpecMode -DraftModel $DraftModel `
+    -GpuLayers $GpuLayers -KvType $KvType -DraftMax $DraftMax -DraftPMin $DraftPMin)
 
 $Workload = if ($AllocationOnly) {
     'allocation-short-prompt'
@@ -459,8 +458,8 @@ $ConditionFingerprint = [ordered]@{
         Jinja              = -not $NoJinja
         SingleTurn         = -not $NoSingleTurn
         Mtp                = [bool]$Mtp
-        DraftMax           = if ($Mtp) { $DraftMax } else { $null }
-        DraftPMin          = if ($Mtp) { $DraftPMin } else { $null }
+        DraftMax           = if ($SpecMode.Enabled) { $DraftMax } else { $null }
+        DraftPMin          = if ($SpecMode.Enabled) { $DraftPMin } else { $null }
         ExtraArgs          = @($ExtraArgs)
     }
 
@@ -489,6 +488,12 @@ $RamSettings = @{
 
 if ($RamDetail) { $ConditionFingerprint.RamDetail = $RamSettings }
 if ($CapturePhaseMarkers) { $ConditionFingerprint.CapturePhaseMarkers = $true }
+# Keep schema-1 legacy OFF/external-MTP fingerprints byte-compatible.
+# New modes need an explicit discriminator (DFlash2 is not MTP).
+if ($SpecMode.Enabled -and ($SpecMode.Type -ne 'draft-mtp' -or $SpecMode.Source -eq 'embedded')) {
+    $ConditionFingerprint.Inference['SpecType'] = $SpecMode.Type
+    $ConditionFingerprint.Inference['DraftSource'] = $SpecMode.Source
+}
 $ConditionId = Get-Evox2ConditionId -Condition $ConditionFingerprint
 $BuildLabel = Get-Evox2BuildLabel -ExecutableMetadata $Identity.Executable
 $CommandLine = ConvertTo-Evox2CommandLine `
@@ -508,6 +513,11 @@ $Preview = [PSCustomObject]@{
     KvType            = $KvType
     UBatch            = $UBatch
     MTP               = [bool]$Mtp
+    SpecType = $SpecMode.Type
+    SpeculativeEnabled = [bool]$SpecMode.Enabled
+    DraftSource = $SpecMode.Source
+    DraftMax = if ($SpecMode.Enabled) { $DraftMax } else { $null }
+    DraftPMin = if ($SpecMode.Enabled) { $DraftPMin } else { $null }
     UmaLabel          = $UmaLabel
     ResourceMonitor   = [bool]$ResourceMonitor
     RamDetail         = [bool]$RamDetail
@@ -637,6 +647,11 @@ $Conditions = [ordered]@{
     DraftModelIdentity = $DraftIdentity
     InputIdentity      = $InputIdentity
 
+    SpecType = $SpecMode.Type
+    SpeculativeEnabled = [bool]$SpecMode.Enabled
+    DraftSource = $SpecMode.Source
+    DraftMax = if ($SpecMode.Enabled) { $DraftMax } else { $null }
+    DraftPMin = if ($SpecMode.Enabled) { $DraftPMin } else { $null }
     EffectiveCondition = $ConditionFingerprint
     Environment        = $RelevantEnvironment
 }
@@ -1002,6 +1017,8 @@ $HeaderLines = @(
     "MODELFILE: $ModelFile",
     "INPUT: $(if ($InputIdentity) { $InputFile } else { '' })",
     "MTP: $([bool]$Mtp)",
+    "SPEC_TYPE: $($SpecMode.Type)",
+    "DRAFT_SOURCE: $($SpecMode.Source)",
     "DRAFT: $DraftModel",
     "COMMAND: $CommandLine"
 )
@@ -1014,7 +1031,11 @@ Write-Evox2CombinedLog `
 
 $Utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 $CombinedText = [IO.File]::ReadAllText($OutputPath, $Utf8NoBom)
-$Parsed = ConvertFrom-Evox2LlamaCliResult -Text $CombinedText
+$MetadataText = if (Test-Path -LiteralPath $StdErrPath -PathType Leaf) {
+    [IO.File]::ReadAllText($StdErrPath, $Utf8NoBom)
+} else { '' }
+$Parsed = ConvertFrom-Evox2LlamaCliResult -Text $CombinedText -MetadataText $MetadataText
+$SpecEvidence = Get-Evox2SpeculativeEvidence -Mode $SpecMode -Parsed $Parsed
 
 $StdOutSha256 = $null
 $OutputFingerprintSha256 = $null
@@ -1067,6 +1088,13 @@ $Status = if ($null -ne $runException) {
     'CHECK_TIMING'
 } else {
     'OK'
+}
+
+# Old binaries may not emit the new initialization messages. Retain legacy
+# behavior when evidence is missing, but reject contradictory evidence.
+if ($Status -eq 'OK' -and ($SpecEvidence.Status -eq 'Mismatch' -or
+    ($SpecMode.Explicit -and $SpecMode.Enabled -and $SpecEvidence.Status -ne 'Verified'))) {
+    $Status = 'CHECK_SPECULATIVE_EVIDENCE'
 }
 
 $NoDisplayPromptActive = @($LlamaArguments) -contains '--no-display-prompt'
@@ -1164,6 +1192,12 @@ $Result = [ordered]@{
     UBatch           = $UBatch
     Threads          = $Threads
     Mtp              = [bool]$Mtp
+    SpecType = $SpecMode.Type
+    SpeculativeEnabled = [bool]$SpecMode.Enabled
+    DraftSource = $SpecMode.Source
+    DraftMax = if ($SpecMode.Enabled) { $DraftMax } else { $null }
+    DraftPMin = if ($SpecMode.Enabled) { $DraftPMin } else { $null }
+    SpeculativeEvidence = $SpecEvidence
 
     PromptTokens               = $Parsed.PromptTokens
     TaskPromptTokens           = $Parsed.TaskPromptTokens
@@ -1191,6 +1225,11 @@ $Result = [ordered]@{
     ModelArchitecture          = $Parsed.ModelArchitecture
     ModelFileType              = $Parsed.ModelFileType
     ModelFileSizeGiB           = $Parsed.ModelFileSizeGiB
+    DraftModelArchitecture     = $Parsed.DraftModelArchitecture
+    DraftModelFileType         = $Parsed.DraftModelFileType
+    DraftModelFileSizeGiB      = $Parsed.DraftModelFileSizeGiB
+    DraftActualContext         = $Parsed.DraftActualContext
+    DraftMeanLength            = $Parsed.DraftMeanLength
     CpuMappedMiB               = $Parsed.CpuMappedMiB
 
     InputAtLeast80Percent       = $EnoughInput
@@ -1304,6 +1343,25 @@ $Summary = [PSCustomObject]@{
     GenerationMilliseconds = $Parsed.GenerationEvalMilliseconds
     ActualContext = $Parsed.ActualContext
     InputSha256 = $(if ($InputIdentity) { $InputIdentity.Sha256 } else { $null })
+    SpecType = $SpecMode.Type
+    SpeculativeEnabled = [bool]$SpecMode.Enabled
+    DraftSource = $SpecMode.Source
+    DraftMax = if ($SpecMode.Enabled) { $DraftMax } else { $null }
+    DraftPMin = if ($SpecMode.Enabled) { $DraftPMin } else { $null }
+    SpeculativeEvidenceStatus = $SpecEvidence.Status
+    ObservedSpecTypes = ($SpecEvidence.ObservedTypes -join ';')
+    ObservedDraftSource = $SpecEvidence.ObservedSource
+    SpeculativeContextInitialized = $SpecEvidence.ContextInitialized
+    DraftGenerated = $Parsed.DraftGenerated
+    DraftAccepted = $Parsed.DraftAccepted
+    DraftMeanLength = $Parsed.DraftMeanLength
+    ModelArchitecture = $Parsed.ModelArchitecture
+    ModelFileType = $Parsed.ModelFileType
+    ModelFileSizeGiB = $Parsed.ModelFileSizeGiB
+    DraftModelArchitecture = $Parsed.DraftModelArchitecture
+    DraftModelFileType = $Parsed.DraftModelFileType
+    DraftModelFileSizeGiB = $Parsed.DraftModelFileSizeGiB
+    DraftActualContext = $Parsed.DraftActualContext
 }
 
 if ($env:LLAMA_MTP_DIAG -in @('wall', 'sync')) {
