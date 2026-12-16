@@ -516,6 +516,7 @@ function Get-Evox2LastRegexMatch {
     [CmdletBinding()]
     param(
         [Parameter(Mandatory = $true)]
+        [AllowEmptyString()]
         [string]$Text,
 
         [Parameter(Mandatory = $true)]
@@ -738,8 +739,8 @@ function ConvertFrom-Evox2LlamaCliResult {
 
     # The wrapper supplies stderr; standalone callers may pass a combined log.
     if (-not $PSBoundParameters.ContainsKey('MetadataText')) { $MetadataText = $Text }
-    $draftLoad = [regex]::Match($MetadataText, '(?m)^.*\bloading draft model\b[^\r\n]*$')
-    $embeddedLoad = [regex]::Match($MetadataText, '(?m)^.*\bcreating MTP draft context against the target model\b[^\r\n]*$')
+    $draftLoad = [regex]::Match($MetadataText, '(?m)^[^\r\n]*\bloading draft model\b')
+    $embeddedLoad = [regex]::Match($MetadataText, '(?m)^[^\r\n]*\bcreating MTP draft context against the target model\b')
     $targetText = $MetadataText
     $draftText = ''
     if ($draftLoad.Success) {
@@ -747,7 +748,9 @@ function ConvertFrom-Evox2LlamaCliResult {
         $draftText = $MetadataText.Substring($draftLoad.Index)
     } elseif ($embeddedLoad.Success) {
         $targetText = $MetadataText.Substring(0, $embeddedLoad.Index)
+        $draftText = $MetadataText.Substring($embeddedLoad.Index)
     }
+    $draftMetadata = if ($draftLoad.Success) { $draftText } else { '' }
     $observedSource = if ($draftLoad.Success -and $embeddedLoad.Success) { 'ambiguous' }
         elseif ($draftLoad.Success) { 'external' }
         elseif ($embeddedLoad.Success) { 'embedded' } else { $null }
@@ -787,9 +790,9 @@ function ConvertFrom-Evox2LlamaCliResult {
     $modelArchMatch = [regex]::Match($targetText, '(?m)print_info:\s+arch\s*=\s*(\S+)')
     $fileTypeMatch = [regex]::Match($targetText, '(?m)print_info:\s+file type\s*=\s*(.+?)\s*$')
     $fileSizeMatch = [regex]::Match($targetText, '(?m)print_info:\s+file size\s*=\s*([\d.]+)\s+GiB')
-    $draftArchMatch = [regex]::Match($draftText, '(?m)print_info:\s+arch\s*=\s*(\S+)')
-    $draftTypeMatch = [regex]::Match($draftText, '(?m)print_info:\s+file type\s*=\s*(.+?)\s*$')
-    $draftSizeMatch = [regex]::Match($draftText, '(?m)print_info:\s+file size\s*=\s*([\d.]+)\s+GiB')
+    $draftArchMatch = [regex]::Match($draftMetadata, '(?m)print_info:\s+arch\s*=\s*(\S+)')
+    $draftTypeMatch = [regex]::Match($draftMetadata, '(?m)print_info:\s+file type\s*=\s*(.+?)\s*$')
+    $draftSizeMatch = [regex]::Match($draftMetadata, '(?m)print_info:\s+file size\s*=\s*([\d.]+)\s+GiB')
     $meanLengthMatch = Get-Evox2LastRegexMatch -Text $MetadataText -Pattern 'draft acceptance[^\r\n]*mean len\s*=\s*([\d.]+)'
 
     $memoryLines = @(

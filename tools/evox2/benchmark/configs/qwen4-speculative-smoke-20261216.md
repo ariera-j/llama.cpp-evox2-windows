@@ -85,3 +85,7 @@ $local = 'C:\llama-build\evox2-local-qwen4-20261215.psd1'
 ```
 
 Review all changes and return offline test output, DryRun identifiers and smoke logs before main integration. 32K performance matrix (DraftMax sweep) is intentionally deferred until smoke passes. A legacy Gemma4/Qwen3.8 OFF/ON DryRun and existing PlanOnly regression are recommended before merge; no need to consume GPU time for those yet.
+
+## Review checkpoint
+
+The original smoke ZIP was independently inspected (SHA-256 `eb79ff3a00624c9d779eefbbc7f79032ebfaedbd3046e3dc4204b2757206b226`, CRC valid). A readback review found CRLF-sensitive draft-load markers and empty stderr binding; both are addressed, with explicit CRLF and empty stderr test cases. Windows PowerShell test execution is still pending.

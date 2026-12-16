@@ -68,7 +68,11 @@ spec common_specu: adding speculative implementation 'draft-mtp'
 srv load_model: speculative decoding context initialized
 slot print_timing: draft acceptance = 0.00000 (0 accepted / 2 generated), mean len = 1.00
 '@
-$sep = [Environment]::NewLine
+$sep = "`r`n"
+# Test the Windows CRLF form even when the source file is checked out with LF.
+$target = $target -replace '\r?\n', $sep
+$embeddedLog = $embeddedLog -replace '\r?\n', $sep
+$draftLog = $draftLog -replace '\r?\n', $sep
 $p = ConvertFrom-Evox2LlamaCliResult -Text $target
 Assert-True ($p.ModelFileType -eq 'Q4_K - Medium' -and $p.ModelFileSizeGiB -eq 33.74 -and $p.ActualContext -eq 8192 -and $null -eq $p.DraftModelFileType) 'OFF metadata'
 Assert-True ((Get-Evox2SpeculativeEvidence $off $p).Status -eq 'NotRequested') 'OFF evidence'
@@ -89,6 +93,8 @@ Assert-True ((Get-Evox2SpeculativeEvidence $dflash $p).Status -eq 'Verified') 'D
 $p = ConvertFrom-Evox2LlamaCliResult -Text $embeddedLog -MetadataText $target
 Assert-True ((Get-Evox2SpeculativeEvidence $embedded $p).Status -eq 'Unverified') 'Stdout must not supply evidence'
 Assert-True ((Get-Evox2SpeculativeEvidence $legacy $p).Status -eq 'Unverified') 'Legacy missing evidence must be distinct'
+$p = ConvertFrom-Evox2LlamaCliResult -Text 'failed before model load' -MetadataText ''
+Assert-True ($null -eq $p.ActualContext -and $null -eq $p.ModelFileType) 'Empty stderr must preserve failure reporting'
 
 if ($LogZip) {
     Add-Type -AssemblyName System.IO.Compression.FileSystem
@@ -97,7 +103,7 @@ if ($LogZip) {
     try {
         foreach ($entry in $zip.Entries) {
             if ($entry.FullName -notmatch '(?:^|/)stderr\.log$') { continue }
-            $reader = New-Object IO.StreamReader($entry.Open())
+            $reader = [IO.StreamReader]::new($entry.Open())
             try { $log = $reader.ReadToEnd() } finally { $reader.Dispose() }
             $p = ConvertFrom-Evox2LlamaCliResult -Text $log
             Assert-True ($p.ModelFileType -eq 'Q4_K - Medium' -and $p.ModelFileSizeGiB -eq 33.74 -and $p.ActualContext -eq 8192) "Target: $($entry.FullName)"
