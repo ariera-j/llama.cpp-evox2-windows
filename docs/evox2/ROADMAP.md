@@ -1,5 +1,7 @@
 # Evo-X2 optimization roadmap
 
+> **2026-12-16 方針追加（現行 HIP 工程の順序・採用判定は変更しない）:** ROCmFP4 HIP 移植・PP/TG 高速化を一区切りまで進めた後、Qwen3.8 と Qwen4 を使い分けられる新 upstream へ更新し、必要なパッチのみ選別移植する。Qwen4 の旧ベースへの逆移植を優先しない。次期ベースの SHA は更新時点に別途決定する（b13171 は現在の実測基準、将来の採用固定ではない）。[次期移植候補・Stage B調査メモ](QWEN4-NEXT-UPSTREAM-PORT-CANDIDATES-20261216.md)。並行して [b13171 内蔵MTP長文計測](../../tools/evox2/benchmark/configs/qwen4-q4-embedded-mtp-long-context-20261216.md) を行う。
+
 ## 2026-12-15 現行ロードマップ（HIP-5C-2C-D5B-SAVE 完了後）
 
 > 全体の現在地と 4 軸分離は [STATUS.md](STATUS.md)、PP 高速化再開の入口は [ROCMFP4-FAST-PLE16-HIP-PP-OPTIMIZATION-20261210.md](ROCMFP4-FAST-PLE16-HIP-PP-OPTIMIZATION-20261210.md) を参照。
