@@ -111,3 +111,16 @@ One metadata-only defect: DFlash2 size is reported in MiB, whereas the parser ac
 ```
 
 Pending: PowerShell replay of the MiB patch, Matrix PlanOnly and any missing legacy checks; main integration remains held. No rerun of inference is necessary for the size parser fix if the replay succeeds.
+
+## Final operator validation (2026-12-16)
+
+Candidate `17b23c763298b9c3a8b5fb11759d66f03c987189` (MiB parser fix). Operator supplied console output:
+
+```text
+PASS: 5 real log replays
+PASS: speculative modes, legacy arguments, conflict rejection, metadata separation and evidence fixtures
+```
+
+Matrix PlanOnly with the existing local overlay returned 5 jobs in the expected order: off, embedded, external-bf16, external-q8, dflash2-q8; all cli, TempB13171Vulkan, TempQwen4_UD_Q4_K_XL, allocation ctx8192. Cooldown45, ContinueOnError False; "PlanOnly: no benchmark processes were started." Earlier operator reported DryRun and initial regression OK. Five actual GPU smoke runs were at 5150340, the subsequent parser-only fix was replayed without GPU. Evidence supports integration of the measurement wrapper; not a claim of full legacy Gemma4/Qwen3.8 GPU regression, full Matrix execution, or validated speculative speedup. Exact historical ConditionId transcript, MatrixComparison separate console result, Windows events and full runtime manifests not supplied. Do not fabricate those results.
+
+Decision: integrate candidate into main by fast-forward; no changes to inference backend, monitor or safety policy. Next: [32K 16-condition exploratory sweep](qwen4-q4-speculative-sweep-32k-20261216.md), representative jobs first.
