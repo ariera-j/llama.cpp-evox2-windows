@@ -89,3 +89,25 @@ Review all changes and return offline test output, DryRun identifiers and smoke 
 ## Review checkpoint
 
 The original smoke ZIP was independently inspected (SHA-256 `eb79ff3a00624c9d779eefbbc7f79032ebfaedbd3046e3dc4204b2757206b226`, CRC valid). A readback review found CRLF-sensitive draft-load markers and empty stderr binding; both are addressed, with explicit CRLF and empty stderr test cases. Windows PowerShell test execution is still pending.
+
+## 2026-12-16 manual smoke validation
+
+Tested candidate `515034073c2adf0423e37f708b3c11e3ab835b08` in a clean detached worktree. Operator reported regression tests and DryRun OK; console transcripts and individual DryRun IDs were not supplied. Independent inspection of the 5-run ZIP (CRC OK, SHA-256 `a417954a34be5679f96d8c90e659f191bdd68b532c0aeba3df40e0db2330183b`) confirms:
+
+| Condition | RunId suffix | Spec evidence | Target GiB | Draft reported size | Generated/accepted draft | VRAM peak MiB | Min free RAM GiB |
+|---|---|---|---:|---|---|---:|---:|
+| OFF | 2ceb88fef9a1 | NotRequested | 33.74 | n/a | n/a | 23576 | 12.07 |
+| Embedded MTP | 978b1a6eb5c6 | Verified | 33.74 | n/a | 2/0 | 24218 | 12.09 |
+| External BF16 | 4ff2cc06d81e | Verified | 33.74 | 3.49 GiB | 2/0 | 27330 | 12.09 |
+| External Q8 | bfb688961865 | Verified | 33.74 | 1.86 GiB | 2/0 | 26424 | 12.15 |
+| DFlash2 Q8 | 7db7b8402bef | Verified | 33.74 | 400.71 MiB (stderr) | 4/0 | 25735 | 12.17 |
+
+Run IDs are in ZIP `20261216-135738-250-cli-vulkan-b13171-ctx8192-2ceb88fef9a1.zip`. All five exit 0, Status=OK, ctx8192, same normalized output hash (bbcbdab942ae3c93e8a9e285ff98c199a38a0e9dd3a1d0cf6076863e91dbd357), one --spec-type per invocation, all required condition and evidence fields agree with stderr/summary. All P-MODE Performance, Resource/ADLX/RamDetail Complete, System/GPU recovery WithinTolerance, no residual PIDs. ADLX executable copied by operator from r6 (82432 bytes, SHA-256 8c5da580c05d8f7c2477865a48aa1b2cd24cbabd926dc599a6f6a1580dbcc487); identical logged identity for five runs. A fresh worktree does not include the ignored built monitor; supply the existing reviewed executable with `-AdlxMonitorExe` or place the verified copy at the normal path. No new Windows event-log evidence or full runtime/GGUF hash verification. No speed or acceptance-rate conclusions from the 29-token / 2-output-token allocation test.
+
+One metadata-only defect: DFlash2 size is reported in MiB, whereas the parser accepted only GiB, so DraftModelFileSizeGiB was null. The follow-up patch recognizes both GiB and MiB and converts 400.71 MiB to approximately 0.391318359375 GiB. The file identity size (431124544 bytes) is separate from reported tensor size. The same parser handles target sizes. Updated offline test accepts either the original 3-run or new 5-run ZIP. Re-run on Windows (no GPU needed):
+
+```powershell
+& .\tools\evox2\benchmark\tests\Test-SpeculativeCli.ps1 -LogZip 'C:\path\20261216-135738-250-cli-vulkan-b13171-ctx8192-2ceb88fef9a1.zip'
+```
+
+Pending: PowerShell replay of the MiB patch, Matrix PlanOnly and any missing legacy checks; main integration remains held. No rerun of inference is necessary for the size parser fix if the replay succeeds.

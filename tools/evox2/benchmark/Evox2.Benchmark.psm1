@@ -729,6 +729,14 @@ function Get-Evox2SpeculativeEvidence {
     }
 }
 
+function ConvertFrom-Evox2ModelSizeGiB {
+    param([System.Text.RegularExpressions.Match]$Match)
+    if (-not $Match.Success) { return $null }
+    $value = ConvertFrom-Evox2InvariantDouble $Match.Groups[1].Value
+    if ($Match.Groups[2].Value -eq 'MiB') { return ($value / 1024.0) }
+    return $value
+}
+
 function ConvertFrom-Evox2LlamaCliResult {
     [CmdletBinding()]
     param(
@@ -789,10 +797,10 @@ function ConvertFrom-Evox2LlamaCliResult {
 
     $modelArchMatch = [regex]::Match($targetText, '(?m)print_info:\s+arch\s*=\s*(\S+)')
     $fileTypeMatch = [regex]::Match($targetText, '(?m)print_info:\s+file type\s*=\s*(.+?)\s*$')
-    $fileSizeMatch = [regex]::Match($targetText, '(?m)print_info:\s+file size\s*=\s*([\d.]+)\s+GiB')
+    $fileSizeMatch = [regex]::Match($targetText, '(?m)print_info:\s+file size\s*=\s*([\d.]+)\s+(GiB|MiB)\b')
     $draftArchMatch = [regex]::Match($draftMetadata, '(?m)print_info:\s+arch\s*=\s*(\S+)')
     $draftTypeMatch = [regex]::Match($draftMetadata, '(?m)print_info:\s+file type\s*=\s*(.+?)\s*$')
-    $draftSizeMatch = [regex]::Match($draftMetadata, '(?m)print_info:\s+file size\s*=\s*([\d.]+)\s+GiB')
+    $draftSizeMatch = [regex]::Match($draftMetadata, '(?m)print_info:\s+file size\s*=\s*([\d.]+)\s+(GiB|MiB)\b')
     $meanLengthMatch = Get-Evox2LastRegexMatch -Text $MetadataText -Pattern 'draft acceptance[^\r\n]*mean len\s*=\s*([\d.]+)'
 
     $memoryLines = @(
@@ -883,13 +891,11 @@ function ConvertFrom-Evox2LlamaCliResult {
             $fileTypeMatch.Groups[1].Value.Trim()
         } else { $null }
 
-        ModelFileSizeGiB = if ($fileSizeMatch.Success) {
-            ConvertFrom-Evox2InvariantDouble $fileSizeMatch.Groups[1].Value
-        } else { $null }
+        ModelFileSizeGiB = ConvertFrom-Evox2ModelSizeGiB $fileSizeMatch
 
         DraftModelArchitecture = if ($draftArchMatch.Success) { $draftArchMatch.Groups[1].Value.Trim() } else { $null }
         DraftModelFileType = if ($draftTypeMatch.Success) { $draftTypeMatch.Groups[1].Value.Trim() } else { $null }
-        DraftModelFileSizeGiB = if ($draftSizeMatch.Success) { ConvertFrom-Evox2InvariantDouble $draftSizeMatch.Groups[1].Value } else { $null }
+        DraftModelFileSizeGiB = ConvertFrom-Evox2ModelSizeGiB $draftSizeMatch
         DraftActualContext = if ($draftContextMatch.Success) { ConvertFrom-Evox2InvariantInt64 $draftContextMatch.Groups[1].Value } else { $null }
         DraftMeanLength = if ($meanLengthMatch) { ConvertFrom-Evox2InvariantDouble $meanLengthMatch.Groups[1].Value } else { $null }
         ObservedSpecTypes = $observedTypes

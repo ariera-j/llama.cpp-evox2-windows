@@ -88,8 +88,12 @@ Assert-True ((Get-Evox2SpeculativeEvidence $embedded $p).Status -eq 'Mismatch') 
 $q8 = $draftLog.Replace('BF16','Q8_0').Replace('3.49','1.86')
 $p = ConvertFrom-Evox2LlamaCliResult -Text ($target + $sep + $q8)
 Assert-True ($p.ModelFileSizeGiB -eq 33.74 -and $p.DraftModelFileSizeGiB -eq 1.86) 'Q8 metadata'
-$p = ConvertFrom-Evox2LlamaCliResult -Text ($target + $sep + $q8.Replace('draft-mtp','draft-dflash2'))
+$dflashLog = $q8.Replace('draft-mtp','draft-dflash2').Replace('1.86 GiB','400.71 MiB').Replace('arch = qwen4exp','arch = dflash').Replace('2 generated','4 generated')
+$p = ConvertFrom-Evox2LlamaCliResult -Text ($target + $sep + $dflashLog)
 Assert-True ((Get-Evox2SpeculativeEvidence $dflash $p).Status -eq 'Verified') 'DFlash evidence fixture'
+Assert-True ($p.ModelFileSizeGiB -eq 33.74 -and [math]::Abs($p.DraftModelFileSizeGiB - (400.71 / 1024.0)) -lt 1e-9 -and $p.DraftGenerated -eq 4) 'DFlash MiB conversion'
+$p = ConvertFrom-Evox2LlamaCliResult -Text ($target.Replace('33.74 GiB','512.00 MiB'))
+Assert-True ($p.ModelFileSizeGiB -eq 0.5 -and $null -eq $p.DraftModelFileSizeGiB) 'Target MiB conversion'
 $p = ConvertFrom-Evox2LlamaCliResult -Text $embeddedLog -MetadataText $target
 Assert-True ((Get-Evox2SpeculativeEvidence $embedded $p).Status -eq 'Unverified') 'Stdout must not supply evidence'
 Assert-True ((Get-Evox2SpeculativeEvidence $legacy $p).Status -eq 'Unverified') 'Legacy missing evidence must be distinct'
@@ -99,7 +103,7 @@ Assert-True ($null -eq $p.ActualContext -and $null -eq $p.ModelFileType) 'Empty 
 if ($LogZip) {
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $zip = [IO.Compression.ZipFile]::OpenRead((Resolve-Path -LiteralPath $LogZip).Path)
-    $count = 0
+    $seen = @{}
     try {
         foreach ($entry in $zip.Entries) {
             if ($entry.FullName -notmatch '(?:^|/)stderr\.log$') { continue }
@@ -107,20 +111,41 @@ if ($LogZip) {
             try { $log = $reader.ReadToEnd() } finally { $reader.Dispose() }
             $p = ConvertFrom-Evox2LlamaCliResult -Text $log
             Assert-True ($p.ModelFileType -eq 'Q4_K - Medium' -and $p.ModelFileSizeGiB -eq 33.74 -and $p.ActualContext -eq 8192) "Target: $($entry.FullName)"
-            $mode = if ($p.ObservedDraftSource -eq 'embedded') { $embedded } else { $external }
-            Assert-True ((Get-Evox2SpeculativeEvidence $mode $p).Status -eq 'Verified') "MTP: $($entry.FullName)"
-            Assert-True ($p.DraftGenerated -eq 2 -and $p.DraftAccepted -eq 0) "Counters: $($entry.FullName)"
-            if ($log -match 'loading draft model.*-BF16\.gguf') {
+            if ($log -match 'loading draft model.*dflash-Qwen4.*-Q8_0\.gguf') {
+                $name = 'dflash2'
+                $mode = $dflash
+                $expectedGenerated = 4
+                Assert-True ($p.DraftModelArchitecture -eq 'dflash' -and $p.DraftModelFileType -eq 'Q8_0' -and [math]::Abs($p.DraftModelFileSizeGiB - (400.71 / 1024.0)) -lt 1e-9) 'DFlash2 replay'
+            } elseif ($log -match 'loading draft model.*-BF16\.gguf') {
+                $name = 'bf16'
+                $mode = $external
+                $expectedGenerated = 2
                 Assert-True ($p.DraftModelFileType -eq 'BF16' -and $p.DraftModelFileSizeGiB -eq 3.49) 'BF16 replay'
             } elseif ($log -match 'loading draft model.*-Q8_0\.gguf') {
+                $name = 'q8'
+                $mode = $external
+                $expectedGenerated = 2
                 Assert-True ($p.DraftModelFileType -eq 'Q8_0' -and $p.DraftModelFileSizeGiB -eq 1.86) 'Q8 replay'
+            } elseif ($p.ObservedDraftSource -eq 'embedded') {
+                $name = 'embedded'
+                $mode = $embedded
+                $expectedGenerated = 2
+                Assert-True ($null -eq $p.DraftModelFileSizeGiB) 'Embedded replay'
             } else {
-                Assert-True ($p.ObservedDraftSource -eq 'embedded' -and $null -eq $p.DraftModelFileSizeGiB) 'Embedded replay'
+                $name = 'off'
+                $mode = $off
+                $expectedGenerated = $null
+                Assert-True ($null -eq $p.DraftModelFileSizeGiB) 'OFF replay'
             }
-            $count++
+            $expectedEvidence = if ($mode.Enabled) { 'Verified' } else { 'NotRequested' }
+            Assert-True ((Get-Evox2SpeculativeEvidence $mode $p).Status -eq $expectedEvidence) "Speculative evidence: $($entry.FullName)"
+            Assert-True ($expectedGenerated -eq $p.DraftGenerated -and $(if ($mode.Enabled) { $p.DraftAccepted -eq 0 } else { $null -eq $p.DraftAccepted })) "Counters: $($entry.FullName)"
+            Assert-True (-not $seen.ContainsKey($name)) "Duplicate smoke condition: $name"
+            $seen[$name] = $true
         }
     } finally { $zip.Dispose() }
-    Assert-True ($count -eq 3) "Expected three smoke stderr logs, got $count"
-    Write-Host "PASS: $count real log replays"
+    foreach ($name in 'embedded','bf16','q8') { Assert-True ($seen.ContainsKey($name)) "Missing smoke condition: $name" }
+    Assert-True ($seen.Count -eq 3 -or ($seen.Count -eq 5 -and $seen.ContainsKey('off') -and $seen.ContainsKey('dflash2'))) "Expected the original 3-run or new 5-run smoke ZIP, got $($seen.Count)"
+    Write-Host "PASS: $($seen.Count) real log replays"
 }
 Write-Host 'PASS: speculative modes, legacy arguments, conflict rejection, metadata separation and evidence fixtures'
