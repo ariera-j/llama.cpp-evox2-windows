@@ -1,0 +1,78 @@
+--- d5c2a-attended-20261218/ATTENDED-RUNS.json
++++ d5c3b-attended-20261218/ATTENDED-RUNS.json
+@@ -1,7 +1,7 @@
+ {
+   "diag-off": {
+     "executable": "C:\\llama-build\\automation\\w72\\build-r-d5b2\\bin\\Release\\llama-cli.exe",
+-    "argument_line": "-m C:\\llama\\models\\agentionai\\Qwen3.8-Flash-Next-ROCmFP4-FAST-v2-ple16.gguf -c 8192 -ngl 999 -ncmoe 0 -t 4 -b 2048 -ub 1024 -fa auto -lv 4 -ctk f16 -ctv f16 -fit off --cache-ram 0 --temp 0 --top-p 0.8 --reasoning off --jinja --single-turn -md C:\\llama\\models\\agentionai\\Qwen3.8-Flash-Next-MTP-ROCmFP4-FAST.gguf --spec-type draft-mtp --n-gpu-layers-draft 999 --spec-draft-n-max 2 --spec-draft-p-min 0 --cache-type-k-draft f16 --cache-type-v-draft f16 -n 96 -f C:\\llama\\inputs\\qwen38\\nlp-survey-paper-japanese\\long-input-abstract-out\\data\\nlp-survey-ch3-b1only.txt -tb 4 --ctx-checkpoints 0 --load-mode none --no-host -s 1234 -dev ROCm0 -devd ROCm0",
++    "argument_line": "-m C:\\llama\\models\\agentionai\\Qwen3.8-Flash-Next-ROCmFP4-FAST-v2-ple16.gguf -c 8192 -ngl 999 -ncmoe 0 -t 4 -b 2048 -ub 1024 -fa auto -lv 4 -ctk f16 -ctv f16 -fit off --cache-ram 0 --temp 0 --top-p 0.8 --reasoning off --jinja --single-turn -md C:\\llama-build\\automation\\d5c3b-derived-mtp-20261218\\Qwen3.8-Flash-Next-MTP-ROCmFP4-FAST-upstream-qsa4.gguf --spec-type draft-mtp --n-gpu-layers-draft 999 --spec-draft-n-max 2 --spec-draft-p-min 0 --cache-type-k-draft f16 --cache-type-v-draft f16 -n 96 -f C:\\llama\\inputs\\qwen38\\nlp-survey-paper-japanese\\long-input-abstract-out\\data\\nlp-survey-ch3-b1only.txt -tb 4 --ctx-checkpoints 0 --load-mode none --no-host -s 1234 -dev ROCm0 -devd ROCm0",
+     "environment": {
+       "GGML_CUDA_ENABLE_UNIFIED_MEMORY": null,
+       "GGML_HIP_FAST_PP_MMQ": "0",
+@@ -17,7 +17,7 @@
+   },
+   "64k-off": {
+     "executable": "C:\\llama-build\\automation\\w72\\build-r-d5b2\\bin\\Release\\llama-cli.exe",
+-    "argument_line": "-m C:\\llama\\models\\agentionai\\Qwen3.8-Flash-Next-ROCmFP4-FAST-v2-ple16.gguf -c 65536 -ngl 999 -ncmoe 0 -t 4 -b 2048 -ub 1024 -fa auto -lv 4 -ctk f16 -ctv f16 -fit off --cache-ram 0 --temp 0 --top-p 0.8 --reasoning off --jinja --single-turn -md C:\\llama\\models\\agentionai\\Qwen3.8-Flash-Next-MTP-ROCmFP4-FAST.gguf --spec-type draft-mtp --n-gpu-layers-draft 999 --spec-draft-n-max 2 --spec-draft-p-min 0 --cache-type-k-draft f16 --cache-type-v-draft f16 -n 512 -f C:\\llama\\inputs\\qwen38\\nlp-survey-paper-japanese\\long-input-abstract-out\\data\\nlp-survey-ch3-d7-b1.txt -tb 4 --ctx-checkpoints 0 --load-mode none --no-host -s 1234 -dev ROCm0 -devd ROCm0",
++    "argument_line": "-m C:\\llama\\models\\agentionai\\Qwen3.8-Flash-Next-ROCmFP4-FAST-v2-ple16.gguf -c 65536 -ngl 999 -ncmoe 0 -t 4 -b 2048 -ub 1024 -fa auto -lv 4 -ctk f16 -ctv f16 -fit off --cache-ram 0 --temp 0 --top-p 0.8 --reasoning off --jinja --single-turn -md C:\\llama-build\\automation\\d5c3b-derived-mtp-20261218\\Qwen3.8-Flash-Next-MTP-ROCmFP4-FAST-upstream-qsa4.gguf --spec-type draft-mtp --n-gpu-layers-draft 999 --spec-draft-n-max 2 --spec-draft-p-min 0 --cache-type-k-draft f16 --cache-type-v-draft f16 -n 512 -f C:\\llama\\inputs\\qwen38\\nlp-survey-paper-japanese\\long-input-abstract-out\\data\\nlp-survey-ch3-d7-b1.txt -tb 4 --ctx-checkpoints 0 --load-mode none --no-host -s 1234 -dev ROCm0 -devd ROCm0",
+     "environment": {
+       "GGML_CUDA_ENABLE_UNIFIED_MEMORY": null,
+       "GGML_HIP_FAST_PP_MMQ": "0",
+@@ -33,7 +33,7 @@
+   },
+   "diag-on": {
+     "executable": "C:\\llama-build\\automation\\w72\\build-r-d5b2\\bin\\Release\\llama-cli.exe",
+-    "argument_line": "-m C:\\llama\\models\\agentionai\\Qwen3.8-Flash-Next-ROCmFP4-FAST-v2-ple16.gguf -c 8192 -ngl 999 -ncmoe 0 -t 4 -b 2048 -ub 1024 -fa auto -lv 4 -ctk f16 -ctv f16 -fit off --cache-ram 0 --temp 0 --top-p 0.8 --reasoning off --jinja --single-turn -md C:\\llama\\models\\agentionai\\Qwen3.8-Flash-Next-MTP-ROCmFP4-FAST.gguf --spec-type draft-mtp --n-gpu-layers-draft 999 --spec-draft-n-max 2 --spec-draft-p-min 0 --cache-type-k-draft f16 --cache-type-v-draft f16 -n 96 -f C:\\llama\\inputs\\qwen38\\nlp-survey-paper-japanese\\long-input-abstract-out\\data\\nlp-survey-ch3-b1only.txt -tb 4 --ctx-checkpoints 0 --load-mode none --no-host -s 1234 -dev ROCm0 -devd ROCm0",
++    "argument_line": "-m C:\\llama\\models\\agentionai\\Qwen3.8-Flash-Next-ROCmFP4-FAST-v2-ple16.gguf -c 8192 -ngl 999 -ncmoe 0 -t 4 -b 2048 -ub 1024 -fa auto -lv 4 -ctk f16 -ctv f16 -fit off --cache-ram 0 --temp 0 --top-p 0.8 --reasoning off --jinja --single-turn -md C:\\llama-build\\automation\\d5c3b-derived-mtp-20261218\\Qwen3.8-Flash-Next-MTP-ROCmFP4-FAST-upstream-qsa4.gguf --spec-type draft-mtp --n-gpu-layers-draft 999 --spec-draft-n-max 2 --spec-draft-p-min 0 --cache-type-k-draft f16 --cache-type-v-draft f16 -n 96 -f C:\\llama\\inputs\\qwen38\\nlp-survey-paper-japanese\\long-input-abstract-out\\data\\nlp-survey-ch3-b1only.txt -tb 4 --ctx-checkpoints 0 --load-mode none --no-host -s 1234 -dev ROCm0 -devd ROCm0",
+     "environment": {
+       "GGML_CUDA_ENABLE_UNIFIED_MEMORY": null,
+       "GGML_HIP_FAST_PP_MMQ": "1",
+@@ -49,7 +49,7 @@
+   },
+   "64k-on": {
+     "executable": "C:\\llama-build\\automation\\w72\\build-r-d5b2\\bin\\Release\\llama-cli.exe",
+-    "argument_line": "-m C:\\llama\\models\\agentionai\\Qwen3.8-Flash-Next-ROCmFP4-FAST-v2-ple16.gguf -c 65536 -ngl 999 -ncmoe 0 -t 4 -b 2048 -ub 1024 -fa auto -lv 4 -ctk f16 -ctv f16 -fit off --cache-ram 0 --temp 0 --top-p 0.8 --reasoning off --jinja --single-turn -md C:\\llama\\models\\agentionai\\Qwen3.8-Flash-Next-MTP-ROCmFP4-FAST.gguf --spec-type draft-mtp --n-gpu-layers-draft 999 --spec-draft-n-max 2 --spec-draft-p-min 0 --cache-type-k-draft f16 --cache-type-v-draft f16 -n 512 -f C:\\llama\\inputs\\qwen38\\nlp-survey-paper-japanese\\long-input-abstract-out\\data\\nlp-survey-ch3-d7-b1.txt -tb 4 --ctx-checkpoints 0 --load-mode none --no-host -s 1234 -dev ROCm0 -devd ROCm0",
++    "argument_line": "-m C:\\llama\\models\\agentionai\\Qwen3.8-Flash-Next-ROCmFP4-FAST-v2-ple16.gguf -c 65536 -ngl 999 -ncmoe 0 -t 4 -b 2048 -ub 1024 -fa auto -lv 4 -ctk f16 -ctv f16 -fit off --cache-ram 0 --temp 0 --top-p 0.8 --reasoning off --jinja --single-turn -md C:\\llama-build\\automation\\d5c3b-derived-mtp-20261218\\Qwen3.8-Flash-Next-MTP-ROCmFP4-FAST-upstream-qsa4.gguf --spec-type draft-mtp --n-gpu-layers-draft 999 --spec-draft-n-max 2 --spec-draft-p-min 0 --cache-type-k-draft f16 --cache-type-v-draft f16 -n 512 -f C:\\llama\\inputs\\qwen38\\nlp-survey-paper-japanese\\long-input-abstract-out\\data\\nlp-survey-ch3-d7-b1.txt -tb 4 --ctx-checkpoints 0 --load-mode none --no-host -s 1234 -dev ROCm0 -devd ROCm0",
+     "environment": {
+       "GGML_CUDA_ENABLE_UNIFIED_MEMORY": null,
+       "GGML_HIP_FAST_PP_MMQ": "1",
+--- d5c2a-attended-20261218/D5C-local.psd1
++++ d5c3b-attended-20261218/D5C-local.psd1
+@@ -1,7 +1,7 @@
+ ﻿@{
+     SchemaVersion = 1
+     UmaLabel = 'UMA96GB'
+-    LogRoot = 'C:\llama-build\_logs\codex\d5c1-20261216'
++    LogRoot = 'C:\llama-build\_logs\codex\d5c3b-20261218'
+     Builds = @{
+         W72 = @{
+             BinDir = 'C:\llama-build\automation\w72\build-r-d5b2\bin\Release'
+@@ -14,7 +14,7 @@
+             Alias = 'qwen38-fast-v2-ple16'
+         }
+         FastDraft = @{
+-            Path = 'C:\llama\models\agentionai\Qwen3.8-Flash-Next-MTP-ROCmFP4-FAST.gguf'
++            Path = 'C:\llama-build\automation\d5c3b-derived-mtp-20261218\Qwen3.8-Flash-Next-MTP-ROCmFP4-FAST-upstream-qsa4.gguf'
+             Alias = 'qwen38-fast-external-mtp'
+         }
+     }
+--- d5c2a-attended-20261218/RUNTIME-MODEL-MANIFEST.json
++++ d5c3b-attended-20261218/RUNTIME-MODEL-MANIFEST.json
+@@ -17,10 +17,13 @@
+   },
+   "models": [
+     {
+-      "Path": "C:\\llama\\models\\agentionai\\Qwen3.8-Flash-Next-MTP-ROCmFP4-FAST.gguf",
+-      "Bytes": 2444519296,
+-      "LastWriteTimeUtc": "2026-09-04T15:30:20.5881578Z",
+-      "SHA256": "5046d69571bb35c699e19c7a00b36633c2fdfdd06d70482551744ec523a6b590"
++      "Path": "C:\\llama-build\\automation\\d5c3b-derived-mtp-20261218\\Qwen3.8-Flash-Next-MTP-ROCmFP4-FAST-upstream-qsa4.gguf",
++      "Bytes": 2444519328,
++      "LastWriteTimeUtc": "2026-12-18T12:33:50.1633342Z",
++      "SHA256": "16dc7ce20d0d063b38dcdc0bf04401512cbac0f8a9f3fd9db00a2f2f3c6a1e4b",
++      "MtpAttentionMode": "QSA_ratio_4_derived_from_legacy_dense_ratio_0",
++      "SourceOriginalPath": "C:\\llama\\models\\agentionai\\Qwen3.8-Flash-Next-MTP-ROCmFP4-FAST.gguf",
++      "SourceOriginalSHA256": "5046d69571bb35c699e19c7a00b36633c2fdfdd06d70482551744ec523a6b590"
+     },
+     {
+       "Path": "C:\\llama\\models\\agentionai\\Qwen3.8-Flash-Next-ROCmFP4-FAST-v2-ple16.gguf",

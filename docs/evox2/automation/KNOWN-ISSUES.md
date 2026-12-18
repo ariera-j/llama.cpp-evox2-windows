@@ -207,3 +207,12 @@ host配置制限付きROCM-002を採用した。旧D0でOriginalのjoined PLEが
 - **Preflight HOLD 時の監査 JSON 消失（`Invoke-D5B.ps1`）**: `Invoke-D5B.ps1` の `finally` 処理により、Preflight HOLD 時にも一時監査 JSON が削除され、エラー表示が案内する JSON を運用者が確認時点で参照できなかった（改善候補を `BACKLOG` に記録）。
 - **PP 監査カーソル引継ぎ修正（`D5B-2B-R1`）**: `Invoke-PP.ps1` に `-SystemBefore` / `-ApplicationBefore` を追加し内部 Preflight へ伝播（既定値 `76073`/`50772` 維持、最新カーソルへの自動更新なし。PS 5.1 構文・UTF-8 BOM・引数伝播 PASS）。
 - **ローカル手動計測の優先維持**: SSH から取得できない管理者情報が引き続き存在するため、新規監督システムや権限変更を行わず既存の手動計測方式を優先する。
+
+## 2026-12-18 HIP-5C-2C-D5C で確認された制約・既知問題
+
+- **無人監視 `eval-verdict.json` 置換競合（`R3B-R4` / `RETEST4` `HOLD`・後回し）**: Windows 実機で削除共有あり（共有マスク 7）の読み取りハンドルを常時保持した状態では、Python `os.replace` の 11 回リトライ（150 ms 予算）すべてが `WinError 5` となることを直接再現（8 ケース中 7 PASS / 1 FAIL）。無人自動計測の置換競合修正は後回しとし、有人計測方式を優先する。
+- **PowerShell 5.1 `Dictionary[string,string]` での `$null` 空文字変換（`D5C-2A` `ENV-NULL-FIX` で解消）**: PowerShell 5.1 では `Dictionary[string,string]` インデクサーへの `$null` 代入が `""` に変換され、`LLAMA_ARG_SPEC_TYPE=""` が `llama-cli` の引数解析エラー（`exit 1`）を起こす。`[NullString]::Value` を使う限定修正で解消し、24/24 null 未定義を確認。
+- **旧 ROCmFP4 MTP ドラフト GGUF と upstream `w72` (`b12708`) の非互換（`D5C-3A/3B` で派生 GGUF により回避）**: 原本 `Qwen3.8-Flash-Next-MTP-ROCmFP4-FAST.gguf`（2026-09-04）は ① `output_hc_{norm,down,up}.weight` 命名、② `qwen4exp.attention.compress_ratios[48]=0` の 2 点で upstream PR #29761 ベースの `w72` と非互換（①で `blk.48.nextn.hc_head_norm.weight not found`、②で `graph_mtp:643` の `GGML_ASSERT(buffer)`）。原本無改変の派生 GGUF（**QSA `ratio=4`**, 34/34 テンソル SHA-256 一致）で解決。なお QSA `ratio=4` は r5/r6 の dense MTP (`ratio=0`) と同一条件ではない。
+- **64k MTP ON 計測での 480 秒壁時計制限到達（`D5C-3B-R1` で 900 秒化）**: `d5c3b-64k-p1-off-001` は PP 86%（`53,248` tokens）で `wall_deadline_exceeded`（480 秒）により正常停止した。64k セルのみ壁時計 `900s`・RAM 詳細監視 `930s` へ限定修正した（8k 短診断は `480s`/`510s` 維持）。
+- **64k ROCm MTP ON での大幅な PP 低下と生成本文差（`D5C-3B` 第 1 ペア・原因切り分け待ち）**: D3 (`MTP OFF`) 比で 64k PP が MMQ OFF `-47.57%`（`236.39 → 123.94`）・MMQ ON `-60.89%`（`413.92 → 161.89`）と大幅に低下し、TG 伸びも `+10.7%`（`10.04 → 11.11–11.12`）に留まった。また MMQ OFF/ON 間で生成本文に差異あり（品質未確定）。次回 `D5D`（Unsloth IQ3 PLE16 変換モデル × `w72` MTP OFF/ON）で切り分ける。
+- **`OFF-002` の Windows Update / 既知 WER 再掲および `ON-001` の `Security-SPP` 定常イベント**: `OFF-002` は実行中 `Sys 76927->76950` / `App 52170->52225` 発生のため参考計測扱い。`ON-001` の `App 52226` (`Security-SPP 16394`) / `52227` (`Security-SPP 16384`) は原 XML で既知定常イベントと確認済み。

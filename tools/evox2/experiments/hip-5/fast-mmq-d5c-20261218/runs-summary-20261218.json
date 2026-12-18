@@ -1,0 +1,303 @@
+{
+  "date": "2026-12-18",
+  "verified_raw_log_files": 144,
+  "verified_raw_log_mismatches": 0,
+  "w72_commit": "b77fb184453124bb4e0d7173417548b0d70f928f",
+  "w72_build": 12708,
+  "derived_mtp_gguf_sha256": "16dc7ce20d0d063b38dcdc0bf04401512cbac0f8a9f3fd9db00a2f2f3c6a1e4b",
+  "mtp_attention_mode": "QSA_ratio_4_top_k_2048",
+  "on_001_application_events": [
+    {
+      "record_id": 52226,
+      "time_jst": "2026-12-18T22:58:07.5180409+09:00",
+      "provider": "Microsoft-Windows-Security-SPP",
+      "event_id": 16394,
+      "level": 4
+    },
+    {
+      "record_id": 52227,
+      "time_jst": "2026-12-18T22:58:37.7675081+09:00",
+      "provider": "Microsoft-Windows-Security-SPP",
+      "event_id": 16384,
+      "level": 4,
+      "data": [
+        "2126-11-24T13:58:37Z",
+        "RulesEngine"
+      ]
+    }
+  ],
+  "runs": [
+    {
+      "run_id": "d5c2a-diag-off",
+      "case": "diag-off",
+      "status": "HOLD",
+      "child_exit": 1,
+      "stop_reason": null,
+      "wall_seconds": null,
+      "started_utc": "2026-12-18T11:31:34.9219821Z",
+      "finished_utc": "2026-12-18T11:31:52.8594723Z",
+      "actual_context": null,
+      "prompt_tokens": null,
+      "prompt_eval_ms": null,
+      "pp_tok_s": null,
+      "generated_tokens": null,
+      "gen_eval_ms": null,
+      "tg_tok_s": null,
+      "draft_accepted": null,
+      "draft_generated": null,
+      "draft_acceptance": null,
+      "draft_mean_length": null,
+      "event_before": {
+        "System": 76927,
+        "Application": 52121
+      },
+      "event_after": {
+        "System": 76927,
+        "Application": 52121
+      },
+      "pmode_after": "Performance",
+      "finished_ram_gib": 25.072,
+      "finished_commit_gib": 119.306,
+      "wddm_dedicated_delta_mib": 0.0,
+      "residual_pids": []
+    },
+    {
+      "run_id": "d5c2a-diag-off-002",
+      "case": "diag-off",
+      "status": "HOLD",
+      "child_exit": 1,
+      "stop_reason": null,
+      "wall_seconds": null,
+      "started_utc": "2026-12-18T11:45:53.9467565Z",
+      "finished_utc": "2026-12-18T11:46:54.4846265Z",
+      "actual_context": 8192,
+      "prompt_tokens": null,
+      "prompt_eval_ms": null,
+      "pp_tok_s": null,
+      "generated_tokens": null,
+      "gen_eval_ms": null,
+      "tg_tok_s": null,
+      "draft_accepted": null,
+      "draft_generated": null,
+      "draft_acceptance": null,
+      "draft_mean_length": null,
+      "event_before": {
+        "System": 76927,
+        "Application": 52123
+      },
+      "event_after": {
+        "System": 76927,
+        "Application": 52123
+      },
+      "pmode_after": "Performance",
+      "finished_ram_gib": 25.097,
+      "finished_commit_gib": 119.225,
+      "wddm_dedicated_delta_mib": 0.0,
+      "residual_pids": []
+    },
+    {
+      "run_id": "d5c3b-diag-off-001",
+      "case": "diag-off",
+      "status": "OPERATOR_REVIEW_REQUIRED",
+      "child_exit": 0,
+      "stop_reason": null,
+      "wall_seconds": null,
+      "started_utc": "2026-12-18T12:45:17.3154447Z",
+      "finished_utc": "2026-12-18T12:47:06.0101264Z",
+      "actual_context": 8192,
+      "prompt_tokens": 5369,
+      "prompt_eval_ms": 38632.66,
+      "pp_tok_s": 138.98,
+      "generated_tokens": 96,
+      "gen_eval_ms": 8792.85,
+      "tg_tok_s": 10.8,
+      "draft_accepted": 52,
+      "draft_generated": 86,
+      "draft_acceptance": 0.60465,
+      "draft_mean_length": 2.21,
+      "event_before": {
+        "System": 76927,
+        "Application": 52168
+      },
+      "event_after": {
+        "System": 76927,
+        "Application": 52168
+      },
+      "pmode_after": "Performance",
+      "finished_ram_gib": 25.246,
+      "finished_commit_gib": 119.197,
+      "wddm_dedicated_delta_mib": 0.0,
+      "residual_pids": []
+    },
+    {
+      "run_id": "d5c3b-diag-on-001",
+      "case": "diag-on",
+      "status": "OPERATOR_REVIEW_REQUIRED",
+      "child_exit": 0,
+      "stop_reason": null,
+      "wall_seconds": null,
+      "started_utc": "2026-12-18T12:54:35.9404616Z",
+      "finished_utc": "2026-12-18T12:57:37.6771796Z",
+      "actual_context": 8192,
+      "prompt_tokens": 5369,
+      "prompt_eval_ms": 29313.95,
+      "pp_tok_s": 183.16,
+      "generated_tokens": 96,
+      "gen_eval_ms": 8802.98,
+      "tg_tok_s": 10.79,
+      "draft_accepted": 52,
+      "draft_generated": 86,
+      "draft_acceptance": 0.60465,
+      "draft_mean_length": 2.21,
+      "event_before": {
+        "System": 76927,
+        "Application": 52168
+      },
+      "event_after": {
+        "System": 76927,
+        "Application": 52170
+      },
+      "pmode_after": "Performance",
+      "finished_ram_gib": 25.244,
+      "finished_commit_gib": 119.198,
+      "wddm_dedicated_delta_mib": 0.0,
+      "residual_pids": []
+    },
+    {
+      "run_id": "d5c3b-64k-p1-off-001",
+      "case": "64k-off",
+      "status": "HOLD",
+      "child_exit": 125,
+      "stop_reason": "wall_deadline_exceeded",
+      "wall_seconds": null,
+      "started_utc": "2026-12-18T13:03:00.3968308Z",
+      "finished_utc": "2026-12-18T13:11:09.0850473Z",
+      "actual_context": 65536,
+      "prompt_tokens": null,
+      "prompt_eval_ms": null,
+      "pp_tok_s": null,
+      "generated_tokens": null,
+      "gen_eval_ms": null,
+      "tg_tok_s": null,
+      "draft_accepted": null,
+      "draft_generated": null,
+      "draft_acceptance": null,
+      "draft_mean_length": null,
+      "event_before": {
+        "System": 76927,
+        "Application": 52170
+      },
+      "event_after": {
+        "System": 76927,
+        "Application": 52170
+      },
+      "pmode_after": "Performance",
+      "finished_ram_gib": 25.325,
+      "finished_commit_gib": 119.162,
+      "wddm_dedicated_delta_mib": 0.0,
+      "residual_pids": []
+    },
+    {
+      "run_id": "d5c3b-64k-p1-off-002",
+      "case": "64k-off",
+      "status": "OPERATOR_REVIEW_REQUIRED",
+      "child_exit": 0,
+      "stop_reason": null,
+      "wall_seconds": 900,
+      "started_utc": "2026-12-18T13:29:06.0569210Z",
+      "finished_utc": "2026-12-18T13:39:12.7813572Z",
+      "actual_context": 65536,
+      "prompt_tokens": 61789,
+      "prompt_eval_ms": 498079.5,
+      "pp_tok_s": 124.05,
+      "generated_tokens": 512,
+      "gen_eval_ms": 46053.74,
+      "tg_tok_s": 11.1,
+      "draft_accepted": 303,
+      "draft_generated": 413,
+      "draft_acceptance": 0.73366,
+      "draft_mean_length": 2.46,
+      "event_before": {
+        "System": 76927,
+        "Application": 52170
+      },
+      "event_after": {
+        "System": 76950,
+        "Application": 52225
+      },
+      "pmode_after": "Performance",
+      "finished_ram_gib": 25.166,
+      "finished_commit_gib": 119.042,
+      "wddm_dedicated_delta_mib": -0.98,
+      "residual_pids": []
+    },
+    {
+      "run_id": "d5c3b-64k-p1-on-001",
+      "case": "64k-on",
+      "status": "OPERATOR_REVIEW_REQUIRED",
+      "child_exit": 0,
+      "stop_reason": null,
+      "wall_seconds": 900,
+      "started_utc": "2026-12-18T13:55:59.3454012Z",
+      "finished_utc": "2026-12-18T14:04:22.1526520Z",
+      "actual_context": 65536,
+      "prompt_tokens": 61789,
+      "prompt_eval_ms": 381678.42,
+      "pp_tok_s": 161.89,
+      "generated_tokens": 512,
+      "gen_eval_ms": 46000.68,
+      "tg_tok_s": 11.11,
+      "draft_accepted": 304,
+      "draft_generated": 413,
+      "draft_acceptance": 0.73608,
+      "draft_mean_length": 2.47,
+      "event_before": {
+        "System": 76950,
+        "Application": 52225
+      },
+      "event_after": {
+        "System": 76950,
+        "Application": 52227
+      },
+      "pmode_after": "Performance",
+      "finished_ram_gib": 25.259,
+      "finished_commit_gib": 119.074,
+      "wddm_dedicated_delta_mib": 0.0,
+      "residual_pids": []
+    },
+    {
+      "run_id": "d5c3b-64k-p1-off-003",
+      "case": "64k-off",
+      "status": "OPERATOR_REVIEW_REQUIRED",
+      "child_exit": 0,
+      "stop_reason": null,
+      "wall_seconds": 900,
+      "started_utc": "2026-12-18T14:06:09.1948031Z",
+      "finished_utc": "2026-12-18T14:16:17.9220942Z",
+      "actual_context": 65536,
+      "prompt_tokens": 61789,
+      "prompt_eval_ms": 498522.69,
+      "pp_tok_s": 123.94,
+      "generated_tokens": 512,
+      "gen_eval_ms": 45960.48,
+      "tg_tok_s": 11.12,
+      "draft_accepted": 303,
+      "draft_generated": 413,
+      "draft_acceptance": 0.73366,
+      "draft_mean_length": 2.46,
+      "event_before": {
+        "System": 76950,
+        "Application": 52227
+      },
+      "event_after": {
+        "System": 76950,
+        "Application": 52227
+      },
+      "pmode_after": "Performance",
+      "finished_ram_gib": 25.273,
+      "finished_commit_gib": 119.095,
+      "wddm_dedicated_delta_mib": 0.0,
+      "residual_pids": []
+    }
+  ]
+}

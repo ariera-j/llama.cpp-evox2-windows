@@ -1,0 +1,52 @@
+{
+  "runtime": {
+    "path": "C:\\llama-build\\automation\\w72\\build-r-d5b2\\bin\\Release",
+    "build": 12708,
+    "commit": "b77fb184453124bb4e0d7173417548b0d70f928f",
+    "tree": "1b44f4dd4ae7993139f4b09256db0bf0ee3acb47",
+    "verified_file_count": 274,
+    "fixed_pins": "evidence/runtime-fixed-pins.json",
+    "fixed_pins_sha256": "973efc17ff691e932525d9dde1a8183112c7e1304c3bbb75e34fa3afb8a38b1c",
+    "build_manifest_sha256": "6492837d2fbc6c95e5599a2c855b1db57d1c1c0c2e33a3f4d8af46e1ef3879e6",
+    "wddm": {
+      "luid": "luid_0x00000000_0x0000d91a",
+      "bus": 197,
+      "device": 0,
+      "function": 0
+    }
+  },
+  "models": [
+    {
+      "Path": "C:\\llama-build\\automation\\d5c3b-derived-mtp-20261218\\Qwen3.8-Flash-Next-MTP-ROCmFP4-FAST-upstream-qsa4.gguf",
+      "Bytes": 2444519328,
+      "LastWriteTimeUtc": "2026-12-18T12:33:50.1633342Z",
+      "SHA256": "16dc7ce20d0d063b38dcdc0bf04401512cbac0f8a9f3fd9db00a2f2f3c6a1e4b",
+      "MtpAttentionMode": "QSA_ratio_4_derived_from_legacy_dense_ratio_0",
+      "SourceOriginalPath": "C:\\llama\\models\\agentionai\\Qwen3.8-Flash-Next-MTP-ROCmFP4-FAST.gguf",
+      "SourceOriginalSHA256": "5046d69571bb35c699e19c7a00b36633c2fdfdd06d70482551744ec523a6b590"
+    },
+    {
+      "Path": "C:\\llama\\models\\agentionai\\Qwen3.8-Flash-Next-ROCmFP4-FAST-v2-ple16.gguf",
+      "Bytes": 93484237760,
+      "LastWriteTimeUtc": "2026-09-05T22:21:30.8906089Z",
+      "SHA256": "552a7a162f6a620c3aa0850d070086bc2b95094e0a4e8b860694c7f212cb59d8"
+    }
+  ],
+  "inputs": [
+    {
+      "kind": "64k",
+      "path": "C:\\llama\\inputs\\qwen38\\nlp-survey-paper-japanese\\long-input-abstract-out\\data\\nlp-survey-ch3-d7-b1.txt",
+      "sha256": "2c06456c13b9b2b60292742bbff116d234805bfe88ce5765a83721c3ce2d4751",
+      "bytes": 304931,
+      "mtime_utc_seconds": "2026-09-02T13:30:28Z",
+      "historical_cli_prompt_tokens": 61789
+    },
+    {
+      "kind": "diagnostic",
+      "path": "C:\\llama\\inputs\\qwen38\\nlp-survey-paper-japanese\\long-input-abstract-out\\data\\nlp-survey-ch3-b1only.txt",
+      "sha256": "471e970c522e4b8f69d339a171756f69e03896a59da9bdf2b6cecf04b86d5da2",
+      "bytes": 25919,
+      "mtime_utc_seconds": "2026-09-06T12:30:53Z"
+    }
+  ]
+}

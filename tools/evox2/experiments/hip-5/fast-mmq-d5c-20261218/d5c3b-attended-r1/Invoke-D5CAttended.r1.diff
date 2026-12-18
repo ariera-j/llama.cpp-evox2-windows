@@ -1,0 +1,57 @@
+--- before/Invoke-D5CAttended.ps1
++++ after/Invoke-D5CAttended.ps1
+@@ -11,8 +11,18 @@
+ [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
+ $runs = Get-Content -LiteralPath "$PSScriptRoot\ATTENDED-RUNS.json" -Raw | ConvertFrom-Json
+ $cell = $runs.PSObject.Properties[$Case].Value
++$wallSeconds = if ($Case -like '64k-*') { 900 } else { 480 }
++$wallMs = [int64]$wallSeconds * 1000L
++$ramTimeoutSeconds = $wallSeconds + 30
+ if ($Mode -eq 'Plan') {
+-    [ordered]@{ case = $Case; invocation = $cell } | ConvertTo-Json -Depth 5
++    [ordered]@{
++        case = $Case
++        wall_seconds = $wallSeconds
++        wall_ms = $wallMs
++        ram_timeout_seconds = $ramTimeoutSeconds
++        owner_deadline_ms = $wallMs + 7000L
++        invocation = $cell
++    } | ConvertTo-Json -Depth 5
+     return
+ }
+ $cpu = $Mode -eq 'CpuSmoke'
+@@ -34,7 +44,7 @@
+ $stderr = Join-Path $dir 'cli.stderr'
+ $gpuCsv = Join-Path $dir 'adlx-gpu.csv'
+ $resourceCsv = Join-Path $dir 'resources.csv'
+-$record = [ordered]@{ attempt = $RunId; case = $Case; directory = $dir; cpu_smoke = $cpu; status = 'HOLD' }
++$record = [ordered]@{ attempt = $RunId; case = $Case; directory = $dir; cpu_smoke = $cpu; wall_seconds = $wallSeconds; ram_timeout_seconds = $ramTimeoutSeconds; status = 'HOLD' }
+ $envOverrides = [Collections.Generic.Dictionary[string,string]]::new([StringComparer]::OrdinalIgnoreCase)
+ foreach ($item in $cell.environment.PSObject.Properties) {
+     if ($null -eq $item.Value) { $envOverrides[$item.Name] = [NullString]::Value }
+@@ -98,7 +108,6 @@
+     Write-Host "Run directory: $dir"
+     Write-Host "Manual STOP directory: $stopPath"
+     $clock = [Diagnostics.Stopwatch]::StartNew()
+-    $wallMs = 480000L
+     $record.started_utc = [DateTime]::UtcNow.ToString('o')
+     $child = [Evox2LocalSafetyChild]::new($exec, $argLine, $cwd, $stdout, $stderr, $envOverrides)
+     $record.child_pid = $child.Pid
+@@ -109,7 +118,7 @@
+         $null = $target.Handle
+         $settings = @{
+             IntervalMs = 250; PreSeconds = 3; PostSeconds = 5; ReadyTimeoutSeconds = 10
+-            TimeoutSeconds = 510; PeakThresholdMiB = 64; RecoveryToleranceMiB = 128
++            TimeoutSeconds = $ramTimeoutSeconds; PeakThresholdMiB = 64; RecoveryToleranceMiB = 128
+         }
+         $detail = New-Evox2RamDetail $dir $RunId $settings $stdout $stderr
+         Start-Evox2RamDetail $detail
+@@ -155,7 +164,7 @@
+             [void][IO.Directory]::CreateDirectory($stopPath)
+         }
+     }
+-    $ownerDeadline = if ($cpu) { 12000 } else { $wallMs + 7000 }
++    $ownerDeadline = if ($cpu) { 12000 } else { $wallMs + 7000L }
+     while (!$child.Wait(100)) {
+         if ($clock.ElapsedMilliseconds -ge $ownerDeadline) { throw 'Job did not exit by its deadline.' }
+     }
