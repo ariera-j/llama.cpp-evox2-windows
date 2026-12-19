@@ -1,0 +1,75 @@
+{
+  "runtime": {
+    "path": "C:\\llama-build\\automation\\w73\\build-r-d5db\\bin\\Release",
+    "worktree": "C:\\llama-build\\automation\\w73",
+    "commit": "08153a684da59ff3087802477802f380ccd7ec7f",
+    "tree": "dc2988b76feac3130a29b98ecd84727d3a44ac5c",
+    "build": 12709,
+    "parent": "b77fb184453124bb4e0d7173417548b0d70f928f",
+    "build_manifest_sha256": "f512720cf93c6c488c1c22158a49f7dd912afed53e06c095871f1c169424055a"
+  },
+  "reference_runtime": {
+    "path": "C:\\llama-build\\automation\\w72\\build-r-d5b2\\bin\\Release",
+    "build": 12708,
+    "commit": "b77fb184453124bb4e0d7173417548b0d70f928f",
+    "tree": "1b44f4dd4ae7993139f4b09256db0bf0ee3acb47",
+    "verified_file_count": 274,
+    "fixed_pins": "runtime-fixed-pins.json",
+    "fixed_pins_sha256": "973efc17ff691e932525d9dde1a8183112c7e1304c3bbb75e34fa3afb8a38b1c",
+    "build_manifest_sha256": "6492837d2fbc6c95e5599a2c855b1db57d1c1c0c2e33a3f4d8af46e1ef3879e6",
+    "worktree": "C:\\llama-build\\automation\\w72"
+  },
+  "models": [
+    {
+      "Path": "C:\\llama\\models\\unsloth_Qwen3.8-Flash-Next-GGUF\\UD-IQ3_XXS\\UD-IQ3_XXS\\Qwen3.8-Flash-Next-UD-IQ3_XXS-ple16.gguf",
+      "Bytes": 81961816672,
+      "LastWriteTimeUtc": "2026-09-16T00:32:20.7663142Z",
+      "HeaderSHA256": "ac7da579052ab525824a739ef2ac3850ffb0388975369eb5c387c7b93d94249d"
+    },
+    {
+      "Path": "C:\\llama\\models\\unsloth_Qwen3.8-Flash-Next-GGUF\\MTP\\mtp-Qwen3.8-Flash-Next-Q8_0.gguf",
+      "Bytes": 4137429120,
+      "LastWriteTimeUtc": "2026-09-02T11:39:26.6524924Z",
+      "HeaderSHA256": "9e613d2259aa555abed34853e34efdddef0596ae2ae29225b4c2ef833f865ec0",
+      "SHA256": "cd87e5d1a4dadaeed63e35929f3b2f28d13e081b4cd32e00f2835095ec09351e"
+    },
+    {
+      "Path": "C:\\llama-build\\automation\\d5db-20261219\\mtp-Qwen3.8-Flash-Next-Q8_0-qsa4.gguf",
+      "Bytes": 4137429120,
+      "LastWriteTimeUtc": "2026-12-19T12:40:24.3582516Z",
+      "HeaderSHA256": "d877c8cb5e6ad80837f931853a0d9d22717f12b551257c40fe894217d3bc2386",
+      "SHA256": "58a47d6a216307e9b97172d5bfdc3436a8994b632f5e436b9bb6edf8951da8d1"
+    },
+    {
+      "Path": "C:\\llama-build\\automation\\d5c3b-derived-mtp-20261218\\Qwen3.8-Flash-Next-MTP-ROCmFP4-FAST-upstream-qsa4.gguf",
+      "Bytes": 2444519328,
+      "LastWriteTimeUtc": "2026-12-18T12:33:50.1633342Z",
+      "SHA256": "16dc7ce20d0d063b38dcdc0bf04401512cbac0f8a9f3fd9db00a2f2f3c6a1e4b",
+      "MtpAttentionMode": "QSA_ratio_4_derived_from_legacy_dense_ratio_0",
+      "SourceOriginalPath": "C:\\llama\\models\\agentionai\\Qwen3.8-Flash-Next-MTP-ROCmFP4-FAST.gguf",
+      "SourceOriginalSHA256": "5046d69571bb35c699e19c7a00b36633c2fdfdd06d70482551744ec523a6b590"
+    },
+    {
+      "Path": "C:\\llama\\models\\agentionai\\Qwen3.8-Flash-Next-ROCmFP4-FAST-v2-ple16.gguf",
+      "Bytes": 93484237760,
+      "LastWriteTimeUtc": "2026-09-05T22:21:30.8906089Z",
+      "SHA256": "552a7a162f6a620c3aa0850d070086bc2b95094e0a4e8b860694c7f212cb59d8"
+    }
+  ],
+  "inputs": [
+    {
+      "kind": "64k",
+      "path": "C:\\llama\\inputs\\qwen38\\nlp-survey-paper-japanese\\long-input-abstract-out\\data\\nlp-survey-ch3-d7-b1.txt",
+      "sha256": "2c06456c13b9b2b60292742bbff116d234805bfe88ce5765a83721c3ce2d4751",
+      "bytes": 304931,
+      "mtime_utc_seconds": "2026-09-02T13:30:28Z",
+      "historical_cli_prompt_tokens": 61789
+    },
+    {
+      "kind": "short",
+      "path": "C:\\llama-build\\automation\\d5db-20261219\\short-prompt.txt",
+      "bytes": 215,
+      "sha256": "f2cb4085989195808ab13f8a5c5957281f5d312ac1616a6a7468c74dea7dc9f4"
+    }
+  ]
+}

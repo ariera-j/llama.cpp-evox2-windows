@@ -269,3 +269,11 @@
   - **Preflight HOLD 時の監査 JSON 永続化（`Invoke-D5B.ps1`）**: `finally` による一時監査 JSON 削除を改め、HOLD 時の JSON 永続化・監査カーソル引継ぎ手順・カーソル更新理由/承認記録の保存を追加する改善候補。
   - **ローカル手動計測の継続優先**: 既存の手動計測方式を優先し、新規監督システムや権限変更を行わない方針を維持。
 - **過去記録の軽微不備修正**: `ppl_d4a02_summary.csv` の `chunks` 列 `0` を原ログ照合値 `2, 2, 48, 48, 48, 48` へ修正（原因は集計スクリプト `parse_chunk_ppls()` が `[idx]val` 形式のみを一致対象とし、`stdout.log` の空白区切り `offset ppl mean_nll std_nll` 形式に一致しなかったため。原ログ・既存 PPL 判定は無変更）。
+
+## 2026-12-19 D5CD 残件
+
+- **BL-EVT-07 共通 WER 再掲判定**。12/19 21:05:31～32 JST に Application 52608～52646 に WER 1001 が 39 件一括記録。BlueScreen d1 2、LiveKernelEvent 141 17、193 15、BlueScreen 19c 1、133 2、AppTermFailureEvent 1、LiveKernelEvent 1cc 1。運用者は過去 Application の ReportId と 39/39 件が一致したと確認し、有人計測を継続。今回の資料に原 XML と ReportId 一覧はなく、運用者報告として保存した。手動・自動で判定ロジックを共用し、有人時に単一コマンドで短い要約を返す。ReportId、EventName、障害コード、過去の観測記録を照合し、判定根拠を JSON に保存。ReportId 欠落・照合不能・ログ消去／ローテーション・矛盾は安全側。確認済み再掲は証跡化し、同じ再掲単独で毎回の手動確認を要求しない。新規障害や独立した GPU reset を引き続き検出する。ReportArchive/ReportQueue、保持件数と再掲抑制の設定調査は将来候補。再掲元と有効な抑制設定は未特定。WER 無効化、ログ消去、障害報告削除、レジストリ変更は未実施。[運用者報告](../../tools/evox2/experiments/hip-5/d5cd-save-20261219/operator-observations.json)
+- **BL-EVT-01 安全停止と品質レビューの分離案**。GPU reset、RAM/commit 閾値逸脱、監視不能、Boot/LUID/P-MODE の変化は安全停止。未分類イベントや外乱の可能性は安全性を確保した上で計測後の品質レビューに回す設計を検討。既知の正常な情報イベント、完了済み BITS、既報 WER 再掲は分類と原証跡を保存。実更新・転送開始は既存の停止／品質規則に従う。現行ルールの変更は今回なし。
+- **ロード前後の区間ばらつき**。D5D 短文 QSA の owner wall 191.01 秒、OFF/Dense は 62.93/65.04 秒。QSA の PP/TG は計 3.166 秒で、差の多くは PP 前に現れた。ファイル読み込み・GPU 転送・context 初期化の寄与は未分離。過去の [IQ2_S ロード遅延調査](iq2-s-vulkan-matvec-20261125/README.md) も測定境界が残件。今後は区間別計時と、ディスク I/O、ファイルキャッシュ、RAM/GPU メモリを通常の計測中に自然発生した遅延で記録する。再現目的の追加計測は今回なし。
+- **D5C 無人置換競合 HOLD**。RETEST3 の置換競合検出、R4 の対応案、RETEST4 の削除共有ありでも `os.replace` が 11 回すべて `WinError 5`（7/8 PASS）を引き継ぐ。有人完走による解除はない。 [D5C 中間保存 §2](ROCMFP4-FAST-PLE16-HIP-5C-2C-D5C-INTERMEDIATE-20261218.md)
+- **製品統合前**。MH-Hard 再現退行 4 件、w73 FAST の未検証、64k Dense/QSA 終了時の compute buffer 警告を確認。優先順は FAST MMQ 製品統合 → TG 直接 dot 統合 → ROCmFP4 MTP PP 低下調査 → 累積性能・品質・安定性検証。 [次工程](../../tools/evox2/experiments/hip-5/d5cd-save-20261219/HANDOVER-NEXT.md)

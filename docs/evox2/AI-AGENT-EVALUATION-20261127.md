@@ -1165,3 +1165,7 @@ R1 は 2A と同一セッションでコンテキスト表示の増分は 25K。
 | `D5C-2A` / `ENV-NULL-FIX` | Codex（有人計測構成・`[NullString]::Value` 1 行修正・AST/Win32 環境ブロック 24/24 検証） | PASS | PowerShell 5.1 固有の `Dictionary[string,string]` null 空文字化を的確に特定・修正し、有人計測基盤を確立。 |
 | `D5C-3A` / `D5C-3B` / `D5C-3B-R1` | Antigravity（Gemini 4 Neon Medium：GGUF 互換性調査・派生変換ツール作成・34/34 照合・64k 900s 修正） | PASS | 3 テンソル名変更だけでなく潜在的 `compress_ratios[48]=0` → `GGML_ASSERT(buffer)` を事前解析で発見し、再ビルドなしで ROCmFP4+MTP 実行を成立させた。 |
 | 8k 短診断・64k 第 1 ペア計測 | 運用者（EVO-X2 有人手動実行） | 完走（`OFF-001` 480s 停止・`OFF-002` 参考・正式第 1 ペア `ON-001`/`OFF-003` 取得） | 有人計測＋AI によるログ検証・限定修正の役割分担が機能し、ROCm/HIP 初の ROCmFP4+MTP 64k 計測を安全に完走。 |
+
+### 2026-12-19 HIP-5C-2C-D5CD-SAVE
+
+15 アーカイブの SHA-256、ZIP CRC と内部一覧を照合し、D5C 既保存 144 ファイルを当時の SHA-256 と再照合した。19 run の CLI 最終カウンタと結果 JSON をオフライン突合し、D5C 採用 6 件と D5D 7 件を集計。D5C p2-off-002 は採用指定と RAM AboveTolerance を保存し、WER 39件は実アーカイブのカーソルと運用者報告を区別した。w73 の 1 行差分、GGUF の検証証跡、実行固定マニフェストと優先順位を保存。今回の保存では実機ビルド、GPU 計測、監視ツール修正を行っていない。 [証跡](../../tools/evox2/experiments/hip-5/d5cd-save-20261219/README.md)

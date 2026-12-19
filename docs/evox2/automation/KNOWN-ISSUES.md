@@ -216,3 +216,9 @@ host配置制限付きROCM-002を採用した。旧D0でOriginalのjoined PLEが
 - **64k MTP ON 計測での 480 秒壁時計制限到達（`D5C-3B-R1` で 900 秒化）**: `d5c3b-64k-p1-off-001` は PP 86%（`53,248` tokens）で `wall_deadline_exceeded`（480 秒）により正常停止した。64k セルのみ壁時計 `900s`・RAM 詳細監視 `930s` へ限定修正した（8k 短診断は `480s`/`510s` 維持）。
 - **64k ROCm MTP ON での大幅な PP 低下と生成本文差（`D5C-3B` 第 1 ペア・原因切り分け待ち）**: D3 (`MTP OFF`) 比で 64k PP が MMQ OFF `-47.57%`（`236.39 → 123.94`）・MMQ ON `-60.89%`（`413.92 → 161.89`）と大幅に低下し、TG 伸びも `+10.7%`（`10.04 → 11.11–11.12`）に留まった。また MMQ OFF/ON 間で生成本文に差異あり（品質未確定）。次回 `D5D`（Unsloth IQ3 PLE16 変換モデル × `w72` MTP OFF/ON）で切り分ける。
 - **`OFF-002` の Windows Update / 既知 WER 再掲および `ON-001` の `Security-SPP` 定常イベント**: `OFF-002` は実行中 `Sys 76927->76950` / `App 52170->52225` 発生のため参考計測扱い。`ON-001` の `App 52226` (`Security-SPP 16394`) / `52227` (`Security-SPP 16384`) は原 XML で既知定常イベントと確認済み。
+
+### 2026-12-19 D5CD 計測と残件
+
+- **D5C**。QSA MTP ON 64k、MMQ OFF/ON 各3回で PP 124.19→161.93 tok/s（+30.38%）。品質に基づく製品採用 HOLD は継続。p2-off-002 は採用性能値を保持し、RAM 回復 AboveTolerance（+154.14 MiB）を併記。 [確定記録](../ROCMFP4-FAST-PLE16-HIP-5C-2C-D5C-FINAL-20261219.md)
+- **D5D**。w73 の ratio ガードで Unsloth Dense MTP の短文・64k が完走。未修正 w72 での Unsloth ratio=0 障害は未再現。w73 Dense/QSA の 64k 終了時の ROCm0 compute buffer 不一致は未解明。FAST 短文対照は w72。w73 FAST 回帰と短文 QSA の PP 前遅延の内訳は未検証。 [実測記録](../ROCMFP4-FAST-PLE16-HIP-5C-2C-D5D-20261219.md)
+- **監視**。Application WER 1001 の 39/39 件再掲は運用者の ReportId 照合報告。現時点で恒久的な自動判定・抑制設定は未特定。安全停止と品質レビューの将来分離、既存 `os.replace` HOLD およびロード区間の残件は BACKLOG に記録。 [D5CD 残件](../BENCHMARK-AND-MONITORING-BACKLOG-20261206.md)

@@ -1,5 +1,7 @@
 # Evo-X2 documentation index
 
+> **HIP-5C-2C-D5CD-SAVE（2026-12-19）** D5C の QSA MTP ON・MMQ 6 件と D5D の Dense 互換性・短文・64k 3 条件を保存。 [D5C](ROCMFP4-FAST-PLE16-HIP-5C-2C-D5C-FINAL-20261219.md) · [D5D](ROCMFP4-FAST-PLE16-HIP-5C-2C-D5D-20261219.md) · [引継ぎ](../../tools/evox2/experiments/hip-5/d5cd-save-20261219/HANDOVER-NEXT.md)
+
 > **現行ステータス入口（2026-12-15）:** 4 軸別の最新状態・製品/実験分離・最小読解セットは **[STATUS.md](STATUS.md)** を参照。PP 高速化再開の入口は **[ROCMFP4-FAST-PLE16-HIP-PP-OPTIMIZATION-20261210.md](ROCMFP4-FAST-PLE16-HIP-PP-OPTIMIZATION-20261210.md)** を参照。
 
 > **HIP-5C-2C-D5B-SAVE（2026-12-15）:** `D5A` 独立レビュー（`F-A01` 特定）・`D5B-1` 方式 A 限定修正（`b77fb184`）・`D5B-2A` `w72` (`b12708`) Windows ビルド・`D5B-2B` 実 GPU 数値回帰 6/6 PASS（`51,942,400` finite, `3,566/3,566` Stage 1、`tail-001` HOLD 別保存、DLL `PENDING_OPERATOR_REVIEW`）・`D5B-2B-R1` 32k PP 非退行 PASS（`506.330` vs `506.337` tok/s、ペア比中央値 `0.999526`）を保存。**FAST MMQ 正式採用 `HOLD`（既定 `OFF`）維持**、次は `D5C`（`MTP ON` 検証）。 [D5 累積記録](ROCMFP4-FAST-PLE16-HIP-5C-2C-D5-CUMULATIVE-20261215.md) · [D5 保存索引](../../tools/evox2/experiments/hip-5/fast-mmq-d5-20261215/README.md) · [次工程引継](../../tools/evox2/experiments/hip-5/fast-mmq-d5-20261215/HANDOVER-NEXT.md)

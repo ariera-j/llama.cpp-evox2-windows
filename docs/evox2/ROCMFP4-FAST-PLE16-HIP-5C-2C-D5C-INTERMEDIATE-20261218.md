@@ -1,5 +1,7 @@
 # HIP-5C-2C-D5C 中間保存記録：無人監視中断・有人 MTP 切替・派生 GGUF 作成・64k 第 1 ペア計測（2026-12-18）
 
+> 12/19 の追加計測を含む [D5C 確定報告](ROCMFP4-FAST-PLE16-HIP-5C-2C-D5C-FINAL-20261219.md) と [D5D 検証](ROCMFP4-FAST-PLE16-HIP-5C-2C-D5D-20261219.md) を参照。本書は 12/18 保存時点。
+
 - **作成日**: `2026-12-18` (JST)
 - **保存基準 `main`（親コミット）**: `2e945c2fbe9b91660746067b90067bbcb87db187`
 - **対象実験版（不変）**: `experiment/hip-5c-2c-d5b-tiny-fix-20261215` / `w72` / `b12708` / commit `b77fb184453124bb4e0d7173417548b0d70f928f` / tree `1b44f4dd4ae7993139f4b09256db0bf0ee3acb47`

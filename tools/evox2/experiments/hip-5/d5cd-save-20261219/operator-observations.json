@@ -1,0 +1,28 @@
+{
+  "source": "2026-12-19 operator report in HIP-5C-2C-D5CD-SAVE task",
+  "wer_republication": {
+    "time_jst": "2026-12-19 21:05:31–32 +09:00",
+    "channel": "Application",
+    "event_id": 1001,
+    "first_record_id": 52608,
+    "last_record_id": 52646,
+    "event_counts": {
+      "BlueScreen d1": 2,
+      "LiveKernelEvent 141": 17,
+      "LiveKernelEvent 193": 15,
+      "BlueScreen 19c": 1,
+      "BlueScreen 133": 2,
+      "AppTermFailureEvent": 1,
+      "LiveKernelEvent 1cc": 1
+    },
+    "operator_matched_prior_report_ids": 39,
+    "operator_continued_attended_measurement": true,
+    "raw_event_xml_available": false,
+    "republication_source_and_effective_suppression": null
+  },
+  "not_supplied": [
+    "d5c3b-64k-p2-off-001 raw run directory",
+    "2026-12-19 independent event XML and per-run admin transfer snapshots",
+    "post-review follow-up RAM reading for d5c3b-64k-p2-off-002"
+  ]
+}
