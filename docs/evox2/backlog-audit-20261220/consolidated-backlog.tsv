@@ -1,0 +1,19 @@
+id	group	status	title	original_ids	root_cause_and_certainty	safety_impact	approval_impact	speed_impact	dependencies	fix_proposal	effort_days	gpu_hw_verify	defer_reason
+M-01	A	OPEN	monitor_ended競合の根本解消	R1D-R1残件;E2C2§5;KNOWN-ISSUES	確定(構造)+一部未確定(時刻差): Monitor-LlamaProcess.ps1のみ$child.Pid直接監視で即exit 0。GraceTimeoutMs=50不足(+18.3ms)とOS終了後の誤認(-21.4ms)	高	高	高	-	正常終了と監視異常終了・ハングを区別する終了ライフサイクル設計(単純な猶予延長で回避しない)	0.5-1.0	NO	-
+M-02	A	PARTIALLY_RESOLVED	既知正常イベントの厳密限定追加	BL-EVT-02;BL-EVT-03;E2C2-SC15;E2C2-edgeupdate0	確定: Read-PpEventDelta.ps1がSecurity-SPP以外を全件unqualified扱い	中-高	高	高	-	SecurityCenter ID 15(Defender STATE_ON完全一致)とedgeupdate ID 0(Service stopped完全一致)を厳密XML検証で追加	0.5	NO	-
+M-03	A	OPEN	複数ケース連続計測の上位コントローラー	E2C2追記A;HANDOVER-NEXT#1	確定: Invoke-Attended.ps1は単一ケース専用でMatrixと未統合	高	極高	極高	M-01;M-02	r6 Invoke-BenchmarkMatrix.ps1の操作体系・ケース管理・ラウンド制御・結果管理を参考に、厳格な有人計測・監査・安全停止を省略せず上位ラッパー化。安全性確認済み範囲を明示しHOLD/監査不能時は運用者待ち	0.5-1.0	MINIMAL(短文2ケース疎通)	-
+M-04	B	PARTIALLY_RESOLVED	既知WER 39件再掲の共通照合	BL-EVT-07;2026-12-19追記;R11D-2-R2F-A	確定: 現boot後に前boot WER 1001 39件が一括再掲。Report.wer本体は権限制約あり	中	高	中	M-02	ReportId/StorePath/EventName/P1完全一致の読取り専用照合ツール(自動PASSにせずknown_wer_repost証跡化、欠測/不一致はHOLD)	0.5-1.0	NO	-
+M-05	B	OPEN	RAM回復判定の診断強化・基準整理	BL-MEM-06;D5C-p2-off-002;E2C2-b07-1110a-on-001	一部確定: PostSeconds=5最終1点判定で-138.82〜+182.96 MiB揺れ(原因未確定)	中	中	低-中	-	閾値は緩めず終了直前・直後・5秒後のSystemCache/UsedRAM/CommitTotalと時系列要約を併記	0.25-0.5	NO	-
+M-06	B	PARTIALLY_RESOLVED	結果集計・突合自動化とPreflight HOLD JSON保全	BL-EVT-06;D5B-Invoke-D5B;parse_chunk_ppls	確定: E2C2では手作業再計算・TSV化。Invoke-D5Bではfinallyで一時監査JSON削除	低	中-高	中	M-03	runs/からsummary TSVとsys_diff/app_diff件数突合を自動生成。Preflight HOLD時のJSON削除を禁止	0.5	NO	-
+M-07	B	NOT_VERIFIED	事前手動更新チェック手順の固定	BL-EVT-09	確定: RUNBOOK暫定記載のみ	低	低	中	-	セッション開始前チェックリスト1行化(Windows設定変更・サービス停止禁止)	0.1	NO	-
+M-08	C	OPEN	既存計測ツール間の重複処理整理・標準統合	Invoke-Attended vs Measure-LlamaCli/Matrix/startup-check	確定: startup-check/deps/コピー存在、別経路での重複実装	中	中	中	M-01;M-02;M-03;M-04;M-05;M-06	upstream移植後にEvox2.SafetyGuard/Read-PpEventDelta/連続計測の共通モジュールをtools/evox2/benchmark/正本へ集約	1.5-2.5	YES(1-2回スモーク)	-
+M-09	C	PARTIALLY_RESOLVED	4 GiB RAM床・大口割当の標準監視統合	BL-MEM-01;BL-MEM-02;BL-MEM-03;BL-MEM-04;BL-MEM-05	確定: 標準Monitor-Evox2RamDetail/Matrixには自動床停止なし	高	低	中	M-08	標準側へEvox2LocalSafetyChild相当の床停止・事前commit余裕検査を統合、メトリクス定義表整備	1.0-1.5	YES	-
+M-10	C	PARTIALLY_RESOLVED	PS5.1既知落とし穴・環境継承の共通化	BL-PSB-01;BL-PSB-02;BL-PSB-03;BL-PSB-04;BL-OPS-01;BL-OPS-02;BL-OPS-03;BL-OPS-07;D-2F環境継承	確定: ConvertTo-Jsonハング/.Handle欠測/cp932/BOM/$input/CIM timeout/$null空文字化	中	中	低-中	M-08	共通ヘルパーとローカル静的チェッカーに集約	0.5-1.0	NO	-
+M-11	C	PARTIALLY_RESOLVED	安全停止と品質レビューの正式3層分離	BL-EVT-01;BL-EVT-08;2026-12-19追記	確定: 未分類イベントと重大障害が単一HOLDに混在	中-高	高	中	M-02;M-04	safety_hold/perf_disturbance/allowed_infoの3層仕様を正式化	0.5-1.0	NO	-
+M-12	C	PARTIALLY_RESOLVED	Defender更新イベントの厳密相関	BL-EVT-04	確定: 同一窓Id=19根拠で無関係な44/43も通すリスク	中	低-中	低	M-11	時系列(44->43->19)・パッケージ/バージョン相関で分離	0.5	NO	-
+M-13	C	OPEN	ROCm_Host compute buffer警告・PerfMon Partial切り分け	E2C2/D5D/D4A02共通警告	未確定: OFF/ON共通・Dense/QSAで発生、実害有無は未解明	低-中	低	中	-	upstream移植後の初回ビルドで再現有無と原因を確認	0.5	YES	-
+M-14	C	PARTIALLY_RESOLVED	再起動後boot/LUID再適格化1コマンド化	BL-OPS-04;BL-OPS-05	確定: 再起動ごとに手動確認	中	中	中	M-08	Test-AttendedInputsとstartup-checkを統合し1コマンド化	0.5	YES	-
+M-15	D	OPEN	無人監視置換競合・新規遠隔監督基盤	D5C-RETEST4(WinError5);D1-R2;BL-OPS-06;2C-C追記	確定: 削除共有ありでos.replaceが11回全WinError 5	低(有人優先下)	低	低	-	有人計測優先のため設計変更を凍結	-	-	有人計測優先の方針決定済み。大規模設計変更は高速化を遅延させる
+M-16	D	OPEN	管理者WER一括読み取り・Report.wer原FILETIME全件再取得・DCOM gap基準	Read-Evox2WerLimited;BL-EVT-05	確定: 権限制約・HOLD維持	低	低	低	-	M-04のXML照合+必要1件のみ運用者補完を維持	-	-	権限変更禁止下では費用対効果が低い
+M-17	D	PARTIALLY_RESOLVED	時計ドメイン統合・ADLX高頻度化・欠測統合・その他調査	BL-CLK-01;BL-CLK-02;BL-CLK-03;BL-CLK-04;BL-CLK-05;BL-CLK-06;BL-CLK-07;IsolatedUserMode5;DO残存接続;R8-ABI正規表現	一部確定/未確定	低	低	低	-	当面現状維持	-	-	現行PP/TG計測(32k-256k)の主ブロッカー・HOLD主因ではない
+M-18	D	PARTIALLY_RESOLVED	搬送梱包自動化・評価テンプレ・公開CI/fixture整備	BL-PSB-05;BL-PSB-06;BL-PSB-07;BL-PSB-08;BL-AGT-01;BL-AGT-02;BL-AGT-03;BL-AGT-04;BL-AGT-05;startup-check未承認動詞・孫プロセス	確定	低	低	低	-	当面現状維持	-	-	周辺改善であり高速化・upstream移植のブロッカーではない

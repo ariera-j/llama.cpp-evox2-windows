@@ -297,3 +297,18 @@
   - 日本語要約（B04/B05）の生成上限拡張検証（今回 4 ケースとも 512 上限で文末未完結のため、完全な品質非劣化は未証明）。
   - `Unsloth Original` モデル参考検証（**低優先度**: upstream PLE16 未対応状態での参考比較用であり常用モデルではない。危険な `--load-mode none` 条件の再試行は禁止）。
   - 後続の TG 高速化（[TG-HISTORY-AUDIT-1](TG-HISTORY-AUDIT-1-20261220.md) 参照: 直接 dot 統合後の実測ボトルネックに基づき、Attention/KV 側 `COMMON-005` compact-KV gather / `FA-T`、MoE 側 `FAST MMVQ` / `FAST direct dot` 改善 / device-side ID 処理等を選定）、upstream 更新、累積回帰。
+
+## 2026-12-20 棚卸し結果（`BENCHMARK-MONITORING-BACKLOG-AUDIT-20261220`）
+
+> 基準コミット `51ec3b18c04de80e55f753def02b03f4b046f0de` で元台帳 **42 件**と上記すべての追加項目を棚卸しし、**18 統合項目（`M-01`〜`M-18`）** に整理した。元 ID および過去経緯はすべて保全している。**運用者は A〜D 群の優先順位を承認済み**（個々のツール実装は未承認・未実施）。
+> 詳細報告書: [BENCHMARK-MONITORING-BACKLOG-AUDIT-20261220.md](BENCHMARK-MONITORING-BACKLOG-AUDIT-20261220.md) ／ 統合一覧: [consolidated-backlog.tsv](backlog-audit-20261220/consolidated-backlog.tsv) ／ 元 42 件対応表: [original-42-mapping.tsv](backlog-audit-20261220/original-42-mapping.tsv)
+
+| 群 | 統合 ID | 想定工数 | 位置付け |
+|---|---|---:|---|
+| **A. 次の高速化作業前に修正** | `M-01`（`monitor_ended` 競合）, `M-02`（`SecurityCenter 15` / `edgeupdate 0` 厳密限定）, `M-03`（連続計測上位コントローラー） | 1.5〜2.5 日 | 12/22 以降に着手予定（実装は別途承認） |
+| **B. 近日中の高速化開発と並行** | `M-04`（WER 39 件共通照合）, `M-05`（RAM 回復診断強化）, `M-06`（集計・突合自動化／Preflight HOLD JSON 保全）, `M-07`（`BL-EVT-09` 手動更新確認固定） | 1.0〜2.0 日 | 確認・集計負荷の削減 |
+| **C. upstream 移植前後に修正** | `M-08`〜`M-14`（重複整理・標準統合、4 GiB 床統合、PS5.1 共通化、3 層分離、Defender 相関、`ROCm_Host` 警告、再起動後 1 コマンド適格化） | 3.5〜6.0 日 | Qwen4 対応 upstream 入替・常用化のタイミングで統合 |
+| **D. 当面保留** | `M-15`〜`M-18`（無人置換競合・遠隔監督、管理者 WER 一括、時計ドメイン統合・高頻度 ADLX、梱包自動化・公開 CI/fixture 等） | 凍結 | 有人計測優先・高速化最優先のため保留 |
+
+- **`M-01` 運用者方針**: 正常終了と監視異常終了を区別し、監視プロセス異常終了やハングを見逃さない終了ライフサイクル設計を進める。
+- **`M-03` 運用者方針**: 既存 r6 `Invoke-BenchmarkMatrix.ps1` の操作体系・ケース管理・ラウンド制御・結果管理等を参考にし、現行の厳格な有人計測・監査・安全停止機能を省略せず維持する。安全性確認済み構成の範囲を明示し、未検証構成での連続計測を自動許可しない。

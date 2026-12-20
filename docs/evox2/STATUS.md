@@ -1,6 +1,6 @@
 # EVO-X2 現行ステータス・正本入口（STATUS）
 
-- **最終確認日**: `2026-12-20`（HIP-5C-2C-E2C-2-SAVE、基準 main `55fa94f8b979fbf9f1e9c4fa95ef55733f2018e7`）
+- **最終確認日**: `2026-12-20`（`BENCHMARK-MONITORING-BACKLOG-AUDIT-SAVE-20261220`、基準 main `51ec3b18c04de80e55f753def02b03f4b046f0de`）
 - **本書の役割**: 現行状態の短い要約と各正本文書への単一入口。詳細な数値・履歴は各正本を参照し、本書は今後の更新時に該当箇所を上書き更新する（日付別ログの堆積場所としない）。本書は `automation/` 配下の詳細な安全規則に優先しない。
 - **PP 高速化再開の入口**: [ROCMFP4-FAST-PLE16-HIP-PP-OPTIMIZATION-20261210.md](ROCMFP4-FAST-PLE16-HIP-PP-OPTIMIZATION-20261210.md)
 
@@ -13,7 +13,7 @@
 | **1. 公開済み配布物** | `evox2-integrated-2026-10-29` (`b11908` / `b82243bf0`) | Vulkan Experimental Preview ZIP 公開済み・不変。ROCm バイナリ・HIP FP4 非同梱 | [README.md](../../README.md) · [INTEGRATED-RELEASES.md](INTEGRATED-RELEASES.md) |
 | **2. 固定製品ブランチ（未公開）** | `codex/vulkan-manifest-cpu-variants-20261124` (`a650d641ee99198543697e1e3913c593059721f7`) | `COMMON-001`・`ROCmFP4 Vulkan`・`ROCM-002` 採用済み（11/28 最終回帰 4/4 PASS）。HIP FP4 は未統合 | [PATCHES.md](PATCHES.md) · [B12651-D0-5](B12651-D0-5-HIP-IQ4NL-GETROWS-INTEGRATION-20261127.md) · [ROCM002-FINAL](B12651-ROCM002-FINAL-REGRESSION-20261128.md) |
 | **3. 実験・移植候補ブランチ（未採用）** | `candidate/hip-5c-2c-e1-product-porting-20261213` (`w74`: `4a71c0f10c0c5eb44caac1bdd2b9c876bd7eee32`, tree `a033b39be1ea250c71ea20f6088928d6435887d5`) / 実験 `w72` (`b77fb184...`), `w73` (`08153a684`) | **E2C2 有人計測 17/17 完了・FAST PP MMQ 製品統合承認（既定 OFF・TG direct dot OFF 維持）**。今回保存工程では製品ソース未統合・常用版無変更。今後 upstream 入替・移植後に入替検討。既知品質退行・HOLD・未検証ゲート（B03アンカー/B06 PPL）保持。Unsloth Original 優先度低下。 | [E2C2](ROCMFP4-FAST-PLE16-HIP-5C-2C-E2C2-FINAL-20261220.md) · [TG監査](TG-HISTORY-AUDIT-1-20261220.md) · [引継ぎ](../../tools/evox2/experiments/hip-5/e2c2-save-20261220/HANDOVER-NEXT.md) |
-| **4. 共通ビルド・計測・運用ツール** | `main` (`docs/evox2/automation/`, `tools/evox2/`) | b12651 標準ビルド・計測統合済み。`STARTUP-CHECK-1-R3B` 通常権限起動時点検補助ツール（`tools/evox2/startup-check/`、管理者 WER 一括読み取りは HOLD）採用済み。BACKLOG 42 件（`OPEN=13`, `PARTIALLY_RESOLVED=15`, `LOCAL_FIX_ONLY=12`, `RESOLVED=0`, `NOT_VERIFIED=2`）は一部個別実験のみ回避済みで共通ツール未統合 | [AGENT-RULES](automation/AGENT-RULES.md) · [BENCHMARK-RULES](automation/BENCHMARK-RULES.md) · [BACKLOG](BENCHMARK-AND-MONITORING-BACKLOG-20261206.md) · [STARTUP-CHECK-1](STARTUP-CHECK-1-CUMULATIVE-20261211.md) |
+| **4. 共通ビルド・計測・運用ツール** | `main` (`docs/evox2/automation/`, `tools/evox2/`) | b12651 標準ビルド・計測統合済み。`STARTUP-CHECK-1-R3B` 補助ツール採用済み。**2026-12-20 棚卸し完了**: 元台帳 42 件＋追記項目を 18 統合項目（`M-01`〜`M-18`）に整理し **A〜D 群優先順位を運用者承認**（実装は未承認・未実施）。Antigravity 権限案 A（`read_file(/srv/evox2-handover)`）検証済み | [AGENT-RULES](automation/AGENT-RULES.md) · [BACKLOG](BENCHMARK-AND-MONITORING-BACKLOG-20261206.md) · [棚卸し](BENCHMARK-MONITORING-BACKLOG-AUDIT-20261220.md) · [権限監査](automation/ANTIGRAVITY-PERMISSION-AUDIT-2-20261220.md) |
 
 ---
 
@@ -23,7 +23,7 @@
 - **実機常用版・未確認事項**:
   - 製品ブランチ実装（`a650d641...`）の採用と、実機常用版への入替・公開配布は別の状態である（今回変更なし）。Gemma 4 常用版（r6 / b10919 等）および b12651 製品系バイナリの現在実機上の配置・稼働状態はリポジトリ単体からは確定できない（最終文書確認日: `2026-11-30` [PERFORMANCE-RESEARCH-LOG.md](PERFORMANCE-RESEARCH-LOG.md)、実機確認が必要）。
   - HIP-4 TG 直接 dot の未検証 6 項目: ①全 48 層個別適用証明、②長文品質・MH 系回帰、③128k/256k 性能・メモリ、④既存量子化・PP 非干渉、⑤OFF 等価性・HIP-2/3 累積回帰、⑥製品統合・既定値判断。
-  - 次工程の順序は **FAST MMQ 製品統合（既定 OFF・次期 upstream 移植時入替検討）→ TG 直接 dot 統合・再計測 →（未達時ボトルネック別追加 TG 高速化）→ ROCmFP4 MTP 時の PP 低下調査 → 累積性能・品質・安定性検証**。 [ロードマップ](ROADMAP.md) · [引継ぎ](../../tools/evox2/experiments/hip-5/e2c2-save-20261220/HANDOVER-NEXT.md)
+  - 次工程の暫定順序は **12/21 Qwen4 基本比較計測（upstream プレビルド＋r6 手動スクリプト）→ 12/22 以降 A 群 `M-01`〜`M-03` 修正（別途承認）→ MMQ と TG direct dot の共存検証 →（必要時ボトルネック別追加 TG 高速化）→ MTP ON PP 低下調査 → Qwen4 対応 upstream 移植・常用化**（12/27〜1/4 開発休止予定）。 [ロードマップ](ROADMAP.md) · [引継ぎ](backlog-audit-20261220/HANDOVER-NEXT.md)
 
 ---
 

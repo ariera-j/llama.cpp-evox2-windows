@@ -1197,3 +1197,15 @@ R1 は 2A と同一セッションでコンテキスト表示の増分は 25K。
 | **Codex** | `E2A` / `E2B` / `E2C-1` / `E2C-2` / `TG-HISTORY-AUDIT-1-CODEX-SOL-MEDIUM` | 品質ゲート見直し、Windows 実機ビルド・照合、有人計測パッケージ（`Invoke-Attended.ps1`・`ATTENDED-RUNS.json`・`B07-KEYS/`・`score-quality.py`）整備 |
 | **Antigravity** | `R1`〜`R1D-R1` 監視修正、`TG-HISTORY-AUDIT-1`、`E2C2-SAVE` | 監視・イベント読み取り不具合の調査と `R1D-R1` 修正（非 GPU 回帰 `34/34 PASS`、WER 39 件照合）、TG 高速化履歴・候補の独立監査、17 ケース実機原本の独立再計算・採点・GitHub `main` 保存・レビュー ZIP 作成 |
 | **運用者** | 有人計測実行・承認判断 | EVO-X2 対話セッションでの 17 ケース完走、HOLD 確認、FAST PP MMQ 製品統合承認（既定 OFF・TG direct dot OFF 維持） |
+
+## 52. Antigravity 権限設定監査・R1 検証およびバックログ棚卸し（2026-12-20）
+
+> **一次資料注記**: `ANTIGRAVITY-PERMISSION-AUDIT-2-20261220` および `R1` の記録は、運用者が当時の Antigravity 出力本文を保存・提供したものを一次資料として整理した。**元のセッションログ自体は今回再照合していない**。秘密鍵・認証情報・設定ファイル全文・未加工トランスクリプトは保存しない。詳細: [ANTIGRAVITY-PERMISSION-AUDIT-2-20261220.md](automation/ANTIGRAVITY-PERMISSION-AUDIT-2-20261220.md)。
+
+| 区分 | 環境・条件 | 承認実績 | 主な確認事実 |
+|---|---|---|---|
+| **変更前（`E2C2-SAVE`）** | Antigravity CLI `1.5.18`（`read_file(/srv/evox2-handover)` 追加前） | 手動承認 **5 件** | `/srv/evox2-handover` 読取り・取込み 2 件、`ssh -n` 1 件（bash ダブルクォート内バッククォート混入が原因候補。`-n` 形式自体は登録済みで 9 回中 8 回自動承認）、`scp && sha256sum` 1 件（後続 `sha256sum` が未許可。単体 `scp` 20 回は全件自動承認）、`handover` 書込み公開 1 件（意図どおり）。 |
+| **変更後（`AUDIT-2-R1`）** | 案 A（`read_file(/srv/evox2-handover)` の 1 行のみ追加、`AGENTS.md`/Linux 権限/SSH・SCP ルール不変） | 許可承認 **0 回**<br>（書込み拒否確認プロンプト 1 回キャンセル） | サンドボックス内で一覧・`stat`・`sha256sum`（他所有者 `0640` 含む）・`unzip -l/-t`・コピー・展開・`SHA256SUMS` 5/5 照合が承認 0 回で PASS。`/proc/mounts` で `ext4 ro,relatime` とサンドボックス内 `touch` 拒否を確認。サンドボックス外書込みの承認要求維持を確認しキャンセル。**実書込み公開手順は再検証未実施**。 |
+
+- **今後のコマンド構築方針**: bash と PowerShell の引用符・エスケープ（バッククォート）に注意し、SCP とローカル `sha256sum` は別ツール呼び出しへ分離。`/srv/evox2-handover` 読取りはサンドボックス内、書込み公開は手動承認を維持。
+- **バックログ棚卸し（`BENCHMARK-MONITORING-BACKLOG-AUDIT-20261220`）**: 基準 `51ec3b18...` で元台帳 42 件＋追記項目を 18 統合項目（`M-01`〜`M-18`）に整理し、運用者が A〜D 群優先順位を承認（個別実装は未承認・未実施）。[報告書](BENCHMARK-MONITORING-BACKLOG-AUDIT-20261220.md)。

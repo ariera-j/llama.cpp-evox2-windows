@@ -2,7 +2,22 @@
 
 > **2026-12-16 方針追加（現行 HIP 工程の順序・採用判定は変更しない）:** ROCmFP4 HIP 移植・PP/TG 高速化を一区切りまで進めた後、Qwen3.8 と Qwen4 を使い分けられる新 upstream へ更新し、必要なパッチのみ選別移植する。Qwen4 の旧ベースへの逆移植を優先しない。次期ベースの SHA は更新時点に別途決定する（b13171 は現在の実測基準、将来の採用固定ではない）。[次期移植候補・Stage B調査メモ](QWEN4-NEXT-UPSTREAM-PORT-CANDIDATES-20261216.md)。並行して [b13171 内蔵MTP長文計測](../../tools/evox2/benchmark/configs/qwen4-q4-embedded-mtp-long-context-20261216.md) を行う。
 
-## 2026-12-20 現行ロードマップ（E2C2-SAVE・TG-HISTORY-AUDIT-1 反映）
+## 2026-12-20 暫定ロードマップ更新（棚卸し・権限監査保存後）
+
+> 以下は **暫定計画** であり、各実装・ビルド・GPU 計測は個別承認のもとで実施する。
+
+- **高速化開発が最優先**。12/27〜2027/01/04 は開発休止予定であり、その前に安全な開発チェックポイントを確保する。
+- **Qwen4 対応 upstream の早期常用化** を考慮し、全高速化候補の完了を移植開始の必須条件としない。
+
+1. **12/21（月）Qwen4 基本比較計測**: upstream プレビルド版と r6 手動計測用スクリプトを使用して基本比較計測を優先する。
+2. **12/22（火）以降 A 群監視・連続計測修正開始予定（未承認・未実施）**: [棚卸し報告書](BENCHMARK-MONITORING-BACKLOG-AUDIT-20261220.md) の `M-01`（正常終了と監視異常終了・ハングを区別する終了ライフサイクル）→ `M-02`（`SecurityCenter 15`/`edgeupdate 0` 厳密限定）→ `M-03`（r6 `Invoke-BenchmarkMatrix.ps1` 参考の上位コントローラー・安全性確認済み範囲明示）。B 群（`M-04`〜`M-07`）は並行して進める。
+3. **MMQ と TG direct dot の共存検証（優先）**: FAST PP MMQ（製品統合承認・既定 OFF 維持）と TG direct dot（未統合・未承認・OFF 維持）の共存検証を優先する。TG 目標未達時の追加高速化候補は実測ボトルネックに基づき判断する。
+4. **MTP ON 時の PP 低下調査（今後の課題として保持）**: 同一ビルドの OFF/Dense/QSA、ROCm/Vulkan、draft 量子化、prefill の MMQ 適用、区間計時を対象とする。
+5. **Qwen4 対応 upstream 移植・常用化と C 群統合**: 必要なパッチ（FAST MMQ 既定 OFF 等）を選別移植し、常用版入替および監視・計測ツールの標準統合（`M-08`〜`M-14`）を段階的に実施する。
+
+[次工程と引き継ぎ](backlog-audit-20261220/HANDOVER-NEXT.md)
+
+## 2026-12-20 歴史的ロードマップ（E2C2-SAVE・TG-HISTORY-AUDIT-1 反映）
 
 [E2C2 確定記録](ROCMFP4-FAST-PLE16-HIP-5C-2C-E2C2-FINAL-20261220.md) により、実行可能 17 ケース（B03/B04/B05/B07/B08）がすべて完了し、運用者は **FAST PP MMQ パッチの製品統合を承認** した（**既定 OFF 維持、TG direct dot OFF 維持、既知品質退行・HOLD・未検証ゲート保持、現在の常用版無変更**）。今後 upstream を入れ替え、必要なパッチを移植してから常用版入れ替えを検討する。また [TG-HISTORY-AUDIT-1](TG-HISTORY-AUDIT-1-20261220.md) に基づき、TG direct dot 統合後のボトルネック再計測に応じて追加 TG 高速化候補を選定する。Unsloth Original モデルは参考比較用であり、今後の検証優先度を下げる。
 

@@ -1,0 +1,43 @@
+original_id	original_status	original_priority	consolidated_id	group	notes
+BL-MEM-01	LOCAL_FIX_ONLY	P0	M-09	C	PP-A0限定で検証済み、標準Monitor-Evox2RamDetail/Matrix未統合
+BL-MEM-02	OPEN	P0	M-09	C	旧IQ3 UMA96GB --load-mode noneは運用禁止済み、標準precheck未統合
+BL-MEM-03	OPEN	P0	M-09	C	同期大口GPU割当中の監視停止遅延リスク
+BL-MEM-04	PARTIALLY_RESOLVED	P1	M-09	C	GPU割当RAM増分上界のモデル化
+BL-MEM-05	PARTIALLY_RESOLVED	P1	M-09	C	UMA課金差・API重複計上防止の定義統一
+BL-MEM-06	OPEN	P1	M-05	B	128 MiB単一点判定とWithinTolerance齟齬、D5C/E2C2で再観測
+BL-EVT-01	LOCAL_FIX_ONLY	P1	M-11	C	safety_hold/perf_disturbance/allowed_info 3層分離
+BL-EVT-02	LOCAL_FIX_ONLY	P1	M-02	A	Security-SPP 16384/16394はRead-PpEventDeltaで実装済、共通未統合
+BL-EVT-03	LOCAL_FIX_ONLY	P1	M-02	A	SecurityCenter ID 15 Defender STATE_ON完全一致をRead-PpEventDeltaへ追加予定
+BL-EVT-04	LOCAL_FIX_ONLY	P1	M-12	C	Windows Update/Defender更新44->43->19相関
+BL-EVT-05	OPEN	P2	M-16	D	DCOM 10016 gap/事前警告基準
+BL-EVT-06	OPEN	P1	M-06	B	原記録・カーソル・報告集計の自動突合
+BL-EVT-07	PARTIALLY_RESOLVED	P1	M-04	B	WER 1001過去ダンプ再掲39件の共通照合
+BL-EVT-08	PARTIALLY_RESOLVED	P1	M-11	C	正常OS情報イベントによる不要停止の総点検
+BL-EVT-09	NOT_VERIFIED	P0	M-07	B	事前手動更新チェック手順の固定(Windows設定無変更)
+BL-CLK-01	PARTIALLY_RESOLVED	P1	M-17	D	UTC壁時計とGetTickCount64乖離・時刻補正
+BL-CLK-02	PARTIALLY_RESOLVED	P1	M-17	D	ADLX tick 66/68ms契約
+BL-CLK-03	OPEN	P1	M-17	D	ADLX timestampジッタ(+35ms)
+BL-CLK-04	LOCAL_FIX_ONLY	P1	M-17	D	hipEventElapsedTime微小負値保全
+BL-CLK-05	PARTIALLY_RESOLVED	P1	M-17	D	診断計器ONによる性能擾乱警告
+BL-CLK-06	OPEN	P1	M-17	D	ADLX 2秒間隔での短時間捕捉
+BL-CLK-07	OPEN	P1	M-17	D	RAM/PDH/ADLX時刻軸・欠測仕様統合
+BL-OPS-01	PARTIALLY_RESOLVED	P1	M-10	C	PID+FILETIME+PPID厳密同定
+BL-OPS-02	PARTIALLY_RESOLVED	P1	M-10	C	CIMタイムアウト非依存フォールバック既定化
+BL-OPS-03	PARTIALLY_RESOLVED	P0	M-10	C	named event/監視プロセス残留検査
+BL-OPS-04	PARTIALLY_RESOLVED	P1	M-14	C	新boot検知・GPU再適格化ワークフロー
+BL-OPS-05	NOT_VERIFIED	P0	M-14	C	異常再起動後健全性確認スクリプト
+BL-OPS-06	OPEN	P1	M-15	D	SSH切断・再接続時の重複防止(有人優先下で保留)
+BL-OPS-07	LOCAL_FIX_ONLY	P1	M-10	C	非上書きRunDir・HOLD保全(Invoke-Attended実装済、共通未統合)
+BL-PSB-01	LOCAL_FIX_ONLY	P1	M-10	C	ConvertTo-Json巨大オブジェクトハング回避
+BL-PSB-02	LOCAL_FIX_ONLY	P1	M-10	C	Start-Process -PassThruの.Handle取得
+BL-PSB-03	LOCAL_FIX_ONLY	P2	M-10	C	UTF-8単一BOM・$input禁止検査
+BL-PSB-04	LOCAL_FIX_ONLY	P1	M-10	C	powershell.exe出力cp932/UTF-8統一
+BL-PSB-05	PARTIALLY_RESOLVED	P2	M-18	D	依存閉包・stage梱包手順
+BL-PSB-06	PARTIALLY_RESOLVED	P2	M-18	D	ビルド環境変数テンプレート
+BL-PSB-07	LOCAL_FIX_ONLY	P1	M-18	D	隔離ビルドDLL差し替えマニフェスト自動更新
+BL-PSB-08	OPEN	P2	M-18	D	一括転送・回収ヘルパー共通化
+BL-AGT-01	PARTIALLY_RESOLVED	P2	M-18	D	承認4指標記録テンプレート
+BL-AGT-02	OPEN	P2	M-18	D	セッション開始前ローカル静的検査
+BL-AGT-03	PARTIALLY_RESOLVED	P2	M-18	D	再利用可能実験テンプレート
+BL-AGT-04	OPEN	P1	M-18	D	公開単体オフライン回帰fixture整備
+BL-AGT-05	OPEN	P1	M-18	D	SOURCE-MANIFEST/公開前検査CLI化
