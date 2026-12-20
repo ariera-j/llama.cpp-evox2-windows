@@ -1,0 +1,26 @@
+{
+  "1110a": {
+    "case": "MHH_20261110_A",
+    "answer_file": "mhhard_s20261110.answers.txt",
+    "answer_sha256": "85aa858e947b513b9cb63cf5e2c2fcf84f5169b8c0c2eadb0300b648b1e27c77",
+    "prompt_sha256": "3ad6d2d15aaad9018c909c699da9a93454e8038de7eab506031357612b2a5b4d"
+  },
+  "1113b": {
+    "case": "MHH_20261113_B",
+    "answer_file": "mhhard_s20261113.answers.txt",
+    "answer_sha256": "01ad5e73572f5855a933fda91946e9e0f14b58412667b9080b468f75d343f8bb",
+    "prompt_sha256": "211cd97185a5c2191b8053dc7a6722e41cb5f3f6c4d273c2fefb6fe0f3ef740f"
+  },
+  "1114a": {
+    "case": "MHH_20261114_A",
+    "answer_file": "mhhard_s20261114.answers.txt",
+    "answer_sha256": "cc9656dfecda3f0f95d263447c33ff2cd252af14db097760ac546870c4aefe14",
+    "prompt_sha256": "01933e4391d3cdc2461b6d8dbba0675f0fede328bcf50f26f22870dd7ec59dbd"
+  },
+  "1025a": {
+    "case": "MH128K_S20261025_A",
+    "answer_file": "mh128k_s20261025.answers.txt",
+    "answer_sha256": "ed1ca9ad28b7cacc7df0d40289e8127c5bc6eb3cdebd7723267ad44e4fe54316",
+    "prompt_sha256": "8605a7b23cca9334e93aa36313b7c12655e66c821bd9db1ad817445172444b80"
+  }
+}

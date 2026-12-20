@@ -1,0 +1,2026 @@
+{
+    "total":  34,
+    "passed":  34,
+    "failed":  0,
+    "launcher_sha256":  "f4082d7ed8c4ec563353a4fdf86fa42362309520dbe12a273e374315406a45e1",
+    "event_script_sha256":  "afe2b1268b0c29cfe943ef7e0e8f34920a0ed0dacf7b9f76bc3fb88907ab472d",
+    "results":  [
+                    {
+                        "id":  "S1",
+                        "name":  "UTF-8 BOM present",
+                        "status":  "PASS",
+                        "detail":  {
+                                       "length":  37511
+                                   }
+                    },
+                    {
+                        "id":  "S2",
+                        "name":  "PS 5.1 AST parse clean",
+                        "status":  "PASS",
+                        "detail":  {
+                                       "errors":  [
+
+                                                  ],
+                                       "error_count":  0
+                                   }
+                    },
+                    {
+                        "id":  "S3",
+                        "name":  "No reserved variable $input",
+                        "status":  "PASS",
+                        "detail":  {
+                                       "count":  0
+                                   }
+                    },
+                    {
+                        "id":  "T01",
+                        "name":  "CLI normal exit (no monitor exited)",
+                        "status":  "PASS",
+                        "detail":  {
+                                       "triggered":  false,
+                                       "stop_reason":  null
+                                   }
+                    },
+                    {
+                        "id":  "T02",
+                        "name":  "Resource exit 0 + CLI normal exit race (grace resolves)",
+                        "status":  "PASS",
+                        "detail":  {
+                                       "triggered":  true,
+                                       "grace_used":  true,
+                                       "grace_resolved_normal_exit":  true,
+                                       "hold_required":  false,
+                                       "hold_reason":  null,
+                                       "hold_detail":  null,
+                                       "stop_called":  false,
+                                       "ended":  [
+                                                     "resource"
+                                                 ],
+                                       "ended_after":  [
+                                                           "resource"
+                                                       ],
+                                       "snapshot":  {
+                                                        "adlx":  {
+                                                                     "has_exited":  false,
+                                                                     "exit_code":  null,
+                                                                     "exit_code_ok":  false,
+                                                                     "exit_code_error":  null
+                                                                 },
+                                                        "resource":  {
+                                                                         "has_exited":  true,
+                                                                         "exit_code":  0,
+                                                                         "exit_code_ok":  true,
+                                                                         "exit_code_error":  null
+                                                                     },
+                                                        "ram_detail":  {
+                                                                           "has_exited":  false,
+                                                                           "exit_code":  null,
+                                                                           "exit_code_ok":  false,
+                                                                           "exit_code_error":  null
+                                                                       }
+                                                    },
+                                       "snapshot_after":  {
+                                                              "adlx":  {
+                                                                           "has_exited":  false,
+                                                                           "exit_code":  null,
+                                                                           "exit_code_ok":  false,
+                                                                           "exit_code_error":  null
+                                                                       },
+                                                              "resource":  {
+                                                                               "has_exited":  true,
+                                                                               "exit_code":  0,
+                                                                               "exit_code_ok":  true,
+                                                                               "exit_code_error":  null
+                                                                           },
+                                                              "ram_detail":  {
+                                                                                 "has_exited":  false,
+                                                                                 "exit_code":  null,
+                                                                                 "exit_code_ok":  false,
+                                                                                 "exit_code_error":  null
+                                                                             }
+                                                          },
+                                       "recheck":  {
+                                                       "immediate_exited":  false,
+                                                       "eligible_for_grace":  true,
+                                                       "grace_disabled":  false,
+                                                       "grace_used":  true,
+                                                       "stop_latch_present":  false,
+                                                       "stop_latch_before_grace":  false,
+                                                       "deadline_reached":  false,
+                                                       "deadline_reached_before_grace":  false,
+                                                       "child_stop_latched_before_grace":  false,
+                                                       "child_stop_latched_after_grace":  false,
+                                                       "grace_wait_ms":  50,
+                                                       "grace_elapsed_ms":  6.346,
+                                                       "after_grace_exited":  true,
+                                                       "final_exited":  true,
+                                                       "cli_exit_state":  {
+                                                                              "exited":  true,
+                                                                              "exit_code":  0,
+                                                                              "exit_code_ok":  true,
+                                                                              "exit_code_error":  null
+                                                                          },
+                                                       "monitor_snapshot_after":  {
+                                                                                      "adlx":  {
+                                                                                                   "has_exited":  false,
+                                                                                                   "exit_code":  null,
+                                                                                                   "exit_code_ok":  false,
+                                                                                                   "exit_code_error":  null
+                                                                                               },
+                                                                                      "resource":  {
+                                                                                                       "has_exited":  true,
+                                                                                                       "exit_code":  0,
+                                                                                                       "exit_code_ok":  true,
+                                                                                                       "exit_code_error":  null
+                                                                                                   },
+                                                                                      "ram_detail":  {
+                                                                                                         "has_exited":  false,
+                                                                                                         "exit_code":  null,
+                                                                                                         "exit_code_ok":  false,
+                                                                                                         "exit_code_error":  null
+                                                                                                     }
+                                                                                  },
+                                                       "ended_after":  [
+                                                                           "resource"
+                                                                       ],
+                                                       "safety_violations":  [
+
+                                                                             ],
+                                                       "hold_required":  false,
+                                                       "hold_reason":  null,
+                                                       "hold_detail":  null,
+                                                       "grace_resolved_normal_exit":  true,
+                                                       "stop_called":  false
+                                                   }
+                                   }
+                    },
+                    {
+                        "id":  "T03",
+                        "name":  "Resource exit 0 + CLI still running (monitor_ended after 50ms)",
+                        "status":  "PASS",
+                        "detail":  {
+                                       "triggered":  true,
+                                       "grace_used":  true,
+                                       "grace_resolved_normal_exit":  false,
+                                       "hold_required":  true,
+                                       "hold_reason":  "monitor_ended",
+                                       "hold_detail":  "A required producer exited during the workload: resource.",
+                                       "stop_called":  true,
+                                       "ended":  [
+                                                     "resource"
+                                                 ],
+                                       "ended_after":  [
+                                                           "resource"
+                                                       ],
+                                       "snapshot":  {
+                                                        "adlx":  {
+                                                                     "has_exited":  false,
+                                                                     "exit_code":  null,
+                                                                     "exit_code_ok":  false,
+                                                                     "exit_code_error":  null
+                                                                 },
+                                                        "resource":  {
+                                                                         "has_exited":  true,
+                                                                         "exit_code":  0,
+                                                                         "exit_code_ok":  true,
+                                                                         "exit_code_error":  null
+                                                                     },
+                                                        "ram_detail":  {
+                                                                           "has_exited":  false,
+                                                                           "exit_code":  null,
+                                                                           "exit_code_ok":  false,
+                                                                           "exit_code_error":  null
+                                                                       }
+                                                    },
+                                       "snapshot_after":  {
+                                                              "adlx":  {
+                                                                           "has_exited":  false,
+                                                                           "exit_code":  null,
+                                                                           "exit_code_ok":  false,
+                                                                           "exit_code_error":  null
+                                                                       },
+                                                              "resource":  {
+                                                                               "has_exited":  true,
+                                                                               "exit_code":  0,
+                                                                               "exit_code_ok":  true,
+                                                                               "exit_code_error":  null
+                                                                           },
+                                                              "ram_detail":  {
+                                                                                 "has_exited":  false,
+                                                                                 "exit_code":  null,
+                                                                                 "exit_code_ok":  false,
+                                                                                 "exit_code_error":  null
+                                                                             }
+                                                          },
+                                       "recheck":  {
+                                                       "immediate_exited":  false,
+                                                       "eligible_for_grace":  true,
+                                                       "grace_disabled":  false,
+                                                       "grace_used":  true,
+                                                       "stop_latch_present":  false,
+                                                       "stop_latch_before_grace":  false,
+                                                       "deadline_reached":  false,
+                                                       "deadline_reached_before_grace":  false,
+                                                       "child_stop_latched_before_grace":  false,
+                                                       "child_stop_latched_after_grace":  false,
+                                                       "grace_wait_ms":  50,
+                                                       "grace_elapsed_ms":  0.007,
+                                                       "after_grace_exited":  false,
+                                                       "final_exited":  false,
+                                                       "cli_exit_state":  {
+                                                                              "exited":  false,
+                                                                              "exit_code":  null,
+                                                                              "exit_code_ok":  false,
+                                                                              "exit_code_error":  null
+                                                                          },
+                                                       "monitor_snapshot_after":  {
+                                                                                      "adlx":  {
+                                                                                                   "has_exited":  false,
+                                                                                                   "exit_code":  null,
+                                                                                                   "exit_code_ok":  false,
+                                                                                                   "exit_code_error":  null
+                                                                                               },
+                                                                                      "resource":  {
+                                                                                                       "has_exited":  true,
+                                                                                                       "exit_code":  0,
+                                                                                                       "exit_code_ok":  true,
+                                                                                                       "exit_code_error":  null
+                                                                                                   },
+                                                                                      "ram_detail":  {
+                                                                                                         "has_exited":  false,
+                                                                                                         "exit_code":  null,
+                                                                                                         "exit_code_ok":  false,
+                                                                                                         "exit_code_error":  null
+                                                                                                     }
+                                                                                  },
+                                                       "ended_after":  [
+                                                                           "resource"
+                                                                       ],
+                                                       "safety_violations":  [
+                                                                                 "cli_still_running"
+                                                                             ],
+                                                       "hold_required":  true,
+                                                       "hold_reason":  "monitor_ended",
+                                                       "hold_detail":  "A required producer exited during the workload: resource.",
+                                                       "grace_resolved_normal_exit":  false,
+                                                       "stop_called":  true
+                                                   }
+                                   }
+                    },
+                    {
+                        "id":  "T04",
+                        "name":  "Resource exit 1 + CLI immediate exit (not eligible for grace)",
+                        "status":  "PASS",
+                        "detail":  {
+                                       "triggered":  true,
+                                       "grace_used":  false,
+                                       "grace_resolved_normal_exit":  false,
+                                       "hold_required":  true,
+                                       "hold_reason":  "monitor_ended",
+                                       "hold_detail":  "A required producer exited during the workload: resource.",
+                                       "stop_called":  true,
+                                       "ended":  [
+                                                     "resource"
+                                                 ],
+                                       "ended_after":  [
+                                                           "resource"
+                                                       ],
+                                       "snapshot":  {
+                                                        "adlx":  {
+                                                                     "has_exited":  false,
+                                                                     "exit_code":  null,
+                                                                     "exit_code_ok":  false,
+                                                                     "exit_code_error":  null
+                                                                 },
+                                                        "resource":  {
+                                                                         "has_exited":  true,
+                                                                         "exit_code":  1,
+                                                                         "exit_code_ok":  true,
+                                                                         "exit_code_error":  null
+                                                                     },
+                                                        "ram_detail":  {
+                                                                           "has_exited":  false,
+                                                                           "exit_code":  null,
+                                                                           "exit_code_ok":  false,
+                                                                           "exit_code_error":  null
+                                                                       }
+                                                    },
+                                       "snapshot_after":  {
+                                                              "adlx":  {
+                                                                           "has_exited":  false,
+                                                                           "exit_code":  null,
+                                                                           "exit_code_ok":  false,
+                                                                           "exit_code_error":  null
+                                                                       },
+                                                              "resource":  {
+                                                                               "has_exited":  true,
+                                                                               "exit_code":  1,
+                                                                               "exit_code_ok":  true,
+                                                                               "exit_code_error":  null
+                                                                           },
+                                                              "ram_detail":  {
+                                                                                 "has_exited":  false,
+                                                                                 "exit_code":  null,
+                                                                                 "exit_code_ok":  false,
+                                                                                 "exit_code_error":  null
+                                                                             }
+                                                          },
+                                       "recheck":  {
+                                                       "immediate_exited":  true,
+                                                       "eligible_for_grace":  false,
+                                                       "grace_disabled":  false,
+                                                       "grace_used":  false,
+                                                       "stop_latch_present":  false,
+                                                       "stop_latch_before_grace":  false,
+                                                       "deadline_reached":  false,
+                                                       "deadline_reached_before_grace":  false,
+                                                       "child_stop_latched_before_grace":  false,
+                                                       "child_stop_latched_after_grace":  false,
+                                                       "grace_wait_ms":  0,
+                                                       "grace_elapsed_ms":  0,
+                                                       "after_grace_exited":  null,
+                                                       "final_exited":  true,
+                                                       "cli_exit_state":  {
+                                                                              "exited":  true,
+                                                                              "exit_code":  0,
+                                                                              "exit_code_ok":  true,
+                                                                              "exit_code_error":  null
+                                                                          },
+                                                       "monitor_snapshot_after":  {
+                                                                                      "adlx":  {
+                                                                                                   "has_exited":  false,
+                                                                                                   "exit_code":  null,
+                                                                                                   "exit_code_ok":  false,
+                                                                                                   "exit_code_error":  null
+                                                                                               },
+                                                                                      "resource":  {
+                                                                                                       "has_exited":  true,
+                                                                                                       "exit_code":  1,
+                                                                                                       "exit_code_ok":  true,
+                                                                                                       "exit_code_error":  null
+                                                                                                   },
+                                                                                      "ram_detail":  {
+                                                                                                         "has_exited":  false,
+                                                                                                         "exit_code":  null,
+                                                                                                         "exit_code_ok":  false,
+                                                                                                         "exit_code_error":  null
+                                                                                                     }
+                                                                                  },
+                                                       "ended_after":  [
+                                                                           "resource"
+                                                                       ],
+                                                       "safety_violations":  [
+                                                                                 "resource_abnormal_or_unknown_exit"
+                                                                             ],
+                                                       "hold_required":  true,
+                                                       "hold_reason":  "monitor_ended",
+                                                       "hold_detail":  "A required producer exited during the workload: resource.",
+                                                       "grace_resolved_normal_exit":  false,
+                                                       "stop_called":  true
+                                                   }
+                                   }
+                    },
+                    {
+                        "id":  "T05",
+                        "name":  "Resource exit 1 + CLI still running (immediate monitor_ended)",
+                        "status":  "PASS",
+                        "detail":  {
+                                       "triggered":  true,
+                                       "grace_used":  false,
+                                       "grace_resolved_normal_exit":  false,
+                                       "hold_required":  true,
+                                       "hold_reason":  "monitor_ended",
+                                       "hold_detail":  "A required producer exited during the workload: resource.",
+                                       "stop_called":  true,
+                                       "ended":  [
+                                                     "resource"
+                                                 ],
+                                       "ended_after":  [
+                                                           "resource"
+                                                       ],
+                                       "snapshot":  {
+                                                        "adlx":  {
+                                                                     "has_exited":  false,
+                                                                     "exit_code":  null,
+                                                                     "exit_code_ok":  false,
+                                                                     "exit_code_error":  null
+                                                                 },
+                                                        "resource":  {
+                                                                         "has_exited":  true,
+                                                                         "exit_code":  1,
+                                                                         "exit_code_ok":  true,
+                                                                         "exit_code_error":  null
+                                                                     },
+                                                        "ram_detail":  {
+                                                                           "has_exited":  false,
+                                                                           "exit_code":  null,
+                                                                           "exit_code_ok":  false,
+                                                                           "exit_code_error":  null
+                                                                       }
+                                                    },
+                                       "snapshot_after":  {
+                                                              "adlx":  {
+                                                                           "has_exited":  false,
+                                                                           "exit_code":  null,
+                                                                           "exit_code_ok":  false,
+                                                                           "exit_code_error":  null
+                                                                       },
+                                                              "resource":  {
+                                                                               "has_exited":  true,
+                                                                               "exit_code":  1,
+                                                                               "exit_code_ok":  true,
+                                                                               "exit_code_error":  null
+                                                                           },
+                                                              "ram_detail":  {
+                                                                                 "has_exited":  false,
+                                                                                 "exit_code":  null,
+                                                                                 "exit_code_ok":  false,
+                                                                                 "exit_code_error":  null
+                                                                             }
+                                                          },
+                                       "recheck":  {
+                                                       "immediate_exited":  false,
+                                                       "eligible_for_grace":  false,
+                                                       "grace_disabled":  false,
+                                                       "grace_used":  false,
+                                                       "stop_latch_present":  false,
+                                                       "stop_latch_before_grace":  false,
+                                                       "deadline_reached":  false,
+                                                       "deadline_reached_before_grace":  false,
+                                                       "child_stop_latched_before_grace":  false,
+                                                       "child_stop_latched_after_grace":  false,
+                                                       "grace_wait_ms":  0,
+                                                       "grace_elapsed_ms":  0,
+                                                       "after_grace_exited":  null,
+                                                       "final_exited":  false,
+                                                       "cli_exit_state":  {
+                                                                              "exited":  false,
+                                                                              "exit_code":  null,
+                                                                              "exit_code_ok":  false,
+                                                                              "exit_code_error":  null
+                                                                          },
+                                                       "monitor_snapshot_after":  {
+                                                                                      "adlx":  {
+                                                                                                   "has_exited":  false,
+                                                                                                   "exit_code":  null,
+                                                                                                   "exit_code_ok":  false,
+                                                                                                   "exit_code_error":  null
+                                                                                               },
+                                                                                      "resource":  {
+                                                                                                       "has_exited":  true,
+                                                                                                       "exit_code":  1,
+                                                                                                       "exit_code_ok":  true,
+                                                                                                       "exit_code_error":  null
+                                                                                                   },
+                                                                                      "ram_detail":  {
+                                                                                                         "has_exited":  false,
+                                                                                                         "exit_code":  null,
+                                                                                                         "exit_code_ok":  false,
+                                                                                                         "exit_code_error":  null
+                                                                                                     }
+                                                                                  },
+                                                       "ended_after":  [
+                                                                           "resource"
+                                                                       ],
+                                                       "safety_violations":  [
+                                                                                 "resource_abnormal_or_unknown_exit",
+                                                                                 "cli_still_running"
+                                                                             ],
+                                                       "hold_required":  true,
+                                                       "hold_reason":  "monitor_ended",
+                                                       "hold_detail":  "A required producer exited during the workload: resource.",
+                                                       "grace_resolved_normal_exit":  false,
+                                                       "stop_called":  true
+                                                   }
+                                   }
+                    },
+                    {
+                        "id":  "T06",
+                        "name":  "RAM monitor exit 2 (immediate monitor_ended)",
+                        "status":  "PASS",
+                        "detail":  {
+                                       "triggered":  true,
+                                       "grace_used":  false,
+                                       "grace_resolved_normal_exit":  false,
+                                       "hold_required":  true,
+                                       "hold_reason":  "monitor_ended",
+                                       "hold_detail":  "A required producer exited during the workload: ram_detail.",
+                                       "stop_called":  true,
+                                       "ended":  [
+                                                     "ram_detail"
+                                                 ],
+                                       "ended_after":  [
+                                                           "ram_detail"
+                                                       ],
+                                       "snapshot":  {
+                                                        "adlx":  {
+                                                                     "has_exited":  false,
+                                                                     "exit_code":  null,
+                                                                     "exit_code_ok":  false,
+                                                                     "exit_code_error":  null
+                                                                 },
+                                                        "resource":  {
+                                                                         "has_exited":  false,
+                                                                         "exit_code":  null,
+                                                                         "exit_code_ok":  false,
+                                                                         "exit_code_error":  null
+                                                                     },
+                                                        "ram_detail":  {
+                                                                           "has_exited":  true,
+                                                                           "exit_code":  2,
+                                                                           "exit_code_ok":  true,
+                                                                           "exit_code_error":  null
+                                                                       }
+                                                    },
+                                       "snapshot_after":  {
+                                                              "adlx":  {
+                                                                           "has_exited":  false,
+                                                                           "exit_code":  null,
+                                                                           "exit_code_ok":  false,
+                                                                           "exit_code_error":  null
+                                                                       },
+                                                              "resource":  {
+                                                                               "has_exited":  false,
+                                                                               "exit_code":  null,
+                                                                               "exit_code_ok":  false,
+                                                                               "exit_code_error":  null
+                                                                           },
+                                                              "ram_detail":  {
+                                                                                 "has_exited":  true,
+                                                                                 "exit_code":  2,
+                                                                                 "exit_code_ok":  true,
+                                                                                 "exit_code_error":  null
+                                                                             }
+                                                          },
+                                       "recheck":  {
+                                                       "immediate_exited":  false,
+                                                       "eligible_for_grace":  false,
+                                                       "grace_disabled":  false,
+                                                       "grace_used":  false,
+                                                       "stop_latch_present":  false,
+                                                       "stop_latch_before_grace":  false,
+                                                       "deadline_reached":  false,
+                                                       "deadline_reached_before_grace":  false,
+                                                       "child_stop_latched_before_grace":  false,
+                                                       "child_stop_latched_after_grace":  false,
+                                                       "grace_wait_ms":  0,
+                                                       "grace_elapsed_ms":  0,
+                                                       "after_grace_exited":  null,
+                                                       "final_exited":  false,
+                                                       "cli_exit_state":  {
+                                                                              "exited":  false,
+                                                                              "exit_code":  null,
+                                                                              "exit_code_ok":  false,
+                                                                              "exit_code_error":  null
+                                                                          },
+                                                       "monitor_snapshot_after":  {
+                                                                                      "adlx":  {
+                                                                                                   "has_exited":  false,
+                                                                                                   "exit_code":  null,
+                                                                                                   "exit_code_ok":  false,
+                                                                                                   "exit_code_error":  null
+                                                                                               },
+                                                                                      "resource":  {
+                                                                                                       "has_exited":  false,
+                                                                                                       "exit_code":  null,
+                                                                                                       "exit_code_ok":  false,
+                                                                                                       "exit_code_error":  null
+                                                                                                   },
+                                                                                      "ram_detail":  {
+                                                                                                         "has_exited":  true,
+                                                                                                         "exit_code":  2,
+                                                                                                         "exit_code_ok":  true,
+                                                                                                         "exit_code_error":  null
+                                                                                                     }
+                                                                                  },
+                                                       "ended_after":  [
+                                                                           "ram_detail"
+                                                                       ],
+                                                       "safety_violations":  [
+                                                                                 "ram_detail_exited",
+                                                                                 "cli_still_running"
+                                                                             ],
+                                                       "hold_required":  true,
+                                                       "hold_reason":  "monitor_ended",
+                                                       "hold_detail":  "A required producer exited during the workload: ram_detail.",
+                                                       "grace_resolved_normal_exit":  false,
+                                                       "stop_called":  true
+                                                   }
+                                   }
+                    },
+                    {
+                        "id":  "T07",
+                        "name":  "ADLX monitor exit 3 (immediate monitor_ended)",
+                        "status":  "PASS",
+                        "detail":  {
+                                       "triggered":  true,
+                                       "grace_used":  false,
+                                       "grace_resolved_normal_exit":  false,
+                                       "hold_required":  true,
+                                       "hold_reason":  "monitor_ended",
+                                       "hold_detail":  "A required producer exited during the workload: adlx.",
+                                       "stop_called":  true,
+                                       "ended":  [
+                                                     "adlx"
+                                                 ],
+                                       "ended_after":  [
+                                                           "adlx"
+                                                       ],
+                                       "snapshot":  {
+                                                        "adlx":  {
+                                                                     "has_exited":  true,
+                                                                     "exit_code":  3,
+                                                                     "exit_code_ok":  true,
+                                                                     "exit_code_error":  null
+                                                                 },
+                                                        "resource":  {
+                                                                         "has_exited":  false,
+                                                                         "exit_code":  null,
+                                                                         "exit_code_ok":  false,
+                                                                         "exit_code_error":  null
+                                                                     },
+                                                        "ram_detail":  {
+                                                                           "has_exited":  false,
+                                                                           "exit_code":  null,
+                                                                           "exit_code_ok":  false,
+                                                                           "exit_code_error":  null
+                                                                       }
+                                                    },
+                                       "snapshot_after":  {
+                                                              "adlx":  {
+                                                                           "has_exited":  true,
+                                                                           "exit_code":  3,
+                                                                           "exit_code_ok":  true,
+                                                                           "exit_code_error":  null
+                                                                       },
+                                                              "resource":  {
+                                                                               "has_exited":  false,
+                                                                               "exit_code":  null,
+                                                                               "exit_code_ok":  false,
+                                                                               "exit_code_error":  null
+                                                                           },
+                                                              "ram_detail":  {
+                                                                                 "has_exited":  false,
+                                                                                 "exit_code":  null,
+                                                                                 "exit_code_ok":  false,
+                                                                                 "exit_code_error":  null
+                                                                             }
+                                                          },
+                                       "recheck":  {
+                                                       "immediate_exited":  false,
+                                                       "eligible_for_grace":  false,
+                                                       "grace_disabled":  false,
+                                                       "grace_used":  false,
+                                                       "stop_latch_present":  false,
+                                                       "stop_latch_before_grace":  false,
+                                                       "deadline_reached":  false,
+                                                       "deadline_reached_before_grace":  false,
+                                                       "child_stop_latched_before_grace":  false,
+                                                       "child_stop_latched_after_grace":  false,
+                                                       "grace_wait_ms":  0,
+                                                       "grace_elapsed_ms":  0,
+                                                       "after_grace_exited":  null,
+                                                       "final_exited":  false,
+                                                       "cli_exit_state":  {
+                                                                              "exited":  false,
+                                                                              "exit_code":  null,
+                                                                              "exit_code_ok":  false,
+                                                                              "exit_code_error":  null
+                                                                          },
+                                                       "monitor_snapshot_after":  {
+                                                                                      "adlx":  {
+                                                                                                   "has_exited":  true,
+                                                                                                   "exit_code":  3,
+                                                                                                   "exit_code_ok":  true,
+                                                                                                   "exit_code_error":  null
+                                                                                               },
+                                                                                      "resource":  {
+                                                                                                       "has_exited":  false,
+                                                                                                       "exit_code":  null,
+                                                                                                       "exit_code_ok":  false,
+                                                                                                       "exit_code_error":  null
+                                                                                                   },
+                                                                                      "ram_detail":  {
+                                                                                                         "has_exited":  false,
+                                                                                                         "exit_code":  null,
+                                                                                                         "exit_code_ok":  false,
+                                                                                                         "exit_code_error":  null
+                                                                                                     }
+                                                                                  },
+                                                       "ended_after":  [
+                                                                           "adlx"
+                                                                       ],
+                                                       "safety_violations":  [
+                                                                                 "adlx_exited",
+                                                                                 "cli_still_running"
+                                                                             ],
+                                                       "hold_required":  true,
+                                                       "hold_reason":  "monitor_ended",
+                                                       "hold_detail":  "A required producer exited during the workload: adlx.",
+                                                       "grace_resolved_normal_exit":  false,
+                                                       "stop_called":  true
+                                                   }
+                                   }
+                    },
+                    {
+                        "id":  "T08",
+                        "name":  "Multiple monitors exited (immediate monitor_ended)",
+                        "status":  "PASS",
+                        "detail":  {
+                                       "triggered":  true,
+                                       "grace_used":  false,
+                                       "grace_resolved_normal_exit":  false,
+                                       "hold_required":  true,
+                                       "hold_reason":  "monitor_ended",
+                                       "hold_detail":  "A required producer exited during the workload: adlx,resource.",
+                                       "stop_called":  true,
+                                       "ended":  [
+                                                     "adlx",
+                                                     "resource"
+                                                 ],
+                                       "ended_after":  [
+                                                           "adlx",
+                                                           "resource"
+                                                       ],
+                                       "snapshot":  {
+                                                        "adlx":  {
+                                                                     "has_exited":  true,
+                                                                     "exit_code":  0,
+                                                                     "exit_code_ok":  true,
+                                                                     "exit_code_error":  null
+                                                                 },
+                                                        "resource":  {
+                                                                         "has_exited":  true,
+                                                                         "exit_code":  0,
+                                                                         "exit_code_ok":  true,
+                                                                         "exit_code_error":  null
+                                                                     },
+                                                        "ram_detail":  {
+                                                                           "has_exited":  false,
+                                                                           "exit_code":  null,
+                                                                           "exit_code_ok":  false,
+                                                                           "exit_code_error":  null
+                                                                       }
+                                                    },
+                                       "snapshot_after":  {
+                                                              "adlx":  {
+                                                                           "has_exited":  true,
+                                                                           "exit_code":  0,
+                                                                           "exit_code_ok":  true,
+                                                                           "exit_code_error":  null
+                                                                       },
+                                                              "resource":  {
+                                                                               "has_exited":  true,
+                                                                               "exit_code":  0,
+                                                                               "exit_code_ok":  true,
+                                                                               "exit_code_error":  null
+                                                                           },
+                                                              "ram_detail":  {
+                                                                                 "has_exited":  false,
+                                                                                 "exit_code":  null,
+                                                                                 "exit_code_ok":  false,
+                                                                                 "exit_code_error":  null
+                                                                             }
+                                                          },
+                                       "recheck":  {
+                                                       "immediate_exited":  false,
+                                                       "eligible_for_grace":  false,
+                                                       "grace_disabled":  false,
+                                                       "grace_used":  false,
+                                                       "stop_latch_present":  false,
+                                                       "stop_latch_before_grace":  false,
+                                                       "deadline_reached":  false,
+                                                       "deadline_reached_before_grace":  false,
+                                                       "child_stop_latched_before_grace":  false,
+                                                       "child_stop_latched_after_grace":  false,
+                                                       "grace_wait_ms":  0,
+                                                       "grace_elapsed_ms":  0,
+                                                       "after_grace_exited":  null,
+                                                       "final_exited":  false,
+                                                       "cli_exit_state":  {
+                                                                              "exited":  false,
+                                                                              "exit_code":  null,
+                                                                              "exit_code_ok":  false,
+                                                                              "exit_code_error":  null
+                                                                          },
+                                                       "monitor_snapshot_after":  {
+                                                                                      "adlx":  {
+                                                                                                   "has_exited":  true,
+                                                                                                   "exit_code":  0,
+                                                                                                   "exit_code_ok":  true,
+                                                                                                   "exit_code_error":  null
+                                                                                               },
+                                                                                      "resource":  {
+                                                                                                       "has_exited":  true,
+                                                                                                       "exit_code":  0,
+                                                                                                       "exit_code_ok":  true,
+                                                                                                       "exit_code_error":  null
+                                                                                                   },
+                                                                                      "ram_detail":  {
+                                                                                                         "has_exited":  false,
+                                                                                                         "exit_code":  null,
+                                                                                                         "exit_code_ok":  false,
+                                                                                                         "exit_code_error":  null
+                                                                                                     }
+                                                                                  },
+                                                       "ended_after":  [
+                                                                           "adlx",
+                                                                           "resource"
+                                                                       ],
+                                                       "safety_violations":  [
+                                                                                 "multiple_monitors_exited",
+                                                                                 "adlx_exited",
+                                                                                 "cli_still_running"
+                                                                             ],
+                                                       "hold_required":  true,
+                                                       "hold_reason":  "monitor_ended",
+                                                       "hold_detail":  "A required producer exited during the workload: adlx,resource.",
+                                                       "grace_resolved_normal_exit":  false,
+                                                       "stop_called":  true
+                                                   }
+                                   }
+                    },
+                    {
+                        "id":  "T09",
+                        "name":  "CLI abnormal exit (no monitor exited; final gate handles HOLD)",
+                        "status":  "PASS",
+                        "detail":  {
+                                       "triggered":  false,
+                                       "note":  "Final gate child_exit -eq 0 catches non-zero exit"
+                                   }
+                    },
+                    {
+                        "id":  "T10",
+                        "name":  "STOP latch + monitor exit race (immediate operator_stop_latch)",
+                        "status":  "PASS",
+                        "detail":  {
+                                       "triggered":  true,
+                                       "grace_used":  false,
+                                       "grace_resolved_normal_exit":  false,
+                                       "hold_required":  true,
+                                       "hold_reason":  "operator_stop_latch",
+                                       "hold_detail":  "Manual STOP latch detected during monitor exit check: resource.",
+                                       "stop_called":  true,
+                                       "ended":  [
+                                                     "resource"
+                                                 ],
+                                       "ended_after":  [
+                                                           "resource"
+                                                       ],
+                                       "snapshot":  {
+                                                        "adlx":  {
+                                                                     "has_exited":  false,
+                                                                     "exit_code":  null,
+                                                                     "exit_code_ok":  false,
+                                                                     "exit_code_error":  null
+                                                                 },
+                                                        "resource":  {
+                                                                         "has_exited":  true,
+                                                                         "exit_code":  0,
+                                                                         "exit_code_ok":  true,
+                                                                         "exit_code_error":  null
+                                                                     },
+                                                        "ram_detail":  {
+                                                                           "has_exited":  false,
+                                                                           "exit_code":  null,
+                                                                           "exit_code_ok":  false,
+                                                                           "exit_code_error":  null
+                                                                       }
+                                                    },
+                                       "snapshot_after":  {
+                                                              "adlx":  {
+                                                                           "has_exited":  false,
+                                                                           "exit_code":  null,
+                                                                           "exit_code_ok":  false,
+                                                                           "exit_code_error":  null
+                                                                       },
+                                                              "resource":  {
+                                                                               "has_exited":  true,
+                                                                               "exit_code":  0,
+                                                                               "exit_code_ok":  true,
+                                                                               "exit_code_error":  null
+                                                                           },
+                                                              "ram_detail":  {
+                                                                                 "has_exited":  false,
+                                                                                 "exit_code":  null,
+                                                                                 "exit_code_ok":  false,
+                                                                                 "exit_code_error":  null
+                                                                             }
+                                                          },
+                                       "recheck":  {
+                                                       "immediate_exited":  false,
+                                                       "eligible_for_grace":  false,
+                                                       "grace_disabled":  false,
+                                                       "grace_used":  false,
+                                                       "stop_latch_present":  true,
+                                                       "stop_latch_before_grace":  true,
+                                                       "deadline_reached":  false,
+                                                       "deadline_reached_before_grace":  false,
+                                                       "child_stop_latched_before_grace":  false,
+                                                       "child_stop_latched_after_grace":  false,
+                                                       "grace_wait_ms":  0,
+                                                       "grace_elapsed_ms":  0,
+                                                       "after_grace_exited":  null,
+                                                       "final_exited":  false,
+                                                       "cli_exit_state":  {
+                                                                              "exited":  false,
+                                                                              "exit_code":  null,
+                                                                              "exit_code_ok":  false,
+                                                                              "exit_code_error":  null
+                                                                          },
+                                                       "monitor_snapshot_after":  {
+                                                                                      "adlx":  {
+                                                                                                   "has_exited":  false,
+                                                                                                   "exit_code":  null,
+                                                                                                   "exit_code_ok":  false,
+                                                                                                   "exit_code_error":  null
+                                                                                               },
+                                                                                      "resource":  {
+                                                                                                       "has_exited":  true,
+                                                                                                       "exit_code":  0,
+                                                                                                       "exit_code_ok":  true,
+                                                                                                       "exit_code_error":  null
+                                                                                                   },
+                                                                                      "ram_detail":  {
+                                                                                                         "has_exited":  false,
+                                                                                                         "exit_code":  null,
+                                                                                                         "exit_code_ok":  false,
+                                                                                                         "exit_code_error":  null
+                                                                                                     }
+                                                                                  },
+                                                       "ended_after":  [
+                                                                           "resource"
+                                                                       ],
+                                                       "safety_violations":  [
+                                                                                 "operator_stop_latch",
+                                                                                 "cli_still_running"
+                                                                             ],
+                                                       "hold_required":  true,
+                                                       "hold_reason":  "operator_stop_latch",
+                                                       "hold_detail":  "Manual STOP latch detected during monitor exit check: resource.",
+                                                       "grace_resolved_normal_exit":  false,
+                                                       "stop_called":  true
+                                                   }
+                                   }
+                    },
+                    {
+                        "id":  "T11",
+                        "name":  "Deadline reached + monitor exit race (no grace wait)",
+                        "status":  "PASS",
+                        "detail":  {
+                                       "triggered":  true,
+                                       "grace_used":  false,
+                                       "grace_resolved_normal_exit":  false,
+                                       "hold_required":  true,
+                                       "hold_reason":  "owner_deadline_reached",
+                                       "hold_detail":  "Owner deadline reached during monitor exit check: resource.",
+                                       "stop_called":  true,
+                                       "ended":  [
+                                                     "resource"
+                                                 ],
+                                       "ended_after":  [
+                                                           "resource"
+                                                       ],
+                                       "snapshot":  {
+                                                        "adlx":  {
+                                                                     "has_exited":  false,
+                                                                     "exit_code":  null,
+                                                                     "exit_code_ok":  false,
+                                                                     "exit_code_error":  null
+                                                                 },
+                                                        "resource":  {
+                                                                         "has_exited":  true,
+                                                                         "exit_code":  0,
+                                                                         "exit_code_ok":  true,
+                                                                         "exit_code_error":  null
+                                                                     },
+                                                        "ram_detail":  {
+                                                                           "has_exited":  false,
+                                                                           "exit_code":  null,
+                                                                           "exit_code_ok":  false,
+                                                                           "exit_code_error":  null
+                                                                       }
+                                                    },
+                                       "snapshot_after":  {
+                                                              "adlx":  {
+                                                                           "has_exited":  false,
+                                                                           "exit_code":  null,
+                                                                           "exit_code_ok":  false,
+                                                                           "exit_code_error":  null
+                                                                       },
+                                                              "resource":  {
+                                                                               "has_exited":  true,
+                                                                               "exit_code":  0,
+                                                                               "exit_code_ok":  true,
+                                                                               "exit_code_error":  null
+                                                                           },
+                                                              "ram_detail":  {
+                                                                                 "has_exited":  false,
+                                                                                 "exit_code":  null,
+                                                                                 "exit_code_ok":  false,
+                                                                                 "exit_code_error":  null
+                                                                             }
+                                                          },
+                                       "recheck":  {
+                                                       "immediate_exited":  false,
+                                                       "eligible_for_grace":  false,
+                                                       "grace_disabled":  false,
+                                                       "grace_used":  false,
+                                                       "stop_latch_present":  false,
+                                                       "stop_latch_before_grace":  false,
+                                                       "deadline_reached":  true,
+                                                       "deadline_reached_before_grace":  true,
+                                                       "child_stop_latched_before_grace":  false,
+                                                       "child_stop_latched_after_grace":  false,
+                                                       "grace_wait_ms":  0,
+                                                       "grace_elapsed_ms":  0,
+                                                       "after_grace_exited":  null,
+                                                       "final_exited":  false,
+                                                       "cli_exit_state":  {
+                                                                              "exited":  false,
+                                                                              "exit_code":  null,
+                                                                              "exit_code_ok":  false,
+                                                                              "exit_code_error":  null
+                                                                          },
+                                                       "monitor_snapshot_after":  {
+                                                                                      "adlx":  {
+                                                                                                   "has_exited":  false,
+                                                                                                   "exit_code":  null,
+                                                                                                   "exit_code_ok":  false,
+                                                                                                   "exit_code_error":  null
+                                                                                               },
+                                                                                      "resource":  {
+                                                                                                       "has_exited":  true,
+                                                                                                       "exit_code":  0,
+                                                                                                       "exit_code_ok":  true,
+                                                                                                       "exit_code_error":  null
+                                                                                                   },
+                                                                                      "ram_detail":  {
+                                                                                                         "has_exited":  false,
+                                                                                                         "exit_code":  null,
+                                                                                                         "exit_code_ok":  false,
+                                                                                                         "exit_code_error":  null
+                                                                                                     }
+                                                                                  },
+                                                       "ended_after":  [
+                                                                           "resource"
+                                                                       ],
+                                                       "safety_violations":  [
+                                                                                 "owner_deadline_reached",
+                                                                                 "cli_still_running"
+                                                                             ],
+                                                       "hold_required":  true,
+                                                       "hold_reason":  "owner_deadline_reached",
+                                                       "hold_detail":  "Owner deadline reached during monitor exit check: resource.",
+                                                       "grace_resolved_normal_exit":  false,
+                                                       "stop_called":  true
+                                                   }
+                                   }
+                    },
+                    {
+                        "id":  "T12",
+                        "name":  "ExitCode query failure (not eligible for grace; immediate stop)",
+                        "status":  "PASS",
+                        "detail":  {
+                                       "triggered":  true,
+                                       "grace_used":  false,
+                                       "grace_resolved_normal_exit":  false,
+                                       "hold_required":  true,
+                                       "hold_reason":  "monitor_ended",
+                                       "hold_detail":  "A required producer exited during the workload: resource.",
+                                       "stop_called":  true,
+                                       "ended":  [
+                                                     "resource"
+                                                 ],
+                                       "ended_after":  [
+                                                           "resource"
+                                                       ],
+                                       "snapshot":  {
+                                                        "adlx":  {
+                                                                     "has_exited":  false,
+                                                                     "exit_code":  null,
+                                                                     "exit_code_ok":  false,
+                                                                     "exit_code_error":  null
+                                                                 },
+                                                        "resource":  {
+                                                                         "has_exited":  true,
+                                                                         "exit_code":  null,
+                                                                         "exit_code_ok":  false,
+                                                                         "exit_code_error":  "exit_code_null"
+                                                                     },
+                                                        "ram_detail":  {
+                                                                           "has_exited":  false,
+                                                                           "exit_code":  null,
+                                                                           "exit_code_ok":  false,
+                                                                           "exit_code_error":  null
+                                                                       }
+                                                    },
+                                       "snapshot_after":  {
+                                                              "adlx":  {
+                                                                           "has_exited":  false,
+                                                                           "exit_code":  null,
+                                                                           "exit_code_ok":  false,
+                                                                           "exit_code_error":  null
+                                                                       },
+                                                              "resource":  {
+                                                                               "has_exited":  true,
+                                                                               "exit_code":  null,
+                                                                               "exit_code_ok":  false,
+                                                                               "exit_code_error":  "exit_code_null"
+                                                                           },
+                                                              "ram_detail":  {
+                                                                                 "has_exited":  false,
+                                                                                 "exit_code":  null,
+                                                                                 "exit_code_ok":  false,
+                                                                                 "exit_code_error":  null
+                                                                             }
+                                                          },
+                                       "recheck":  {
+                                                       "immediate_exited":  false,
+                                                       "eligible_for_grace":  false,
+                                                       "grace_disabled":  false,
+                                                       "grace_used":  false,
+                                                       "stop_latch_present":  false,
+                                                       "stop_latch_before_grace":  false,
+                                                       "deadline_reached":  false,
+                                                       "deadline_reached_before_grace":  false,
+                                                       "child_stop_latched_before_grace":  false,
+                                                       "child_stop_latched_after_grace":  false,
+                                                       "grace_wait_ms":  0,
+                                                       "grace_elapsed_ms":  0,
+                                                       "after_grace_exited":  null,
+                                                       "final_exited":  false,
+                                                       "cli_exit_state":  {
+                                                                              "exited":  false,
+                                                                              "exit_code":  null,
+                                                                              "exit_code_ok":  false,
+                                                                              "exit_code_error":  null
+                                                                          },
+                                                       "monitor_snapshot_after":  {
+                                                                                      "adlx":  {
+                                                                                                   "has_exited":  false,
+                                                                                                   "exit_code":  null,
+                                                                                                   "exit_code_ok":  false,
+                                                                                                   "exit_code_error":  null
+                                                                                               },
+                                                                                      "resource":  {
+                                                                                                       "has_exited":  true,
+                                                                                                       "exit_code":  null,
+                                                                                                       "exit_code_ok":  false,
+                                                                                                       "exit_code_error":  "exit_code_null"
+                                                                                                   },
+                                                                                      "ram_detail":  {
+                                                                                                         "has_exited":  false,
+                                                                                                         "exit_code":  null,
+                                                                                                         "exit_code_ok":  false,
+                                                                                                         "exit_code_error":  null
+                                                                                                     }
+                                                                                  },
+                                                       "ended_after":  [
+                                                                           "resource"
+                                                                       ],
+                                                       "safety_violations":  [
+                                                                                 "resource_abnormal_or_unknown_exit",
+                                                                                 "cli_still_running"
+                                                                             ],
+                                                       "hold_required":  true,
+                                                       "hold_reason":  "monitor_ended",
+                                                       "hold_detail":  "A required producer exited during the workload: resource.",
+                                                       "grace_resolved_normal_exit":  false,
+                                                       "stop_called":  true
+                                                   }
+                                   }
+                    },
+                    {
+                        "id":  "T13",
+                        "name":  "Stop decision evidence fields populated",
+                        "status":  "PASS",
+                        "detail":  {
+                                       "stop_reason":  "monitor_ended",
+                                       "stop_detail":  "A required producer exited during the workload: resource.",
+                                       "stop_decision_utc":  "2026-12-20T09:26:01.2479175Z",
+                                       "stop_decision_qpc":  229089820313,
+                                       "job_terminate_issued_qpc":  229089820319,
+                                       "ended":  [
+                                                     "resource"
+                                                 ]
+                                   }
+                    },
+                    {
+                        "id":  "G01",
+                        "name":  "Grace resolves clean race (Resource 0 + CLI 0)",
+                        "status":  "PASS",
+                        "detail":  {
+                                       "immediate_exited":  false,
+                                       "eligible_for_grace":  true,
+                                       "grace_disabled":  false,
+                                       "grace_used":  true,
+                                       "stop_latch_present":  false,
+                                       "stop_latch_before_grace":  false,
+                                       "deadline_reached":  false,
+                                       "deadline_reached_before_grace":  false,
+                                       "child_stop_latched_before_grace":  false,
+                                       "child_stop_latched_after_grace":  false,
+                                       "grace_wait_ms":  50,
+                                       "grace_elapsed_ms":  0.013,
+                                       "after_grace_exited":  true,
+                                       "final_exited":  true,
+                                       "cli_exit_state":  {
+                                                              "exited":  true,
+                                                              "exit_code":  0,
+                                                              "exit_code_ok":  true,
+                                                              "exit_code_error":  null
+                                                          },
+                                       "monitor_snapshot_after":  {
+                                                                      "adlx":  {
+                                                                                   "has_exited":  false,
+                                                                                   "exit_code":  null,
+                                                                                   "exit_code_ok":  false,
+                                                                                   "exit_code_error":  null
+                                                                               },
+                                                                      "resource":  {
+                                                                                       "has_exited":  true,
+                                                                                       "exit_code":  0,
+                                                                                       "exit_code_ok":  true,
+                                                                                       "exit_code_error":  null
+                                                                                   },
+                                                                      "ram_detail":  {
+                                                                                         "has_exited":  false,
+                                                                                         "exit_code":  null,
+                                                                                         "exit_code_ok":  false,
+                                                                                         "exit_code_error":  null
+                                                                                     }
+                                                                  },
+                                       "ended_after":  [
+                                                           "resource"
+                                                       ],
+                                       "safety_violations":  [
+
+                                                             ],
+                                       "hold_required":  false,
+                                       "hold_reason":  null,
+                                       "hold_detail":  null,
+                                       "grace_resolved_normal_exit":  true,
+                                       "stop_called":  false
+                                   }
+                    },
+                    {
+                        "id":  "G02",
+                        "name":  "Grace ends + CLI running -\u003e monitor_ended",
+                        "status":  "PASS",
+                        "detail":  {
+                                       "immediate_exited":  false,
+                                       "eligible_for_grace":  true,
+                                       "grace_disabled":  false,
+                                       "grace_used":  true,
+                                       "stop_latch_present":  false,
+                                       "stop_latch_before_grace":  false,
+                                       "deadline_reached":  false,
+                                       "deadline_reached_before_grace":  false,
+                                       "child_stop_latched_before_grace":  false,
+                                       "child_stop_latched_after_grace":  false,
+                                       "grace_wait_ms":  50,
+                                       "grace_elapsed_ms":  0.006,
+                                       "after_grace_exited":  false,
+                                       "final_exited":  false,
+                                       "cli_exit_state":  {
+                                                              "exited":  false,
+                                                              "exit_code":  null,
+                                                              "exit_code_ok":  false,
+                                                              "exit_code_error":  null
+                                                          },
+                                       "monitor_snapshot_after":  {
+                                                                      "adlx":  {
+                                                                                   "has_exited":  false,
+                                                                                   "exit_code":  null,
+                                                                                   "exit_code_ok":  false,
+                                                                                   "exit_code_error":  null
+                                                                               },
+                                                                      "resource":  {
+                                                                                       "has_exited":  true,
+                                                                                       "exit_code":  0,
+                                                                                       "exit_code_ok":  true,
+                                                                                       "exit_code_error":  null
+                                                                                   },
+                                                                      "ram_detail":  {
+                                                                                         "has_exited":  false,
+                                                                                         "exit_code":  null,
+                                                                                         "exit_code_ok":  false,
+                                                                                         "exit_code_error":  null
+                                                                                     }
+                                                                  },
+                                       "ended_after":  [
+                                                           "resource"
+                                                       ],
+                                       "safety_violations":  [
+                                                                 "cli_still_running"
+                                                             ],
+                                       "hold_required":  true,
+                                       "hold_reason":  "monitor_ended",
+                                       "hold_detail":  "A required producer exited during the workload: resource.",
+                                       "grace_resolved_normal_exit":  false,
+                                       "stop_called":  true
+                                   }
+                    },
+                    {
+                        "id":  "G03",
+                        "name":  "STOP latch during grace + CLI exit 0 -\u003e HOLD operator_stop_latch",
+                        "status":  "PASS",
+                        "detail":  {
+                                       "immediate_exited":  false,
+                                       "eligible_for_grace":  true,
+                                       "grace_disabled":  false,
+                                       "grace_used":  true,
+                                       "stop_latch_present":  true,
+                                       "stop_latch_before_grace":  false,
+                                       "deadline_reached":  false,
+                                       "deadline_reached_before_grace":  false,
+                                       "child_stop_latched_before_grace":  false,
+                                       "child_stop_latched_after_grace":  false,
+                                       "grace_wait_ms":  50,
+                                       "grace_elapsed_ms":  1.608,
+                                       "after_grace_exited":  true,
+                                       "final_exited":  true,
+                                       "cli_exit_state":  {
+                                                              "exited":  true,
+                                                              "exit_code":  0,
+                                                              "exit_code_ok":  true,
+                                                              "exit_code_error":  null
+                                                          },
+                                       "monitor_snapshot_after":  {
+                                                                      "adlx":  {
+                                                                                   "has_exited":  false,
+                                                                                   "exit_code":  null,
+                                                                                   "exit_code_ok":  false,
+                                                                                   "exit_code_error":  null
+                                                                               },
+                                                                      "resource":  {
+                                                                                       "has_exited":  true,
+                                                                                       "exit_code":  0,
+                                                                                       "exit_code_ok":  true,
+                                                                                       "exit_code_error":  null
+                                                                                   },
+                                                                      "ram_detail":  {
+                                                                                         "has_exited":  false,
+                                                                                         "exit_code":  null,
+                                                                                         "exit_code_ok":  false,
+                                                                                         "exit_code_error":  null
+                                                                                     }
+                                                                  },
+                                       "ended_after":  [
+                                                           "resource"
+                                                       ],
+                                       "safety_violations":  [
+                                                                 "operator_stop_latch"
+                                                             ],
+                                       "hold_required":  true,
+                                       "hold_reason":  "operator_stop_latch",
+                                       "hold_detail":  "Manual STOP latch detected during monitor exit check: resource.",
+                                       "grace_resolved_normal_exit":  false,
+                                       "stop_called":  true
+                                   }
+                    },
+                    {
+                        "id":  "G04",
+                        "name":  "Deadline reached during grace + CLI exit 0 -\u003e HOLD owner_deadline_reached",
+                        "status":  "PASS",
+                        "detail":  {
+                                       "immediate_exited":  false,
+                                       "eligible_for_grace":  true,
+                                       "grace_disabled":  false,
+                                       "grace_used":  true,
+                                       "stop_latch_present":  false,
+                                       "stop_latch_before_grace":  false,
+                                       "deadline_reached":  true,
+                                       "deadline_reached_before_grace":  false,
+                                       "child_stop_latched_before_grace":  false,
+                                       "child_stop_latched_after_grace":  false,
+                                       "grace_wait_ms":  5,
+                                       "grace_elapsed_ms":  12.51,
+                                       "after_grace_exited":  true,
+                                       "final_exited":  true,
+                                       "cli_exit_state":  {
+                                                              "exited":  true,
+                                                              "exit_code":  0,
+                                                              "exit_code_ok":  true,
+                                                              "exit_code_error":  null
+                                                          },
+                                       "monitor_snapshot_after":  {
+                                                                      "adlx":  {
+                                                                                   "has_exited":  false,
+                                                                                   "exit_code":  null,
+                                                                                   "exit_code_ok":  false,
+                                                                                   "exit_code_error":  null
+                                                                               },
+                                                                      "resource":  {
+                                                                                       "has_exited":  true,
+                                                                                       "exit_code":  0,
+                                                                                       "exit_code_ok":  true,
+                                                                                       "exit_code_error":  null
+                                                                                   },
+                                                                      "ram_detail":  {
+                                                                                         "has_exited":  false,
+                                                                                         "exit_code":  null,
+                                                                                         "exit_code_ok":  false,
+                                                                                         "exit_code_error":  null
+                                                                                     }
+                                                                  },
+                                       "ended_after":  [
+                                                           "resource"
+                                                       ],
+                                       "safety_violations":  [
+                                                                 "owner_deadline_reached"
+                                                             ],
+                                       "hold_required":  true,
+                                       "hold_reason":  "owner_deadline_reached",
+                                       "hold_detail":  "Owner deadline reached during monitor exit check: resource.",
+                                       "grace_resolved_normal_exit":  false,
+                                       "stop_called":  true
+                                   }
+                    },
+                    {
+                        "id":  "G05",
+                        "name":  "Child.StopLatched during grace + CLI exit 0 -\u003e preserve stop reason \u0026 HOLD",
+                        "status":  "PASS",
+                        "detail":  {
+                                       "immediate_exited":  false,
+                                       "eligible_for_grace":  true,
+                                       "grace_disabled":  false,
+                                       "grace_used":  true,
+                                       "stop_latch_present":  false,
+                                       "stop_latch_before_grace":  false,
+                                       "deadline_reached":  false,
+                                       "deadline_reached_before_grace":  false,
+                                       "child_stop_latched_before_grace":  false,
+                                       "child_stop_latched_after_grace":  true,
+                                       "grace_wait_ms":  50,
+                                       "grace_elapsed_ms":  1.394,
+                                       "after_grace_exited":  true,
+                                       "final_exited":  true,
+                                       "cli_exit_state":  {
+                                                              "exited":  true,
+                                                              "exit_code":  0,
+                                                              "exit_code_ok":  true,
+                                                              "exit_code_error":  null
+                                                          },
+                                       "monitor_snapshot_after":  {
+                                                                      "adlx":  {
+                                                                                   "has_exited":  false,
+                                                                                   "exit_code":  null,
+                                                                                   "exit_code_ok":  false,
+                                                                                   "exit_code_error":  null
+                                                                               },
+                                                                      "resource":  {
+                                                                                       "has_exited":  true,
+                                                                                       "exit_code":  0,
+                                                                                       "exit_code_ok":  true,
+                                                                                       "exit_code_error":  null
+                                                                                   },
+                                                                      "ram_detail":  {
+                                                                                         "has_exited":  false,
+                                                                                         "exit_code":  null,
+                                                                                         "exit_code_ok":  false,
+                                                                                         "exit_code_error":  null
+                                                                                     }
+                                                                  },
+                                       "ended_after":  [
+                                                           "resource"
+                                                       ],
+                                       "safety_violations":  [
+                                                                 "child_stop_latched"
+                                                             ],
+                                       "hold_required":  true,
+                                       "hold_reason":  "ram_floor_exceeded",
+                                       "hold_detail":  "Simulated watchdog stop during grace",
+                                       "grace_resolved_normal_exit":  false,
+                                       "stop_called":  false
+                                   }
+                    },
+                    {
+                        "id":  "G06",
+                        "name":  "ADLX abnormal exit during grace + CLI exit 0 -\u003e HOLD monitor_ended",
+                        "status":  "PASS",
+                        "detail":  {
+                                       "immediate_exited":  false,
+                                       "eligible_for_grace":  true,
+                                       "grace_disabled":  false,
+                                       "grace_used":  true,
+                                       "stop_latch_present":  false,
+                                       "stop_latch_before_grace":  false,
+                                       "deadline_reached":  false,
+                                       "deadline_reached_before_grace":  false,
+                                       "child_stop_latched_before_grace":  false,
+                                       "child_stop_latched_after_grace":  false,
+                                       "grace_wait_ms":  50,
+                                       "grace_elapsed_ms":  1.525,
+                                       "after_grace_exited":  true,
+                                       "final_exited":  true,
+                                       "cli_exit_state":  {
+                                                              "exited":  true,
+                                                              "exit_code":  0,
+                                                              "exit_code_ok":  true,
+                                                              "exit_code_error":  null
+                                                          },
+                                       "monitor_snapshot_after":  {
+                                                                      "adlx":  {
+                                                                                   "has_exited":  true,
+                                                                                   "exit_code":  3,
+                                                                                   "exit_code_ok":  true,
+                                                                                   "exit_code_error":  null
+                                                                               },
+                                                                      "resource":  {
+                                                                                       "has_exited":  true,
+                                                                                       "exit_code":  0,
+                                                                                       "exit_code_ok":  true,
+                                                                                       "exit_code_error":  null
+                                                                                   },
+                                                                      "ram_detail":  {
+                                                                                         "has_exited":  false,
+                                                                                         "exit_code":  null,
+                                                                                         "exit_code_ok":  false,
+                                                                                         "exit_code_error":  null
+                                                                                     }
+                                                                  },
+                                       "ended_after":  [
+                                                           "adlx",
+                                                           "resource"
+                                                       ],
+                                       "safety_violations":  [
+                                                                 "multiple_monitors_exited",
+                                                                 "adlx_exited"
+                                                             ],
+                                       "hold_required":  true,
+                                       "hold_reason":  "monitor_ended",
+                                       "hold_detail":  "A required producer exited during the workload: adlx,resource.",
+                                       "grace_resolved_normal_exit":  false,
+                                       "stop_called":  true
+                                   }
+                    },
+                    {
+                        "id":  "G07",
+                        "name":  "RAM abnormal exit during grace + CLI exit 0 -\u003e HOLD monitor_ended",
+                        "status":  "PASS",
+                        "detail":  {
+                                       "immediate_exited":  false,
+                                       "eligible_for_grace":  true,
+                                       "grace_disabled":  false,
+                                       "grace_used":  true,
+                                       "stop_latch_present":  false,
+                                       "stop_latch_before_grace":  false,
+                                       "deadline_reached":  false,
+                                       "deadline_reached_before_grace":  false,
+                                       "child_stop_latched_before_grace":  false,
+                                       "child_stop_latched_after_grace":  false,
+                                       "grace_wait_ms":  50,
+                                       "grace_elapsed_ms":  0.566,
+                                       "after_grace_exited":  true,
+                                       "final_exited":  true,
+                                       "cli_exit_state":  {
+                                                              "exited":  true,
+                                                              "exit_code":  0,
+                                                              "exit_code_ok":  true,
+                                                              "exit_code_error":  null
+                                                          },
+                                       "monitor_snapshot_after":  {
+                                                                      "adlx":  {
+                                                                                   "has_exited":  false,
+                                                                                   "exit_code":  null,
+                                                                                   "exit_code_ok":  false,
+                                                                                   "exit_code_error":  null
+                                                                               },
+                                                                      "resource":  {
+                                                                                       "has_exited":  true,
+                                                                                       "exit_code":  0,
+                                                                                       "exit_code_ok":  true,
+                                                                                       "exit_code_error":  null
+                                                                                   },
+                                                                      "ram_detail":  {
+                                                                                         "has_exited":  true,
+                                                                                         "exit_code":  2,
+                                                                                         "exit_code_ok":  true,
+                                                                                         "exit_code_error":  null
+                                                                                     }
+                                                                  },
+                                       "ended_after":  [
+                                                           "resource",
+                                                           "ram_detail"
+                                                       ],
+                                       "safety_violations":  [
+                                                                 "multiple_monitors_exited",
+                                                                 "ram_detail_exited"
+                                                             ],
+                                       "hold_required":  true,
+                                       "hold_reason":  "monitor_ended",
+                                       "hold_detail":  "A required producer exited during the workload: resource,ram_detail.",
+                                       "grace_resolved_normal_exit":  false,
+                                       "stop_called":  true
+                                   }
+                    },
+                    {
+                        "id":  "G08",
+                        "name":  "Multiple monitors exit during grace + CLI exit 0 -\u003e HOLD monitor_ended",
+                        "status":  "PASS",
+                        "detail":  {
+                                       "immediate_exited":  false,
+                                       "eligible_for_grace":  true,
+                                       "grace_disabled":  false,
+                                       "grace_used":  true,
+                                       "stop_latch_present":  false,
+                                       "stop_latch_before_grace":  false,
+                                       "deadline_reached":  false,
+                                       "deadline_reached_before_grace":  false,
+                                       "child_stop_latched_before_grace":  false,
+                                       "child_stop_latched_after_grace":  false,
+                                       "grace_wait_ms":  50,
+                                       "grace_elapsed_ms":  0.602,
+                                       "after_grace_exited":  true,
+                                       "final_exited":  true,
+                                       "cli_exit_state":  {
+                                                              "exited":  true,
+                                                              "exit_code":  0,
+                                                              "exit_code_ok":  true,
+                                                              "exit_code_error":  null
+                                                          },
+                                       "monitor_snapshot_after":  {
+                                                                      "adlx":  {
+                                                                                   "has_exited":  true,
+                                                                                   "exit_code":  0,
+                                                                                   "exit_code_ok":  true,
+                                                                                   "exit_code_error":  null
+                                                                               },
+                                                                      "resource":  {
+                                                                                       "has_exited":  true,
+                                                                                       "exit_code":  0,
+                                                                                       "exit_code_ok":  true,
+                                                                                       "exit_code_error":  null
+                                                                                   },
+                                                                      "ram_detail":  {
+                                                                                         "has_exited":  true,
+                                                                                         "exit_code":  0,
+                                                                                         "exit_code_ok":  true,
+                                                                                         "exit_code_error":  null
+                                                                                     }
+                                                                  },
+                                       "ended_after":  [
+                                                           "adlx",
+                                                           "resource",
+                                                           "ram_detail"
+                                                       ],
+                                       "safety_violations":  [
+                                                                 "multiple_monitors_exited",
+                                                                 "adlx_exited",
+                                                                 "ram_detail_exited"
+                                                             ],
+                                       "hold_required":  true,
+                                       "hold_reason":  "monitor_ended",
+                                       "hold_detail":  "A required producer exited during the workload: adlx,resource,ram_detail.",
+                                       "grace_resolved_normal_exit":  false,
+                                       "stop_called":  true
+                                   }
+                    },
+                    {
+                        "id":  "G09",
+                        "name":  "Null exit code rejected (monitor and CLI)",
+                        "status":  "PASS",
+                        "detail":  {
+                                       "cli":  {
+                                                   "exited":  true,
+                                                   "exit_code":  null,
+                                                   "exit_code_ok":  false,
+                                                   "exit_code_error":  "child_exit_code_null"
+                                               },
+                                       "monitor":  {
+                                                       "has_exited":  true,
+                                                       "exit_code":  null,
+                                                       "exit_code_ok":  false,
+                                                       "exit_code_error":  "exit_code_null"
+                                                   }
+                                   }
+                    },
+                    {
+                        "id":  "G10",
+                        "name":  "CLI abnormal exit (7) during grace -\u003e HOLD cli_abnormal_exit",
+                        "status":  "PASS",
+                        "detail":  {
+                                       "immediate_exited":  false,
+                                       "eligible_for_grace":  true,
+                                       "grace_disabled":  false,
+                                       "grace_used":  true,
+                                       "stop_latch_present":  false,
+                                       "stop_latch_before_grace":  false,
+                                       "deadline_reached":  false,
+                                       "deadline_reached_before_grace":  false,
+                                       "child_stop_latched_before_grace":  false,
+                                       "child_stop_latched_after_grace":  false,
+                                       "grace_wait_ms":  50,
+                                       "grace_elapsed_ms":  0.014,
+                                       "after_grace_exited":  true,
+                                       "final_exited":  true,
+                                       "cli_exit_state":  {
+                                                              "exited":  true,
+                                                              "exit_code":  7,
+                                                              "exit_code_ok":  true,
+                                                              "exit_code_error":  null
+                                                          },
+                                       "monitor_snapshot_after":  {
+                                                                      "adlx":  {
+                                                                                   "has_exited":  false,
+                                                                                   "exit_code":  null,
+                                                                                   "exit_code_ok":  false,
+                                                                                   "exit_code_error":  null
+                                                                               },
+                                                                      "resource":  {
+                                                                                       "has_exited":  true,
+                                                                                       "exit_code":  0,
+                                                                                       "exit_code_ok":  true,
+                                                                                       "exit_code_error":  null
+                                                                                   },
+                                                                      "ram_detail":  {
+                                                                                         "has_exited":  false,
+                                                                                         "exit_code":  null,
+                                                                                         "exit_code_ok":  false,
+                                                                                         "exit_code_error":  null
+                                                                                     }
+                                                                  },
+                                       "ended_after":  [
+                                                           "resource"
+                                                       ],
+                                       "safety_violations":  [
+                                                                 "cli_abnormal_or_unknown_exit"
+                                                             ],
+                                       "hold_required":  true,
+                                       "hold_reason":  "cli_abnormal_exit",
+                                       "hold_detail":  "CLI exited abnormally or with unreadable exit code during monitor exit check.",
+                                       "grace_resolved_normal_exit":  false,
+                                       "stop_called":  false
+                                   }
+                    },
+                    {
+                        "id":  "G11",
+                        "name":  "First stop decision evidence preserved against overwrite",
+                        "status":  "PASS",
+                        "detail":  {
+                                       "first_producers":  [
+                                                               "resource"
+                                                           ],
+                                       "second_grace_used":  false,
+                                       "first_reason":  "monitor_ended"
+                                   }
+                    },
+                    {
+                        "id":  "G12",
+                        "name":  "DisableGrace prevents repeated grace wait",
+                        "status":  "PASS",
+                        "detail":  {
+                                       "immediate_exited":  false,
+                                       "eligible_for_grace":  false,
+                                       "grace_disabled":  true,
+                                       "grace_used":  false,
+                                       "stop_latch_present":  false,
+                                       "stop_latch_before_grace":  false,
+                                       "deadline_reached":  false,
+                                       "deadline_reached_before_grace":  false,
+                                       "child_stop_latched_before_grace":  false,
+                                       "child_stop_latched_after_grace":  false,
+                                       "grace_wait_ms":  0,
+                                       "grace_elapsed_ms":  0,
+                                       "after_grace_exited":  null,
+                                       "final_exited":  false,
+                                       "cli_exit_state":  {
+                                                              "exited":  false,
+                                                              "exit_code":  null,
+                                                              "exit_code_ok":  false,
+                                                              "exit_code_error":  null
+                                                          },
+                                       "monitor_snapshot_after":  {
+                                                                      "adlx":  {
+                                                                                   "has_exited":  false,
+                                                                                   "exit_code":  null,
+                                                                                   "exit_code_ok":  false,
+                                                                                   "exit_code_error":  null
+                                                                               },
+                                                                      "resource":  {
+                                                                                       "has_exited":  true,
+                                                                                       "exit_code":  0,
+                                                                                       "exit_code_ok":  true,
+                                                                                       "exit_code_error":  null
+                                                                                   },
+                                                                      "ram_detail":  {
+                                                                                         "has_exited":  false,
+                                                                                         "exit_code":  null,
+                                                                                         "exit_code_ok":  false,
+                                                                                         "exit_code_error":  null
+                                                                                     }
+                                                                  },
+                                       "ended_after":  [
+                                                           "resource"
+                                                       ],
+                                       "safety_violations":  [
+                                                                 "cli_still_running"
+                                                             ],
+                                       "hold_required":  true,
+                                       "hold_reason":  "monitor_ended",
+                                       "hold_detail":  "A required producer exited during the workload: resource.",
+                                       "grace_resolved_normal_exit":  false,
+                                       "stop_called":  true
+                                   }
+                    },
+                    {
+                        "id":  "T14",
+                        "name":  "Real Evox2LocalSafetyChild stop latency and 0 residual PIDs",
+                        "status":  "PASS",
+                        "detail":  {
+                                       "fast_exit_races":  [
+                                                               {
+                                                                   "case":  "resource_exit0_cli_fast_exit_1",
+                                                                   "stop_reason":  null,
+                                                                   "stop_called":  false,
+                                                                   "hold_required":  false,
+                                                                   "grace_resolved":  true,
+                                                                   "immediate_exited":  false,
+                                                                   "child_exit":  0,
+                                                                   "residual_pids":  [
+
+                                                                                     ],
+                                                                   "job_query_ok":  true
+                                                               },
+                                                               {
+                                                                   "case":  "resource_exit0_cli_fast_exit_2",
+                                                                   "stop_reason":  null,
+                                                                   "stop_called":  false,
+                                                                   "hold_required":  false,
+                                                                   "grace_resolved":  true,
+                                                                   "immediate_exited":  false,
+                                                                   "child_exit":  0,
+                                                                   "residual_pids":  [
+
+                                                                                     ],
+                                                                   "job_query_ok":  true
+                                                               },
+                                                               {
+                                                                   "case":  "resource_exit0_cli_fast_exit_3",
+                                                                   "stop_reason":  null,
+                                                                   "stop_called":  false,
+                                                                   "hold_required":  false,
+                                                                   "grace_resolved":  true,
+                                                                   "immediate_exited":  false,
+                                                                   "child_exit":  0,
+                                                                   "residual_pids":  [
+
+                                                                                     ],
+                                                                   "job_query_ok":  true
+                                                               }
+                                                           ],
+                                       "stop_latencies":  [
+                                                              {
+                                                                  "case":  "resource_exit0_cli_running_1",
+                                                                  "stop_reason":  "monitor_ended",
+                                                                  "total_gate_ms":  67.903,
+                                                                  "grace_wait_ms":  50,
+                                                                  "residual_pids":  [
+
+                                                                                    ],
+                                                                  "terminate_ok":  true,
+                                                                  "job_query_ok":  true
+                                                              },
+                                                              {
+                                                                  "case":  "resource_exit0_cli_running_2",
+                                                                  "stop_reason":  "monitor_ended",
+                                                                  "total_gate_ms":  66.557,
+                                                                  "grace_wait_ms":  50,
+                                                                  "residual_pids":  [
+
+                                                                                    ],
+                                                                  "terminate_ok":  true,
+                                                                  "job_query_ok":  true
+                                                              },
+                                                              {
+                                                                  "case":  "resource_exit0_cli_running_3",
+                                                                  "stop_reason":  "monitor_ended",
+                                                                  "total_gate_ms":  61.834,
+                                                                  "grace_wait_ms":  50,
+                                                                  "residual_pids":  [
+
+                                                                                    ],
+                                                                  "terminate_ok":  true,
+                                                                  "job_query_ok":  true
+                                                              },
+                                                              {
+                                                                  "case":  "adlx_exit3_cli_running_1",
+                                                                  "stop_reason":  "monitor_ended",
+                                                                  "total_gate_ms":  0.833,
+                                                                  "grace_wait_ms":  0,
+                                                                  "residual_pids":  [
+
+                                                                                    ],
+                                                                  "terminate_ok":  true,
+                                                                  "job_query_ok":  true
+                                                              },
+                                                              {
+                                                                  "case":  "adlx_exit3_cli_running_2",
+                                                                  "stop_reason":  "monitor_ended",
+                                                                  "total_gate_ms":  0.769,
+                                                                  "grace_wait_ms":  0,
+                                                                  "residual_pids":  [
+
+                                                                                    ],
+                                                                  "terminate_ok":  true,
+                                                                  "job_query_ok":  true
+                                                              },
+                                                              {
+                                                                  "case":  "adlx_exit3_cli_running_3",
+                                                                  "stop_reason":  "monitor_ended",
+                                                                  "total_gate_ms":  0.701,
+                                                                  "grace_wait_ms":  0,
+                                                                  "residual_pids":  [
+
+                                                                                    ],
+                                                                  "terminate_ok":  true,
+                                                                  "job_query_ok":  true
+                                                              }
+                                                          ]
+                                   }
+                    },
+                    {
+                        "id":  "R1B-1",
+                        "name":  "Reserve-AttendedRunDirectory sequential allocation",
+                        "status":  "PASS",
+                        "detail":  {
+                                       "r2":  "e2c2-b05-off-002",
+                                       "r1":  "e2c2-b05-off-001"
+                                   }
+                    },
+                    {
+                        "id":  "R1B-2",
+                        "name":  "Read-PpEventDelta hash unchanged and rejects 39 WER (safe HOLD)",
+                        "status":  "PASS",
+                        "detail":  {
+                                       "app_unqualified":  39,
+                                       "app_benign":  10,
+                                       "app_all_benign_or_empty":  false,
+                                       "hash":  "afe2b1268b0c29cfe943ef7e0e8f34920a0ed0dacf7b9f76bc3fb88907ab472d",
+                                       "exit_code":  0
+                                   }
+                    },
+                    {
+                        "id":  "R1B-PC-b05-off",
+                        "name":  "Plan/Check schema and exit code regression (b05-off)",
+                        "status":  "PASS",
+                        "detail":  {
+                                       "check_exit":  0,
+                                       "run_id":  "e2c2-b05-off-001",
+                                       "check_properties":  [
+                                                                "utc",
+                                                                "case",
+                                                                "candidate",
+                                                                "build_manifest_sha256",
+                                                                "runtime_hashes_ok",
+                                                                "external_hashes_ok",
+                                                                "tool_hashes_ok",
+                                                                "models",
+                                                                "fixed_input"
+                                                            ],
+                                       "tool_hashes_ok":  132,
+                                       "runtime_hashes_ok":  274,
+                                       "plan_exit":  0,
+                                       "static_only":  null,
+                                       "external_hashes_ok":  23
+                                   }
+                    },
+                    {
+                        "id":  "R1B-PC-b05-on",
+                        "name":  "Plan/Check schema and exit code regression (b05-on)",
+                        "status":  "PASS",
+                        "detail":  {
+                                       "check_exit":  0,
+                                       "run_id":  "e2c2-b05-on-001",
+                                       "check_properties":  [
+                                                                "utc",
+                                                                "case",
+                                                                "candidate",
+                                                                "build_manifest_sha256",
+                                                                "runtime_hashes_ok",
+                                                                "external_hashes_ok",
+                                                                "tool_hashes_ok",
+                                                                "models",
+                                                                "fixed_input"
+                                                            ],
+                                       "tool_hashes_ok":  132,
+                                       "runtime_hashes_ok":  274,
+                                       "plan_exit":  0,
+                                       "static_only":  null,
+                                       "external_hashes_ok":  23
+                                   }
+                    },
+                    {
+                        "id":  "R1B-PC-NOCONSUME",
+                        "name":  "Plan/Check did not create or consume Run directory",
+                        "status":  "PASS",
+                        "detail":  {
+                                       "runs_after":  0,
+                                       "runs_before":  0,
+                                       "runs_dir_exists":  false
+                                   }
+                    }
+                ]
+}

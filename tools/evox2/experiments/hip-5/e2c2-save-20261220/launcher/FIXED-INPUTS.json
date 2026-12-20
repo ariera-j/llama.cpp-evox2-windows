@@ -1,0 +1,67 @@
+{
+  "models": [
+    {
+      "Path": "C:\\llama\\models\\agentionai\\Qwen3.8-Flash-Next-ROCmFP4-FAST-v2-ple16.gguf",
+      "Bytes": 93484237760,
+      "LastWriteTimeUtc": "2026-09-05T22:21:30.8906089Z",
+      "SHA256": "552a7a162f6a620c3aa0850d070086bc2b95094e0a4e8b860694c7f212cb59d8"
+    },
+    {
+      "Path": "C:\\llama\\models\\google_gemma-4-31B-it-qat-q4_0-gguf\\gemma-4-31B_q4_0-it.gguf",
+      "Bytes": 17650999456,
+      "LastWriteTimeUtc": "2026-07-14T13:14:45.1108976Z",
+      "SHA256": "0374ce7b0124db9ba96fc649e835c531223ee224a497ce88a374baaea10932ec"
+    },
+    {
+      "Path": "C:\\llama-build\\automation\\d5c3b-derived-mtp-20261218\\Qwen3.8-Flash-Next-MTP-ROCmFP4-FAST-upstream-qsa4.gguf",
+      "Bytes": 2444519328,
+      "LastWriteTimeUtc": "2026-12-18T12:33:50.1633342Z",
+      "SHA256": "16dc7ce20d0d063b38dcdc0bf04401512cbac0f8a9f3fd9db00a2f2f3c6a1e4b",
+      "MtpAttentionMode": "QSA_ratio_4_derived_from_legacy_dense_ratio_0",
+      "SourceOriginalPath": "C:\\llama\\models\\agentionai\\Qwen3.8-Flash-Next-MTP-ROCmFP4-FAST.gguf",
+      "SourceOriginalSHA256": "5046d69571bb35c699e19c7a00b36633c2fdfdd06d70482551744ec523a6b590"
+    }
+  ],
+  "inputs": {
+    "C:\\llama-build\\_logs\\codex\\b12ec_prompt.txt": {
+      "path": "C:\\llama-build\\_logs\\codex\\b12ec_prompt.txt",
+      "bytes": 86,
+      "sha256": "cfda4420279f9ba500c51953eea6f9f773cb0974ed3c2e1d9454bf7b0a5353b1"
+    },
+    "C:\\llama\\inputs\\qwen38\\nlp-survey-paper-japanese\\long-input-abstract-out\\data\\nlp-survey-ch3-d3-b1.txt": {
+      "path": "C:\\llama\\inputs\\qwen38\\nlp-survey-paper-japanese\\long-input-abstract-out\\data\\nlp-survey-ch3-d3-b1.txt",
+      "bytes": 145547,
+      "sha256": "1709ebfd6f2e005d94af03fe7029e8d4d87f66ba1a22a226d9f63da6a003b601"
+    },
+    "C:\\llama\\inputs\\qwen38\\nlp-survey-paper-japanese\\long-input-abstract-out\\data\\nlp-survey-ch3-d7-b1.txt": {
+      "path": "C:\\llama\\inputs\\qwen38\\nlp-survey-paper-japanese\\long-input-abstract-out\\data\\nlp-survey-ch3-d7-b1.txt",
+      "bytes": 304931,
+      "sha256": "2c06456c13b9b2b60292742bbff116d234805bfe88ce5765a83721c3ce2d4751"
+    },
+    "C:\\llama-build\\automation\\d4a\\wiki.test.raw": {
+      "path": "C:\\llama-build\\automation\\d4a\\wiki.test.raw",
+      "bytes": 1290590,
+      "sha256": "173c87a53759e0201f33e0ccf978e510c2042d7f2cb78229d9a50d79b9e7dd08"
+    },
+    "C:\\llama\\inputs\\qwen38\\search-retrieval\\mh-hard\\data\\mhhard_s20261110_A.prompt.txt": {
+      "path": "C:\\llama\\inputs\\qwen38\\search-retrieval\\mh-hard\\data\\mhhard_s20261110_A.prompt.txt",
+      "bytes": 175308,
+      "sha256": "3ad6d2d15aaad9018c909c699da9a93454e8038de7eab506031357612b2a5b4d"
+    },
+    "C:\\llama\\inputs\\qwen38\\search-retrieval\\mh-hard\\data\\mhhard_s20261113_B.prompt.txt": {
+      "path": "C:\\llama\\inputs\\qwen38\\search-retrieval\\mh-hard\\data\\mhhard_s20261113_B.prompt.txt",
+      "bytes": 175308,
+      "sha256": "211cd97185a5c2191b8053dc7a6722e41cb5f3f6c4d273c2fefb6fe0f3ef740f"
+    },
+    "C:\\llama\\inputs\\qwen38\\search-retrieval\\mh-hard\\data\\mhhard_s20261114_A.prompt.txt": {
+      "path": "C:\\llama\\inputs\\qwen38\\search-retrieval\\mh-hard\\data\\mhhard_s20261114_A.prompt.txt",
+      "bytes": 175308,
+      "sha256": "01933e4391d3cdc2461b6d8dbba0675f0fede328bcf50f26f22870dd7ec59dbd"
+    },
+    "C:\\llama\\inputs\\qwen38\\search-retrieval\\mh-128k\\data\\mh128k_s20261025_A.prompt.txt": {
+      "path": "C:\\llama\\inputs\\qwen38\\search-retrieval\\mh-128k\\data\\mh128k_s20261025_A.prompt.txt",
+      "bytes": 171945,
+      "sha256": "8605a7b23cca9334e93aa36313b7c12655e66c821bd9db1ad817445172444b80"
+    }
+  }
+}

@@ -1,0 +1,26 @@
+ref_id	file_path	commit_or_sha	line_or_section	supports_claim
+SRC-01	rules-main/docs/evox2/STATUS.md	55fa94f8b979fbf9f1e9c4fa95ef55733f2018e7	§1-§2 (L9-L26)	4軸別現行状態、製品基準a650d641、HIP-4未検証6項目、次工程順序
+SRC-02	rules-main/docs/evox2/ROADMAP.md	55fa94f8b979fbf9f1e9c4fa95ef55733f2018e7	L5-L14	2026-12-19現行ロードマップ（MMQ->TG direct dot->MTP PP低下->累積検証）
+SRC-03	rules-main/docs/evox2/PATCHES.md	55fa94f8b979fbf9f1e9c4fa95ef55733f2018e7	L7-L27	b12651製品採用済みパッチと実験検証中パッチ（HIP-4既定OFF）
+SRC-04	rules-main/docs/evox2/ROCMFP4-FAST-PLE16-HIP-PERFORMANCE-HANDOFF-20261205.md	55fa94f8b979fbf9f1e9c4fa95ef55733f2018e7	§1 (L9-L18)	2026-12-05時点の当面の目標（FAST PLE16 Vulkan版と同等以上）
+SRC-05	rules-main/docs/evox2/ROCMFP4-FAST-PLE16-HIP-TG-DIRECT-DOT-VALIDATION-20261206.md	55fa94f8b979fbf9f1e9c4fa95ef55733f2018e7	全体 (L1-L107)	HIP-4単体12プロセス・実モデル32k/64k OFF/ON結果・公式2 PASS/2 HOLD・R1訂正
+SRC-06	rules-main/docs/evox2/ROCMFP4-FAST-PLE16-HIP-PERFORMANCE-NEXT-20261206.md	55fa94f8b979fbf9f1e9c4fa95ef55733f2018e7	§1-§3 (L8-L50)	HIP-4後の到達点評価・残余ボトルネック候補・未検証6項目
+SRC-07	rules-main/docs/evox2/ROCMFP4-FAST-PLE16-HIP-PP-OPTIMIZATION-20261210.md	55fa94f8b979fbf9f1e9c4fa95ef55733f2018e7	§B (L34-L53)	32k PP暫定目標（350/422/495 tok/s）と原典数値照合表
+SRC-08	rules-main/tools/evox2/experiments/hip-4/direct-dot/hip-fast-tg-direct-dot.patch	55fa94f8b979fbf9f1e9c4fa95ef55733f2018e7	L20-L144	TG direct dot形状制約(K=640,M=2560,E=512,slots=10,wave32)・env guard・call_onceログ
+SRC-09	rules-main/tools/evox2/experiments/hip-4/results/OFF-ON-MODEL-PERFORMANCE.tsv	55fa94f8b979fbf9f1e9c4fa95ef55733f2018e7	L1-L8	HIP-4C-4/R1/R2 32k/64k実モデル詳細数値・イベント記録
+SRC-10	rules-main/tools/evox2/experiments/hip-4/results/HIP-4C-3-R1-CONDITION-SUMMARY.tsv	55fa94f8b979fbf9f1e9c4fa95ef55733f2018e7	L1-L5	単体12プロセス fixed/rotate warm median統計
+SRC-11	rules-main/docs/evox2/B12651-ROCMFP4-HIP-VALIDATION-PLAN-20261128.md	55fa94f8b979fbf9f1e9c4fa95ef55733f2018e7	L40-L44	backend横断速度比目標未設定・b12709 -5%回帰基準
+SRC-12	rules-main/docs/evox2/B12651-ROCM002-FINAL-REGRESSION-20261128.md	55fa94f8b979fbf9f1e9c4fa95ef55733f2018e7	§4 (L51-L66)	b12709 製品最終回帰基準値（IQ3 64k/128k/256k, Gemma4 32k）
+SRC-13	rules-main/docs/evox2/B12651-STAGE2-ROCMFP4-VULKAN-20261124.md	55fa94f8b979fbf9f1e9c4fa95ef55733f2018e7	L52-L57	Stage 2 Vulkan FAST 64k 385.76/26.13 tok/s
+SRC-14	rules-main/docs/evox2/B12651-ROCMFP4-HIP-I3-B1-2-VALIDATION-20261205.md	55fa94f8b979fbf9f1e9c4fa95ef55733f2018e7	§3-§4 (L68-L96)	HIP移植直後B1-2E-D 32k/64k、旧IQ3 B1-2E-E 4.36MiB安全床逸脱
+SRC-15	rules-main/docs/evox2/R5-QWEN38-TWO-BINARY-MODEL-COMPARISON-2026-10-23.md	55fa94f8b979fbf9f1e9c4fa95ef55733f2018e7	L17-L25	Vulkan R5 b11561/b11588 FAST vs Unsloth 32k/64k/128k ABBA
+SRC-16	rules-main/docs/evox2/R6-S9-GAPFILL-AND-ROCM-LONG-CONTEXT-PRIORITY-2026-10-29.md	55fa94f8b979fbf9f1e9c4fa95ef55733f2018e7	§2-§3 (L19-L69)	r6 b11908統合版 64k/128k/256k Vulkan/ROCm比較
+SRC-17	rules-main/docs/evox2/R6-COMMON005-IMPLEMENTATION-2026-11-02.md	55fa94f8b979fbf9f1e9c4fa95ef55733f2018e7	L144-L153	r6 COMMON-005 ROCm b12013 32k-256k TG +3.69/+12.66/+28.88/+56.02%
+SRC-18	rules-main/docs/evox2/B13171-QWEN38-PP-TG-COMPARISON-20261213.md	55fa94f8b979fbf9f1e9c4fa95ef55733f2018e7	§3, §7 (L32-L43, L103-L119)	b13171公式prebuilt計測（全件RAM床逸脱）・C-4-R7 32k PP MMQ 508.33
+SRC-19	rules-main/docs/evox2/ROCMFP4-FAST-PLE16-HIP-5C-2C-DE-CUMULATIVE-20261213.md	55fa94f8b979fbf9f1e9c4fa95ef55733f2018e7	§3-§5 (L40-L74)	D3 MH 3反復・長文64k/128k/256k（256k TG=3.95）・E-1候補(direct dot不含)
+SRC-20	rules-main/docs/evox2/ROCMFP4-FAST-PLE16-HIP-5C-2C-D5C-FINAL-20261219.md	55fa94f8b979fbf9f1e9c4fa95ef55733f2018e7	L20-L25	D5C 64k QSA MTP ON MMQ OFF/ON各3回確定（PP 124.19->161.93, TG 11.18->11.12）
+SRC-21	rules-main/docs/evox2/ROCMFP4-FAST-PLE16-HIP-5C-2C-D5D-20261219.md	55fa94f8b979fbf9f1e9c4fa95ef55733f2018e7	L34-L68	D5D w73 Unsloth 64k Dense/QSA MTP比較（TG 21.61->31.13/30.31）
+SRC-22	rules-main/docs/evox2/B12651-ANTIGRAVITY-OPTIMIZATION-REVIEW-20261127.md	55fa94f8b979fbf9f1e9c4fa95ef55733f2018e7	§3-§5 (L30-L102)	未実装候補台帳（FA-T #30370, FA-R #32741, FA-F #32731, MMVQ-T, FEW #32224等）
+SRC-23	rules-main/docs/evox2/R2-OPTIMIZATION-SUMMARY-ja.md	55fa94f8b979fbf9f1e9c4fa95ef55733f2018e7	§1 (L10-L23)	初期r2目標（定性、数値目標なし）
+SRC-24	rules-main/docs/evox2/QWEN4-NEXT-UPSTREAM-PORT-CANDIDATES-20261216.md	55fa94f8b979fbf9f1e9c4fa95ef55733f2018e7	L1-L12	次期upstream移行時のStage B/flatten/DENSE/NOOP再監査方針
+SRC-25	rules-main/tools/evox2/experiments/hip-5/d5cd-save-20261219/HANDOVER-NEXT.md	55fa94f8b979fbf9f1e9c4fa95ef55733f2018e7	L1-L10	2026-12-19時点の次工程引継ぎ

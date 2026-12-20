@@ -2,7 +2,18 @@
 
 > **2026-12-16 方針追加（現行 HIP 工程の順序・採用判定は変更しない）:** ROCmFP4 HIP 移植・PP/TG 高速化を一区切りまで進めた後、Qwen3.8 と Qwen4 を使い分けられる新 upstream へ更新し、必要なパッチのみ選別移植する。Qwen4 の旧ベースへの逆移植を優先しない。次期ベースの SHA は更新時点に別途決定する（b13171 は現在の実測基準、将来の採用固定ではない）。[次期移植候補・Stage B調査メモ](QWEN4-NEXT-UPSTREAM-PORT-CANDIDATES-20261216.md)。並行して [b13171 内蔵MTP長文計測](../../tools/evox2/benchmark/configs/qwen4-q4-embedded-mtp-long-context-20261216.md) を行う。
 
-## 2026-12-19 現行ロードマップ
+## 2026-12-20 現行ロードマップ（E2C2-SAVE・TG-HISTORY-AUDIT-1 反映）
+
+[E2C2 確定記録](ROCMFP4-FAST-PLE16-HIP-5C-2C-E2C2-FINAL-20261220.md) により、実行可能 17 ケース（B03/B04/B05/B07/B08）がすべて完了し、運用者は **FAST PP MMQ パッチの製品統合を承認** した（**既定 OFF 維持、TG direct dot OFF 維持、既知品質退行・HOLD・未検証ゲート保持、現在の常用版無変更**）。今後 upstream を入れ替え、必要なパッチを移植してから常用版入れ替えを検討する。また [TG-HISTORY-AUDIT-1](TG-HISTORY-AUDIT-1-20261220.md) に基づき、TG direct dot 統合後のボトルネック再計測に応じて追加 TG 高速化候補を選定する。Unsloth Original モデルは参考比較用であり、今後の検証優先度を下げる。
+
+1. **FAST MMQ 製品統合（既定 OFF・upstream 入替・移植計画）**: 今回の承認に基づき、既定 OFF・未実施ゲート保持のまま統合対象として整理する（今回の保存工程では製品ソース未変更）。
+2. **TG 直接 dot 統合と再計測**: 今回の承認は PP 高速化のみであり TG direct dot は引き続き OFF 維持。統合後、32k/64k/128k/256k で実測し、目標（参考: FAST PLE16 Vulkan 版と同等以上、旧 IQ3 非劣後）に達しない場合はボトルネック再計測結果に基づき候補を選定する（Attention/KV 側: `COMMON-005` compact-KV gather / `FA-T`、MoE 側: `FAST direct dot` 改善 / `FAST MMVQ` / device-side ID 処理等）。
+3. **ROCmFP4 MTP 有効時の PP 低下調査**: 上記 2 工程後、同一ビルドの OFF/Dense/QSA、ROCm/Vulkan、draft 量子化、prefill の MMQ 適用、区間計時、必要時の 128k 以上を対象とする。
+4. **PP・TG・MTP の累積性能・品質・安定性検証**: 日本語要約の生成上限拡張（512 超）や B06 PPL・製品比較アンカー等の未検証ゲートを含め、連続計測機能や監視終了競合の根本解消と併せて段階的に検証する。
+
+[次工程と未解決事項](../../tools/evox2/experiments/hip-5/e2c2-save-20261220/HANDOVER-NEXT.md)
+
+## 2026-12-19 歴史的ロードマップ
 
 [D5C 確定](ROCMFP4-FAST-PLE16-HIP-5C-2C-D5C-FINAL-20261219.md) は w72 の QSA MTP ON で MMQ により PP +30.38%。[D5D](ROCMFP4-FAST-PLE16-HIP-5C-2C-D5D-20261219.md) は w73 の Unsloth Dense MTP の短文・64k 動作を確認。FAST MMQ 製品採用は品質 HOLD、既定 OFF。無人監視も HOLD。
 

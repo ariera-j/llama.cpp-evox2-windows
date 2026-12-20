@@ -222,3 +222,9 @@ host配置制限付きROCM-002を採用した。旧D0でOriginalのjoined PLEが
 - **D5C**。QSA MTP ON 64k、MMQ OFF/ON 各3回で PP 124.19→161.93 tok/s（+30.38%）。品質に基づく製品採用 HOLD は継続。p2-off-002 は採用性能値を保持し、RAM 回復 AboveTolerance（+154.14 MiB）を併記。 [確定記録](../ROCMFP4-FAST-PLE16-HIP-5C-2C-D5C-FINAL-20261219.md)
 - **D5D**。w73 の ratio ガードで Unsloth Dense MTP の短文・64k が完走。未修正 w72 での Unsloth ratio=0 障害は未再現。w73 Dense/QSA の 64k 終了時の ROCm0 compute buffer 不一致は未解明。FAST 短文対照は w72。w73 FAST 回帰と短文 QSA の PP 前遅延の内訳は未検証。 [実測記録](../ROCMFP4-FAST-PLE16-HIP-5C-2C-D5D-20261219.md)
 - **監視**。Application WER 1001 の 39/39 件再掲は運用者の ReportId 照合報告。現時点で恒久的な自動判定・抑制設定は未特定。安全停止と品質レビューの将来分離、既存 `os.replace` HOLD およびロード区間の残件は BACKLOG に記録。 [D5CD 残件](../BENCHMARK-AND-MONITORING-BACKLOG-20261206.md)
+
+### 2026-12-20 E2C2 有人計測・R1D-R1 後の監視終了競合とイベント所見
+
+- **監視終了競合（`monitor_ended`）の再発（未解消）**: `R1D-R1` の `Invoke-Attended.ps1`（`f4082d7e...`）反映後も、`e2c2-b07-1114a-off-001`（CLI OS 終了時刻は STOP 判断の約 `21.4 ms` 前）および `e2c2-b07-1025a-off-001`（CLI OS 終了時刻は STOP 判断の約 `18.3 ms` 後）で再発した。単純な猶予時間延長を解決策とせず、終了状態取得・同一プロセス確認・監視側終了条件を調査対象として BACKLOG に保持する。
+- **WER 39 件照合の制約保持**: `Application 53401–53439` の既知 WER 39 件について XML 識別子 `39/39` 一致を確認したが、`Report.wer` 本体の再読取り未実施という制約を保持する。
+- **イベント・回復・警告の観測**: `b07-1113b-off-001/002` で `SecurityCenter ID 15`（Windows Defender `SECURITY_PRODUCT_STATE_ON`）、`b07-1114a-off-001` で `edgeupdate ID 0`（`Service stopped`）、`b07-1110a-on-001` で `System 78668` および RAM 回復 `AboveTolerance`（`+182.96 MiB > 128 MiB`）を観測。また `ROCm_Host` compute buffer 期待値不一致警告が B03/B04/B07 の OFF/ON 共通（各 1 件）で発生した。 [E2C2 確定記録](../ROCMFP4-FAST-PLE16-HIP-5C-2C-E2C2-FINAL-20261220.md)

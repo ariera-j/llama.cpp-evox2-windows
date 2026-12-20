@@ -1169,3 +1169,31 @@ R1 は 2A と同一セッションでコンテキスト表示の増分は 25K。
 ### 2026-12-19 HIP-5C-2C-D5CD-SAVE
 
 15 アーカイブの SHA-256、ZIP CRC と内部一覧を照合し、D5C 既保存 144 ファイルを当時の SHA-256 と再照合した。19 run の CLI 最終カウンタと結果 JSON をオフライン突合し、D5C 採用 6 件と D5D 7 件を集計。D5C p2-off-002 は採用指定と RAM AboveTolerance を保存し、WER 39件は実アーカイブのカーソルと運用者報告を区別した。w73 の 1 行差分、GGUF の検証証跡、実行固定マニフェストと優先順位を保存。今回の保存では実機ビルド、GPU 計測、監視ツール修正を行っていない。 [証跡](../../tools/evox2/experiments/hip-5/d5cd-save-20261219/README.md)
+
+## 51. HIP-5C-2C-E2C-2（2026-12-20）のエージェント評価と Antigravity 権限・承認設定見直し
+
+> **注記**: 本日の利用枠数値および他セッションを含めた総承認回数はシステムログ未保存のため **未確認** とし、推測で記載しない。ワークスペース上の `AGENTS.md` 改訂履歴および `permission-test/` 実物・本セッション実測から確認できる事実のみを記録する。
+
+### 51.1 Antigravity の承認頻度見直し・SSH/SCP 権限設定変更
+
+| 項目 | 変更前（`2026-11-30` 版 `AGENTS.md`） | 変更後（`2026-12-20 17:29` 改訂 → `18:16` 改訂 `AGENTS.md`） |
+|---|---|---|
+| **SSH 承認範囲** | EVO-X2 へのすべての SSH 接続で都度運用者の明示承認が必要（`BypassSandbox` ルール未整備） | 固定接続オプション・固定鍵・固定宛先（`evox2-runner@192.168.240.38`）に一致する 2 形式（`ssh -F /dev/null ...` / `ssh -n -F /dev/null ...`）のみ、狭く限定された自動承認ルール下で直接 `BypassSandbox: true` 実行を許可 |
+| **SCP 承認範囲** | 明確な自動承認ルールなし | 同一固定オプションかつ `-n` なし、単一ファイル、絶対パス、`/home/antigravity/workspaces/evox2-controller/` ↔ `C:/llama-build/automation/` 間の転送のみ自動承認（複数ファイル・再帰・空白等・領域外は通常承認） |
+| **事前検証・禁止事項** | 汎用禁止のみ | `Command construction and pre-execution validation` 節を新設し、送信前検証・承認回避のための代替コマンド試行禁止・恒久許可変更禁止を明記。`/srv/evox2-handover` への公開は自動承認対象外であり、通常承認＋単一コマンド完結（`install 0640 && stat && sha256sum`）を規定 |
+
+- **実績（確認済み範囲）**:
+  - `permission-test/`（`probe.txt`, `returned.txt`, `final.txt`）にて SCP 権限テストを実施した記録を確認。
+  - 本 `E2C2-SAVE` セッションでは、固定オプションに一致する `ssh -n`（EVO-X2 状態照合・所有者側照合）および `scp`（18 run ZIP・`Read-PpEventDelta.ps1` 単一ファイル取得）が追加承認なしで実行できた一方、`/srv/evox2-handover` へのアクセス（`ls` / `cp`）やレビュー ZIP 公開は通常承認経路で制御された。
+  - 全体の正確な承認回数および見直し前後の回数比較は、他セッションの承認ログが存在しないため **未確認**。
+- **利便性・安全性への影響と残る制約**:
+  - **利便性**: 情報収集・成果物回収のための定型 `ssh -n` / 単一ファイル `scp` における運用者の反復承認負荷が大幅に軽減された。
+  - **安全性**: 自動承認対象を固定鍵・固定ホスト・固定ディレクトリ・単一ファイルに厳密限定し、かつ「ツール自動承認はリモート作業・コード変更・推論・ビルド・commit/push の認可を意味しない」ことを明記したことで、権限境界とタスク単位の認可原則を維持。共有 handover 領域や領域外コマンドは引き続き通常承認が必要。
+
+### 51.2 本日の Codex・Antigravity の役割分担（2026-12-20）
+
+| エージェント | 担当工程 | 主な成果・役割 |
+|---|---|---|
+| **Codex** | `E2A` / `E2B` / `E2C-1` / `E2C-2` / `TG-HISTORY-AUDIT-1-CODEX-SOL-MEDIUM` | 品質ゲート見直し、Windows 実機ビルド・照合、有人計測パッケージ（`Invoke-Attended.ps1`・`ATTENDED-RUNS.json`・`B07-KEYS/`・`score-quality.py`）整備 |
+| **Antigravity** | `R1`〜`R1D-R1` 監視修正、`TG-HISTORY-AUDIT-1`、`E2C2-SAVE` | 監視・イベント読み取り不具合の調査と `R1D-R1` 修正（非 GPU 回帰 `34/34 PASS`、WER 39 件照合）、TG 高速化履歴・候補の独立監査、17 ケース実機原本の独立再計算・採点・GitHub `main` 保存・レビュー ZIP 作成 |
+| **運用者** | 有人計測実行・承認判断 | EVO-X2 対話セッションでの 17 ケース完走、HOLD 確認、FAST PP MMQ 製品統合承認（既定 OFF・TG direct dot OFF 維持） |

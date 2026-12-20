@@ -193,3 +193,8 @@ GPU メモリ値は CLI 終了時の内訳で、ピーク値は未計測。ADLX 
 - **最新確認済み F1 完了観測カーソル（`D-2F` 終了時点）**: OS `26300.10253` / boot RecordID `75335` / LUID `luid_0x00000000_0x0000d6b7` / **System `75528` / Application `49973`**（その後 2026-12-13 合同 50 run および夜間 44 run 計測を実施するため、次回実機作業時は最新値を再確認すること）。
 - **製品移植候補ブランチ（未採用・Windows PS 5.1 Gate 0 再試験待ち）**: `candidate/hip-5c-2c-e1-product-porting-20261213`（HEAD `119aeaaab1ad07490f0c1d499a34c42d2ef0bbed`, Tree `00559ec70549ddef2bd6e30b839a05f5fc676dee`, `CMakeLists.txt` blob `b34b2a4239ec9978c004e62b021c9c221c034336`, `GGML_HIP_FAST_PP_MMQ` 既定 OFF、TG 直接 dot 不含）。現行製品基準 `a650d641ee99198543697e1e3913c593059721f7` は不変。
 - **環境継承と計測方針**: `D-2B`〜`D-2E` の知見に基づき、ローカル実行時は正常ユーザー環境（`TEMP`, `TMP`, `LOCALAPPDATA`, `USERPROFILE` 等）を継承する。通常のベンチマークは既存手動計測スクリプトを優先し、新規遠隔監督システムの開発は当面行わない。
+
+## HIP-5C-2C-E2C-2-SAVE 時点の固定状態（2026-12-20 追記）
+
+- **最終 run 観測カーソル（`e2c2-b08-fast-vulkan-001` 終了時点）**: Boot FILETIME `134422094525000000` / LUID `d7d0` / **System `78669` / Application `53461`**（最終 run 終了時の記録であり、次回実機作業時に現在値と同一と仮定せず再取得すること）。
+- **候補作業ツリーと有人計測ツール**: `C:\llama-build\automation\w74`（`4a71c0f10c0c5eb44caac1bdd2b9c876bd7eee32`, tree `a033b39be1ea250c71ea20f6088928d6435887d5`, clean）。`R1D-R1` の `Invoke-Attended.ps1`（SHA-256 `f4082d7ed8c4ec563353a4fdf86fa42362309520dbe12a273e374315406a45e1`）および `Read-PpEventDelta.ps1`（SHA-256 `afe2b1268b0c29cfe943ef7e0e8f34920a0ed0dacf7b9f76bc3fb88907ab472d`）を保存（[e2c2-save-20261220](../../../tools/evox2/experiments/hip-5/e2c2-save-20261220/README.md)）。標準計測ツールへの無断統合は行わない。

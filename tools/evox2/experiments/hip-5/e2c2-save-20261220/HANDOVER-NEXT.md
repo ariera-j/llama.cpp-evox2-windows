@@ -1,0 +1,26 @@
+# 次工程への引き継ぎ（2026-12-20 E2C2-SAVE 後）
+
+## 1. 製品統合方針（2026-12-20 運用者決定）
+
+- **FAST PP MMQ**: 製品統合 **承認**。ただし以下を厳守する：
+  - 既定値 OFF 維持（`GGML_HIP_FAST_PP_MMQ=0`）。
+  - TG direct dot は **OFF 維持・未承認**（今回の承認は PP 高速化のみ）。
+  - 既知品質退行（MH-Hard 4 問）、安全性 HOLD、未検証ゲート（B03 product anchor, B06 PPL OFF/ON 等）は保持し、未実施試験の PASS に置き換えない。
+  - 現在の常用版は変更しない。今後 **upstream を入れ替え、必要なパッチを移植してから常用版入れ替えを検討**する。
+- **Unsloth Original モデル**: upstream PLE16 未対応状態での参考比較用であり、常用モデルではないため検証優先度を下げる。危険な `--load-mode none` 条件の再試行は禁止。
+
+## 2. 最終観測実機状態（参考・次回開始時要再確認）
+
+- **実機基準（`e2c2-b08-fast-vulkan-001` 終了時点）**:
+  - System `78669` / Application `53461`
+  - Boot FILETIME `134422094525000000`
+  - LUID `d7d0`
+- 次回実機作業時は上記を現在値と仮定せず、必ず再取得・再確認すること。
+
+## 3. 優先 BACKLOG 項目
+
+1. **複数ケース連続計測機能（高優先度）**: 安全性確認済みバイナリの同等以下コンテキスト長での逐次実行（事前点検・終了・Job無残留・RAM/VRAM回復・温度・イベント確認を省略しない上位コントローラー方式）。
+2. **監視終了競合の根本調査**: `R1D-R1` 反映後も `1114a-off-001` / `1025a-off-001` で再発。単純な猶予時間延長ではなく終了状態取得・同一プロセス確認・監視側終了条件を調査。
+3. **イベント分類の改善候補**: `SecurityCenter ID 15`（Windows Defender `SECURITY_PRODUCT_STATE_ON`）、`edgeupdate ID 0`（`Service stopped`）の厳密限定と故障注入検証。
+4. **TG 直接 dot 統合と再計測**: `TG-HISTORY-AUDIT-1` に基づき、統合後の 32k/64k/128k/256k 実測ボトルネックに応じて `COMMON-005` / `FA-T` / `FAST direct dot 改善` 等を選定。
+5. **その他**: RAM 回復 AboveTolerance 原因調査、`ROCm_Host` compute buffer 警告調査、B06 PPL、製品比較アンカー、日本語要約の生成上限拡張。

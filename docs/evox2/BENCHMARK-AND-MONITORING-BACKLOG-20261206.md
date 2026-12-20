@@ -277,3 +277,23 @@
 - **ロード前後の区間ばらつき**。D5D 短文 QSA の owner wall 191.01 秒、OFF/Dense は 62.93/65.04 秒。QSA の PP/TG は計 3.166 秒で、差の多くは PP 前に現れた。ファイル読み込み・GPU 転送・context 初期化の寄与は未分離。過去の [IQ2_S ロード遅延調査](iq2-s-vulkan-matvec-20261125/README.md) も測定境界が残件。今後は区間別計時と、ディスク I/O、ファイルキャッシュ、RAM/GPU メモリを通常の計測中に自然発生した遅延で記録する。再現目的の追加計測は今回なし。
 - **D5C 無人置換競合 HOLD**。RETEST3 の置換競合検出、R4 の対応案、RETEST4 の削除共有ありでも `os.replace` が 11 回すべて `WinError 5`（7/8 PASS）を引き継ぐ。有人完走による解除はない。 [D5C 中間保存 §2](ROCMFP4-FAST-PLE16-HIP-5C-2C-D5C-INTERMEDIATE-20261218.md)
 - **製品統合前**。MH-Hard 再現退行 4 件、w73 FAST の未検証、64k Dense/QSA 終了時の compute buffer 警告を確認。優先順は FAST MMQ 製品統合 → TG 直接 dot 統合 → ROCmFP4 MTP PP 低下調査 → 累積性能・品質・安定性検証。 [次工程](../../tools/evox2/experiments/hip-5/d5cd-save-20261219/HANDOVER-NEXT.md)
+
+## 2026-12-20 E2C2-SAVE / TG-HISTORY-AUDIT-1 追記（整理のみ・追加実装なし）
+
+> 以下の項目は既存 42 件および 2026-12-19 追記との重複を整理した上で追加する。今回は BACKLOG 記録のみとし、追加実装は行わない。
+
+- **A. 複数ケース連続計測機能（高優先度・新規）**:
+  - 1〜2 ケースの個別計測で安全性を確認できたバイナリについて、同等以下のコンテキスト長での複数ケースをまとめて逐次実行できるようにする（並列 GPU 実行は対象外）。
+  - 安全性確認済み範囲（バイナリ・DLL・モデル・backend・演算経路・入力長上限・生成長・batch/ubatch・KV 形式・配置・MTP 等）を明示的に管理・照合する。
+  - 各ケース間で事前点検・終了・Job 無残留・RAM/VRAM 回復・温度・イベント確認を省略せず、異常・未分類イベント・回復不良等では停止する。運用者レビュー後の途中再開・採番・全証跡保存を考慮し、既存単一ケースランチャーの安全判定を再利用する上位コントローラー方式を候補とする。
+- **B. 監視終了競合の根本調査（継続・新規事象追記）**:
+  - `R1D-R1` 反映後も `e2c2-b07-1114a-off-001`（CLI OS 終了時刻が STOP 判断の約 `21.4 ms` 前）および `e2c2-b07-1025a-off-001`（CLI OS 終了時刻が STOP 判断の約 `18.3 ms` 後）で `monitor_ended` が再発した。単純な猶予時間延長を解決策とせず、終了状態取得・同一プロセス確認・監視プロセス側の終了条件を今後調査する。
+- **C. イベント分類の改善候補（`BL-EVT-01..05` 関連）**:
+  - `SecurityCenter ID 15`（Windows Defender, `SECURITY_PRODUCT_STATE_ON` の正常な情報イベント）および `edgeupdate ID 0`（`Service stopped` の情報イベント）を改善候補に追加。Provider・ID・Level・EventData 等による厳密な限定と故障注入検証を前提とし、プロバイダー単位の包括許容は禁止する。
+- **D. その他の残件・再計測候補**:
+  - RAM 回復 `AboveTolerance` 原因調査（`e2c2-b07-1110a-on-001`: `+182.96 MiB > 128 MiB`、既存 D5C `p2-off-002` `+154.14 MiB` と共通傾向）。
+  - `ROCm_Host` compute buffer 期待値不一致警告（B03/B04/B07 の OFF/ON 共通で各 1 件発生、既存 `KNOWN-ISSUES.md` 継続項目）。
+  - `B06 PPL`（`w74` 候補での `llama-perplexity` ビルド・OFF/ON 計測）および `B03` 製品比較アンカー。
+  - 日本語要約（B04/B05）の生成上限拡張検証（今回 4 ケースとも 512 上限で文末未完結のため、完全な品質非劣化は未証明）。
+  - `Unsloth Original` モデル参考検証（**低優先度**: upstream PLE16 未対応状態での参考比較用であり常用モデルではない。危険な `--load-mode none` 条件の再試行は禁止）。
+  - 後続の TG 高速化（[TG-HISTORY-AUDIT-1](TG-HISTORY-AUDIT-1-20261220.md) 参照: 直接 dot 統合後の実測ボトルネックに基づき、Attention/KV 側 `COMMON-005` compact-KV gather / `FA-T`、MoE 側 `FAST MMVQ` / `FAST direct dot` 改善 / device-side ID 処理等を選定）、upstream 更新、累積回帰。

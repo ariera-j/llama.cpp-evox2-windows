@@ -1,0 +1,11 @@
+run_id	case	original_verdict	original_reason	operator_decision	measurement_adopted	quality_eval_used	safety_pass	notes
+e2c2-b05-off-001	b05-off	HOLD	monitor_ended（resource監視終了競合）	計測値採用（MTP OFF 64k性能・品質・SO-score比較に使用）	YES	YES	NO（元HOLD維持）	cli_exit=0, residual=0, GPU回復WithinTolerance, RAM回復WithinTolerance (-38.60 MiB), System/App増分0
+e2c2-b07-1110a-on-001	b07-1110a-on	HOLD	System 78668 (IsolatedUserMode ID 5) および RAM回復 AboveTolerance (+182.96 MiB > 128 MiB)	計測値採用（B07 1110A ON採点・性能比較に使用）	YES	YES	NO（元HOLD・AboveTolerance維持）	cli_exit=0, residual=0, GPU回復WithinTolerance
+e2c2-b07-1113b-off-001	b07-1113b-off	HOLD（事前点検HOLD）	事前点検で Application 53449/53450 (SecurityCenter ID 15) 検出により推論未実施	不採用（再実行 002 を採用）	NO（推論未実施）	NO	NO（事前点検HOLD）	Application 53447/53448/53451-53454は既知Security-SPP
+e2c2-b07-1113b-off-002	b07-1113b-off	HOLD	Application 53455/53456 (SecurityCenter ID 15: Windows Defender SECURITY_PRODUCT_STATE_ON)	運用者確認の上、計測値採用（正常な状態更新として継続）	YES	YES	NO（元HOLD維持）	cli_exit=0, residual=0, GPU/RAM回復WithinTolerance
+e2c2-b07-1114a-off-001	b07-1114a-off	HOLD	monitor_ended（resource監視終了競合: CLI OS終了はSTOP判断の約21.4ms前）および Application 53457 (edgeupdate ID 0: Service stopped)	運用者確認の上、計測値採用（53458/53459は既知Security-SPP）	YES	YES	NO（元HOLD維持）	cli_exit=0, residual=0, GPU/RAM回復WithinTolerance
+e2c2-b07-1025a-off-001	b07-1025a-off	HOLD	monitor_ended（resource監視終了競合: CLI OS終了はSTOP判断の約18.3ms後）	計測値採用（B07 1025A OFF採点・性能比較に使用）	YES	YES	NO（元HOLD維持）	cli_exit=0, residual=0, GPU/RAM回復WithinTolerance, System/App増分0
+e2c2-b03-product-anchor-001	b03-product-anchor	HOLD（事前HOLD）	a650同配置なし、P2実行物未確認	未実施のまま保持	NO	NO	N/A	事前HOLD保持
+e2c2-b06-off-001	b06-off	HOLD（事前HOLD）	w74候補PPL EXE/impl未ビルド	未実施のまま保持	NO	NO	N/A	事前HOLD保持
+e2c2-b06-on-001	b06-on	HOLD（事前HOLD）	w74候補PPL EXE/impl未ビルド	未実施のまま保持	NO	NO	N/A	事前HOLD保持
+e2c2-b08-original-001	b08-original	HOLD（事前HOLD）	既存96GiB事例で最小空き3.691 MiB、mmap 16GiB床未適格	未実施のまま保持（今後の検証優先度低下）	NO	NO	N/A	事前HOLD保持・危険条件再試行なし

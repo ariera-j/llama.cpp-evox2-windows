@@ -1,5 +1,7 @@
 # Evo-X2 / Windows Vulkan: r1 基準版
 
+> **【最新入口（2026-12-20）】** 現行ステータスは [STATUS.md](STATUS.md)、2026-12-20 E2C2 確定記録は [ROCMFP4-FAST-PLE16-HIP-5C-2C-E2C2-FINAL-20261220.md](ROCMFP4-FAST-PLE16-HIP-5C-2C-E2C2-FINAL-20261220.md)、TG 高速化目標・候補調査は [TG-HISTORY-AUDIT-1-20261220.md](TG-HISTORY-AUDIT-1-20261220.md) を参照してください。
+
 > **【歴史的記録：r1 基準版（2026-09-16）】** 本ファイルは r1 時点の記録であり、現行の案内・正本ではありません。現行の入口はルート [README.md](../../README.md)、現行ステータスは [STATUS.md](STATUS.md)、総合文書索引は [docs/evox2/README.md](README.md)、現行運用手順は `docs/evox2/automation/` を参照してください。本ページに記載の旧スクリプトパス（`Convert-Unsloth-Ple16.ps1` 直下呼び出しや廃止済み `Measure-Qwen38-Ple16.ps1`）および旧ビルド設定は現行環境では使用しません。
 
 2026-09-16の実機計測で使用した推論ソースを保存する基準版です。初期登録では新しい推論最適化を追加していません。
