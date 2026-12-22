@@ -2,10 +2,10 @@
 
 > **2026-12-16 方針追加（現行 HIP 工程の順序・採用判定は変更しない）:** ROCmFP4 HIP 移植・PP/TG 高速化を一区切りまで進めた後、Qwen3.8 と Qwen4 を使い分けられる新 upstream へ更新し、必要なパッチのみ選別移植する。Qwen4 の旧ベースへの逆移植を優先しない。次期ベースの SHA は更新時点に別途決定する（b13171 は現在の実測基準、将来の採用固定ではない）。[次期移植候補・Stage B調査メモ](QWEN4-NEXT-UPSTREAM-PORT-CANDIDATES-20261216.md)。並行して [b13171 内蔵MTP長文計測](../../tools/evox2/benchmark/configs/qwen4-q4-embedded-mtp-long-context-20261216.md) を行う。
 
-## 2026-12-22 追補（HIP-5C-UMA64-SAVE 反映）
+## 2026-12-22 追補（HIP-5C-UMA64-SAVE / M-19-SAVE 反映）
 
 - [UMA64 比較記録](ROCMFP4-FAST-PLE16-HIP-5C-2C-UMA64-COMPARISON-20261222.md) を保存。UMA64 環境でも B04/B05 の MMQ 高速化効果維持を確認した一方、Shared GPU Memory 使用および `Balanced-like` 電力分類を伴う絶対性能低下を確認（原因調査は将来課題として保持）。B08 Original UMA64 は配置非干渉を確認したが最小空き RAM `7.79 GiB < 16 GiB` のため正式自動計測 PASS とは扱わず、`UMA96GB` での Original 計測は非推奨。
-- 2026-12-21 の残留 PowerShell 異常メモリ消費事例を受け、優先度 A に **`M-19`**（実機調査コマンドの安全性改善）を追加し、次工程順序を **`M-19` → `M-01` → `M-02` → `M-03`** に更新した。
+- **`M-19`（実機調査コマンド安全性改善）**: `M-19-A` / `M-19-B` / `M-19-B-R1` の全 Phase PASS を経て、独立診断ツール（スキーマ 2）と運用規則を正式採用し **初期対策完了・`CLOSED`** とした（[M-19 記録](automation/M-19-INVESTIGATION-SAFETY-20261222.md)）。次工程順序は **`M-01` → `M-02` → `M-03`**。
 
 ## 2026-12-20 暫定ロードマップ更新（棚卸し・権限監査保存後）
 

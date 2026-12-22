@@ -8,6 +8,8 @@ Follow the [EVO-X2 benchmark rules](../../docs/evox2/automation/BENCHMARK-RULES.
 
 ## Standard benchmark tools
 
+> **Standalone investigation diagnostic (`M-19`):** Use [`experiments/m19-investigation/Read-Evox2InvestigationState.ps1`](experiments/m19-investigation/README.md) (schema 2, read-only, non-CIM, bounded output) to check RAM/commit, top memory processes, known residual candidates, and explicit PID identity before measurements or after SSH timeouts. `memory_observation=complete` or exit code `0` does **not** authorize formal GPU benchmark execution. Record: [`M-19-INVESTIGATION-SAFETY-20261222.md`](../../docs/evox2/automation/M-19-INVESTIGATION-SAFETY-20261222.md).
+
 GitHub `main` is the source of truth for the standard tools. The active product branch ships the same benchmark code. [Integration record](../../docs/evox2/automation/BENCHMARK-INTEGRATION.md)
 
 Measure verifies runtime artifacts before launching the executable for metadata. New manifests use `RuntimeDependenciesV1`; legacy manifests use `LegacyArtifacts`. Matrix uses the same Measure entry points. A malformed runtime extension stops execution. [Manifest verification and compatibility](../../docs/evox2/automation/BUILD-VALIDATION-20261126.md)
