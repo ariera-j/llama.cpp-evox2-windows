@@ -198,3 +198,8 @@ GPU メモリ値は CLI 終了時の内訳で、ピーク値は未計測。ADLX 
 
 - **最終 run 観測カーソル（`e2c2-b08-fast-vulkan-001` 終了時点）**: Boot FILETIME `134422094525000000` / LUID `d7d0` / **System `78669` / Application `53461`**（最終 run 終了時の記録であり、次回実機作業時に現在値と同一と仮定せず再取得すること）。
 - **候補作業ツリーと有人計測ツール**: `C:\llama-build\automation\w74`（`4a71c0f10c0c5eb44caac1bdd2b9c876bd7eee32`, tree `a033b39be1ea250c71ea20f6088928d6435887d5`, clean）。`R1D-R1` の `Invoke-Attended.ps1`（SHA-256 `f4082d7ed8c4ec563353a4fdf86fa42362309520dbe12a273e374315406a45e1`）および `Read-PpEventDelta.ps1`（SHA-256 `afe2b1268b0c29cfe943ef7e0e8f34920a0ed0dacf7b9f76bc3fb88907ab472d`）を保存（[e2c2-save-20261220](../../../tools/evox2/experiments/hip-5/e2c2-save-20261220/README.md)）。標準計測ツールへの無断統合は行わない。
+
+## HIP-5C-UMA64-SAVE 時点の安全運用追記（2026-12-22 追記）
+
+- **実機調査コマンドの安全性原則（`M-19`）**: 読み取り専用処理であっても実機負荷（CPU/メモリ膨張）が発生し得るため、実機上での大量 CSV 読み込み、複雑な PowerShell オブジェクトの直接 `ConvertTo-Json`、イベントログ全件取得を行わない。対象ファイルを限定して ThinkPad 側へ取得し、ThinkPad 側で解析する。SSH タイムアウト発生時は無条件に再試行せず、残留プロセスの有無（PID・実行パス・起動時刻・メモリ上位プロセス）を確認する。
+- **2026-12-22 20:56 JST 起動時点検の制約**: 運用者による点検で `UMA96GB` 復帰・P-MODE `Performance`・空き RAM `25.29 GiB`・commit 余裕 `119.41 GiB`・固定ファイル `55/55` 一致等を確認したが、旧公式カーソルからの 2,000 件上限によりイベント収集は不完全であり、**公式カーソルは未更新**。次回 GPU 計測開始前には最新のカーソル・状態確認を別途実施すること。

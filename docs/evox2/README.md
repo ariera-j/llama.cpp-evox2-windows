@@ -1,5 +1,7 @@
 # Evo-X2 documentation index
 
+> **HIP-5C-UMA64-SAVE（2026-12-22）:** 2026-12-21 の UMA64GB 有人計測（B08 Original `mmap` 配置非干渉・安全床評価、B04/B05 UMA64 vs E2C2 UMA96 比較）、残留 PowerShell 異常メモリ消費事例（PID `7448`）、実機調査安全性改善 `M-19` 追加および次工程順序（`M-19` → `M-01` → `M-02` → `M-03`）を保存。 [UMA64 比較記録](ROCMFP4-FAST-PLE16-HIP-5C-2C-UMA64-COMPARISON-20261222.md) · [保存索引](../../tools/evox2/experiments/hip-5/uma64-save-20261222/README.md) · [引継ぎ](../../tools/evox2/experiments/hip-5/uma64-save-20261222/HANDOVER-NEXT.md)
+
 > **HIP-5C-2C-E2C-2-SAVE & TG-HISTORY-AUDIT-1（2026-12-20）:** E2C2 有人計測 17/17 完了・独立再計算・B07 採点（49/56→47/56, D3 一致）・R1D-R1 監視修正（34/34 PASS）・FAST PP MMQ 製品統合承認（既定 OFF・TG direct dot OFF 維持・常用版無変更）・TG 高速化目標/候補調査を保存。 [E2C2 確定記録](ROCMFP4-FAST-PLE16-HIP-5C-2C-E2C2-FINAL-20261220.md) · [TG-HISTORY-AUDIT-1](TG-HISTORY-AUDIT-1-20261220.md) · [保存索引](../../tools/evox2/experiments/hip-5/e2c2-save-20261220/README.md) · [引継ぎ](../../tools/evox2/experiments/hip-5/e2c2-save-20261220/HANDOVER-NEXT.md)
 
 > **HIP-5C-2C-D5CD-SAVE（2026-12-19）** D5C の QSA MTP ON・MMQ 6 件と D5D の Dense 互換性・短文・64k 3 条件を保存。 [D5C](ROCMFP4-FAST-PLE16-HIP-5C-2C-D5C-FINAL-20261219.md) · [D5D](ROCMFP4-FAST-PLE16-HIP-5C-2C-D5D-20261219.md) · [引継ぎ](../../tools/evox2/experiments/hip-5/d5cd-save-20261219/HANDOVER-NEXT.md)

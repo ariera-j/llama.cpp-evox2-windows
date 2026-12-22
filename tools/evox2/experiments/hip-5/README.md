@@ -16,6 +16,7 @@
 | [fast-mmq-proto-2c](fast-mmq-proto-2c/README.md) | **HIP-5C-2C-A〜B-5**：FAST MMQ 限定試作（設計・Opus/Neon レビュー・Linux 実装・Windows ビルド・GPU 数値検証 7/7・独立 3 対 steady 120 点 **`7.1024×`** PASS） |
 | [fast-mmq-product-2c-c](fast-mmq-product-2c-c/README.md) | **HIP-5C-2C-C-1〜C-4-R7**：FAST PP MMQ 限定製品統合（`c161aacf5`）・Windows ビルド・HOLD 累積・在席 32k 実モデル探索（PP `268.68 → 508.33 tok/s`, **`1.892×`**） |
 | [fast-mmq-d5-20261215](fast-mmq-d5-20261215/README.md) | **HIP-5C-2C-D5A〜D5B-2B-R1**：独立レビュー（`F-A01` 特定）・限定修正（`b77fb184`）・`w72` (`b12708`) ビルド・GPU 数値回帰 6/6 PASS・32k PP 非退行 PASS（`0.999526`） |
+| [uma64-save-20261222](uma64-save-20261222/README.md) | **HIP-5C-UMA64-SAVE**：2026-12-21 UMA64 有人計測（B08 Original `mmap`・B04/B05 UMA64 vs UMA96 比較）、残留 PowerShell 事例、`M-19` 追加・次工程引継 |
 
 ## 参照 SHA と適用関係
 

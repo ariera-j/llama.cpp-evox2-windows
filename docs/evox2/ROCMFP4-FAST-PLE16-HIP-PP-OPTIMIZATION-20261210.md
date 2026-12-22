@@ -14,6 +14,7 @@
   - HIP-5C-1 一次報告・性能生データ: [HIP-5C-1-REPORT.md](../../tools/evox2/experiments/hip-5/r10-qualification/HIP-5C-1-REPORT.md) · [performance-metrics.json](../../tools/evox2/experiments/hip-5/r10-qualification/evidence/hip-5c-1/performance-metrics.json)
   - TG 直接 dot 検証記録（HIP-4）: [ROCMFP4-FAST-PLE16-HIP-TG-DIRECT-DOT-VALIDATION-20261206.md](ROCMFP4-FAST-PLE16-HIP-TG-DIRECT-DOT-VALIDATION-20261206.md)
   - 監督ツール・運用規則: [AGENT-RULES.md](automation/AGENT-RULES.md) · [BENCHMARK-RULES.md](automation/BENCHMARK-RULES.md) · [RUNBOOK.md](automation/RUNBOOK.md) · [KNOWN-ISSUES.md](automation/KNOWN-ISSUES.md)
+  - E2C2 確定記録・UMA64 比較記録: [E2C2 確定記録](ROCMFP4-FAST-PLE16-HIP-5C-2C-E2C2-FINAL-20261220.md) · [UMA64 比較記録](ROCMFP4-FAST-PLE16-HIP-5C-2C-UMA64-COMPARISON-20261222.md)
 
 ---
 
