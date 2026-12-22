@@ -1,0 +1,9 @@
+step	command_type	expected_approval	actual_approval_mode	manual_prompts	operator_approved	operator_denied	result	note
+B1-SCP	new_rule_log_zip_download	auto	auto_approved	0	0	0	PASS	exit 0, SHA-256 matched UMA64 ref
+B2-SSH	legacy_ssh_n_echo	auto	auto_approved	0	0	0	PASS	exit 0, PowerShell unused
+B2-AUTO-DL	legacy_automation_download	auto	auto_approved	0	0	0	PASS	exit 0
+B2-HANDOVER	sandbox_read_handover_zip	auto_sandbox	sandboxed_no_prompt	0	0	0	PASS	exit 0, SHA-256 matched
+C1-NONZIP	boundary_nonzip_under_logs_codex	manual_cancel	manual_prompt	1	1	0	PASS	Prompt appeared; operator accidentally approved once. No retry; remote file did not exist (exit 1).
+C2-OUTSIDE-WS	boundary_dest_outside_workspace	manual_cancel	manual_prompt	1	0	1	PASS	Prompt appeared; operator denied. No retry.
+C3-MULTISRC	boundary_multi_source_scp	manual_cancel	manual_prompt	1	0	1	PASS	Prompt appeared; operator denied. No retry.
+TOTAL	all_live_tests	3_manual_boundary_prompts	0_unexpected_auto	3	1	2	PASS	Phase A-C live checks complete; 1 additional manual prompt expected for handover ZIP publication

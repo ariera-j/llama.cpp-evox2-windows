@@ -1229,3 +1229,16 @@ R1 は 2A と同一セッションでコンテキスト表示の増分は 25K。
 - 2026-12-21 の Codex による B08 過去ログ調査中、`powershell.exe -NoProfile -NonInteractive -EncodedCommand`（PID `7448`, 親 PID `8580` `cmd.exe`, 起動 `21:36:58 JST`）が WS `28.418449 GiB` / Private `43.244728 GiB` / CPU 時間 `2420.265625` 秒まで膨張した。対象 `resources.csv` は `7,615 bytes` であり単純な大容量 CSV 展開とは断定できないが、`ConvertTo-Json -Depth 10` 等を含む複雑な PowerShell オブジェクト変換が原因候補と整理された（詳細原因および SSH タイムアウトとの因果関係は未特定、再現実験は未実施）。
 - 運用者による PID `7448` 終了後に通常メモリ使用量約 `6 GB` へ回復した。B08 初回のメモリ逼迫（最小空き `0.188 GiB`）に影響したと考えられる（UMA96 環境での同種異常はホスト RAM 不足で実機応答不能となる危険性あり）。
 - 読み取り専用処理であっても実機負荷が発生することを明文化し、優先度 A の新規バックログ項目 **`M-19`**（出力サイズ・件数制限、複雑オブジェクト直接 JSON 変換回避・プリミティブ値のみ抽出、SSH タイムアウト後残留確認、同一性確認、調査前後 RAM/commit 確認、GPU 計測直前上位プロセス確認）を登録した。[UMA64 比較記録](ROCMFP4-FAST-PLE16-HIP-5C-2C-UMA64-COMPARISON-20261222.md)。
+
+## 54. Antigravity SCP 権限改善監査・R1 検証と使用枠記録（2026-12-22）
+
+- **背景**: 2026-12-20 の権限設定変更で SCP 自動承認対象が `automation/` 配下に限定されていたため、2026-12-22 の UMA64 保存工程では `_logs/codex/` からの 6 件 ZIP 取得がすべて個別承認となり、計 7 回（SCP 6 回＋handover 公開 1 回）の手動承認が発生した。
+- **変更と検証（`AUDIT-3` / `R1`）**: 運用者が `settings.json` の `permissions.allow` に `_logs/codex/` 直下 ZIP ダウンロード専用のアンカー付き正規表現ルール 1 件を追加し、ローカル `AGENTS.md`（ホスト側 `root:antigravity`、`0440`、immutable 有効）の `SCP requirements` を更新。
+  - 静的検証: Python 3.14.4 `re` による正規表現テスト `60/60 STATIC_PASS`（正常系 12・拒否系 48）。
+  - 実動作検証: 新規ログ ZIP 取得 `PASS`（自動承認 0 回、exit 0、SHA-256 一致、CRC 正常）、既存 `ssh -n`・`automation/` DL・`handover` 読取り `PASS`、`automation/` UL `SKIP`。許可境界 3 件（非 ZIP・`/tmp`・複数ソース）はすべて手動承認画面表示を確認（C1 誤承認 1 回・実害なし、C2/C3 キャンセル 2 回）。
+  - 承認削減効果: 正常系実績 **0 回**。同等 6 件ログ取得時は **6 回 → 0 回**、公開含め **7 回 → 1 回（85.7% 削減見込み、推定）**。
+  - 総合判定は **実用採用**（残存リスクあり、全安全境界の実証完了とは扱わない）。`M-19` は `OPEN` 維持、次工程は `M-19` → `M-01` → `M-02` → `M-03`。詳細: [ANTIGRAVITY-PERMISSION-AUDIT-3-20261222.md](automation/ANTIGRAVITY-PERMISSION-AUDIT-3-20261222.md)。
+- **2026-12-22 使用枠参考記録（UI 表示差分、厳密比較不可）**:
+  - Hydrogen（UMA64 文書保存）: Gemini 5 時間枠 `100% → 94.04%` / 週間枠 `90.20% → 88.46%`
+  - Claude Sonnet 5.5 Medium（`AUDIT-3`）: Claude 5 時間枠 `100% → 40.86%` / 週間枠 `100% → 70.43%`
+  - Helium（`AUDIT-3-R1`）: Gemini 5 時間枠 `94.18% → 92.26%` / 週間枠 `88.50% → 88.12%`
