@@ -58,6 +58,8 @@ $tools = "$automation\d5c1-02650fdc\tools\evox2"
 $safety = "$automation\d5c-r3b-safety-staging\tools\evox2\benchmark\safety\Evox2.SafetyGuard.psm1"
 $adlxExe = "$automation\hip-i3c3-b3\standard\evox2-adlx-gpu-monitor.exe"
 $pciExe = "$automation\wddm-id-b3-r1\wddm-adapter-address.exe"
+$resourceMonitorScript = "$tools\benchmark\Monitor-LlamaProcess.M01.ps1"
+$resourceMonitorHash = 'f77292f7907e624b94ae72014ca5f05da50555c8854eacf8a600a38a634e7423'
 $MaxEventCheckAttempts = 3
 $MaxRunSequence = 999
 
@@ -208,12 +210,12 @@ function Get-MonitorProcessExitState {
     $exitCodeOk = $false
     $exitCodeError = $null
     if ($null -eq $Process) {
-        return [ordered]@{ has_exited = $true; exit_code = $null; exit_code_ok = $false; exit_code_error = "process_object_null" }
+        return [ordered]@{ has_exited = $true; wait_ok = $false; exit_code = $null; exit_code_ok = $false; exit_code_error = "process_object_null" }
     }
     try {
-        $hasExited = [bool]$Process.HasExited
+        $hasExited = [bool]$Process.WaitForExit(0)
     } catch {
-        return [ordered]@{ has_exited = $true; exit_code = $null; exit_code_ok = $false; exit_code_error = "has_exited_query_failed: $($_.Exception.Message)" }
+        return [ordered]@{ has_exited = $true; wait_ok = $false; exit_code = $null; exit_code_ok = $false; exit_code_error = "wait_query_failed: $($_.Exception.Message)" }
     }
     if ($hasExited) {
         try {
@@ -230,6 +232,7 @@ function Get-MonitorProcessExitState {
     }
     return [ordered]@{
         has_exited = $hasExited
+        wait_ok = $true
         exit_code = $exitCode
         exit_code_ok = $exitCodeOk
         exit_code_error = $exitCodeError
@@ -246,191 +249,146 @@ function Get-MonitorEndedNames {
 }
 
 function Get-ChildExitCodeState {
-    param($Child, [bool]$Exited)
-    if (-not $Exited) {
-        return [ordered]@{ exited = $false; exit_code = $null; exit_code_ok = $false; exit_code_error = $null }
-    }
+    param($Child)
+    $state = [ordered]@{ exited = $false; wait_ok = $false; exit_code = $null; exit_code_ok = $false; exit_code_error = $null }
     try {
-        $rawExitCode = $Child.GetExitCode()
-        if ($null -eq $rawExitCode) {
-            return [ordered]@{ exited = $true; exit_code = $null; exit_code_ok = $false; exit_code_error = "child_exit_code_null" }
+        $state.exited = [bool]$Child.Wait(0)
+        $state.wait_ok = $true
+        if ($state.exited) {
+            $rawExitCode = $Child.GetExitCode()
+            if ($null -eq $rawExitCode) { $state.exit_code_error = 'child_exit_code_null' }
+            else {
+                $state.exit_code = [int]$rawExitCode
+                $state.exit_code_ok = $true
+            }
         }
-        return [ordered]@{ exited = $true; exit_code = [int]$rawExitCode; exit_code_ok = $true; exit_code_error = $null }
+    } catch { $state.exit_code_error = $_.Exception.Message }
+    return $state
+}
+
+function Read-ResourceCompletion {
+    param([string]$CsvPath, [string]$RunId, [int]$MonitorPid, [int]$ChildPid,
+        [string]$ChildPath, [long]$CreationFiletime, [int]$ChildExit)
+    try {
+        $reader = [IO.StreamReader]::new("$CsvPath.complete.json", [Text.UTF8Encoding]::new($false, $true))
+        try {
+            $buffer = New-Object char[] 4097
+            $length = $reader.ReadBlock($buffer, 0, $buffer.Length)
+            if ($length -eq 0 -or $length -eq $buffer.Length) { throw 'Invalid resource completion size.' }
+            $receipt = [string]::new($buffer, 0, $length) | ConvertFrom-Json
+        } finally { $reader.Dispose() }
+
+        if ($receipt.run_id -cne $RunId -or $receipt.monitor_pid -ne $MonitorPid -or
+            $receipt.child_pid -ne $ChildPid -or $receipt.child_path -ine $ChildPath -or
+            $receipt.child_creation_filetime -cne $CreationFiletime.ToString() -or
+            $null -eq $receipt.child_exit -or $receipt.child_exit -ne $ChildExit -or
+            ($receipt.samples_written -isnot [int] -and $receipt.samples_written -isnot [long]) -or
+            $receipt.samples_written -lt 1) {
+            throw 'Resource completion identity, exit code or sample count does not match.'
+        }
+        return [ordered]@{ ok = $true; receipt = $receipt; error = $null }
     } catch {
-        return [ordered]@{ exited = $true; exit_code = $null; exit_code_ok = $false; exit_code_error = $_.Exception.Message }
+        return [ordered]@{ ok = $false; receipt = $null; error = $_.Exception.Message }
     }
 }
 
+function Test-ResourceCompletionCsv {
+    param([string]$CsvPath, $Receipt)
+    $file = Get-Item -LiteralPath $CsvPath -ErrorAction Stop
+    if ($file.Length -gt 8MB) { throw 'Resource CSV exceeds the attended verification size limit.' }
+    $count = 0
+    Import-Csv -LiteralPath $CsvPath -ErrorAction Stop | ForEach-Object {
+        $count++
+        if ($_.RunId -cne $Receipt.run_id -or $_.TargetPID -ne [string]$Receipt.child_pid -or
+            $_.SampleIndex -ne [string]$count -or !$_.Timestamp -or $count -gt $Receipt.samples_written) {
+            throw 'Resource CSV contains a missing or mismatched sample.'
+        }
+    }
+    return ($count -gt 0 -and $count -eq $Receipt.samples_written)
+}
+
 function Invoke-MonitorExitGate {
-    param(
-        $Child,
-        $Adlx,
-        $Resource,
-        $RamDetailProcess,
-        [string]$StopPath,
-        [long]$ElapsedMs,
-        [long]$OwnerDeadlineMs,
-        [int]$GraceTimeoutMs = 50,
-        [switch]$DisableGrace
-    )
+    param($Child, $Adlx, $Resource, $RamDetailProcess, [string]$StopPath,
+        [long]$ElapsedMs, [long]$OwnerDeadlineMs, [string]$ResourceCsv,
+        [string]$RunId, [string]$ChildPath)
     $snapshot = [ordered]@{
-        adlx = Get-MonitorProcessExitState -Process $Adlx
-        resource = Get-MonitorProcessExitState -Process $Resource
-        ram_detail = Get-MonitorProcessExitState -Process $RamDetailProcess
+        adlx = Get-MonitorProcessExitState $Adlx
+        resource = Get-MonitorProcessExitState $Resource
+        ram_detail = Get-MonitorProcessExitState $RamDetailProcess
     }
-    $ended = @(Get-MonitorEndedNames -Snapshot $snapshot)
-    if ($ended.Count -eq 0) {
-        return [ordered]@{
-            triggered = $false
-            grace_used = $false
-            grace_resolved_normal_exit = $false
-            hold_required = $false
-            hold_reason = $null
-            hold_detail = $null
-            stop_called = $false
-            ended = @()
-            ended_after = @()
-            snapshot = $snapshot
-            snapshot_after = $snapshot
-            recheck = $null
+    $ended = @(Get-MonitorEndedNames $snapshot)
+    # Observe the owned child after the monitor snapshot, even if a prior wait timed out.
+    $cli = Get-ChildExitCodeState $Child
+    $completion = $null
+    $reason = $null
+    $detail = $null
+    foreach ($name in $ended) {
+        $state = $snapshot[$name]
+        if (!$state.exit_code_ok) {
+            $reason = 'monitor_evidence_missing'
+            $detail = "Required producer exit state unavailable: $name."
+            break
+        }
+        if ($state.exit_code -ne 0 -or !$cli.exited) {
+            $reason = 'monitor_ended'
+            $detail = "Required producer ended outside normal shutdown: $name."
+            break
+        }
+        if ($name -eq 'resource' -and $cli.exit_code_ok) {
+            $completion = Read-ResourceCompletion $ResourceCsv $RunId $Resource.Id $Child.Pid $ChildPath $Child.CreationFiletime $cli.exit_code
+            if (!$completion.ok) {
+                $reason = 'monitor_evidence_missing'
+                $detail = $completion.error
+            }
         }
     }
-    $stopLatchBefore = [bool]($StopPath -and [IO.Directory]::Exists($StopPath))
-    $deadlineReachedBefore = ($ElapsedMs -ge $OwnerDeadlineMs)
-    $childStopLatchedBefore = [bool]$Child.StopLatched
-    $immediateExited = [bool]$Child.Wait(0)
-    $eligibleForGrace = (
-        -not $DisableGrace -and
-        $ended.Count -eq 1 -and
-        $ended[0] -eq "resource" -and
-        $snapshot.resource.exit_code_ok -and
-        $snapshot.resource.exit_code -eq 0 -and
-        -not $snapshot.adlx.has_exited -and
-        -not $snapshot.ram_detail.has_exited -and
-        -not $stopLatchBefore -and
-        -not $deadlineReachedBefore -and
-        -not $childStopLatchedBefore
-    )
-    $graceUsed = $false
-    $graceWaitMs = 0
-    $graceElapsedMs = 0.0
-    $afterGraceExited = $null
-    $finalExited = $immediateExited
-    if (-not $immediateExited -and $eligibleForGrace) {
-        $remainingMs = [Math]::Max(0L, $OwnerDeadlineMs - $ElapsedMs)
-        $graceWaitMs = [int][Math]::Min([long]$GraceTimeoutMs, $remainingMs)
-        if ($graceWaitMs -gt 0) {
-            $graceUsed = $true
-            $gsw = [Diagnostics.Stopwatch]::StartNew()
-            $afterGraceExited = [bool]$Child.Wait([uint32]$graceWaitMs)
-            $gsw.Stop()
-            $graceElapsedMs = [Math]::Round($gsw.Elapsed.TotalMilliseconds, 3)
-            $finalExited = $afterGraceExited
-        }
+    if (!$reason -and (!$cli.wait_ok -or ($cli.exited -and !$cli.exit_code_ok))) {
+        $reason = 'cli_exit_unverified'
+        $detail = $cli.exit_code_error
+    } elseif (!$reason -and $cli.exited -and $cli.exit_code -ne 0) {
+        $reason = 'cli_abnormal_exit'
+        $detail = "CLI exit code $($cli.exit_code)."
     }
-    if ($graceUsed) {
-        $snapshotAfter = [ordered]@{
-            adlx = Get-MonitorProcessExitState -Process $Adlx
-            resource = Get-MonitorProcessExitState -Process $Resource
-            ram_detail = Get-MonitorProcessExitState -Process $RamDetailProcess
-        }
-        $endedAfter = @(Get-MonitorEndedNames -Snapshot $snapshotAfter)
-        $stopLatchAfter = [bool]($StopPath -and [IO.Directory]::Exists($StopPath))
-        $elapsedAfterMs = $ElapsedMs + [long][Math]::Ceiling($graceElapsedMs)
-        $deadlineReachedAfter = ($elapsedAfterMs -ge $OwnerDeadlineMs)
-        $childStopLatchedAfter = [bool]$Child.StopLatched
-    } else {
-        $snapshotAfter = $snapshot
-        $endedAfter = @($ended)
-        $stopLatchAfter = $stopLatchBefore
-        $deadlineReachedAfter = $deadlineReachedBefore
-        $childStopLatchedAfter = $childStopLatchedBefore
+
+    if ($Child.StopLatched) {
+        $reason = if ($Child.StopReason) { $Child.StopReason } else { 'child_stop_latched' }
+        $detail = $Child.StopDetail
+    } elseif ([IO.Directory]::Exists($StopPath)) {
+        $reason = 'operator_stop_latch'
+        $detail = 'Manual STOP latch detected during monitor exit check.'
+    } elseif ($ElapsedMs -ge $OwnerDeadlineMs) {
+        $reason = 'owner_deadline_reached'
+        $detail = 'Job did not exit by its deadline.'
     }
-    $childExitState = Get-ChildExitCodeState -Child $Child -Exited $finalExited
-    $monitorAnomalyAfter = (
-        $endedAfter.Count -gt 1 -or
-        $snapshotAfter.adlx.has_exited -or
-        $snapshotAfter.ram_detail.has_exited -or
-        ($snapshotAfter.resource.has_exited -and (-not $snapshotAfter.resource.exit_code_ok -or $snapshotAfter.resource.exit_code -ne 0))
-    )
-    $violations = @()
-    if ($stopLatchAfter) { $violations += "operator_stop_latch" }
-    if ($deadlineReachedAfter) { $violations += "owner_deadline_reached" }
-    if ($childStopLatchedAfter) { $violations += "child_stop_latched" }
-    if ($endedAfter.Count -gt 1) { $violations += "multiple_monitors_exited" }
-    if ($snapshotAfter.adlx.has_exited) { $violations += "adlx_exited" }
-    if ($snapshotAfter.ram_detail.has_exited) { $violations += "ram_detail_exited" }
-    if ($snapshotAfter.resource.has_exited -and (-not $snapshotAfter.resource.exit_code_ok -or $snapshotAfter.resource.exit_code -ne 0)) {
-        $violations += "resource_abnormal_or_unknown_exit"
-    }
-    if (-not $finalExited) { $violations += "cli_still_running" }
-    if ($finalExited -and (-not $childExitState.exit_code_ok -or $childExitState.exit_code -ne 0)) {
-        $violations += "cli_abnormal_or_unknown_exit"
-    }
-    $holdRequired = ($violations.Count -gt 0)
-    $holdReason = $null
-    $holdDetail = $null
-    $stopCalled = $false
-    if ($holdRequired) {
-        if ($stopLatchAfter) {
-            $holdReason = "operator_stop_latch"
-            $holdDetail = "Manual STOP latch detected during monitor exit check: $($endedAfter -join ',')."
-        } elseif ($deadlineReachedAfter) {
-            $holdReason = "owner_deadline_reached"
-            $holdDetail = "Owner deadline reached during monitor exit check: $($endedAfter -join ',')."
-        } elseif ($childStopLatchedAfter) {
-            $holdReason = if ($Child.StopReason) { [string]$Child.StopReason } else { "child_stop_latched" }
-            $holdDetail = if ($Child.StopDetail) { [string]$Child.StopDetail } else { "Child stop latch was active during monitor exit check: $($endedAfter -join ',')." }
-        } elseif ($monitorAnomalyAfter -or -not $finalExited) {
-            $holdReason = "monitor_ended"
-            $holdDetail = "A required producer exited during the workload: $($endedAfter -join ',')."
-        } else {
-            $holdReason = "cli_abnormal_exit"
-            $holdDetail = "CLI exited abnormally or with unreadable exit code during monitor exit check."
-        }
-        if (-not $childStopLatchedAfter -and (-not $finalExited -or $stopLatchAfter -or $deadlineReachedAfter -or $monitorAnomalyAfter)) {
-            $stopCalled = [bool]$Child.TriggerImmediateStop($holdReason, $holdDetail)
-        }
-    }
-    $graceResolvedNormalExit = ([bool](-not $immediateExited -and $graceUsed -and $eligibleForGrace -and $finalExited -and -not $holdRequired -and $childExitState.exit_code_ok -and $childExitState.exit_code -eq 0))
-    $recheck = [ordered]@{
-        immediate_exited = $immediateExited
-        eligible_for_grace = $eligibleForGrace
-        grace_disabled = [bool]$DisableGrace
-        grace_used = $graceUsed
-        stop_latch_present = $stopLatchAfter
-        stop_latch_before_grace = $stopLatchBefore
-        deadline_reached = $deadlineReachedAfter
-        deadline_reached_before_grace = $deadlineReachedBefore
-        child_stop_latched_before_grace = $childStopLatchedBefore
-        child_stop_latched_after_grace = $childStopLatchedAfter
-        grace_wait_ms = $graceWaitMs
-        grace_elapsed_ms = $graceElapsedMs
-        after_grace_exited = $afterGraceExited
-        final_exited = $finalExited
-        cli_exit_state = $childExitState
-        monitor_snapshot_after = $snapshotAfter
-        ended_after = @($endedAfter)
-        safety_violations = @($violations)
-        hold_required = $holdRequired
-        hold_reason = $holdReason
-        hold_detail = $holdDetail
-        grace_resolved_normal_exit = $graceResolvedNormalExit
-        stop_called = $stopCalled
+    if ($reason -and !$Child.StopLatched -and (!$cli.exited -or $reason -eq 'operator_stop_latch')) {
+        [void]$Child.TriggerImmediateStop($reason, $detail)
     }
     return [ordered]@{
-        triggered = $true
-        grace_used = $graceUsed
-        grace_resolved_normal_exit = $graceResolvedNormalExit
-        hold_required = $holdRequired
-        hold_reason = $holdReason
-        hold_detail = $holdDetail
-        stop_called = $stopCalled
-        ended = @($ended)
-        ended_after = @($endedAfter)
         snapshot = $snapshot
-        snapshot_after = $snapshotAfter
-        recheck = $recheck
+        ended = $ended
+        cli = $cli
+        completion = $completion
+        hold_reason = $reason
+        hold_detail = $detail
+    }
+}
+
+function Complete-AttendedMonitor {
+    param($Process)
+    $timedOut = $false
+    $errorText = $null
+    try {
+        if (!$Process.WaitForExit(5000)) {
+            $timedOut = $true
+            try { $Process.Kill() }
+            catch { if (!$Process.WaitForExit(0)) { throw } }
+            [void]$Process.WaitForExit(2000)
+        }
+    } catch { $errorText = $_.Exception.Message }
+    return [ordered]@{
+        timed_out = $timedOut
+        cleanup_error = $errorText
+        exit_state = Get-MonitorProcessExitState $Process
     }
 }
 
@@ -509,6 +467,9 @@ try {
             throw "Review inherited CLI override: $name"
         }
     }
+    if ((Get-FileHash -LiteralPath $resourceMonitorScript).Hash -ne $resourceMonitorHash) {
+        throw 'M-01 resource monitor hash mismatch.'
+    }
     $pciRaw = & $pciExe $TargetLuid
     if ($LASTEXITCODE -ne 0) { throw 'WDDM-to-PCI lookup failed' }
     $pci = $pciRaw | ConvertFrom-Json
@@ -550,7 +511,8 @@ try {
     $adlx = Start-Evox2AdlxGpuMonitor -Executable $adlxExe -TargetProcessId $detail.Process.Id -IntervalMs 2000 -GpuIndex 0 -OutputPath $gpuCsv -StdOutPath "$dir\adlx.stdout" -StdErrPath "$dir\adlx.stderr"
     $null = $adlx.Handle
     $resourceArgs = @('-NoProfile','-NonInteractive','-ExecutionPolicy','RemoteSigned','-File',
-        "$tools\benchmark\Monitor-LlamaProcess.ps1",'-TargetProcessId',[string]$child.Pid,
+        $resourceMonitorScript,'-TargetProcessId',[string]$child.Pid,
+        '-ExpectedTargetPath',$exec,'-ExpectedCreationFiletime',$child.CreationFiletime.ToString(),
         '-LogPath',$resourceCsv,'-RunId',$RunId,'-IntervalSeconds','2')
     $resource = Start-Process -FilePath "$PSHOME\powershell.exe" -ArgumentList (
         ($resourceArgs | ForEach-Object { ConvertTo-Evox2WindowsArgument -Value $_ }) -join ' '
@@ -562,7 +524,7 @@ try {
            !$child.StopLatched -and ![IO.Directory]::Exists($stopPath) -and $ready.ElapsedMilliseconds -lt 10000) {
         Start-Sleep -Milliseconds 100
     }
-    if ($adlx.HasExited -or (Get-Evox2AdlxCsvSampleCount $gpuCsv) -lt 1 -or $resource.HasExited) { throw 'Telemetry did not start. Check ADLX and Resource logs.' }
+    if ($adlx.HasExited -or (Get-Evox2AdlxCsvSampleCount $gpuCsv) -lt 1 -or $resource.WaitForExit(0)) { throw 'Telemetry did not start. Check ADLX and Resource logs.' }
     $record.boot_before = Get-Evox2LiveBootIdentity
     $record.wddm_before = Get-Evox2HostWddmSnapshot -TargetLuid $TargetLuid
     $preReleaseEvents = Wait-BenignEventStability -Stage 'pre-release' -StartSystem $record.event_cursor_effective_preflight.System -StartApplication $record.event_cursor_effective_preflight.Application -MaxAttempts $MaxEventCheckAttempts
@@ -586,42 +548,45 @@ try {
         $child.StartFastStopWatchdog($stopPath, [Math]::Max(1L, $wallMs - $clock.ElapsedMilliseconds), [uint64]16GB, [uint64]16GB, 0, 25)
     }
     $ownerDeadline = $wallMs + 7000L
-    $graceUsedOnce = $false
-    $firstStopDecisionLatched = $false
-    $firstStopReason = $null
-    $firstStopDetail = $null
-    $firstStopDecisionUtc = $null
-    while (!$child.Wait(100)) {
-        $gate = Invoke-MonitorExitGate -Child $child -Adlx $adlx -Resource $resource -RamDetailProcess $detail.Process -StopPath $stopPath -ElapsedMs $clock.ElapsedMilliseconds -OwnerDeadlineMs $ownerDeadline -GraceTimeoutMs 50 -DisableGrace:$graceUsedOnce
-        if ($gate.grace_used) { $graceUsedOnce = $true }
-        if ($gate.triggered) {
-            if ($gate.grace_resolved_normal_exit) {
-                if (-not $record.grace_resolution_evidence) {
-                    $record.grace_resolution_evidence = [ordered]@{
-                        monitor_exit_snapshot = $gate.snapshot
-                        cli_exit_recheck = $gate.recheck
-                        ended = @($gate.ended_after)
-                    }
-                }
-            } elseif (-not $firstStopDecisionLatched) {
-                $firstStopDecisionLatched = $true
+    do {
+        [void]$child.Wait(100)
+        $gate = Invoke-MonitorExitGate -Child $child -Adlx $adlx -Resource $resource -RamDetailProcess $detail.Process `
+            -StopPath $stopPath -ElapsedMs $clock.ElapsedMilliseconds -OwnerDeadlineMs $ownerDeadline `
+            -ResourceCsv $resourceCsv -RunId $RunId -ChildPath $exec
+        if ($gate.completion) { $record.resource_completion = $gate.completion }
+        if ($gate.hold_reason -and !$record.stop_reason) {
+            $record.stop_reason = if ($child.StopReason) { $child.StopReason } else { $gate.hold_reason }
+            $record.stop_detail = if ($child.StopReason) { $child.StopDetail } else { $gate.hold_detail }
+            $record.stop_decision_utc = if ($child.StopDecisionUtc) { $child.StopDecisionUtc } else { [DateTime]::UtcNow.ToString('o') }
+            if ($gate.ended.Count -gt 0) {
                 $record.monitor_exit_snapshot = $gate.snapshot
-                $record.cli_exit_recheck = $gate.recheck
-                $record.stop_trigger_producers = @($gate.ended_after)
-                $firstStopReason = $gate.hold_reason
-                $firstStopDetail = $gate.hold_detail
-                $firstStopDecisionUtc = [DateTime]::UtcNow.ToString('o')
+                $record.stop_trigger_producers = $gate.ended
+                $record.cli_exit_recheck = [ordered]@{
+                    final_exited = $gate.cli.exited
+                    cli_exit_state = $gate.cli
+                    grace_used = $false
+                    grace_wait_ms = 0
+                    hold_required = $true
+                    hold_reason = $record.stop_reason
+                }
             }
         }
-        if ($clock.ElapsedMilliseconds -ge $ownerDeadline) { throw 'Job did not exit by its deadline.' }
-    }
+        if (!$gate.cli.exited -and $clock.ElapsedMilliseconds -ge $ownerDeadline) {
+            throw 'Job did not exit by its deadline.'
+        }
+    } until ($gate.cli.exited)
 } catch {
     $record.error = $_.Exception.Message
 } finally {
     try {
         if ($child) {
             try {
-                if (!$child.Wait(0)) { [void]$child.TriggerImmediateStop('owner_cleanup','Attended runner cleanup.') }
+                $exitState = Get-ChildExitCodeState $child
+                if (!$exitState.exited) {
+                    if ($exitState.wait_ok) { [void]$child.TriggerImmediateStop('owner_cleanup','Attended runner cleanup.') }
+                    else { [void]$child.TriggerImmediateStop('cli_exit_unverified',$exitState.exit_code_error) }
+                    $exitState = Get-ChildExitCodeState $child
+                }
                 $child.StopWatchdog()
                 $query = $child.QueryActivePids()
                 $record.released = $child.Released
@@ -631,30 +596,65 @@ try {
                 if ($null -eq $record.stop_decision_qpc -and $null -ne $child.StopDecisionQpc) { $record.stop_decision_qpc = $child.StopDecisionQpc }
                 if ($null -eq $record.exit_observed_qpc -and $null -ne $child.ExitObservedQpc) { $record.exit_observed_qpc = $child.ExitObservedQpc }
                 if ($null -eq $record.job_terminate_issued_qpc -and $null -ne $child.JobTerminateIssuedQpc) { $record.job_terminate_issued_qpc = $child.JobTerminateIssuedQpc }
-                if ($firstStopDecisionLatched) {
-                    if (-not $record.stop_reason -and $firstStopReason) { $record.stop_reason = $firstStopReason }
-                    if (-not $record.stop_detail -and $firstStopDetail) { $record.stop_detail = $firstStopDetail }
-                    if (-not $record.stop_decision_utc -and $firstStopDecisionUtc) { $record.stop_decision_utc = $firstStopDecisionUtc }
-                }
                 $record.terminate_ok = $child.WatchdogTerminateResult.Succeeded
                 $record.job_query_ok = $query.QuerySucceeded
                 $record.residual_pids = @($query.Pids)
-                if ($child.Wait(0)) { $record.child_exit = $child.GetExitCode() }
+                $record.child_exit = $exitState.exit_code
+                $record.child_exit_verified = $exitState.exit_code_ok
+                if (!$exitState.exit_code_ok -and !$record.stop_reason) {
+                    $record.stop_reason = 'cli_exit_unverified'
+                    $record.stop_detail = $exitState.exit_code_error
+                }
+            } catch {
+                $record.cleanup_or_collection_error = $_.Exception.Message
             } finally { $child.Dispose() }
         }
         if ($detail) {
-            Stop-Evox2RamDetail $detail $target
+            try { Stop-Evox2RamDetail $detail $target }
+            catch { if (!$detail.Error) { $detail.Error = $_.Exception.Message } }
             $record.ram_detail_error = $detail.Error
-        }
-        foreach ($entry in @{ adlx = $adlx; resource = $resource }.GetEnumerator()) {
-            if (!$entry.Value) { continue }
-            if (!$entry.Value.WaitForExit(5000)) {
-                $entry.Value.Kill()
-                $record["$($entry.Key)_forced_cleanup"] = $true
-                [void]$entry.Value.WaitForExit(2000)
+            $record.ram_detail_exit_state = Get-MonitorProcessExitState $detail.Process
+            if ($detail.Error -eq 'RAM monitor exceeded its stop deadline.' -and !$record.stop_reason) {
+                $record.stop_reason = 'monitor_shutdown_timeout'
+                $record.stop_detail = 'RAM detail did not exit by its cleanup deadline.'
+            } elseif (!$record.stop_reason -and (!$record.ram_detail_exit_state.exit_code_ok -or $record.ram_detail_exit_state.exit_code -ne 0)) {
+                $record.stop_reason = if (!$record.ram_detail_exit_state.exit_code_ok) { 'monitor_evidence_missing' } else { 'monitor_ended' }
+                $record.stop_detail = 'RAM detail failed shutdown verification.'
             }
-            $record["$($entry.Key)_exited"] = $entry.Value.HasExited
-            if ($entry.Value.HasExited) { $record["$($entry.Key)_exit"] = $entry.Value.ExitCode }
+        }
+        foreach ($name in 'adlx', 'resource') {
+            $process = if ($name -eq 'adlx') { $adlx } else { $resource }
+            if (!$process) { continue }
+            $monitor = Complete-AttendedMonitor $process
+            $exitState = $monitor.exit_state
+            $record["${name}_exited"] = ($exitState.wait_ok -and $exitState.has_exited)
+            $record["${name}_exit"] = $exitState.exit_code
+            if ($monitor.cleanup_error) { $record["${name}_cleanup_error"] = $monitor.cleanup_error }
+            if ($monitor.timed_out) {
+                $record["${name}_forced_cleanup"] = $true
+                if (!$record.stop_reason) {
+                    $record.stop_reason = 'monitor_shutdown_timeout'
+                    $record.stop_detail = "$name did not exit by its cleanup deadline."
+                }
+            } elseif (!$record.stop_reason -and ($monitor.cleanup_error -or !$exitState.exit_code_ok -or $exitState.exit_code -ne 0)) {
+                $record.stop_reason = if (!$exitState.exit_code_ok -or $monitor.cleanup_error) { 'monitor_evidence_missing' } else { 'monitor_ended' }
+                $record.stop_detail = "$name failed shutdown verification."
+            }
+        }
+        if ($record.released -and $record.child_exit_verified -and $record.resource_exited -and
+            $record.resource_exit -eq 0 -and !$record.resource_forced_cleanup) {
+            if (!$record.resource_completion) {
+                $record.resource_completion = Read-ResourceCompletion $resourceCsv $RunId $resource.Id $record.child_pid $exec $record.child_creation_filetime $record.child_exit
+            }
+            $record.resource_samples_verified = $false
+            if ($record.resource_completion.ok) {
+                try { $record.resource_samples_verified = Test-ResourceCompletionCsv $resourceCsv $record.resource_completion.receipt }
+                catch { $record.resource_completion.error = $_.Exception.Message }
+            }
+            if (!$record.resource_samples_verified -and !$record.stop_reason) {
+                $record.stop_reason = 'monitor_evidence_missing'
+                $record.stop_detail = if ($record.resource_completion.error) { $record.resource_completion.error } else { 'Resource CSV sample count does not match completion.' }
+            }
         }
         if ($record.released) {
             $record.finished_memory = Get-MemorySnapshot
@@ -682,11 +682,27 @@ try {
             $record.pmode_after = Get-Evox2PModeMetadata
             $record.adlx_samples = Get-Evox2AdlxCsvSampleCount $gpuCsv
             if ($detail) { $record.ram_detail = Get-Evox2RamDetailResult $detail $gpuCsv }
+            $record.ram_detail_target_exit_verified = ($detail -and $detail.TargetStartUtc -and
+                $record.ram_detail.Monitor.StopReason -eq 'PostWindowComplete' -and
+                $record.ram_detail.Monitor.TargetId -eq $record.child_pid -and
+                $record.ram_detail.Monitor.TargetStartUtc -ceq $detail.TargetStartUtc)
+            $adlxLog = Get-Item -LiteralPath "$dir\adlx.stdout" -ErrorAction SilentlyContinue
+            $record.adlx_target_exit_verified = ($detail -and $detail.Process -and $adlxLog -and $adlxLog.Length -le 64KB -and
+                ([IO.File]::ReadAllLines($adlxLog.FullName) -ccontains "Target PID $($detail.Process.Id) exited; stopping monitor."))
+            if ((!$record.ram_detail_target_exit_verified -or !$record.adlx_target_exit_verified) -and !$record.stop_reason) {
+                $record.stop_reason = 'monitor_evidence_missing'
+                $record.stop_detail = 'RAM detail or ADLX did not prove target completion.'
+            }
             if ((Test-Path -LiteralPath $stderr) -and (Test-Path -LiteralPath $stdout)) {
                 $output = [IO.File]::ReadAllText($stdout) + "`n" + [IO.File]::ReadAllText($stderr)
                 $record.cli_metrics = ConvertFrom-Evox2LlamaCliResult -Text $output
             }
-            if (!$record.error -and !$record.stop_reason -and $record.child_exit -eq 0 -and
+            if ([IO.Directory]::Exists($stopPath) -and !$record.stop_reason) {
+                $record.stop_reason = 'operator_stop_latch'
+                $record.stop_detail = 'Manual STOP latch detected during final collection.'
+                $record.stop_decision_utc = [DateTime]::UtcNow.ToString('o')
+            }
+            if (!$record.error -and !$record.stop_reason -and !$record.cleanup_or_collection_error -and $record.child_exit_verified -and $record.child_exit -eq 0 -and
                 $record.job_query_ok -and $record.residual_pids.Count -eq 0 -and
                 $record.finished_memory.ram -ge 16GB -and $record.finished_memory.commit -ge 16GB -and
                 $record.pmode_after.ProbeSucceeded -and $record.pmode_after.Mode -eq 'Performance' -and
@@ -695,22 +711,27 @@ try {
                 $record.wddm_after.shared_bytes - $record.wddm_before.shared_bytes -le 4GB -and
                 $record.boot_after.boot_time_filetime -eq $record.boot_before.boot_time_filetime -and
                 $record.boot_after.boot_record_id -eq $record.boot_before.boot_record_id -and
-                !$record.ram_detail_error -and $record.adlx_samples -gt 0 -and
-                $record.adlx_exited -and $record.adlx_exit -eq 0 -and !$record.adlx_forced_cleanup -and
+                !$record.ram_detail_error -and $record.ram_detail_exit_state.exit_code_ok -and
+                $record.ram_detail_exit_state.exit_code -eq 0 -and $record.adlx_samples -gt 0 -and
+                $record.adlx_exited -and $record.adlx_exit -eq 0 -and !$record.adlx_forced_cleanup -and $record.adlx_target_exit_verified -and
                 $record.resource_exited -and $record.resource_exit -eq 0 -and !$record.resource_forced_cleanup -and
                 $record.event_clean -and
-                $record.ram_detail.Status -eq 'Complete' -and $record.ram_detail.NativeMissing -eq 0 -and
+                $record.ram_detail_target_exit_verified -and $record.ram_detail.Status -eq 'Complete' -and $record.ram_detail.NativeMissing -eq 0 -and
                 $record.ram_detail.Monitor.ProcessFailures -eq 0 -and
                 $record.ram_detail.SystemRecovery -eq 'WithinTolerance' -and
                 $record.ram_detail.GpuRecovery.Status -eq 'WithinTolerance' -and
-                @((Import-Csv -LiteralPath $resourceCsv)).Count -gt 0 -and
+                $record.resource_samples_verified -and
                 $record.cli_metrics.ActualContext -eq [int]$cell.arguments[([Array]::IndexOf(@($cell.arguments),'-c')+1)] -and
                 ($Case -notin 'b03-off','b03-on' -or $record.cli_metrics.GeneratedTokens -eq 256) -and
                 ($null -eq $cell.expected_prompt -or $record.cli_metrics.PromptTokens -eq $cell.expected_prompt)) { $record.status = 'OPERATOR_REVIEW_REQUIRED' }
         }
     } catch {
-        $record.cleanup_or_collection_error = $_.Exception.Message
+        if (!$record.cleanup_or_collection_error) { $record.cleanup_or_collection_error = $_.Exception.Message }
     } finally {
+        if ($target) { $target.Dispose() }
+        if ($resource) { $resource.Dispose() }
+        if ($adlx) { $adlx.Dispose() }
+        if ($detail -and $detail.Process) { $detail.Process.Dispose() }
         $record.finished_utc = [DateTime]::UtcNow.ToString('o')
         if ($locked) { $mutex.ReleaseMutex() }
         $mutex.Dispose()

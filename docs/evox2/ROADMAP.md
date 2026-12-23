@@ -2,6 +2,10 @@
 
 > **2026-12-16 方針追加（現行 HIP 工程の順序・採用判定は変更しない）:** ROCmFP4 HIP 移植・PP/TG 高速化を一区切りまで進めた後、Qwen3.8 と Qwen4 を使い分けられる新 upstream へ更新し、必要なパッチのみ選別移植する。Qwen4 の旧ベースへの逆移植を優先しない。次期ベースの SHA は更新時点に別途決定する（b13171 は現在の実測基準、将来の採用固定ではない）。[次期移植候補・Stage B調査メモ](QWEN4-NEXT-UPSTREAM-PORT-CANDIDATES-20261216.md)。並行して [b13171 内蔵MTP長文計測](../../tools/evox2/benchmark/configs/qwen4-q4-embedded-mtp-long-context-20261216.md) を行う。
 
+## 2026-12-23 追補（M-01-SAVE 反映）
+
+- **`M-01`（`monitor_ended` 終了競合修正）**: `M-01-A`（決定的 54 件・旧基準 28 件 PASS）および `M-01-B`（Windows PS 5.1 x64 非 GPU `D1`〜`D7` 全 PASS）の結果を正式採用・GitHub `main` 保存し **`CLOSED`（修正採用・非 GPU 検証完了）** とした（[M-01 記録](automation/M-01-MONITOR-LIFECYCLE-20261223.md)）。正式ランチャー・監視ツールの実機配置・有効化、`TOOL-PINS` 更新、有人対話セッションでの正式 Run・GPU 実測は未実施とし、`M-01`〜`M-03` 完了後の累積検証で実施する。`M-02`・`M-03` は `OPEN` 維持、次工程は **`M-02`（既知無害イベントの厳密分類）**。
+
 ## 2026-12-22 追補（HIP-5C-UMA64-SAVE / M-19-SAVE 反映）
 
 - [UMA64 比較記録](ROCMFP4-FAST-PLE16-HIP-5C-2C-UMA64-COMPARISON-20261222.md) を保存。UMA64 環境でも B04/B05 の MMQ 高速化効果維持を確認した一方、Shared GPU Memory 使用および `Balanced-like` 電力分類を伴う絶対性能低下を確認（原因調査は将来課題として保持）。B08 Original UMA64 は配置非干渉を確認したが最小空き RAM `7.79 GiB < 16 GiB` のため正式自動計測 PASS とは扱わず、`UMA96GB` での Original 計測は非推奨。

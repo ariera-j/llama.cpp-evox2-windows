@@ -225,7 +225,7 @@ host配置制限付きROCM-002を採用した。旧D0でOriginalのjoined PLEが
 
 ### 2026-12-20 E2C2 有人計測・R1D-R1 後の監視終了競合とイベント所見
 
-- **監視終了競合（`monitor_ended`）の再発（未解消）**: `R1D-R1` の `Invoke-Attended.ps1`（`f4082d7e...`）反映後も、`e2c2-b07-1114a-off-001`（CLI OS 終了時刻は STOP 判断の約 `21.4 ms` 前）および `e2c2-b07-1025a-off-001`（CLI OS 終了時刻は STOP 判断の約 `18.3 ms` 後）で再発した。単純な猶予時間延長を解決策とせず、終了状態取得・同一プロセス確認・監視側終了条件を調査対象として BACKLOG に保持する。
+- **監視終了競合（`monitor_ended`）の再発（ソース修正採用・実機配置未実施）**: `R1D-R1` の `Invoke-Attended.ps1`（`f4082d7e...`）反映後も、`e2c2-b07-1114a-off-001`（CLI OS 終了時刻は STOP 判断の約 `21.4 ms` 前）および `e2c2-b07-1025a-off-001`（CLI OS 終了時刻は STOP 判断の約 `18.3 ms` 後）で再発した。**2026-12-23 追記（`M-01-SAVE`）**: 保持ハンドルと完了証跡（`resources.csv.complete.json`）を照合する新終了ライフサイクル修正を正式採用・GitHub `main` 保存し、`M-01` を `CLOSED`（修正採用・非 GPU 検証完了、Windows PS 5.1 非 GPU `D1`〜`D7` 全 PASS）とした（[M-01 記録](M-01-MONITOR-LIFECYCLE-20261223.md)）。過去事例の通知順序・時刻差の根本原因は未確定であり、過去の HOLD は再分類しない。また正式ランチャー・監視ツールの実機配置・有効化、`TOOL-PINS` 更新、有人対話セッションでの正式 Run、実 ADLX/WDDM GPU 計測、生存したまま採取停止する監視への heartbeat 対策は未完了。
 - **WER 39 件照合の制約保持**: `Application 53401–53439` の既知 WER 39 件について XML 識別子 `39/39` 一致を確認したが、`Report.wer` 本体の再読取り未実施という制約を保持する。
 - **イベント・回復・警告の観測**: `b07-1113b-off-001/002` で `SecurityCenter ID 15`（Windows Defender `SECURITY_PRODUCT_STATE_ON`）、`b07-1114a-off-001` で `edgeupdate ID 0`（`Service stopped`）、`b07-1110a-on-001` で `System 78668` および RAM 回復 `AboveTolerance`（`+182.96 MiB > 128 MiB`）を観測。また `ROCm_Host` compute buffer 期待値不一致警告が B03/B04/B07 の OFF/ON 共通（各 1 件）で発生した。 [E2C2 確定記録](../ROCMFP4-FAST-PLE16-HIP-5C-2C-E2C2-FINAL-20261220.md)
 

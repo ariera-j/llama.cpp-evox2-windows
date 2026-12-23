@@ -17,10 +17,19 @@ param(
     # Expensive per-process CPU fallback (PerfProc CIM) is decoupled
     # from the high-frequency GPU/memory/disk resource samples.
     [ValidateRange(10, 300)]
-    [int]$BackgroundIntervalSeconds = 15
+    [int]$BackgroundIntervalSeconds = 15,
+
+    [string]$ExpectedTargetPath,
+    [ValidateRange(1, [long]::MaxValue)]
+    [long]$ExpectedCreationFiletime
 )
 
 $ErrorActionPreference = 'Stop'
+$requireCompletion = $PSBoundParameters.ContainsKey('ExpectedTargetPath') -or
+    $PSBoundParameters.ContainsKey('ExpectedCreationFiletime')
+if ($requireCompletion -and (!$ExpectedTargetPath -or !$ExpectedCreationFiletime -or !$RunId)) {
+    throw 'Attended monitoring requires a target path, creation FILETIME and run ID.'
+}
 
 # Reuse the same lightweight process classification as the start/end snapshots.
 Import-Module (Join-Path $PSScriptRoot 'Evox2.Benchmark.psm1') -Force
@@ -53,6 +62,7 @@ function Read-CounterBatch {
 function Test-TargetExited {
     param([Diagnostics.Process]$Process)
 
+    if ($requireCompletion) { return $Process.WaitForExit(0) }
     try { return $Process.HasExited } catch {
         return ($null -eq (Get-Process -Id $Process.Id -ErrorAction SilentlyContinue))
     }
@@ -140,17 +150,52 @@ $allPaths = $StaticCounterPaths + $processCounterPaths
 
 $target = Get-Process -Id $TargetProcessId -ErrorAction SilentlyContinue -ErrorVariable targetErrors
 if ($null -eq $target) {
+    if ($requireCompletion) { throw 'Attended resource target did not attach.' }
     if ($targetErrors.Count -gt 0 -and $targetErrors[0].CategoryInfo.Category -ne 'ObjectNotFound') {
         throw $targetErrors[0]
     }
     return
 }
 
-$processName = $target.ProcessName
 $processPath = $null
 $processStart = $null
-try { $processPath = $target.Path } catch {}
-try { $processStart = $target.StartTime.ToString('o') } catch {}
+if ($requireCompletion) {
+    # A suspended child can have no enumerated main module yet.
+    if (-not ('Evox2ResourceTargetImage' -as [type])) {
+        Add-Type -TypeDefinition @'
+using System;
+using System.ComponentModel;
+using System.Runtime.InteropServices;
+using System.Text;
+
+public static class Evox2ResourceTargetImage {
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern bool QueryFullProcessImageName(
+        IntPtr process, int flags, StringBuilder name, ref int size);
+
+    public static string Read(IntPtr process) {
+        var name = new StringBuilder(32768);
+        int size = name.Capacity;
+        if (!QueryFullProcessImageName(process, 0, name, ref size))
+            throw new Win32Exception(Marshal.GetLastWin32Error());
+        return name.ToString();
+    }
+}
+'@
+    }
+    $processPath = [Evox2ResourceTargetImage]::Read($target.Handle)
+    $startTime = $target.StartTime
+    $creationFiletime = $startTime.ToFileTimeUtc()
+    if ($creationFiletime -ne $ExpectedCreationFiletime -or $processPath -ine $ExpectedTargetPath) {
+        throw 'Attended resource target identity mismatch.'
+    }
+    $processStart = $startTime.ToString('o')
+    $processName = [IO.Path]::GetFileNameWithoutExtension($processPath)
+} else {
+    $processName = $target.ProcessName
+    try { $processPath = $target.Path } catch {}
+    try { $processStart = $target.StartTime.ToString('o') } catch {}
+}
 
 $previousTimestamp = $null
 $sampleIndex = 0
@@ -347,4 +392,20 @@ while (-not (Test-TargetExited $target)) {
     if ($sleepMilliseconds -gt 0) {
         Start-Sleep -Milliseconds ([int]$sleepMilliseconds)
     }
+}
+
+if ($requireCompletion) {
+    # The loop exits only when the retained target handle is signaled.
+    $completion = [ordered]@{
+        run_id = $RunId
+        monitor_pid = $PID
+        child_pid = $TargetProcessId
+        child_path = $processPath
+        child_creation_filetime = $creationFiletime.ToString()
+        child_exit = $target.ExitCode
+        samples_written = $sampleIndex
+    }
+    $completionPath = "$fullLogPath.complete.json"
+    [IO.File]::WriteAllText("$completionPath.tmp", ($completion | ConvertTo-Json -Compress), [Text.UTF8Encoding]::new($false))
+    [IO.File]::Move("$completionPath.tmp", $completionPath)
 }

@@ -1,5 +1,7 @@
 # Evo-X2 documentation index
 
+> **M-01-SAVE（2026-12-23）:** `monitor_ended` 終了競合修正（`M-01-A` オフライン回帰 54/28 件 PASS、`M-01-B` Windows PS 5.1 非 GPU `D1`〜`D7` 全 PASS）の最終ソース・テスト・文書を正式採用・保存し、`M-01` を **`CLOSED`（修正採用・非 GPU 検証完了）** とした。正式ランチャー・監視ツールの実機配置・有効化、`TOOL-PINS` 更新、GPU 実測は未実施（`M-01`〜`M-03` 完了後の累積検証で実施）。`M-19` は `CLOSED`（初期対策完了）、`M-02`・`M-03` は `OPEN` 維持、次工程は `M-02`。 [M-01 記録](automation/M-01-MONITOR-LIFECYCLE-20261223.md) · [検証結果 TSV](automation/m01-verification-results-20261223.tsv)
+
 > **M-19-SAVE（2026-12-22）:** 実機調査コマンド安全性改善（`M-19-A` / `B` / `B-R1` 全 Phase PASS）の累積成果（独立診断ツール・スキーマ 2・回帰 23 チェックおよび `AGENT-RULES.md` / `BENCHMARK-RULES.md` / `RUNBOOK.md` 改訂）を正式採用し、`M-19` を初期対策完了・`CLOSED` とした。次工程順序は `M-01` → `M-02` → `M-03`。 [M-19 記録](automation/M-19-INVESTIGATION-SAFETY-20261222.md) · [独立診断ツール](../../tools/evox2/experiments/m19-investigation/README.md)
 
 > **ANTIGRAVITY-PERMISSION-AUDIT-3-SAVE（2026-12-22）:** `_logs/codex` 直下 ZIP ダウンロード自動承認追加と `AGENTS.md` 更新の監査・R1 検証（静的 60/60、正常系自動承認 0 回、境界 3 件手動承認表示、実用採用・残存リスク明記）を保存。`M-19` は `OPEN` 維持、次工程順序は `M-19` → `M-01` → `M-02` → `M-03`。 [AUDIT-3/R1 報告](automation/ANTIGRAVITY-PERMISSION-AUDIT-3-20261222.md)

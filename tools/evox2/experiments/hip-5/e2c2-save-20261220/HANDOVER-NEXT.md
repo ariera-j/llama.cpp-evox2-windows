@@ -20,7 +20,7 @@
 ## 3. 優先 BACKLOG 項目
 
 1. **複数ケース連続計測機能（高優先度）**: 安全性確認済みバイナリの同等以下コンテキスト長での逐次実行（事前点検・終了・Job無残留・RAM/VRAM回復・温度・イベント確認を省略しない上位コントローラー方式）。
-2. **監視終了競合の根本調査**: `R1D-R1` 反映後も `1114a-off-001` / `1025a-off-001` で再発。単純な猶予時間延長ではなく終了状態取得・同一プロセス確認・監視側終了条件を調査。
+2. **監視終了競合の根本調査（`M-01`：`CLOSED`・ソース保存済み／実機配置未実施）**: `R1D-R1` 反映後も `1114a-off-001` / `1025a-off-001` で再発したが、`M-01-A/B` にて保持ハンドルと完了証跡を照合する修正を採用・保存した（[M-01 記録](../../../../../docs/evox2/automation/M-01-MONITOR-LIFECYCLE-20261223.md)）。過去時刻差の根因は未確定・過去 HOLD 維持。実機正式配置・有効化・`TOOL-PINS` 更新・有人正式 Run・GPU 実測は `M-01`〜`M-03` 累積検証で実施。
 3. **イベント分類の改善候補**: `SecurityCenter ID 15`（Windows Defender `SECURITY_PRODUCT_STATE_ON`）、`edgeupdate ID 0`（`Service stopped`）の厳密限定と故障注入検証。
 4. **TG 直接 dot 統合と再計測**: `TG-HISTORY-AUDIT-1` に基づき、統合後の 32k/64k/128k/256k 実測ボトルネックに応じて `COMMON-005` / `FA-T` / `FAST direct dot 改善` 等を選定。
 5. **その他**: RAM 回復 AboveTolerance 原因調査、`ROCm_Host` compute buffer 警告調査、B06 PPL、製品比較アンカー、日本語要約の生成上限拡張。

@@ -12,6 +12,6 @@
 - `b07-question-comparison.tsv`: B07 4 入力（56 問）の `score-quality.py` 採点結果と D3 各側 3 回比較
 - `hold-and-operator-decisions.tsv`: HOLD 5 件＋事前点検 HOLD 1 件＋事前 HOLD 4 件の元判定・運用者判断・採用区別
 - `HANDOVER-NEXT.md`: 次工程への引き継ぎ
-- `launcher/`: 有人計測ランチャー（R1D-R1 反映済み `Invoke-Attended.ps1` `f4082d7e...`、`Read-PpEventDelta.ps1` `afe2b126...`）、固定ピン JSON、採点スクリプト、正答キー `B07-KEYS/`、Runbook、改訂検証計画
+- `launcher/`: 有人計測ランチャー（R1D-R1 反映済み `Invoke-Attended.ps1` `f4082d7e...` → **`M-01-SAVE` で終了ライフサイクル修正版 `b5ec15ad...` に更新済み・実機正式配置未実施**、`Read-PpEventDelta.ps1` `afe2b126...`）、固定ピン JSON、採点スクリプト、正答キー `B07-KEYS/`、Runbook、改訂検証計画、M-01 回帰テスト（`tests/Test-M01MonitorLifecycle.ps1`, `tests/Test-M01WindowsResource.ps1`）。[M-01 記録](../../../../../docs/evox2/automation/M-01-MONITOR-LIFECYCLE-20261223.md)
 - `monitor-audit/`: 監視・監査ツール修正履歴、R1D-R1 非 GPU 回帰 `34/34 PASS` 証跡、WER 39 件比較、停止遅延サマリー
 - `tg-history-audit-1/`: TG 速度目標・履歴・高速化候補調査成果物一式（`SHA256SUMS` 一致確認済み）

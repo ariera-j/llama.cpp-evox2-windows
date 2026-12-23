@@ -1,0 +1,12 @@
+phase	trial	attempt	environment	type	status	exit_code	start_ram_gib	end_ram_gib	ram_delta_mib	commit_delta_mib	system_range	application_range	notes
+M-01-A	deterministic	1	ThinkPad Linux PS 7.4.22	deterministic-mock	PASS	0	-	-	-	-	-	-	54 checks PASS; BOM/AST/reserved-vars/hash PASS
+M-01-A	historical-r1dr1	1	ThinkPad Linux PS 7.4.22	baseline-extract	PASS	0	-	-	-	-	-	-	28 checks PASS
+M-01-B	D1	D1-1	EVO-X2 Win PS 5.1.26100.10248 x64 (Session 0)	deterministic-mock	PASS	0	24.956	24.946	-10.047	6.637	79854->79854	54461->54461	54 checks PASS
+M-01-B	D2	D2-1	EVO-X2 Win PS 5.1.26100.10248 x64 (Session 0)	native-with-fixtures	FAIL	1	24.944	24.944	-0.570	9.785	79854->79854	54461->54461	Mock $script:counters scope mismatch in Test-M01WindowsResource.ps1
+M-01-B	D1	D1-2	EVO-X2 Win PS 5.1.26100.10248 x64 (Session 0)	deterministic-mock	PASS	0	24.952	24.956	3.773	6.738	79854->79854	54461->54461	54 checks PASS after test-only fix
+M-01-B	D2	D2-2	EVO-X2 Win PS 5.1.26100.10248 x64 (Session 0)	native-with-fixtures	PASS	0	24.955	24.950	-5.391	1.301	79854->79854	54461->54461	Exit 0; 221B receipt; 1 CSV row; no residual Job
+M-01-B	D3	D3-1	EVO-X2 Win PS 5.1.26100.10248 x64 (Session 0)	native-with-fixtures	PASS	0	24.949	24.942	-7.480	10.547	79854->79854	54461->54461	Exit 9 preserved in 220B receipt; Job empty
+M-01-B	D4	D4-1	EVO-X2 Win PS 5.1.26100.10248 x64 (Session 0)	native-with-fixtures	PASS	0	24.936	24.920	-17.195	7.652	79854->79854	54461->54461	FILETIME+1 rejected before sampling; no CSV/receipt
+M-01-B	D5	D5-1	EVO-X2 Win PS 5.1.26100.10248 x64 (Session 0)	native-with-fixtures	PASS	0	24.921	24.938	16.926	-16.055	79854->79854	54461->54461	Monitor exit 3 and exit 0 (no receipt) -> monitor_ended, child exit 125
+M-01-B	D6	D6-1	EVO-X2 Win PS 5.1.26100.10248 x64 (Session 0)	native-with-fixtures	PASS	0	24.937	24.927	-10.305	4.520	79854->79854	54461->54461	Monitor join timeout 5031ms; 6s native wall watchdog -> wall_deadline_exceeded
+M-01-B	D7	D7-1	EVO-X2 Win PS 5.1.26100.10248 x64 (Session 0)	static	PASS	0	24.929	24.924	-4.859	6.602	79854->79854	54461->54461	15 staged files; 132/132 TOOL-PINS match; Plan b05-off wall 900s
