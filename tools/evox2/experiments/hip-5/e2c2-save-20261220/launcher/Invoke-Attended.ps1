@@ -670,7 +670,9 @@ try {
             $record.event_unqualified_count = $unqualifiedCount
             $record.event_clean = Test-EventDeltaClean -EventData $eventData -ObservedAfter $record.event_observed_after
             if ($record.event_clean) {
-                $record.event_clean_mode = if ($rawCount -eq 0) { 'zero_delta' } else { 'benign_security_spp_only' }
+                $record.event_clean_mode = if ($rawCount -eq 0) { 'zero_delta' }
+                elseif ($eventData.channels.Application.records.classification -ccontains 'benign_known_m02') { 'benign_known_only' }
+                else { 'benign_security_spp_only' }
                 $record.event_cursor_effective_after = [ordered]@{
                     System = [long]$eventData.channels.System.after
                     Application = [long]$eventData.channels.Application.after

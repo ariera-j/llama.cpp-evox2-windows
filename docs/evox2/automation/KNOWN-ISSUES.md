@@ -232,5 +232,18 @@ host配置制限付きROCM-002を採用した。旧D0でOriginalのjoined PLEが
 ### 2026-12-21 UMA64 計測・残留 PowerShell 異常消費事例（`HIP-5C-UMA64-SAVE`）
 
 - **残留 PowerShell 異常メモリ消費（PID `7448`, `M-19`）**: 2026-12-21 の B08 過去ログ調査中に `powershell.exe -NoProfile -NonInteractive -EncodedCommand`（PID `7448`, 親 PID `8580` `cmd.exe`, 起動 `21:36:58 JST`）が WS `28.418449 GiB` / Private `43.244728 GiB` / CPU `2420.265625` 秒へ膨張した。対象 `resources.csv` は `7,615 bytes` であり単純な大容量 CSV 展開とは断定できないが、`ConvertTo-Json -Depth 10` 等を含む調査処理での異常消費候補として記録（詳細原因および SSH タイムアウトとの関係は未特定、再現実験は禁止・未実施）。`UMA96GB` 環境で同種異常が起きるとホスト RAM 不足により実機が応答不能となる危険性がある。**2026-12-22 追記（`M-19-SAVE`）**: 独立診断ツール（スキーマ 2）と運用規則（負荷制限・事前確認・タイムアウト後残留確認）を正式採用し、`M-19` を初期対策完了（`CLOSED`）とした（[M-19 記録](M-19-INVESTIGATION-SAFETY-20261222.md)）。PID `7448` の根本原因・SSH タイムアウトとの因果関係・保護プロセスの同一性情報取得制限・有人通常権限での実機検証・短命プロセス見落とし・正式ランチャー統合は未解決の残存課題として維持する。
+
+### 2026-12-22〜12-23 AMD 常駐プロセス確認の追加記録（`M-19` 関連）
+
+- `M-19` の残留候補確認に関連して、2026-12-22 および 2026-12-23 に AMD 常駐系プロセスについて運用者確認が発生した（12-23 は同種の確認が 2 回発生したとの運用者報告あり）。
+- 確認された例: PID `6584`、`cmd.exe`、ユーザー `ai`、コマンドライン `"C:\windows\system32\cmd.exe" /C "C:\Program Files\AMD\CNext\CNext\AMDRSServ.exe"`、CPU 表示 `0%`、メモリ表示 `4,328 KiB`。
+- AMD Software 関連の通常常駐プロセスである可能性が高いが、**署名・親子関係等の独立照合は未実施**。
+- 運用者は現時点で停止や無効化を行わず、通常プロセスとしての確認を継続する方針とした。
+- **`cmd.exe` や AMD 関連プロセス全体の除外は禁止**する。M-19 の正式ランチャー統合または M-08 の後続レビューで、既知常駐プロセスの厳密な識別と不要な確認の削減を検討する。
+
+### 2026-12-23 M-02 既知無害イベント厳密分類（`M-02-SAVE`）
+
+- **`M-02`（`CLOSED`・修正採用・非 GPU 検証完了）**: `Read-PpEventDelta.ps1`（SHA-256 `a2d3d3c9...`）および `Invoke-Attended.ps1`（SHA-256 `f1aa9cc0...`）へ `SecurityCenter ID 15`（Windows Defender `SECURITY_PRODUCT_STATE_ON`）と `edgeupdate ID 0`（`Service stopped`）の厳密 XML 分類条件を追加して GitHub `main` へ保存した（[M-02 記録](M-02-KNOWN-BENIGN-EVENTS-20261223.md)）。
+- **制約保持**: 実ログ 6 件の監査（B3）では対象 2 イベント不在のため実ログ陽性は `SKIP`（陽性は保存済み実 XML で PASS）。E2C2 当時の `Record ID 53455`〜`53457` の原 XML は未照合。過去 HOLD の再分類なし。正式配置・有効化・`TOOL-PINS` 更新・有人正式 Run・GPU 実測は `M-01`〜`M-03` 累積検証へ引き継ぐ。
 - **B08 Original UMA64 安全床（再計測でも `< 16 GiB`）**: B08 Original `mmap` 再計測（競合終了後）は正常終了したが、最小空き RAM が `7.7872 GiB < 16 GiB` であり正式自動計測 PASS とは扱わない。`UMA96GB` 環境での Original 計測は推奨しない。
 - **B04/B05 UMA64 での Shared GPU Memory 使用・`Balanced-like` 電力警告・監視 `Partial`**: UMA64 64k 計測では専用 VRAM（約 `63.8 GiB`）を超える約 `27.2`〜`30.2 GiB` が `Shared GPU Memory` に溢れ、PP `-19%`〜`-33%`・TG `-43%`〜`-58%` の性能低下と、`Balanced-like` 電力分類（`89.1`〜`93.3 W`, `PMODE_ADLX_POWER_MISMATCH`）が発生した。また `ResourceMonitorStatus Partial`（全 4 run）および `ADLX Partial`（B05-off、`stdout=0B`）、B04 `ROCm_Host` 期待値不一致警告を確認・保全している。 [UMA64 比較記録](../ROCMFP4-FAST-PLE16-HIP-5C-2C-UMA64-COMPARISON-20261222.md)

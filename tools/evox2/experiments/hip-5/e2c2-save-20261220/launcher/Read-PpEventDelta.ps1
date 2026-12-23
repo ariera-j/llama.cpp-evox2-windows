@@ -34,8 +34,8 @@ function Parse-EventXmlStrict([string]$RawXml, [string]$Channel) {
     }
 }
 
-function Get-SingleXmlNode([System.Xml.XmlDocument]$Doc, [string]$XPath) {
-    $nodes = $Doc.SelectNodes($XPath)
+function Get-SingleXmlNode([System.Xml.XmlNode]$Parent, [string]$XPath) {
+    $nodes = $Parent.SelectNodes($XPath)
     if ($null -eq $nodes -or $nodes.Count -ne 1) { return $null }
     return $nodes[0]
 }
@@ -52,6 +52,62 @@ function Test-IsoUtcTimestamp([string]$Value) {
     )
 }
 
+function Test-M02EventXml {
+    param(
+        [System.Xml.XmlDocument]$Xml,
+        [string]$ProviderName,
+        [int]$EventId,
+        [long]$RecordId,
+        [string[]]$ExpectedData
+    )
+    $namespace = 'http://schemas.microsoft.com/win/2004/08/events/event'
+    $root = $Xml.PSBase.DocumentElement
+    if ($null -eq $root -or ![string]::Equals($root.PSBase.LocalName, 'Event', [StringComparison]::Ordinal) -or
+        ![string]::Equals($root.PSBase.NamespaceURI, $namespace, [StringComparison]::Ordinal) -or $root.SelectNodes('node()').Count -ne 2) { return $false }
+
+    $system = Get-SingleXmlNode $root "*[local-name()='System']"
+    $payload = Get-SingleXmlNode $root "*[local-name()='EventData']"
+    if ($null -eq $system -or ![string]::Equals($system.PSBase.NamespaceURI, $namespace, [StringComparison]::Ordinal) -or
+        $null -eq $payload -or ![string]::Equals($payload.PSBase.NamespaceURI, $namespace, [StringComparison]::Ordinal) -or
+        $payload.PSBase.Attributes.Count -ne 0) { return $false }
+
+    $provider = Get-SingleXmlNode $system "*[local-name()='Provider']"
+    if ($null -eq $provider -or ![string]::Equals($provider.PSBase.NamespaceURI, $namespace, [StringComparison]::Ordinal) -or
+        $provider.PSBase.Attributes.Count -ne 1 -or $provider.PSBase.HasChildNodes -or
+        -not [string]::Equals($provider.GetAttribute('Name'), $ProviderName, [StringComparison]::Ordinal)) { return $false }
+
+    $fields = @{
+        EventID = [string]$EventId
+        Level = '4'
+        Channel = 'Application'
+        EventRecordID = [string]$RecordId
+        Version = '0'
+        Task = '0'
+        Opcode = '0'
+        Keywords = '0x80000000000000'
+    }
+    foreach ($name in $fields.Keys) {
+        $node = Get-SingleXmlNode $system "*[local-name()='$name']"
+        if ($null -eq $node -or ![string]::Equals($node.PSBase.NamespaceURI, $namespace, [StringComparison]::Ordinal) -or
+            $node.SelectNodes('node()').Count -ne 1 -or $node.PSBase.FirstChild.NodeType -ne [System.Xml.XmlNodeType]::Text -or
+            -not [string]::Equals($node.PSBase.InnerText, $fields[$name], [StringComparison]::Ordinal)) { return $false }
+        if ($name -eq 'EventID') {
+            if ($node.PSBase.Attributes.Count -ne 1 -or ![string]::Equals($node.GetAttribute('Qualifiers'), '0', [StringComparison]::Ordinal)) { return $false }
+        } elseif ($node.PSBase.Attributes.Count -ne 0) { return $false }
+    }
+
+    $dataNodes = $payload.SelectNodes('node()')
+    if ($dataNodes.Count -ne $ExpectedData.Count) { return $false }
+    for ($index = 0; $index -lt $dataNodes.Count; $index++) {
+        $node = $dataNodes[$index]
+        if ($node.PSBase.NodeType -ne [System.Xml.XmlNodeType]::Element -or ![string]::Equals($node.PSBase.LocalName, 'Data', [StringComparison]::Ordinal) -or
+            ![string]::Equals($node.PSBase.NamespaceURI, $namespace, [StringComparison]::Ordinal) -or $node.PSBase.Attributes.Count -ne 0 -or
+            $node.SelectNodes('node()').Count -ne 1 -or $node.PSBase.FirstChild.NodeType -ne [System.Xml.XmlNodeType]::Text -or
+            -not [string]::Equals($node.PSBase.InnerText, $ExpectedData[$index], [StringComparison]::Ordinal)) { return $false }
+    }
+    return $true
+}
+
 function Get-EventClassification {
     param(
         [string]$Channel,
@@ -59,10 +115,23 @@ function Get-EventClassification {
         [int]$EventId,
         [int]$Level,
         [string]$Message,
-        [System.Xml.XmlDocument]$Xml
+        [System.Xml.XmlDocument]$Xml,
+        [long]$M02RecordId
     )
     if ($Channel -cne 'Application') {
         return [ordered]@{ classification='unqualified'; reason='channel_not_application' }
+    }
+    if ($M02RecordId -gt 0 -and $Level -eq 4) {
+        if ([string]::Equals($ProviderName, 'SecurityCenter', [StringComparison]::Ordinal) -and $EventId -eq 15 -and
+            [string]::Equals($Message, 'Updated Windows Defender status successfully to SECURITY_PRODUCT_STATE_ON.', [StringComparison]::Ordinal) -and
+            (Test-M02EventXml $Xml $ProviderName $EventId $M02RecordId @('Windows Defender', 'SECURITY_PRODUCT_STATE_ON'))) {
+            return [ordered]@{ classification='benign_known_m02'; reason='m02_securitycenter_15_defender_state_on' }
+        }
+        if ([string]::Equals($ProviderName, 'edgeupdate', [StringComparison]::Ordinal) -and $EventId -eq 0 -and
+            [string]::Equals($Message, 'Service stopped.', [StringComparison]::Ordinal) -and
+            (Test-M02EventXml $Xml $ProviderName $EventId $M02RecordId @('Service stopped'))) {
+            return [ordered]@{ classification='benign_known_m02'; reason='m02_edgeupdate_0_service_stopped' }
+        }
     }
     if ($ProviderName -cne $SppProviderName) {
         return [ordered]@{ classification='unqualified'; reason='provider_not_security_spp' }
@@ -191,6 +260,18 @@ function Read-Channel([string]$Channel, [long]$Before) {
         $records = @(Get-WinEvent -LogName $Channel -FilterXPath "*[System[EventRecordID > $Before and EventRecordID <= $after]]" |
             Sort-Object -Property RecordId)
         if ($records.Count -ne $after - $Before) { throw "Incomplete delta $Channel" }
+        # Require contiguous record IDs before applying the M-02 rules.
+        $m02RangeVerified = $Channel -ceq 'Application'
+        if ($m02RangeVerified) {
+            $expectedRecord = $Before
+            foreach ($event in $records) {
+                $expectedRecord++
+                if ([long]$event.RecordId -ne $expectedRecord) {
+                    $m02RangeVerified = $false
+                    break
+                }
+            }
+        }
         foreach ($event in $records) {
             $raw = [string]$event.ToXml()
             $xml = Parse-EventXmlStrict -RawXml $raw -Channel $Channel
@@ -211,8 +292,13 @@ function Read-Channel([string]$Channel, [long]$Before) {
             $providerName = [string]$event.ProviderName
             $eventId = [int]$event.Id
             $levelVal = [int]$event.Level
-            $classInfo = Get-EventClassification -Channel $Channel -ProviderName $providerName -EventId $eventId -Level $levelVal -Message $message -Xml $xml
-            if ($classInfo.classification -eq 'benign_known_security_spp') {
+            $m02RecordId = 0L
+            if ($m02RangeVerified -and $null -ne $event.Id -and $null -ne $event.Level -and
+                [string]::Equals($event.LogName, $Channel, [StringComparison]::Ordinal)) {
+                $m02RecordId = $recordId
+            }
+            $classInfo = Get-EventClassification -Channel $Channel -ProviderName $providerName -EventId $eventId -Level $levelVal -Message $message -Xml $xml -M02RecordId $m02RecordId
+            if ($classInfo.classification -cin 'benign_known_security_spp', 'benign_known_m02') {
                 $benignIds += $recordId
             } else {
                 $unqualifiedIds += $recordId

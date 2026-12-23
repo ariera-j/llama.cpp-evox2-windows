@@ -329,3 +329,12 @@
   - **採用内容**: 保持ハンドルと完了証跡（`resources.csv.complete.json`）を照合する新終了ライフサイクル修正を `Monitor-LlamaProcess.ps1` / `Invoke-Attended.ps1` および回帰テスト 2 本へ保存（`M-01-A` 決定的 54 件・旧基準 28 件 PASS、`M-01-B` Windows PS 5.1 非 GPU `D1`〜`D7` 全 PASS、[M-01 記録](automation/M-01-MONITOR-LIFECYCLE-20261223.md)）。過去事例の通知順序・時刻差の根本原因は未確定、過去の HOLD は維持。
   - **未完了事項（後続の累積検証で追跡）**: 正式ランチャー・監視ツールの実機配置と有効化、`TOOL-PINS` 更新、有人対話セッションでの正式 Run、実 ADLX/WDDM GPU 計測、EventAudit と RAM・commit・GPU 回復確認、監視プロセスが生存したまま採取を停止する問題への heartbeat 対策（M-01 対象外）。
 - **次工程の実施順序**: `M-02`（既知無害イベントの厳密分類）→ `M-03`（連続計測用バッチラッパー）→ `M-01`〜`M-03` 累積検証（正式配置・有効化・GPU 実測）。`M-02`・`M-03` は `OPEN` 維持。
+
+## 2026-12-23 M-02-SAVE 追記（`M-02` 修正採用・非 GPU 検証完了・`CLOSED`）
+
+- **`M-02`（優先度 A / `CLOSED`（修正採用・非 GPU 検証完了））: 既知無害イベントの厳密 XML 分類**
+  - **採用内容**: `Read-PpEventDelta.ps1`（`a2d3d3c9...`）と `Invoke-Attended.ps1`（`f1aa9cc0...`）へ `SecurityCenter ID 15`（Windows Defender `SECURITY_PRODUCT_STATE_ON`）と `edgeupdate ID 0`（`Service stopped`）の厳密 XML 分類条件を追加し、回帰テスト `tests/Test-M02EventAudit.ps1` および保存済み実 XML `fixtures/` とともに GitHub `main` へ保存（[M-02 記録](automation/M-02-KNOWN-BENIGN-EVENTS-20261223.md)）。M-02-B での候補ソース追加変更はなし。
+  - **検証結果**: M-02-B（Windows PS 5.1 x64 非 GPU）で候補 168 / 基準 167 チェック PASS、M-01 両版各 54 チェック PASS、旧 WER 39 テスト PASS、実ログ 6 件監査 PASS（実ログ陽性 SKIP、保存済み実 XML 陽性 PASS）、無残留（67 PID 不在）・RAM/commit 回復 PASS。
+  - **残存事項・引き継ぎ**: E2C2 当時の `Record ID 53455`〜`53457` 原 XML 未照合。過去の HOLD 再分類なし。正式配置・有効化・`TOOL-PINS` 更新・有人正式 Run・GPU 実測は `M-01`〜`M-03` 累積検証に引き継ぐ。
+- **AMD 常駐プロセス確認の追加記録（`M-19` 関連）**: 2026-12-22 および 12-23（同種確認 2 回）に `cmd.exe` 経由の `AMDRSServ.exe`（例: PID `6584`）について運用者確認が発生。署名・親子関係等の独立照合は未実施であり、停止・無効化・`cmd.exe`/AMD 全体除外は行わず確認を継続。M-19 正式ランチャー統合または M-08 後続レビューで厳密識別と確認削減を検討する（[KNOWN-ISSUES.md](automation/KNOWN-ISSUES.md)）。
+- **次工程の実施順序**: `M-03`（連続計測上位コントローラー、`OPEN`）→ `M-01`〜`M-03` 累積検証（正式配置・有効化・`TOOL-PINS` 更新・GPU 実測）。`M-19`・`M-01`・`M-02` は `CLOSED` 維持。

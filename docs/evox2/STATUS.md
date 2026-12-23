@@ -1,6 +1,6 @@
 # EVO-X2 現行ステータス・正本入口（STATUS）
 
-- **最終確認日**: `2026-12-23`（`M-01-SAVE`、基準 main `787f48a46a4e453f68ddf8f012113a43ea2cf56e`）
+- **最終確認日**: `2026-12-23`（`M-02-SAVE`、基準 main `5b0ca44446e18baba4b946bb5f07460a3e03bc35`）
 - **本書の役割**: 現行状態の短い要約と各正本文書への単一入口。詳細な数値・履歴は各正本を参照し、本書は今後の更新時に該当箇所を上書き更新する（日付別ログの堆積場所としない）。本書は `automation/` 配下の詳細な安全規則に優先しない。
 - **PP 高速化再開の入口**: [ROCMFP4-FAST-PLE16-HIP-PP-OPTIMIZATION-20261210.md](ROCMFP4-FAST-PLE16-HIP-PP-OPTIMIZATION-20261210.md)
 
@@ -13,7 +13,7 @@
 | **1. 公開済み配布物** | `evox2-integrated-2026-10-29` (`b11908` / `b82243bf0`) | Vulkan Experimental Preview ZIP 公開済み・不変。ROCm バイナリ・HIP FP4 非同梱 | [README.md](../../README.md) · [INTEGRATED-RELEASES.md](INTEGRATED-RELEASES.md) |
 | **2. 固定製品ブランチ（未公開）** | `codex/vulkan-manifest-cpu-variants-20261124` (`a650d641ee99198543697e1e3913c593059721f7`) | `COMMON-001`・`ROCmFP4 Vulkan`・`ROCM-002` 採用済み（11/28 最終回帰 4/4 PASS）。HIP FP4 は未統合 | [PATCHES.md](PATCHES.md) · [B12651-D0-5](B12651-D0-5-HIP-IQ4NL-GETROWS-INTEGRATION-20261127.md) · [ROCM002-FINAL](B12651-ROCM002-FINAL-REGRESSION-20261128.md) |
 | **3. 実験・移植候補ブランチ（未採用）** | `candidate/hip-5c-2c-e1-product-porting-20261213` (`w74`: `4a71c0f10c0c5eb44caac1bdd2b9c876bd7eee32`, tree `a033b39be1ea250c71ea20f6088928d6435887d5`) / 実験 `w72` (`b77fb184...`), `w73` (`08153a684`) | **E2C2 有人計測 17/17 完了・FAST PP MMQ 製品統合承認（既定 OFF・TG direct dot OFF 維持）**。2026-12-21 UMA64 計測（B08 mmap 配置非干渉・B04/B05 MMQ 効果維持／Shared GPU Memory・Balanced-like 電力分類を伴う絶対性能低下）を保存。今回保存工程では製品ソース未統合・常用版無変更。Unsloth Original UMA96 計測非推奨。 | [E2C2](ROCMFP4-FAST-PLE16-HIP-5C-2C-E2C2-FINAL-20261220.md) · [UMA64](ROCMFP4-FAST-PLE16-HIP-5C-2C-UMA64-COMPARISON-20261222.md) · [TG監査](TG-HISTORY-AUDIT-1-20261220.md) · [引継ぎ](../../tools/evox2/experiments/hip-5/uma64-save-20261222/HANDOVER-NEXT.md) |
-| **4. 共通ビルド・計測・運用ツール** | `main` (`docs/evox2/automation/`, `tools/evox2/`) | b12651 標準ビルド・計測統合済み。`STARTUP-CHECK-1-R3B` 補助ツール採用済み。**`M-01`（`monitor_ended` 終了競合修正）は `M-01-A/B` 検証 PASS により `CLOSED`（修正採用・非 GPU 検証完了、実機正式配置・有効化・GPU 実測は未実施）**。**`M-19`（実機調査コマンド安全性改善）は `CLOSED`（初期対策完了）**。`M-02`・`M-03` は `OPEN` 維持。 | [AGENT-RULES](automation/AGENT-RULES.md) · [M-01 記録](automation/M-01-MONITOR-LIFECYCLE-20261223.md) · [M-19 記録](automation/M-19-INVESTIGATION-SAFETY-20261222.md) · [BACKLOG](BENCHMARK-AND-MONITORING-BACKLOG-20261206.md) · [棚卸し](BENCHMARK-MONITORING-BACKLOG-AUDIT-20261220.md) |
+| **4. 共通ビルド・計測・運用ツール** | `main` (`docs/evox2/automation/`, `tools/evox2/`) | b12651 標準ビルド・計測統合済み。`STARTUP-CHECK-1-R3B` 補助ツール採用済み。**`M-19`（実機調査コマンド安全性改善）は `CLOSED`（初期対策完了）維持**。**`M-01`（`monitor_ended` 終了競合修正）は `CLOSED`（修正採用・非 GPU 検証完了）維持**。**`M-02`（既知無害イベント厳密分類）は `M-02-A/B` 検証 PASS により `CLOSED`（修正採用・非 GPU 検証完了）**。実機正式配置・有効化・`TOOL-PINS` 更新・GPU 実測は未実施（`M-01`〜`M-03` 累積検証へ引継ぎ）。**`M-03` は `OPEN`**。 | [AGENT-RULES](automation/AGENT-RULES.md) · [M-02 記録](automation/M-02-KNOWN-BENIGN-EVENTS-20261223.md) · [M-01 記録](automation/M-01-MONITOR-LIFECYCLE-20261223.md) · [M-19 記録](automation/M-19-INVESTIGATION-SAFETY-20261222.md) · [BACKLOG](BENCHMARK-AND-MONITORING-BACKLOG-20261206.md) · [棚卸し](BENCHMARK-MONITORING-BACKLOG-AUDIT-20261220.md) |
 
 ---
 
@@ -23,7 +23,7 @@
 - **実機常用版・未確認事項**:
   - 製品ブランチ実装（`a650d641...`）の採用と、実機常用版への入替・公開配布は別の状態である（今回変更なし）。Gemma 4 常用版（r6 / b10919 等）および b12651 製品系バイナリの現在実機上の配置・稼働状態はリポジトリ単体からは確定できない（最終文書確認日: `2026-11-30` [PERFORMANCE-RESEARCH-LOG.md](PERFORMANCE-RESEARCH-LOG.md)、実機確認が必要）。
   - HIP-4 TG 直接 dot の未検証 6 項目: ①全 48 層個別適用証明、②長文品質・MH 系回帰、③128k/256k 性能・メモリ、④既存量子化・PP 非干渉、⑤OFF 等価性・HIP-2/3 累積回帰、⑥製品統合・既定値判断。
-  - 次工程の暫定順序は **A 群 `M-02`（既知無害イベント厳密分類）→ `M-03`（連続計測上位コントローラー）→ `M-01`〜`M-03` 累積検証（正式配置・有効化・GPU 実測）（別途承認）→ MMQ と TG direct dot の共存検証 →（必要時ボトルネック別追加 TG 高速化）→ MTP ON PP 低下調査 → Qwen4 対応 upstream 移植・常用化**（12/27〜1/4 開発休止予定。`M-01`・`M-19` は `CLOSED`）。共有 GPU メモリ使用時の性能低下原因調査は将来課題。 [ロードマップ](ROADMAP.md) · [M-01 記録](automation/M-01-MONITOR-LIFECYCLE-20261223.md) · [M-19 記録](automation/M-19-INVESTIGATION-SAFETY-20261222.md)
+  - 次工程の暫定順序は **A 群 `M-03`（連続計測上位コントローラー、`OPEN`）→ `M-01`〜`M-03` 累積検証（正式配置・有効化・`TOOL-PINS` 更新・GPU 実測）（別途承認）→ MMQ と TG direct dot の共存検証 →（必要時ボトルネック別追加 TG 高速化）→ MTP ON PP 低下調査 → Qwen4 対応 upstream 移植・常用化**（12/27〜1/4 開発休止予定。`M-19`・`M-01`・`M-02` は `CLOSED`）。共有 GPU メモリ使用時の性能低下原因調査は将来課題。 [ロードマップ](ROADMAP.md) · [M-02 記録](automation/M-02-KNOWN-BENIGN-EVENTS-20261223.md) · [M-01 記録](automation/M-01-MONITOR-LIFECYCLE-20261223.md) · [M-19 記録](automation/M-19-INVESTIGATION-SAFETY-20261222.md)
 
 ---
 

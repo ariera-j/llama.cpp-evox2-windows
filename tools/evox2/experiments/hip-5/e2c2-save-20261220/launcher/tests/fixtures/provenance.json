@@ -1,0 +1,57 @@
+[
+  {
+    "file": "application-50944.xml",
+    "record": 50944,
+    "provider": "edgeupdate",
+    "id": 0,
+    "level": 4,
+    "message": "Service stopped.",
+    "source": "HIP-5C-2C-D5C-1-MTP-PREPARATION-20261216/out/evidence/events-page-03.json",
+    "source_sha256": "e327b5004a1d1b46c7966e5c49ecb7eb4f0a036881d36f68228ceb66d6c976d4",
+    "xml_sha256": "c5f2ab6eb7ccc96bf1f59a9e95b2d2ee3f11dd7b661f83526fafae8201993ca3"
+  },
+  {
+    "file": "application-50965.xml",
+    "record": 50965,
+    "provider": "SecurityCenter",
+    "id": 15,
+    "level": 4,
+    "message": "Updated Windows Defender status successfully to SECURITY_PRODUCT_STATE_ON.",
+    "source": "HIP-5C-2C-D5C-1-MTP-PREPARATION-20261216/out/evidence/events-page-03.json",
+    "source_sha256": "e327b5004a1d1b46c7966e5c49ecb7eb4f0a036881d36f68228ceb66d6c976d4",
+    "xml_sha256": "3dd919b9513d92a904d922d71f791714494e9c239d120a4deb0b2a5e847b41c5"
+  },
+  {
+    "file": "application-51888.xml",
+    "record": 51888,
+    "provider": "edgeupdate",
+    "id": 0,
+    "level": 4,
+    "message": "Service stopped.",
+    "source": "HIP-5C-2C-D5C-1-ATTENDED-PLAN-20261217/evidence/event-page.json",
+    "source_sha256": "0c43a1c8a866b93346081c8109b57aaeb9cf79e916d15ebf0997dd2d37414366",
+    "xml_sha256": "2eca7958313dcfb475630039423c330f7de6685317d81a1e15a84985e767d804"
+  },
+  {
+    "file": "application-53501.xml",
+    "record": 53501,
+    "provider": "Microsoft-Windows-Security-SPP",
+    "id": 16394,
+    "level": 4,
+    "message": "Offline downlevel migration succeeded.",
+    "source": "HIP-5C-B08-UMA64-20261221/evidence/events.stdout",
+    "source_sha256": "bd3d3ba41f0dc5939f4e03d96d5b657e3703e6656072ed2d54e7f01f5778cdfc",
+    "xml_sha256": "be498519af6ee97843feb1216ab007d21cbc2b1ccba5b58b44a5acd178320dce"
+  },
+  {
+    "file": "application-53502.xml",
+    "record": 53502,
+    "provider": "Microsoft-Windows-Security-SPP",
+    "id": 16384,
+    "level": 4,
+    "message": "Successfully scheduled Software Protection service for re-start at 2126-11-26T12:43:55Z. Reason: RulesEngine.",
+    "source": "HIP-5C-B08-UMA64-20261221/evidence/events.stdout",
+    "source_sha256": "bd3d3ba41f0dc5939f4e03d96d5b657e3703e6656072ed2d54e7f01f5778cdfc",
+    "xml_sha256": "744236fba9455561be019b7822b37a22d0ecf26ea3e91db9a2686af7d95f24c5"
+  }
+]
