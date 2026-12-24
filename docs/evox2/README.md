@@ -1,5 +1,7 @@
 # Evo-X2 documentation index
 
+> **M-03-SAVE（2026-12-24）:** 複数ケース連続計測上位コントローラーの実装候補 3 ファイル（+765 / -0 行、既存変更 0、A1/B バイト一致、UTF-8 BOM 維持）と非 GPU 検証記録（M-03 174 / M-01 54 / M-02 168 / M-19 23 / WindowsResource 3、NTFS 33、Stop/Resume 33、実 Mutex 同一セッション確認・別セッション排他制約、実機 150 操作・タイムアウト 0）を保存。正式採用は保留し **`M-03` は `OPEN` 維持**（System `80096`–`80098` `safety_hold` 未解決、Application 39 件は既知 WER 再掲、公式カーソル未更新）。`M-19`・`M-01`・`M-02` は `CLOSED` 維持。正式配置・有効化・`TOOL-PINS` 更新・GPU 実測は `M-01`〜`M-03` 累積正式配置工程へ引継ぎ。 [M-03 記録](automation/M-03-ATTENDED-BATCH-20261224.md) · [検証結果 TSV](automation/m03-verification-results-20261224.tsv)
+
 > **M-02-SAVE（2026-12-23）:** 既知無害イベント厳密分類（`SecurityCenter ID 15` / `edgeupdate ID 0`、候補 168 / 基準 167 チェック PASS、M-01 両版各 54 チェック PASS、旧 WER 39 テスト PASS、実ログ 6 件監査 PASS・実ログ陽性 SKIP・保存済み実 XML 陽性 PASS、無残留・RAM/commit 回復 PASS）を正式採用・保存し、`M-02` を **`CLOSED`（修正採用・非 GPU 検証完了）** とした。M-02-B での候補ソース追加変更なし。正式配置・有効化・`TOOL-PINS` 更新・GPU 実測は `M-01`〜`M-03` 累積検証へ引継ぎ。`M-19`・`M-01` は `CLOSED` 維持、次工程は `M-03`（`OPEN`）。 [M-02 記録](automation/M-02-KNOWN-BENIGN-EVENTS-20261223.md)
 
 > **M-01-SAVE（2026-12-23）:** `monitor_ended` 終了競合修正（`M-01-A` オフライン回帰 54/28 件 PASS、`M-01-B` Windows PS 5.1 非 GPU `D1`〜`D7` 全 PASS）の最終ソース・テスト・文書を正式採用・保存し、`M-01` を **`CLOSED`（修正採用・非 GPU 検証完了）** とした。正式ランチャー・監視ツールの実機配置・有効化、`TOOL-PINS` 更新、GPU 実測は未実施（`M-01`〜`M-03` 完了後の累積検証で実施）。`M-19` は `CLOSED`（初期対策完了）、`M-02`・`M-03` は `OPEN` 維持、次工程は `M-02`。 [M-01 記録](automation/M-01-MONITOR-LIFECYCLE-20261223.md) · [検証結果 TSV](automation/m01-verification-results-20261223.tsv)

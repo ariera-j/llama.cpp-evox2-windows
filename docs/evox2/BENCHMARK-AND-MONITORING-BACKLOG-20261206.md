@@ -338,3 +338,11 @@
   - **残存事項・引き継ぎ**: E2C2 当時の `Record ID 53455`〜`53457` 原 XML 未照合。過去の HOLD 再分類なし。正式配置・有効化・`TOOL-PINS` 更新・有人正式 Run・GPU 実測は `M-01`〜`M-03` 累積検証に引き継ぐ。
 - **AMD 常駐プロセス確認の追加記録（`M-19` 関連）**: 2026-12-22 および 12-23（同種確認 2 回）に `cmd.exe` 経由の `AMDRSServ.exe`（例: PID `6584`）について運用者確認が発生。署名・親子関係等の独立照合は未実施であり、停止・無効化・`cmd.exe`/AMD 全体除外は行わず確認を継続。M-19 正式ランチャー統合または M-08 後続レビューで厳密識別と確認削減を検討する（[KNOWN-ISSUES.md](automation/KNOWN-ISSUES.md)）。
 - **次工程の実施順序**: `M-03`（連続計測上位コントローラー、`OPEN`）→ `M-01`〜`M-03` 累積検証（正式配置・有効化・`TOOL-PINS` 更新・GPU 実測）。`M-19`・`M-01`・`M-02` は `CLOSED` 維持。
+
+## 2026-12-24 M-03-SAVE 追記（`M-03` 候補保存・非 GPU 検証完了・正式採用保留・`OPEN` 維持）
+
+- **`M-03`（優先度 A / `OPEN`（実装候補保存・非 GPU 検証完了・正式採用保留））: 複数ケース連続計測上位コントローラー**
+  - **保存内容**: 新設 3 ファイル（`Invoke-AttendedBatch.ps1`, `tests/Dummy-InvokeAttended.ps1`, `tests/Test-M03AttendedBatch.ps1`、+765 / -0 行、既存変更 0、A1/B バイト一致、UTF-8 BOM 維持）と検証記録・TSV を GitHub `main` へ保存（[M-03 記録](automation/M-03-ATTENDED-BATCH-20261224.md)）。
+  - **検証結果**: Windows PS 5.1 x64 非 GPU で M-03 174 / M-01 54 / M-02 168 / M-19 23 / M-01 WindowsResource 3、NTFS 原子更新・書込障害 33、Stop/Resume/HOLD 優先 33、同一セッション実 Mutex 競合・放棄を確認（実機 150 操作、SSH 125 / SCP 25、タイムアウト 0、追加手動コマンド承認 0）。
+  - **未解決 HOLD・制約**: System `80096`・`80097`・`80098` の `safety_hold` 未解決（Application 39 件は既知 WER 再掲で区別）、公式カーソル未更新、別セッション間排他未保証（`Global` アクセス拒否、`Local` 不可視）、子 `L43` pin と M-02 保存版の不一致。正式配置・有効化・`TOOL-PINS` 更新・GPU 実測は `M-01`〜`M-03` 累積正式配置工程へ引き継ぐ。
+- **正式状態**: `M-19`（初期対策完了）・`M-01`（修正採用・非 GPU 検証完了）・`M-02`（修正採用・非 GPU 検証完了）は `CLOSED` 維持、`M-03` は `OPEN` 維持。

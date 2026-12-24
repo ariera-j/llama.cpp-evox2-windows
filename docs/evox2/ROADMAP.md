@@ -2,6 +2,10 @@
 
 > **2026-12-16 方針追加（現行 HIP 工程の順序・採用判定は変更しない）:** ROCmFP4 HIP 移植・PP/TG 高速化を一区切りまで進めた後、Qwen3.8 と Qwen4 を使い分けられる新 upstream へ更新し、必要なパッチのみ選別移植する。Qwen4 の旧ベースへの逆移植を優先しない。次期ベースの SHA は更新時点に別途決定する（b13171 は現在の実測基準、将来の採用固定ではない）。[次期移植候補・Stage B調査メモ](QWEN4-NEXT-UPSTREAM-PORT-CANDIDATES-20261216.md)。並行して [b13171 内蔵MTP長文計測](../../tools/evox2/benchmark/configs/qwen4-q4-embedded-mtp-long-context-20261216.md) を行う。
 
+## 2026-12-24 追補（M-03-SAVE 反映）
+
+- **`M-03`（複数ケース連続計測上位コントローラー）**: `M-03-A0`（設計・Opus→Neon 引き継ぎ）、`M-03-A1`（実装・ThinkPad オフライン回帰）、`M-03-B`（Windows PS 5.1 x64 非 GPU 隔離検証: M-03 174 / M-01 54 / M-02 168 / M-19 23 / WindowsResource 3、NTFS 障害注入 33、Stop/Resume 33、実 Mutex 競合・放棄確認、実機 150 操作・タイムアウト 0）を反映し、候補 3 ファイル（+765 / -0 行、A1/B バイト一致、既存変更 0）を GitHub `main` に保存した（[M-03 記録](automation/M-03-ATTENDED-BATCH-20261224.md)）。**正式採用は保留し `M-03` は `OPEN` 維持**（System `80096`–`80098` `safety_hold` 未解決、全セッション間排他未保証、子 `L43` pin 不一致、公式カーソル未更新）。`M-19`・`M-01`・`M-02` は `CLOSED` 維持。次工程は **`M-01`〜`M-03` 累積正式配置・有人 GPU 検証（別途承認）**。
+
 ## 2026-12-23 追補（M-02-SAVE 反映）
 
 - **`M-02`（既知無害イベント厳密分類）**: `M-02-A`（オフライン回帰）および `M-02-B`（Windows PS 5.1 x64 非 GPU、候補 168 / 基準 167 チェック、M-01 両版各 54 チェック、旧 WER 39 テスト、実ログ 6 件監査、保存済み実 XML 陽性 PASS、実ログ陽性 SKIP、無残留・RAM/commit 回復 PASS）の結果を正式採用・GitHub `main` 保存し **`CLOSED`（修正採用・非 GPU 検証完了）** とした（[M-02 記録](automation/M-02-KNOWN-BENIGN-EVENTS-20261223.md)）。M-02-B での候補ソース追加変更はなし。正式配置・有効化・`TOOL-PINS` 更新・有人正式 Run・GPU 実測は **`M-01`〜`M-03` 累積検証** へ引き継ぐ。`M-19`（初期対策完了）・`M-01`（修正採用・非 GPU 検証完了）も `CLOSED` 維持、次工程は **`M-03`（連続計測上位コントローラー、`OPEN`）**。

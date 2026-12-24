@@ -245,5 +245,12 @@ host配置制限付きROCM-002を採用した。旧D0でOriginalのjoined PLEが
 
 - **`M-02`（`CLOSED`・修正採用・非 GPU 検証完了）**: `Read-PpEventDelta.ps1`（SHA-256 `a2d3d3c9...`）および `Invoke-Attended.ps1`（SHA-256 `f1aa9cc0...`）へ `SecurityCenter ID 15`（Windows Defender `SECURITY_PRODUCT_STATE_ON`）と `edgeupdate ID 0`（`Service stopped`）の厳密 XML 分類条件を追加して GitHub `main` へ保存した（[M-02 記録](M-02-KNOWN-BENIGN-EVENTS-20261223.md)）。
 - **制約保持**: 実ログ 6 件の監査（B3）では対象 2 イベント不在のため実ログ陽性は `SKIP`（陽性は保存済み実 XML で PASS）。E2C2 当時の `Record ID 53455`〜`53457` の原 XML は未照合。過去 HOLD の再分類なし。正式配置・有効化・`TOOL-PINS` 更新・有人正式 Run・GPU 実測は `M-01`〜`M-03` 累積検証へ引き継ぐ。
+
+### 2026-12-24 M-03 複数ケース連続計測上位コントローラー候補保存・制約（`M-03-SAVE`）
+
+- **`M-03`（`OPEN`・実装候補保存・非 GPU 検証完了・正式採用保留）**: 新設 3 ファイル（+765 / -0 行、既存変更 0）を保存した（[M-03 記録](M-03-ATTENDED-BATCH-20261224.md)）。
+- **実測された排他制約（全セッション間排他未保証）**: SSH Session 0 と運用者既存 RDP Session 1 の間で、**`Global` Mutex はアクセス拒否、`Local` Mutex はセッション間不可視** であった。同一セッション内の別プロセス競合・放棄のみ確認済み。正式運用では単独 Run と Batch Run の並行禁止・正規配置 1 箇所拘束・起動責任者 1 名の運用条件が必須であり、`Global` 拒否後の `Local` fallback は認めない。
+- **未解決イベント HOLD**: `M-03-B` 事後の System Record ID **`80096`**・**`80098`**（Time-Service 158）、**`80097`**（DistributedCOM 10016）の **`safety_hold` 未解決**（Application 39 件は既知 WER 再掲で区別）。公式イベントカーソル未更新。
+- **子ランチャー固定ピン不一致**: 基準 `main` の `Invoke-Attended.ps1` L43（`afe2b126...`）と M-02 保存版 `Read-PpEventDelta.ps1`（`a2d3d3c9...`）が不一致のため、累積正式配置工程での整合が必須。
 - **B08 Original UMA64 安全床（再計測でも `< 16 GiB`）**: B08 Original `mmap` 再計測（競合終了後）は正常終了したが、最小空き RAM が `7.7872 GiB < 16 GiB` であり正式自動計測 PASS とは扱わない。`UMA96GB` 環境での Original 計測は推奨しない。
 - **B04/B05 UMA64 での Shared GPU Memory 使用・`Balanced-like` 電力警告・監視 `Partial`**: UMA64 64k 計測では専用 VRAM（約 `63.8 GiB`）を超える約 `27.2`〜`30.2 GiB` が `Shared GPU Memory` に溢れ、PP `-19%`〜`-33%`・TG `-43%`〜`-58%` の性能低下と、`Balanced-like` 電力分類（`89.1`〜`93.3 W`, `PMODE_ADLX_POWER_MISMATCH`）が発生した。また `ResourceMonitorStatus Partial`（全 4 run）および `ADLX Partial`（B05-off、`stdout=0B`）、B04 `ROCm_Host` 期待値不一致警告を確認・保全している。 [UMA64 比較記録](../ROCMFP4-FAST-PLE16-HIP-5C-2C-UMA64-COMPARISON-20261222.md)

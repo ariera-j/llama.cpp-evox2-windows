@@ -19,7 +19,7 @@
 
 ## 3. 優先 BACKLOG 項目
 
-1. **複数ケース連続計測機能（高優先度）**: 安全性確認済みバイナリの同等以下コンテキスト長での逐次実行（事前点検・終了・Job無残留・RAM/VRAM回復・温度・イベント確認を省略しない上位コントローラー方式）。
+1. **複数ケース連続計測機能（`M-03`：`OPEN`・実装候補保存済み／正式採用保留・実機配置未実施）**: 安全性確認済みバイナリの同等以下コンテキスト長での逐次実行（事前点検・終了・Job無残留・RAM/VRAM回復・温度・イベント確認を省略しない上位コントローラー候補 `launcher/Invoke-AttendedBatch.ps1`）。非 GPU 検証完了（[M-03 記録](../../../../../docs/evox2/automation/M-03-ATTENDED-BATCH-20261224.md)）。System `80096`–`80098` `safety_hold` 未解決、全セッション間排他未保証（`Global` アクセス拒否・`Local` 不可視）、子 `L43` pin 不一致、公式カーソル未更新。累積正式配置・有人単独/複数セル GPU 実測後に `CLOSED` 判定。
 2. **監視終了競合の根本調査（`M-01`：`CLOSED`・ソース保存済み／実機配置未実施）**: `R1D-R1` 反映後も `1114a-off-001` / `1025a-off-001` で再発したが、`M-01-A/B` にて保持ハンドルと完了証跡を照合する修正を採用・保存した（[M-01 記録](../../../../../docs/evox2/automation/M-01-MONITOR-LIFECYCLE-20261223.md)）。過去時刻差の根因は未確定・過去 HOLD 維持。実機正式配置・有効化・`TOOL-PINS` 更新・有人正式 Run・GPU 実測は `M-01`〜`M-03` 累積検証で実施。
 3. **イベント分類の改善候補（`M-02`：`CLOSED`・ソース保存済み／実機配置未実施）**: `SecurityCenter ID 15`（Windows Defender `SECURITY_PRODUCT_STATE_ON`）、`edgeupdate ID 0`（`Service stopped`）の厳密 XML 分類条件を採用・保存した（[M-02 記録](../../../../../docs/evox2/automation/M-02-KNOWN-BENIGN-EVENTS-20261223.md)）。M-02-B での候補追加変更なし、実ログ陽性 SKIP・保存済み実 XML 陽性 PASS、E2C2 当時の `Record ID 53455`〜`53457` 原 XML 未照合、過去 HOLD 維持。正式配置・有効化・`TOOL-PINS` 更新・GPU 実測は `M-01`〜`M-03` 累積検証で実施。
 4. **TG 直接 dot 統合と再計測**: `TG-HISTORY-AUDIT-1` に基づき、統合後の 32k/64k/128k/256k 実測ボトルネックに応じて `COMMON-005` / `FA-T` / `FAST direct dot 改善` 等を選定。

@@ -1,0 +1,66 @@
+test	result	evidence
+A1-zip	PASS	external CRC MANIFEST 25 SHA256SUMS 26 FINAL 3 inputs.py
+main	PASS	GitHub main and base tree
+M19	A-HOLD	A07 schema2 memory complete / candidate identity_unavailable. raw HOLD preserved.
+Host	A-PASS	A10+A15 Windows 5.1 Desktop x64 Boot LUID UMA PCI
+WU	A-HOLD	A12 normal rights unknown
+AMD	A-HOLD	A12+A16 lineage available, signature/creation unavailable
+WU-operator	PASS	operator reply BITS all users empty, delivery 0 Bps no download, no WU activity/restart, sole RDP operator. A12 UNKNOWN retained
+EventAudit	OFFICIAL_HOLD	10064 records 5613 safety_hold; 31 missing_message. operator reviewed prior history nonGPU only
+Exclusivity	CONFIRMED	operator sole RDP viewer; A16/18/28 ancestry operator Valid signature evidence
+M19-review	OPERATOR_MATCH	A27 HOLD preserved; A28 cmd not observed, signed 10036+16248 per operator
+Recovery-A	PASS	A29 vs A27; unchanged cursors; 18/110 GiB gates
+B-assets	PASS	B01b 21 hashes; 3 new files unchanged
+B-ASTPlan	PASS	B03 Desktop5.1 64bit 10 checks
+C01	PASS	M01 Lifecycle 54
+C02	PASS	M02 Audit 168
+C03	PASS	M19 offline 23
+C04	FAIL	Test-M01WindowsResource Normal unexpected natural exit check line85
+C04R	PASS	Normal exit 0 samples_written=1, counter_calls=2, Job clear after adding missing baseline dependency
+C05	PASS	AbnormalChild 9 job0
+C06	PASS	IdentityMismatch before sample job0
+C07	PASS	unmodified A1 harness 174 passCount=174 owner+child exited and C07rm memory complete; T14 here simulated
+C08R	RESTRICTED	owner session1 vs controller0 Global AccessDenied Local not found. C08S constructor access denied, no ACL change
+C10	FAIL	Supplement-only test expected 1 instead of 2 after successful HOLD write. C10i state HALTED_HOLD. pre failure artifact preserved
+C10-recovery	CHECKED	C10rp/C10rm/C10p/C10q all observed owners and finite hang no longer observed.
+C12	SKIP	-File path wrong owner module; no test despite SSH0
+C14	FAIL	extra2 Flush fault injection also instrumented active marker; stopped before state. NTFS pre HOLD passed
+C16	FAIL	LF vs CRLF multiline injection not matched. Stopped before injected scenario
+C18	FAIL	controller injection driver passed all 5 NTFS cases then lacked dummyText setup for STOP; C22 separately verified STOP group
+C18/NTFS	PASS	Flush/replace/pre/durable interruption/real locking; no launch; active and committed .bak crosschecks
+C20	FAIL	Test boundary created stop again during Resume (exit3). Stop while running, transient, HOLD precedence passed.
+C22	PASS	33 stop/abort/cursor/replay/pause/writer assertions exit0
+C10/Mutex	PASS	four actual isolated named contention + abandonment trials, no later launch; raw C10i
+C10/IO	PASS	exit 1/137; stdout, stderr, 3740 ms deadline, natural dummy 137 after HOLD (C10 before write group)
+D06-retain	PASS	169/169 raw files verified plus owner traces
+D07-08	PASS	Boot/Pci/luid/UMA stable; PID reuse separately identified
+D10-12	HOLD	3 System additional records existing classifier
+D16-D17	PASS	hash and trial-namespace audit. 1694 regular file objects
+D20	ERROR	root working directory sharing after removing isolated contents, D21 zero
+D22	PASS	empty unique directory removed after parent working directory switch
+D25-26	PASS	39 additional records known_wer_repost, no new System, count/hash/IDs confirmed
+D27	PASS	BOTH ABSENT, final memory and candidates recorded
+A17	INCOMPLETE	valid memory and channels, command rc1 on missing process names, superseded A27 and A29
+C08T	OBSERVED	after RDP window Global and Local names both not observed by session 0
+C04-recovery	PASS	original child 16788 not seen later, C04p/C04m; test-only baseline dependency C04v
+C12-meaning	NOT_RUN	SSH client returned zero with missing -File, diagnosed stderr and no trace before controller change
+C18-write	PASS	real File.Replace sharing violation, .tmp validates, recovery failure RUNNING/DISPATCHING prior PENDING next=0
+Control-M19	HOLD	22 captures memory complete raw HOLD retained; operator-reviewed candidates only for current test
+A1-CrossSession	PARTIAL	same SSH session named mutual exclusion observed; RDP Session 1 Global rejected Session 0, Local absent; no ACL adjustment
+Cumulative-Session	DEFER	same-account cross-session Busy/abandoned, single-child separate-session and canonical path review before deployment
+D12-events	HOLD	D10,11,D25: 3 safety_hold and 39 known_wer_repost. 31 prior missing_message incl. current boot
+E-adoption	REVIEW_ONLY	Windows candidate reviewable unchanged. M03 OPEN. Production HOLD.
+C08S	RESTRICTED	Real Global constructor denied across sessions. No assumption on same-account different sessions.
+D13-INTERRUPT	NOT_TESTED	No forced power loss, disk exhaustion, GUI signoff or terminations of unrelated sessions
+C18-write-io	PASS	Same-volume NTFS File.Replace real sharing failure, committed .bak and orphan temporary contents checked
+Plan	PASS	Batch and 3 real child Plans. No runtime child Run. See windows/B03/out.txt
+Status	OPEN	Technical results scoped; no official safety override
+M-01-AST	PASS	See C01, C04R/C05/C06 jobs. Resource status.exit differs by scenario.
+B-BOM	PASS	3/3 raw Windows Desktop x64 parser B03; no reserved automatic variable
+C10-claim	PARTIAL	First 42 checks only, C10 is still a failed supplemental trial
+C18-claim	PARTIAL	All five write checks finished; trial ended later in its supplemental stop script
+C08-session	PARTIAL	OpenExisting and Create busy owner permission across accounts; Windows actual Busy & Abandon in session0 only
+A-EventBounds	VERIFIED_IDS	10064 pre +42 later, 10106 XML IDs continuous; 31 missing messages; no omission normalized
+D-Inventory	PASS	169/169 selected proof, 424 mirrored, 1270 sandbox artifacts limited; no rollback
+T14-Win	PARTIAL	Global/Local same session named busy abandoned plus session0/1 deny/absent. Same account between two desktop sessions NOT_TESTED
+Release	HOLD	Official M-19, event and operational gates remain; no GPU clearance
