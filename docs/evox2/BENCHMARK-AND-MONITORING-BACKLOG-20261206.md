@@ -346,3 +346,13 @@
   - **検証結果**: Windows PS 5.1 x64 非 GPU で M-03 174 / M-01 54 / M-02 168 / M-19 23 / M-01 WindowsResource 3、NTFS 原子更新・書込障害 33、Stop/Resume/HOLD 優先 33、同一セッション実 Mutex 競合・放棄を確認（実機 150 操作、SSH 125 / SCP 25、タイムアウト 0、追加手動コマンド承認 0）。
   - **未解決 HOLD・制約**: System `80096`・`80097`・`80098` の `safety_hold` 未解決（Application 39 件は既知 WER 再掲で区別）、公式カーソル未更新、別セッション間排他未保証（`Global` アクセス拒否、`Local` 不可視）、子 `L43` pin と M-02 保存版の不一致。正式配置・有効化・`TOOL-PINS` 更新・GPU 実測は `M-01`〜`M-03` 累積正式配置工程へ引き継ぐ。
 - **正式状態**: `M-19`（初期対策完了）・`M-01`（修正採用・非 GPU 検証完了）・`M-02`（修正採用・非 GPU 検証完了）は `CLOSED` 維持、`M-03` は `OPEN` 維持。
+
+## 2026-12-26 M-01-M-03-CUMULATIVE-AUDIT-SAVE 追記（時刻同期・監査・履歴バックログ候補）
+
+詳細一覧: [BACKLOG-CANDIDATES.md](automation/m01-m03-cumulative-audit-20261226/BACKLOG-CANDIDATES.md) · [TIME-SYNC-FINDINGS-R2.md](automation/m01-m03-cumulative-audit-20261226/TIME-SYNC-FINDINGS-R2.md)（すべて年明け以降の検討候補・今回未実施・既存 42 件の件数不変）。
+
+- **`BL-TIME-01`**: `SpecialPollInterval`（現在 `16384` 秒）や `W32Time` 起動方式（`Manual`）・計測前定型同期手順の見直し検討（強制同期・設定変更は別承認）。
+- **`BL-TIME-02`**: `startup-check` への直近 Event `35`・`Kernel-General 1`・対コントローラー相対時刻差（R1 観測 `+10.5〜+11.3 秒`）の読み取り専用表示追加。
+- **`BL-TIME-03`**: `Time-Service 158`（`VMICTimeProvider` 仕様停止）と NTP 同期健全性確認の分離設計（一括除外禁止）。
+- **`BL-M19-R1-01`**: 有人 Session 1 での M-19 同一性取得率確認・AMD 常駐親子照合手順定型化（汎用除外禁止）。
+- **`BL-AUDIT-R1-01〜03` / `BL-HIST-R2-01〜03`**: 通常権限 BITS COM 呼出排除、起動/停止境界および同一 `ReportId` WER ペアの補助表示、計測中 `VSS 8231`・`AppX 2562` XML 分離読取、`12/19–20` 履歴・外付け着脱ログ・`b13171` 失敗 RunId 保全。

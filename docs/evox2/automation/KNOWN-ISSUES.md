@@ -254,3 +254,21 @@ host配置制限付きROCM-002を採用した。旧D0でOriginalのjoined PLEが
 - **子ランチャー固定ピン不一致**: 基準 `main` の `Invoke-Attended.ps1` L43（`afe2b126...`）と M-02 保存版 `Read-PpEventDelta.ps1`（`a2d3d3c9...`）が不一致のため、累積正式配置工程での整合が必須。
 - **B08 Original UMA64 安全床（再計測でも `< 16 GiB`）**: B08 Original `mmap` 再計測（競合終了後）は正常終了したが、最小空き RAM が `7.7872 GiB < 16 GiB` であり正式自動計測 PASS とは扱わない。`UMA96GB` 環境での Original 計測は推奨しない。
 - **B04/B05 UMA64 での Shared GPU Memory 使用・`Balanced-like` 電力警告・監視 `Partial`**: UMA64 64k 計測では専用 VRAM（約 `63.8 GiB`）を超える約 `27.2`〜`30.2 GiB` が `Shared GPU Memory` に溢れ、PP `-19%`〜`-33%`・TG `-43%`〜`-58%` の性能低下と、`Balanced-like` 電力分類（`89.1`〜`93.3 W`, `PMODE_ADLX_POWER_MISMATCH`）が発生した。また `ResourceMonitorStatus Partial`（全 4 run）および `ADLX Partial`（B05-off、`stdout=0B`）、B04 `ROCm_Host` 期待値不一致警告を確認・保全している。 [UMA64 比較記録](../ROCMFP4-FAST-PLE16-HIP-5C-2C-UMA64-COMPARISON-20261222.md)
+
+## 2026-12-26 M-01〜M-03 累積監査（A0 / R1 / R2）で確認された既知問題・運用制約
+
+詳細資料・統合運用者判断票: [m01-m03-cumulative-audit-20261226/README.md](m01-m03-cumulative-audit-20261226/README.md) · [OPERATOR-DECISIONS-R2.md](m01-m03-cumulative-audit-20261226/OPERATOR-DECISIONS-R2.md)
+
+- **低頻度な異常終了（2026-10 類似事象・2026-12-19〜20 の 2 回）**:
+  - 対象: `System 77498` (`6008`), `77519` (`KP 41`) / `Application 52906` (`atieclxx.exe` `0xc0000005`, PID `4396`) / `System 77959` (`6008`), `77980` (`KP 41`)。2 回とも `User32 1074` なし、`BugcheckCode=0`、`WHEABootErrorCount=0`。
+  - **運用者説明**: 12 月の 2 回は Qwen4 API 経由の写真整理中に発生。2026 年 10 月の開発中にも類似事象あり。低頻度のため深入りしない方針とし、12 月の事象を契機にディスプレイ非接続による GPU ドライバ不安定化の可能性を低減する目的で **ディスプレイエミュレータ常時接続運用** へ変更（**対策の有効性は未確定**）。
+  - **R2 確認事実**: 2 回目再起動（`01:07:45 JST`）前の `qwen4-32k-20261220-005500.log`（`b13171 Vulkan llama-server.exe`, `UD-Q4_K_XL`, `mmproj-BF16.gguf`）は `00:54:58 JST` 起動 → 約 `01:00:37 JST`（`task 7796 n_gen=146`）で cleanup 行なく途絶（直後の `01:16–01:35` は正常終了）。`6008` 本文時刻（`0:47:50`）とサーバーログに不整合あり。1 回目の直接サーバーログは未発見。`12/20 01:07 JST` 以降 `12/26` 監査終端まで約 6 日間再発なし。**根本原因は未特定**（ディスプレイ非接続・GPU ドライバ・Qwen4 のいずれも断定禁止）。 [台帳](../EVOX2-UNEXPECTED-WINDOWS-RESTART-INCIDENT-LOG.md)
+- **Windows 時刻同期未完了とドリフト（`VMICTimeProvider 158` との分離）**:
+  - `Microsoft-Windows-Time-Service 158`（`VMICTimeProvider`）は非 Hyper-V ゲスト環境での既定停止（仕様）であり、NTP 同期未完了（`Local CMOS Clock` 滞留）とは別問題。
+  - `SpecialPollInterval=16384` 秒（4 時間 33 分 4 秒）、`LastKnownGoodTime=2026-12-21T11:06:45Z`。`NtpClient` は `time.windows.com` へ到達し Event `37` を受信するが、短時間稼働で 2 回目到達前に電源断されると Event `35` 同期が成立しない仮説を特定。過去 `Kernel-General 1` は `-4.68〜-19.68 秒`（約 `+2.87〜+6.05 秒/日` 進み）、R1 時点で対 ThinkPad 相対差 **`+10.5〜+11.3 秒`**（EVO-X2 進み）。計測中の負方向時刻補正リスクに留意（今回は設定変更・強制同期なし、`BL-TIME-01〜03` へ記録）。 [TIME-SYNC-FINDINGS-R2.md](m01-m03-cumulative-audit-20261226/TIME-SYNC-FINDINGS-R2.md)
+- **M-19 AMD 常駐 `cmd.exe`（Boot `80475`・個体限定照合候補）**:
+  - `cmd.exe`（PID `12084`, PPID `10956` 終了済み・同一性未確認）→ `AMDRSServ.exe`（`9660`）→ `AMDRSSrcExt.exe`（`13056`） / `amdow.exe`（`13612`）。R1 Toolhelp32・ディスク上 AMD 署名 `Valid` 3 件と R2 管理者確認（Session 1, `CreationDate 2026-12-26 09:34:13 JST`, パス/CommandLine）が整合。**M-19 原判定 `HOLD` は変更しない**。再生成・PID 再利用・再起動時の自動継承禁止、汎用除外ルール・ホワイトリスト追加禁止。R2 で新規観測された `powershell.exe` PID `14264` は未確認（計測開始前に確認/終了が必要）。
+- **監査中の操作記録（A0 `tree.txt` / R1 `Get-Disk`）**:
+  - **A0**: 文書一覧取得時の出力リダイレクト誤りで実機専用 clone 直下に未追跡 `tree.txt`（`29,757 bytes`）を 1 件作成。個別承認に基づき同一性照合後に 1 件削除し、終了後 clean・HEAD 一致を確認済み。
+  - **R1**: `task-82`（`ssh06`）の `Get-PhysicalDisk` / `Get-Disk` 付近で 17 秒待機し自然終了（exit 1, `CimJob_BrokenCimSession` / アクセス拒否）。SSH 接続・コマンドタイムアウトではなく、15 秒上限タイマーも自動キャンセル（`kill` 未実行）。
+- **その他監査要点**: `System 80678` は `80097` と同一の BITS COM `DCOM 10016`（A0 の「差分同一組 0 件」を訂正）。`OpenSSH SCM 7034`（`80390` + prior 16 件）はすべて通常電源断（`User32 1074`）後。`disk 11`（`Harddisk1\DR1` 全 5 件）は Veeam/VDS/VSS と時刻近接（当時デバイス同一性未確定・現内蔵 SSD `Healthy/OK`）。`b13171` ROCm 異常終了 5 件（`49654..49794`）は Qwen4 ロード失敗と一致（2 件 RunId 完全一致、3 件 `RESULTS.md` 秒単位一致・`PARTIAL` 留保）。`AppX 2562` 本文欠落 31 件は原 XML 一貫。すべて個別承認候補であり、一括除外・自動編入は禁止。

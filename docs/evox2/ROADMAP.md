@@ -2,6 +2,10 @@
 
 > **2026-12-16 方針追加（現行 HIP 工程の順序・採用判定は変更しない）:** ROCmFP4 HIP 移植・PP/TG 高速化を一区切りまで進めた後、Qwen3.8 と Qwen4 を使い分けられる新 upstream へ更新し、必要なパッチのみ選別移植する。Qwen4 の旧ベースへの逆移植を優先しない。次期ベースの SHA は更新時点に別途決定する（b13171 は現在の実測基準、将来の採用固定ではない）。[次期移植候補・Stage B調査メモ](QWEN4-NEXT-UPSTREAM-PORT-CANDIDATES-20261216.md)。並行して [b13171 内蔵MTP長文計測](../../tools/evox2/benchmark/configs/qwen4-q4-embedded-mtp-long-context-20261216.md) を行う。
 
+## 2026-12-26 追補（M-01-M-03-CUMULATIVE-AUDIT-SAVE 反映）
+
+- **`M-01`〜`M-03` 累積監査（`A0`・`AUDIT-R1`・`AUDIT-R2`）保存チェックポイント完了**: 統合運用者判断票・イベント照合・`12/19–20` 異常終了照合・`b13171` ROCm ロード失敗照合・AMD 常駐 4 PID 個体照合・Windows 時刻同期調査（`BL-TIME-01〜03`）を [m01-m03-cumulative-audit-20261226/](automation/m01-m03-cumulative-audit-20261226/README.md) に保存した。**累積正式採用ではなく、`M-03` は `OPEN`、正式配置・有人 GPU 検証は `HOLD`、公式イベントカーソルは `System 75226` / `Application 49460` 未更新**。Codex での `A1` オフライン実装は別工程で実施中（完了未確認）。今回 `main` が文書コミットで更新されるため、`A1` の基準コミットは変更せず後続保存・統合時に新 `main` との差分を確認すること。
+
 ## 2026-12-24 追補（M-03-SAVE 反映）
 
 - **`M-03`（複数ケース連続計測上位コントローラー）**: `M-03-A0`（設計・Opus→Neon 引き継ぎ）、`M-03-A1`（実装・ThinkPad オフライン回帰）、`M-03-B`（Windows PS 5.1 x64 非 GPU 隔離検証: M-03 174 / M-01 54 / M-02 168 / M-19 23 / WindowsResource 3、NTFS 障害注入 33、Stop/Resume 33、実 Mutex 競合・放棄確認、実機 150 操作・タイムアウト 0）を反映し、候補 3 ファイル（+765 / -0 行、A1/B バイト一致、既存変更 0）を GitHub `main` に保存した（[M-03 記録](automation/M-03-ATTENDED-BATCH-20261224.md)）。**正式採用は保留し `M-03` は `OPEN` 維持**（System `80096`–`80098` `safety_hold` 未解決、全セッション間排他未保証、子 `L43` pin 不一致、公式カーソル未更新）。`M-19`・`M-01`・`M-02` は `CLOSED` 維持。次工程は **`M-01`〜`M-03` 累積正式配置・有人 GPU 検証（別途承認）**。
