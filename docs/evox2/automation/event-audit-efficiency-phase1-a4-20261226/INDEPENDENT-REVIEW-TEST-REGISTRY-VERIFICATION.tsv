@@ -1,0 +1,9 @@
+check_id	target	expected	observed	status	notes
+REG-01	test_registry.json direct_test_ids count & uniqueness	28 unique	28 unique (0 duplicates)	PASS	STATIC_ANALYSIS
+REG-02	Invoke-AdminPreflightOfflineTests.ps1 Add-TestResult calls	29 calls / 28 unique	29 calls / 28 unique (PS51-AST-01 at L67,L71)	PASS	STATIC_ANALYSIS
+REG-03	OfflineTests unique IDs == test_registry.json direct_test_ids	exact order & set match	exact match (0 missing, 0 extra)	PASS	STATIC_ANALYSIS
+REG-04	test_registry.json mutations count & uniqueness	11 unique	11 unique (MUT-01..MUT-11)	PASS	STATIC_ANALYSIS
+REG-05	MutationTests.ps1 mutations == test_registry.json mutations	11/11 target & expected match	11/11 exact match	PASS	STATIC_ANALYSIS
+REG-06	Runtime mismatch detection in OfflineTests.ps1	duplicates/missing/unknown -> TEST_SET_MISMATCH exit 1	implemented (L481-497) + PS51_EXPECTED_TEST_IDS_VERIFIED=28/28	PASS_STATIC	ACTUAL_POWERSHELL_EXECUTION pending
+REG-07	Runtime baseline & mutation set check in MutationTests.ps1	baseline==28 all PASS + executedMutIds==11	implemented (L115-128, L234-240)	PASS_STATIC	ACTUAL_POWERSHELL_EXECUTION pending
+REG-08	Document & MANIFEST count consistency (no stale 22/14 criteria)	0 stale acceptance criteria	0 stale (REPORT.md L9 14/14 is A3 review ZIP internal SHA256SUMS count)	PASS	STATIC_ANALYSIS

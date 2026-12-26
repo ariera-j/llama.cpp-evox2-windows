@@ -1,0 +1,9 @@
+group	relative_path	size_bytes	sha256	status	notes
+A4_CANDIDATE	tools/evox2/admin-preflight/Invoke-Evox2AdminPreflight.ps1	131086	88ff56bf2644462520f24b7f826a734c49bc1144179cf9b9ba939773f64f13eb	REVIEWED_READY_WITH_CONDITIONS	UTF8_BOM; A3-FIND-01,04反映; A4-FIND-01(LOW)
+A4_CANDIDATE	tools/evox2/admin-preflight/README.md	6002	de68cac854fb45d10224739a8e1791fb9f4065b91a8be8039784369cfdc87018	REVIEWED	Phase 1 A4表記
+A4_CANDIDATE	tools/evox2/admin-preflight/tests/Invoke-AdminPreflightOfflineTests.ps1	37374	dafc66a47fc1e13128836922d810b59cf7422544f41f5785df91c34818e4682b	REVIEWED_READY_WITH_CONDITIONS	UTF8_BOM; 29呼出/28ユニークID; A4-FIND-02(LOW)
+A4_CANDIDATE	tools/evox2/admin-preflight/tests/Invoke-AdminPreflightMutationTests.ps1	14000	282cbca42bef1577a3f7510f74a2232c19109356134a6263bf5462f5a608594f	REVIEWED_READY_WITH_CONDITIONS	UTF8_BOM; 11/11 LF/CRLF count==1; A4-FIND-02(LOW)
+A4_CANDIDATE	tools/evox2/admin-preflight/tests/fixtures/test_registry.json	1766	a852cbf8b528098f881e7c90e4b08b8d567ba45746e68eb9c52b2df12a5713dc	REVIEWED	28 direct IDs + 11 mutations単一参照元
+A4_CANDIDATE	tools/evox2/admin-preflight/tests/fixtures/offline_scenarios.json	5837	a51d98fc341f080379a9d76d09c4529f6490b307dc28e2676f1c5d63902bb2cc	REVIEWED	7 JP w32tm fixtures CP932往復OK
+A4_CANDIDATE	tools/evox2/admin-preflight/tests/verify_admin_preflight_static.py	17896	edc779a87718b2d5319f47b824be16c78223d9f1f52536f904c49661717b54a4	REVIEWED	A4-ST-01..07 / MOD-01..02 / PROT-01
+PROTECTED_BASELINE	rules-main (HEAD=8d37e0fdf517a3f4a97fcd9d59d22dc12b0f1c8f)	-	tree=40faf022565e01d22a6ce2f1e239996c6ac634a5	UNCHANGED_CLEAN	142/142 protected files SHA-256 verified unchanged

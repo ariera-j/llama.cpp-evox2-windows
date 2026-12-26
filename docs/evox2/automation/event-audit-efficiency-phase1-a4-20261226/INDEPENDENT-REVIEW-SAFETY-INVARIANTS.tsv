@@ -1,0 +1,11 @@
+invariant_id	safety_condition	status	evidence_in_a4	notes
+INV-01	非管理者書込み可能領域・C:\llama-build\automationからの管理者実行禁止	MAINTAINED	Invoke-Evox2AdminPreflight.ps1 L41, L409-413 (A3から無変更)	Test-ScriptPathFormat維持
+INV-02	運用者による起動前の保護配置・ACL・reparse・SHA-256確認	MAINTAINED	ADMIN-DEPLOYMENT-PROCEDURE.md (A3とSHA-256完全一致)	第1層手順維持
+INV-03	固定出力先 C:\ProgramData\Evox2\AdminPreflight・非上書き・ACL自動修正禁止	MAINTAINED	Invoke-Evox2AdminPreflight.ps1 L36, L90-103, L337-387 (無変更)	維持
+INV-04	CommandLine / CIM / owner_accountの通常点検除外	MAINTAINED	A4 PS1内ヒット数 0件 (verify_a4_independent.py)	維持
+INV-05	子プロセスの時間・出力制限(30s予算・64 KiB)・Job Object	MAINTAINED	TryAssignProcessToJobObject(L707-714, L893)でエラー取得を強化	TIMEOUT-AND-PROCESS-DESIGN.md無変更
+INV-06	取得失敗と正常0件の区別・欠損/型不正のfail-closed	STRENGTHENED	Get-RecordField(L66-88)とResolve-OverallStatus(L2224-2269)で型・欠損検査を強化	OrderedDictionary黙殺バグ解消
+INV-07	残留プロセス疑いのfail-closed	MAINTAINED	Evaluate-TimeoutAndResidual / Resolve-OverallStatus (無変更)	維持
+INV-08	M-19非代替・HOLD非解除・GPU計測非承認・公式カーソル非更新	MAINTAINED	Invoke-Evox2AdminPreflight.ps1 validityブロック・REPORT.md・HANDOVER-NEXT.md	System 75226 / Application 49460維持
+INV-09	実行時イベント128件ゲート・既存監視/ランチャー・TOOL-PINS無変更	MAINTAINED	rules-main 142/142 protected files SHA-256 unchanged	B01非干渉
+INV-10	ライフサイクル・アーカイブ方針(30日通常参照・自動削除禁止)維持	MAINTAINED	Invoke-Evox2AdminPreflight.ps1 lifecycle_metadata (無変更)	auto_delete_enabled=false維持

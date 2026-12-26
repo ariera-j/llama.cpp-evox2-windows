@@ -1,0 +1,109 @@
+{
+  "schema_version": "evox2-admin-preflight-offline-fixtures-v3",
+  "baseline_clear_checks": {
+    "elevation_context": {
+      "status": "ok",
+      "is_elevated": true,
+      "elevation_label": "elevated_admin",
+      "user_sid": "S-1-5-21-000000000-000000000-000000000-1001",
+      "session_id": 1
+    },
+    "boot_identity": {
+      "status": "ok",
+      "boot_record_id": 75002,
+      "boot_filetime": "134415142975000000",
+      "boot_utc": "2026-12-12T01:00:00Z",
+      "os_build": "26300",
+      "os_ubr": "10253"
+    },
+    "windows_update_state": {
+      "status": "ok",
+      "services": [
+        {"name": "wuauserv", "state": "Stopped", "status": "ok"},
+        {"name": "BITS", "state": "Stopped", "status": "ok"},
+        {"name": "DoSvc", "state": "Running", "status": "ok"},
+        {"name": "UsoSvc", "state": "Stopped", "status": "ok"},
+        {"name": "WaaSMedicSvc", "state": "Stopped", "status": "ok"},
+        {"name": "TrustedInstaller", "state": "Stopped", "status": "ok"},
+        {"name": "W32Time", "state": "Running", "status": "ok"}
+      ],
+      "latest_wu_event": null,
+      "latest_wu_event_stat": "ok_zero"
+    },
+    "pending_reboot": {
+      "status": "ok_zero",
+      "overall": "none_detected_all_checked",
+      "keys": [
+        {"key": "CBS\\RebootPending", "present": false, "status": "ok_zero"},
+        {"key": "WU\\RebootRequired", "present": false, "status": "ok_zero"},
+        {"key": "PendingFileRenameOperations", "present": false, "status": "ok_zero"},
+        {"key": "UpdateExeVolatile", "present": false, "status": "ok_zero"}
+      ]
+    },
+    "bits_jobs": {
+      "status": "ok_zero",
+      "total_count": 0,
+      "active_count": 0,
+      "residual_process_suspected": false
+    },
+    "delivery_optimization": {
+      "status": "ok_zero",
+      "total_items_count": 0,
+      "active_transfer_count": 0,
+      "non_clear_item_count": 0,
+      "completed_residual_connection_count": 0,
+      "perf_snap_status": "ok",
+      "residual_process_suspected": false
+    },
+    "update_workers": {
+      "status": "ok_zero",
+      "active_update_worker_count": 0,
+      "update_workers": [],
+      "resident_auxiliary_count": 1,
+      "resident_auxiliary_workers": [{"pid": 3100, "name": "MsMpEng"}],
+      "partial_property_failures": 0
+    },
+    "time_sync": {
+      "status": "ok",
+      "sync_state": "synchronized",
+      "leap_indicator": "0(no warning)",
+      "source": "time.windows.com,0x9",
+      "last_sync_err": "0 (The command completed successfully.)",
+      "last_sync_age_hours": 1.0,
+      "last_sync_older_than_boot": false,
+      "event35_in_current_boot": true,
+      "w32time_service_state": "Running",
+      "residual_process_suspected": false
+    },
+    "target_pids": {
+      "status": "not_executed",
+      "method": "Win32NonCimOnly",
+      "requested_count": 0,
+      "items": []
+    },
+    "advisory_memory_snapshot": {
+      "status": "ok",
+      "replaces_m19": false,
+      "clears_m19_hold": false,
+      "physical_total_bytes": 103079215104,
+      "physical_available_bytes": 27154931712,
+      "commit_total_bytes": 12884901888,
+      "commit_limit_bytes": 137438953472,
+      "commit_headroom_bytes": 124554051584
+    }
+  },
+  "w32tm_samples": {
+    "en_sync": "Leap Indicator: 0(no warning)\nStratum: 4 (secondary reference - syncd by (S)NTP)\nLast Successful Sync Time: 12/26/2026 12:00:00 PM\nSource: time.windows.com,0x9\nPoll Interval: 10 (1024s)\nLast Sync Error: 0 (The command completed successfully.)\n",
+    "jp_sync": "うるうインジケーター: 0(警告なし)\n階層: 4 (二次参照 - (S)NTP で同期)\n最終正常同期時刻: 2026/12/26 12:00:00\nソース: time.windows.com,0x9\nポーリング間隔: 10 (1024s)\n最終同期エラー: 0 (コマンドは正しく完了しました。)\n",
+    "jp_sync_win32_fmt": "うるうインジケーター: 0(警告なし)\n階層: 4 (二次参照 - (S)NTP で同期)\n最終正常同期時刻: 2026/12/26 12:00:00\nソース: time.windows.com,0x9\nポーリング間隔: 10 (1024s)\n最終同期エラー: 0 (この操作を正しく終了しました。)\n",
+    "jp_leap3_hiragana": "うるうインジケーター: 3(未同期)\n階層: 4\n最終正常同期時刻: 2026/12/26 12:00:00\nソース: time.windows.com,0x9\nポーリング間隔: 10 (1024s)\n最終同期エラー: 0 (この操作を正しく終了しました。)\n",
+    "jp_leap3_no_macron": "うるうインジケータ: 3(未同期)\n階層: 4\n最終正常同期時刻: 2026/12/26 12:00:00\nソース: time.windows.com,0x9\nポーリング間隔: 10 (1024s)\n",
+    "jp_leap3_kanji": "閏インジケーター: 3(未同期)\n階層: 4\n最終正常同期時刻: 2026/12/26 12:00:00\nソース: time.windows.com,0x9\nポーリング間隔: 10 (1024s)\n",
+    "en_leap3": "Leap Indicator: 3(not synchronized)\nStratum: 4\nLast Successful Sync Time: 12/26/2026 12:00:00 PM\nSource: time.windows.com,0x9\n",
+    "jp_cmos": "うるうインジケーター: 3(未同期)\n階層: 0 (未指定)\n最終正常同期時刻: 未指定\nソース: Local CMOS Clock\nポーリング間隔: 10 (1024s)\n",
+    "jp_no_sync_time": "うるうインジケーター: 0(警告なし)\n階層: 4\n最終正常同期時刻: 未指定\nソース: time.windows.com,0x9\nポーリング間隔: 10 (1024s)\n",
+    "en_sync_err": "Leap Indicator: 0(no warning)\nStratum: 4\nLast Successful Sync Time: 12/26/2026 12:00:00 PM\nSource: time.windows.com,0x9\nLast Sync Error: 2 (The computer did not resync because only stale time data was available.)\n",
+    "en_sync_err_hex": "Leap Indicator: 0(no warning)\nStratum: 4\nLast Successful Sync Time: 12/26/2026 12:00:00 PM\nSource: time.windows.com,0x9\nLast Sync Error: 0x800705B4 (This operation returned because the timeout period expired.)\n",
+    "malformed": "Unexpected output without source line\n"
+  }
+}

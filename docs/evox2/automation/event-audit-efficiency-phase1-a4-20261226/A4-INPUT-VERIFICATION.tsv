@@ -1,0 +1,4 @@
+input_id	archive_path	size_bytes	expected_sha256	actual_sha256	sha256_match	zip_crc_ok	path_safe	internal_sha256sums_ok	internal_entries	status
+IN-01	/srv/evox2-handover/EVENT-AUDIT-EFFICIENCY-PHASE1-A3-REVIEW-20261226.zip	98498	51db79e99bffc13ec035be8542a74422bb48d4eba4bb3ea2236c610ad5c59791	51db79e99bffc13ec035be8542a74422bb48d4eba4bb3ea2236c610ad5c59791	TRUE	TRUE	TRUE	TRUE	21	VERIFIED
+IN-02	/srv/evox2-handover/EVENT-AUDIT-EFFICIENCY-PHASE1-A3-INDEPENDENT-REVIEW-20261226.zip	31611	b0b7090e486cada81dfc328895b59ec526e25fc37fd0d1a0b611df2d421092ec	b0b7090e486cada81dfc328895b59ec526e25fc37fd0d1a0b611df2d421092ec	TRUE	TRUE	TRUE	TRUE	14	VERIFIED
+REF-REPO	rules-main (ariera-j/llama.cpp-evox2-windows)	-	8d37e0fdf517a3f4a97fcd9d59d22dc12b0f1c8f	8d37e0fdf517a3f4a97fcd9d59d22dc12b0f1c8f	TRUE	-	-	-	tree=40faf022565e01d22a6ce2f1e239996c6ac634a5	VERIFIED_CLEAN

@@ -1,0 +1,7 @@
+domain	target_functions	static_analysis	spec_model_check	actual_ps51_execution	windows_runtime_verification	notes
+R-01: 時刻同期型非依存(A3-FIND-01)	Get-RecordField; Read-TimeSyncState; Resolve-OverallStatus	PASS	N/A	NOT_EXECUTED (PS51-STATUS-08)	NOT_EXECUTED (P1B-01,P1B-04,P1B-05)	OrderedDictionary/Hashtable/PSCustomObject/欠損/$null/型不正/ok_zeroを静的確認済み
+R-02: mutation一意性(A3-FIND-02)	Invoke-AdminPreflightMutationTests.ps1 (MUT-01..11)	PASS	N/A	NOT_EXECUTED (11 mutations)	NOT_EXECUTED (P1B-01)	全11件LF/CRLF一致数==1・構文破壊なしを独立確認済み
+R-03: テストID一元管理(A3-FIND-03)	test_registry.json; OfflineTests; MutationTests; Docs	PASS	N/A	NOT_EXECUTED (28 unique IDs)	NOT_EXECUTED (P1B-01)	29呼出/28ユニークID/11 mutation/文書整合を確認済み
+R-04: 長音なしLeap/Jobラッパー(A3-FIND-04)	Parse-W32TmStatusOutput; TryAssignProcessToJobObject	PASS	PASS (CP932 7/7)	NOT_EXECUTED (PS51-W32TM-02)	NOT_EXECUTED (P1B-01,P1B-05,P1B-06)	日本語実出力とC#コンパイル/Job失敗は実機確認待ち
+R-05: 持越し残存課題(A3-FIND-05)	ReadStreamBoundedAsync; Invoke-IsolatedSystemQueriesChild; job_*	REVIEWED	PASS (JSON 0/8/16 PID)	NOT_EXECUTED (PS51-BOUND-01,STATUS-08)	NOT_EXECUTED (P1B-04,P1B-06)	64 KiB超過・削除失敗はP1B-06実機検証必須、job_*統一は後続保守可
+既存保護資産・非干渉	rules-main (142 files); A1..A4 originals	PASS (PROTECTED_FILES 142/142)	N/A	N/A	N/A	clean・B01非干渉を確認済み

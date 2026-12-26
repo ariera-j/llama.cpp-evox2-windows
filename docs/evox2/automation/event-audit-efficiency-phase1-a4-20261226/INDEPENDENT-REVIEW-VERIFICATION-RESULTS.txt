@@ -1,0 +1,30 @@
+RULES_MAIN HEAD=8d37e0fdf517a3f4a97fcd9d59d22dc12b0f1c8f TREE=40faf022565e01d22a6ce2f1e239996c6ac634a5 CLEAN=True
+PROTECTED_FILES=142/142 MISMATCHES=[]
+A4_MANIFEST_FILES=23/23 ERRS=[]
+PS1_STATIC_OK=Invoke-Evox2AdminPreflight.ps1 bytes=131086 bom=True
+PS1_STATIC_OK=Invoke-AdminPreflightOfflineTests.ps1 bytes=37374 bom=True
+PS1_STATIC_OK=Invoke-AdminPreflightMutationTests.ps1 bytes=14000 bom=True
+FORBIDDEN_TERMS_COUNT=0
+PSOBJECT_PROPERTIES_COUNT=5
+  L83: $prop = $Record.PSObject.Properties[$Name]
+  L236: } elseif ($rule.PSObject.Properties['PropagationFlags']) {
+  L492: if ($cmd.PSObject.Properties['DLL'] -and -not [string]::IsNullOrWhiteSpace($cmd.DLL)) {
+  L1506: if ($perf.PSObject.Properties['DownlinkUsageBps']) { $downBps = [long]$perf.DownlinkUsageBps }
+  L1507: if ($perf.PSObject.Properties['UplinkUsageBps']) { $upBps = [long]$perf.UplinkUsageBps }
+MUT_OK MUT-01 (Resolve-OverallStatus) lines=2291..2291 lf_cnt=1 crlf_cnt=1 expected=['PS51-STATUS-02', 'PS51-STATUS-04', 'PS51-STATUS-07']
+MUT_OK MUT-02 (Test-DirectoryAclObject) lines=189..191 lf_cnt=1 crlf_cnt=1 expected=['PS51-ACL-01', 'PS51-ACL-02']
+MUT_OK MUT-03 (Test-ScriptPathFormat) lines=412..412 lf_cnt=1 crlf_cnt=1 expected=['PS51-PATH-02']
+MUT_OK MUT-04 (Parse-W32TmStatusOutput) lines=1114..1114 lf_cnt=1 crlf_cnt=1 expected=['PS51-W32TM-01', 'PS51-W32TM-02']
+MUT_OK MUT-05 (Test-IsNoMatchingEventsError) lines=130..130 lf_cnt=1 crlf_cnt=1 expected=['PS51-EVENT-01']
+MUT_OK MUT-06 (Evaluate-DeliveryOptimizationItems) lines=1175..1175 lf_cnt=1 crlf_cnt=1 expected=['PS51-DO-01']
+MUT_OK MUT-07 (Evaluate-TargetPidIdentity) lines=1228..1228 lf_cnt=1 crlf_cnt=1 expected=['PS51-PID-01']
+MUT_OK MUT-08 (ConvertTo-BoundedPreflightJson) lines=2333..2333 lf_cnt=1 crlf_cnt=1 expected=['PS51-JSON-01']
+MUT_OK MUT-09 (Evaluate-TimeoutAndResidual) lines=806..806 lf_cnt=1 crlf_cnt=1 expected=['PS51-TIMEOUT-01']
+MUT_OK MUT-10 (Decode-W32TmOutputBytes) lines=1024..1024 lf_cnt=1 crlf_cnt=1 expected=['PS51-W32TM-01']
+MUT_OK MUT-11 (Test-SystemBuiltinCommandSource) lines=475..475 lf_cnt=1 crlf_cnt=1 expected=['PS51-CMD-01']
+TEST_REGISTRY_OK call_sites=29 unique_ids=28 PS51-AST-01_lines=[67, 71]
+DOC_STALE_22_14_HITS=1
+  REPORT.md:L9: - **入力検証**: A3 実装 ZIP（`51db79e9...`）および A3 独立レビュー ZIP（`b0b7090e...`）の外部 SHA-256・ZIP CRC・展開パス安全性・内部 `SHA256SUMS`（`21/21`, `14/14`）全件一致（`INPUT-VERIFICATION.tsv`）。A1/A2/A3 原本および独立レビュー原本は一切無変更。
+LEAP_REGEX_VARIANTS_OK=5/5
+CP932_ROUNDTRIP_OK=7/7
+W32TIME_STOPPED_BRANCH has_older=False has_ev35=False

@@ -1,0 +1,29 @@
+test_id	execution_layer	environment	target	status	evidence_summary
+A4-ST-01	STATIC_ANALYSIS	ThinkPad_Linux_Python3	All 3 PS1 files	PASS	UTF-8 BOM confirmed (131086B, 37374B, 14000B)
+A4-ST-02	STATIC_ANALYSIS	ThinkPad_Linux_Python3	All 3 PS1 files	PASS	Zero $input references, zero PS7-only syntax, zero CommandLine/CIM/owner_account
+A4-ST-03	STATIC_ANALYSIS	ThinkPad_Linux_Python3	Invoke-Evox2AdminPreflight.ps1; OfflineTests	PASS	Get-RecordField added; bare PSObject.Properties removed from time_sync/recent_events; OrderedDictionary tests in PS51-STATUS-08
+A4-ST-04	STATIC_ANALYSIS	ThinkPad_Linux_Python3	Invoke-AdminPreflightMutationTests.ps1	PASS	All 11/11 mutation anchors strictly match count==1 (MUT-02 fixed to L189 only) and valid expected IDs
+A4-ST-05	STATIC_ANALYSIS	ThinkPad_Linux_Python3	OfflineTests; test_registry.json	PASS	29 Add-TestResult call sites, 28 unique IDs strictly matching test_registry.json + TEST_SET_MISMATCH check
+A4-ST-06	STATIC_ANALYSIS	ThinkPad_Linux_Python3	Invoke-Evox2AdminPreflight.ps1; OfflineTests	PASS	No-macron Leap regex (インジケーター?) and C# TryAssignProcessToJobObject wrapper verified
+A4-ST-07	STATIC_ANALYSIS	ThinkPad_Linux_Python3	PHASE1-B-NON-GPU-TEST-PLAN.md	PASS	P1B-01 acceptance criteria updated to 28/28 & 11/11; zero stale 22 references
+A4-MOD-01	SPEC_MODEL_CHECK	ThinkPad_Linux_Python3	offline_scenarios.json	PASS	All 7 Japanese w32tm fixtures (including no-macron) round-trip cleanly in CP932
+A4-MOD-02	SPEC_MODEL_CHECK	ThinkPad_Linux_Python3	Full real-schema JSON model	PASS	0PID=6715B, 8PID=9291B, 16PID=11868B (all <= 16384B)
+A4-PROT-01	PROTECTED_FILES	ThinkPad_Linux_Python3	rules-main (8d37e0f)	PASS	142/142 protected files SHA-256 unchanged; git status clean
+PS51-AST-01..03	ACTUAL_POWERSHELL_EXECUTION	Windows_PS51_Phase1B	Invoke-AdminPreflightOfflineTests.ps1	NOT_EXECUTED_PENDING_WINDOWS_PS51	3 unique IDs (AST-01 has 2 call sites fail/pass); awaits Windows PS 5.1
+PS51-CMDLINE-01	ACTUAL_POWERSHELL_EXECUTION	Windows_PS51_Phase1B	Invoke-AdminPreflightOfflineTests.ps1	NOT_EXECUTED_PENDING_WINDOWS_PS51	1 unique ID; awaits Windows PS 5.1
+PS51-STATUS-01..08	ACTUAL_POWERSHELL_EXECUTION	Windows_PS51_Phase1B	Resolve-OverallStatus	NOT_EXECUTED_PENDING_WINDOWS_PS51	8 unique IDs (PS51-STATUS-08 expanded for OrderedDictionary/Hashtable/PSCustomObject/missing/null/type); awaits Windows PS 5.1
+PS51-PATH-01..02	ACTUAL_POWERSHELL_EXECUTION	Windows_PS51_Phase1B	Test-AdminPreflightOutputRootFormat; Test-ScriptPathFormat	NOT_EXECUTED_PENDING_WINDOWS_PS51	2 unique IDs; awaits Windows PS 5.1
+PS51-ACL-01..02	ACTUAL_POWERSHELL_EXECUTION	Windows_PS51_Phase1B	Test-DirectoryAclObject	NOT_EXECUTED_PENDING_WINDOWS_PS51	2 unique IDs; awaits Windows PS 5.1
+PS51-CMD-01	ACTUAL_POWERSHELL_EXECUTION	Windows_PS51_Phase1B	Test-SystemBuiltinCommandSource	NOT_EXECUTED_PENDING_WINDOWS_PS51	1 unique ID; awaits Windows PS 5.1
+PS51-W32TM-01..02	ACTUAL_POWERSHELL_EXECUTION	Windows_PS51_Phase1B	Decode-W32TmOutputBytes; Parse-W32TmStatusOutput	NOT_EXECUTED_PENDING_WINDOWS_PS51	2 unique IDs (PS51-W32TM-02 expanded for no-macron Leap 3); awaits Windows PS 5.1
+PS51-EVENT-01	ACTUAL_POWERSHELL_EXECUTION	Windows_PS51_Phase1B	Test-IsNoMatchingEventsError; Get-ErrorCategory	NOT_EXECUTED_PENDING_WINDOWS_PS51	1 unique ID; awaits Windows PS 5.1
+PS51-DO-01	ACTUAL_POWERSHELL_EXECUTION	Windows_PS51_Phase1B	Evaluate-DeliveryOptimizationItems	NOT_EXECUTED_PENDING_WINDOWS_PS51	1 unique ID; awaits Windows PS 5.1
+PS51-PID-01	ACTUAL_POWERSHELL_EXECUTION	Windows_PS51_Phase1B	Evaluate-TargetPidIdentity	NOT_EXECUTED_PENDING_WINDOWS_PS51	1 unique ID; awaits Windows PS 5.1
+PS51-JSON-01	ACTUAL_POWERSHELL_EXECUTION	Windows_PS51_Phase1B	ConvertTo-BoundedPreflightJson	NOT_EXECUTED_PENDING_WINDOWS_PS51	1 unique ID; awaits Windows PS 5.1
+PS51-TIMEOUT-01	ACTUAL_POWERSHELL_EXECUTION	Windows_PS51_Phase1B	Evaluate-TimeoutAndResidual	NOT_EXECUTED_PENDING_WINDOWS_PS51	1 unique ID; awaits Windows PS 5.1
+PS51-BOUND-01	ACTUAL_POWERSHELL_EXECUTION	Windows_PS51_Phase1B	Evaluate-ChildOutputBounds	NOT_EXECUTED_PENDING_WINDOWS_PS51	1 unique ID; awaits Windows PS 5.1
+PS51-SUMMARY-01	ACTUAL_POWERSHELL_EXECUTION	Windows_PS51_Phase1B	Format-AdminPreflightSummary	NOT_EXECUTED_PENDING_WINDOWS_PS51	1 unique ID; awaits Windows PS 5.1
+PS51-FS-01	ACTUAL_POWERSHELL_EXECUTION	Windows_PS51_Phase1B	Write-Utf8NoBomAtomic; Test-SinglePathAcl; Test-PathHasReparsePoint	NOT_EXECUTED_PENDING_WINDOWS_PS51	1 unique ID; awaits Windows PS 5.1
+PS51-MUTHARNESS-01	ACTUAL_POWERSHELL_EXECUTION	Windows_PS51_Phase1B	Evaluate-MutationRunOutput	NOT_EXECUTED_PENDING_WINDOWS_PS51	1 unique ID (baseline=28); awaits Windows PS 5.1
+MUT-01..11	ACTUAL_POWERSHELL_EXECUTION	Windows_PS51_Phase1B	Invoke-AdminPreflightMutationTests.ps1	NOT_EXECUTED_PENDING_WINDOWS_PS51	11 mutations (11/11 anchor count==1 verified offline; actual execution awaits Windows PS 5.1)
+P1B-00..09	WINDOWS_RUNTIME_VERIFICATION	Windows_PS51_EVO_X2	Full elevated & non-elevated runtime	NOT_EXECUTED_PENDING_WINDOWS_PS51	Awaits A4 independent review + operator approval + B01 non-concurrency

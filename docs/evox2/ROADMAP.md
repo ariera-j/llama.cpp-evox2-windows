@@ -2,6 +2,10 @@
 
 > **2026-12-16 方針追加（現行 HIP 工程の順序・採用判定は変更しない）:** ROCmFP4 HIP 移植・PP/TG 高速化を一区切りまで進めた後、Qwen3.8 と Qwen4 を使い分けられる新 upstream へ更新し、必要なパッチのみ選別移植する。Qwen4 の旧ベースへの逆移植を優先しない。次期ベースの SHA は更新時点に別途決定する（b13171 は現在の実測基準、将来の採用固定ではない）。[次期移植候補・Stage B調査メモ](QWEN4-NEXT-UPSTREAM-PORT-CANDIDATES-20261216.md)。並行して [b13171 内蔵MTP長文計測](../../tools/evox2/benchmark/configs/qwen4-q4-embedded-mtp-long-context-20261216.md) を行う。
 
+## 2026-12-26 追補（EVENT-AUDIT-EFFICIENCY-PHASE1-A4-SAVE 反映）
+
+- **管理者一括点検スクリプト Phase 1 A4 候補・独立レビュー保存完了（未正式採用候補）**: [tools/evox2/admin-preflight/](../../tools/evox2/admin-preflight/README.md) に A4 配布資産 7 ファイル（バイト単位一致、PS UTF-8 BOM 維持）を保存し、[docs/evox2/automation/event-audit-efficiency-phase1-a4-20261226/](automation/event-audit-efficiency-phase1-a4-20261226/README.md) に設計・検証・独立レビュー結果・Phase 1-B 計画・引継ぎ文書を保存した。独立レビュー判定は **`READY_FOR_CANDIDATE_SAVE_WITH_CONDITIONS` / `READY_FOR_PHASE1_B_WITH_CONDITIONS`**（BLOCKER 0 / HIGH 0 / MEDIUM 0 / LOW 2、候補保存前必須修正 0 件、A5 現時点不要）。**位置づけ**: 実績のある条件での手動計測・初回手動計測・自動計測の 3 種類とも、一連の計測開始前の管理者点検として使用する設計（連続計測では原則各セルごとに繰り返さず、既存のセル単位の安全確認・監視・イベント差分確認・資源回復確認は省略しない）。**Phase 1-B は未実施・運用者承認待ち、管理者実行未承認、正式配置・GPU 検証 `HOLD`、`TOOL-PINS` 未更新、`M-03` `OPEN`、`M-19` 原判定 `HOLD`、公式イベントカーソル `System 75226` / `Application 49460` 未更新**。
+
 ## 2026-12-26 追補（M-01-M-03-CUMULATIVE-A1-SAVE 反映）
 
 - **`M-01`〜`M-03` 累積 A1 配置候補・独立レビュー・B01 中断引継ぎ保存完了**: [tools/evox2/experiments/m01-m03-cumulative-a1-20261226/](../../tools/evox2/experiments/m01-m03-cumulative-a1-20261226/README.md) に候補ソース 101 点（原本バイト一致、PS UTF-8 BOM 維持）・オフライン試験（572/572 PASS、Linux PS 7.4.22 模擬）・配置台帳・B 検証計画を保存し、[docs/evox2/automation/m01-m03-cumulative-a1-save-20261226/](automation/m01-m03-cumulative-a1-save-20261226/README.md) に独立レビュー（`READY_FOR_B_REVIEW`, BLOCKER 0 / HIGH 0 / MEDIUM 5 / LOW 3, 指摘 F-01〜F-08）と B01 中断時点の暫定引継ぎを記録した。**正式採用・B 開始承認ではなく、`M-03` は `OPEN`、正式配置・GPU 検証は `HOLD`、承認済みケース 0 件、公式イベントカーソルは `System 75226` / `Application 49460` 未更新**。Codex 枠リセット（16:15 JST 予定）後の再開時には新 `main` 差分確認と最新実機状態の再点検が必要。

@@ -1,0 +1,10 @@
+safety_domain	production_function_or_artifact	static_analysis	spec_model_check	actual_ps_execution_created	actual_ps_execution_run	windows_runtime_verification	phase1b_case
+OrderedDictionary時刻同期判定(A3-FIND-01)	Get-RecordField; Read-TimeSyncState; Resolve-OverallStatus	PASS(A4-ST-03)	NO	YES(PS51-STATUS-08,28/28)	NOT_EXECUTED	NOT_EXECUTED	P1B-01,P1B-05
+MUT-02一意アンカー・全mutation照合(A3-FIND-02)	Invoke-AdminPreflightMutationTests.ps1; Get-SubstringMatchCount	PASS(A4-ST-04)	NO	YES(MUT-01..11,PS51-MUTHARNESS-01)	NOT_EXECUTED	NOT_EXECUTED	P1B-01
+直接テストID単一参照元整合(A3-FIND-03)	test_registry.json; OfflineTests; MutationTests	PASS(A4-ST-05,07)	NO	YES(28 unique IDs,11 mutations)	NOT_EXECUTED	NOT_EXECUTED	P1B-01
+日本語長音なしLeap・C# Jobラッパー(A3-FIND-04)	Parse-W32TmStatusOutput; TryAssignProcessToJobObject	PASS(A4-ST-06)	YES(A4-MOD-01)	YES(PS51-W32TM-02)	NOT_EXECUTED	NOT_EXECUTED	P1B-01,P1B-05,P1B-06
+ACL祖先InheritOnly境界(A2-FIND-01)	Test-DirectoryAclObject	PASS(A4-ST-01)	NO	YES(PS51-ACL-01,02; MUT-02)	NOT_EXECUTED	NOT_EXECUTED	P1B-00,P1B-01
+DO残存接続・欠損・非クリア(A2-FIND-03)	Evaluate-DeliveryOptimizationItems; Resolve-OverallStatus	PASS(A4-ST-01)	NO	YES(PS51-DO-01,STATUS-03,07; MUT-01,06)	NOT_EXECUTED	NOT_EXECUTED	P1B-01,P1B-04,P1B-05
+出力上限64KiB・Job・後処理(A2-FIND-05)	ReadStreamBoundedAsync; Evaluate-ChildOutputBounds; Invoke-BoundedChildProcess	PASS(A4-ST-06)	NO	YES(PS51-TIMEOUT-01,BOUND-01,STATUS-04,08; MUT-09)	NOT_EXECUTED	NOT_EXECUTED	P1B-01,P1B-03,P1B-06
+圧縮JSON 16KiB上限・実スキーマ(A2-FIND-08)	ConvertTo-BoundedPreflightJson	PASS(A4-ST-01)	YES(A4-MOD-02)	YES(PS51-JSON-01; MUT-08)	NOT_EXECUTED	NOT_EXECUTED	P1B-01,P1B-04,P1B-06
+CommandLine/PII削除・非干渉	Invoke-Evox2AdminPreflight.ps1; rules-main(142 files)	PASS(A4-ST-02,PROT-01)	NO	YES(PS51-CMDLINE-01)	NOT_EXECUTED	NOT_EXECUTED	P1B-01,P1B-09

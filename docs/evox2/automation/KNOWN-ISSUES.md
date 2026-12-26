@@ -283,3 +283,16 @@ host配置制限付きROCM-002を採用した。旧D0でOriginalのjoined PLEが
   - **A0**: 文書一覧取得時の出力リダイレクト誤りで実機専用 clone 直下に未追跡 `tree.txt`（`29,757 bytes`）を 1 件作成。個別承認に基づき同一性照合後に 1 件削除し、終了後 clean・HEAD 一致を確認済み。
   - **R1**: `task-82`（`ssh06`）の `Get-PhysicalDisk` / `Get-Disk` 付近で 17 秒待機し自然終了（exit 1, `CimJob_BrokenCimSession` / アクセス拒否）。SSH 接続・コマンドタイムアウトではなく、15 秒上限タイマーも自動キャンセル（`kill` 未実行）。
 - **その他監査要点**: `System 80678` は `80097` と同一の BITS COM `DCOM 10016`（A0 の「差分同一組 0 件」を訂正）。`OpenSSH SCM 7034`（`80390` + prior 16 件）はすべて通常電源断（`User32 1074`）後。`disk 11`（`Harddisk1\DR1` 全 5 件）は Veeam/VDS/VSS と時刻近接（当時デバイス同一性未確定・現内蔵 SSD `Healthy/OK`）。`b13171` ROCm 異常終了 5 件（`49654..49794`）は Qwen4 ロード失敗と一致（2 件 RunId 完全一致、3 件 `RESULTS.md` 秒単位一致・`PARTIAL` 留保）。`AppX 2562` 本文欠落 31 件は原 XML 一貫。すべて個別承認候補であり、一括除外・自動編入は禁止。
+
+## 2026-12-26 管理者一括点検スクリプト Phase 1 A4 候補保存時点の残存課題・制約
+
+詳細: [event-audit-efficiency-phase1-a4-20261226/README.md](event-audit-efficiency-phase1-a4-20261226/README.md) · [HANDOVER-NEXT.md](event-audit-efficiency-phase1-a4-20261226/HANDOVER-NEXT.md)
+
+- **状態**: A4 はレビュー済み・未正式採用候補（独立レビュー `READY_FOR_CANDIDATE_SAVE_WITH_CONDITIONS` / `READY_FOR_PHASE1_B_WITH_CONDITIONS`、BLOCKER 0 / HIGH 0 / MEDIUM 0 / LOW 2）。Phase 1-B 未実施・運用者承認待ち、管理者実行未承認、正式配置・GPU 検証 `HOLD`、`TOOL-PINS` 未更新。
+- **未実行検証（Windows PS 5.1 / 実機待ち・静的/モデル検証 PASS と混同禁止）**: 本番関数直接テスト 28 件、mutation test 11 件、`Add-Type`/C#、Win32 Job Object、実 NTFS ACL/reparse、日本語 `w32tm`、DO 実コマンド型。
+- **正式採用前または後続保守で対応**:
+  - `A3-FIND-05` の残存項目（`job_*` キー一部非統一、64 KiB/削除失敗実機確認、`nativeReady=false` フォールバック `Dispose` 競合余地）。
+  - `A4-FIND-01`（LOW）: `W32Time Stopped` 時の安全側 `exit 3` 昇格。
+  - `A4-FIND-02`（LOW）: `test_registry.json` の PS ランタイム自己重複検査。
+- **設計上の残存制約**: 起動前保護は運用者の手動配置・ACL/reparse/SHA-256 確認に依存、ハードリンク数未検査、`Process.Start`〜Job 登録間の競合窓、Job 外 COM サービス、Job 登録失敗時の孫プロセス残留可能性、`OverallTimeoutSeconds` は処理予算であり親プロセス内同期処理の厳密なハードタイムアウトではない。
+- **位置づけ**: 実績のある条件での手動計測・初回手動計測・自動計測の 3 種類とも、一連の計測開始前の管理者点検として使用する設計（連続計測では原則各セルごとに繰り返さず、既存のセル単位の安全確認・監視・イベント差分確認・資源回復確認は省略しない）。
