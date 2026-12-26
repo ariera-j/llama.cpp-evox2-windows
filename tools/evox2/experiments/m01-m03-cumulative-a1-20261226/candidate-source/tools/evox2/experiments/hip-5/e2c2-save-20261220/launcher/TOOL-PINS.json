@@ -1,0 +1,607 @@
+[
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\safety\\Evox2.SafetyGuard.psm1",
+    "Bytes": 87071,
+    "SHA256": "1C8D9B80E006AA53EB650E2E4F077E290414EFC974CC2B810F4A6B1D3768D9FB"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\hip-i3c3-b3\\standard\\evox2-adlx-gpu-monitor.exe",
+    "Bytes": 83456,
+    "SHA256": "485582503BD3D351C662A2219B39960AD17B432D122EFE9A4D2DC8CDEADF3D78"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\wddm-id-b3-r1\\wddm-adapter-address.exe",
+    "Bytes": 156672,
+    "SHA256": "D6391C7BBE67D587C6737F1EA1FD2EE3AB874AEACE80EC13B8A69EDE100D97AD"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\archive\\qwen38-r5-mtp-kv-crop-stage1-rewarmup-20261016.psd1",
+    "Bytes": 13455,
+    "SHA256": "7CA538715E3A6E9C07FDAB9921B6BDB0813ADEB9A101CABEA9C0ED859027B8D0"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\gemma4-r6-s9-vulkan-smoke.psd1",
+    "Bytes": 4220,
+    "SHA256": "CB37A43CAE78F3284B17D9BFC50BA42B11D662CD8CD52BF2A213016DE7A37EAA"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\local.b12651.example.psd1",
+    "Bytes": 931,
+    "SHA256": "D53280E170F1BAFBBB3F6114506ADE9A3C1EB8BE424FEC55E80DF87E7EB6BD91"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\local.clean.example.psd1",
+    "Bytes": 1093,
+    "SHA256": "D86E689F1EAB9A156AC3E9FD91C1057F30087396C954B8399B1222A454BFB64D"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\local.example.psd1",
+    "Bytes": 2902,
+    "SHA256": "C74FF85A17C475672765BFFAA3029DC50BBE5D22677FFE897DD9C6253B8F7117"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\local.huihui-iq4xs-ple16.common001.example.psd1",
+    "Bytes": 925,
+    "SHA256": "EFE2B1341815F1623C3B8044B27748ADF6DB8EB3AC3DFD6F84D18F30881FC5DB"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-b12651-comparison.example.psd1",
+    "Bytes": 2095,
+    "SHA256": "5FA4FC496ECDFFBDCBCB14AA87DC12DD79AA96F278B52C5DF04E4523F1EF6384"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-b12651-monitor-overhead.example.psd1",
+    "Bytes": 2658,
+    "SHA256": "57CF3D2B8789E41B90893CFD96B69B4EB74D99B102EB96E671EFB2F2D84382CD"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-b12651-vulkan-abba.example.psd1",
+    "Bytes": 1571,
+    "SHA256": "7C1F285E302346D97D2E1909A8F4C94EC6DA1D0C9622419BEF1D244473DCFDEF"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-baseline.psd1",
+    "Bytes": 2801,
+    "SHA256": "79FF6E06E1F08D3D011507D862A902434F928A2BF36D4296FEEC90FB23F06760"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-clean.psd1",
+    "Bytes": 3689,
+    "SHA256": "BD4FD9454E408B9706BDAD5E6D91EB88F23635073F00E2C7EE6C392CBDDEED67"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-common004-ab-256k.psd1",
+    "Bytes": 2339,
+    "SHA256": "048734C1166E9B965C2140AC4CAFDC3167B4405ED3FDE880FDD6C156D9A4B39F"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-common004-abba-128k.psd1",
+    "Bytes": 2986,
+    "SHA256": "493E68B1C32B8750F9C7E98550E710F4DB275DF79515DFA8FB584018BABD93FC"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-common004-abba-64k.psd1",
+    "Bytes": 3262,
+    "SHA256": "7B0826DF2D7BBAC934F6A6E073ABB35BE05833B2F63CEAAFD0A73D52B47CEF96"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-common004-rocm-longctx.psd1",
+    "Bytes": 2685,
+    "SHA256": "C8EAF5E1661755C6FE19903D1C463802FAC86558AC0B7C56804D4CBC34E62826"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-common005-rocm-longctx.psd1",
+    "Bytes": 4364,
+    "SHA256": "66A81B91CF447CCABE489B5B067540AAA4744A7ACF5978105879AEA0EB1830AE"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-common005-vulkan-longctx.psd1",
+    "Bytes": 4377,
+    "SHA256": "FB6467594A1BC3B1A046F5F7198FB300AFBACF7481C8E15F1D50410A8E13D206"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-huihui-iq4xs-load-check.psd1",
+    "Bytes": 3922,
+    "SHA256": "3971AB2413AC19A9502ED5D944152C7BFBF3FBB9371D536315062A25022E6E4C"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-huihui-iq4xs-ple16-common001-128k-paper.psd1",
+    "Bytes": 3819,
+    "SHA256": "D2871E9856778DDE9648105D5A791BEF751006880C42CF455A2635F9708ED2B7"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-huihui-iq4xs-ple16-common001.psd1",
+    "Bytes": 4415,
+    "SHA256": "0DF62129C37F7EAF2CD8CB2C2651C5B86D7ACB2BC4B39D2F9C0CA6D50844E309"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-iq3-original-mh-supervised-20261214.psd1",
+    "Bytes": 9116,
+    "SHA256": "F21A48EE413948D35F60CEE87C4B40BA4352D47D92E8820FDCFC9B332EF7B847"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-longctx.psd1",
+    "Bytes": 3573,
+    "SHA256": "C910DEA3F0B21DE69D40D967B7ECAF102FD85CD2FC6C9CA4C2ACF56CCA442440"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-mtp.psd1",
+    "Bytes": 2547,
+    "SHA256": "67C8F271D4C802CC0EBD61EC0B9CA766012073BB8143F79FCA532EB6718574DE"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r4-clean.psd1",
+    "Bytes": 3474,
+    "SHA256": "B789EAFB4E56EC997C2EDC991D588FB39357E3F6017014CD8C13C431A410B0DA"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r4-cli-bench-comparison.psd1",
+    "Bytes": 6580,
+    "SHA256": "FA160D50BAE22A8F4E525F37643AE751799EF864D27A9D1841F6D01E3E39D0A2"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r4-common001-64k.psd1",
+    "Bytes": 4076,
+    "SHA256": "606CB9A16ECF96D9AF9D48A5964468E89ECF37D6ADCC1E7575889F117F098708"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r4-common001-longctx.psd1",
+    "Bytes": 4430,
+    "SHA256": "6C0A6D24C5731F03EA77B04223D9F27FA19D56E5C497CA3C7FAA3474120EA77A"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r4-getrows-128x4-64k.psd1",
+    "Bytes": 5346,
+    "SHA256": "7C9966BAC91F33A60FBB85E0375647CF6816C844112263253DC19B37767A5E6D"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r4-getrows-64k.psd1",
+    "Bytes": 2961,
+    "SHA256": "9C7F390A5DE10B1CF92C099151BB832FF4BA6C974FF5CC53BC906585B5B91DE7"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r4-moe-tile-64k.psd1",
+    "Bytes": 5151,
+    "SHA256": "0072EFEB7051CE074B00F28A1BEF44386A57201C1C79EAC3C88B3D840A5958F9"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r4-mtp-check.psd1",
+    "Bytes": 3794,
+    "SHA256": "5820CA6F8BEA22D575E8933FCFB7052F21DBFBF1BE78E6F8D1528AA0D54BD194"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r4-mtp-dense-indexer-abba.psd1",
+    "Bytes": 3997,
+    "SHA256": "506B094EDB09A26AC36AED7D3F118A9E4958D4EDE9075BE90139FC8176F436A0"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r4-mtp-dense-indexer-check.psd1",
+    "Bytes": 4225,
+    "SHA256": "4C80D8EFEA88D67CDBC878F45FE84C0E81CEE5209F9FA7FB5EF76095675C77BF"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r4-mtp-dense-indexer-wall.psd1",
+    "Bytes": 3500,
+    "SHA256": "F937A972F1FE64C6B47C5F5454D0D7143C006A014C1D9141739BB341B20B06AD"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r4-mtp-diagnostics-sync.psd1",
+    "Bytes": 3310,
+    "SHA256": "A32F8A09FDEF8E2C404CD856E233E01A2B68085407EF8809224E4B8FC4422C67"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r4-mtp-diagnostics.psd1",
+    "Bytes": 3914,
+    "SHA256": "4E9C974B5C47F5810F84BFD0351A915B021B38110B7AA63E47B315A2BFE95EB0"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r4-mtp-overnight.psd1",
+    "Bytes": 7202,
+    "SHA256": "19CF45AD4101CDE376168A1D90CBB12E04EBD72217824E9738D8BDBCDD68E70B"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r4-qsa-noop-abba.psd1",
+    "Bytes": 4148,
+    "SHA256": "39E51ABBDA607263F6786428AFF497266D60652951092703718506710F985CEC"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r4-qsa-noop-check.psd1",
+    "Bytes": 4444,
+    "SHA256": "DC357A97BA4C207E7BD156426725112B9EC8BA52183A96BFB85BEC25018C1087"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r4-qsa-noop-rocm-256k.psd1",
+    "Bytes": 3715,
+    "SHA256": "F13A2FD8D7DC936EE7B3A0C3CD9FC2912A954BEA1E72473C8BB2371D229EC1CD"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r4-qsa-noop-rocm-check.psd1",
+    "Bytes": 4308,
+    "SHA256": "FD6137A86E31BFF4A924F5178A3E792816629F3DF8295FC876E36B8C94473D07"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r4-qsa-noop-wall.psd1",
+    "Bytes": 3571,
+    "SHA256": "E0606200FC6CF442CE8D50A0C6C10F11B8D82BC008203A4987D3A90D352CE3DC"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r4-qsa-union.psd1",
+    "Bytes": 7265,
+    "SHA256": "1A6A9A549A6863FF636575C9AF5A5E8172B22D2F54DBBED1C1ABBD56E5C9D394"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r5-common001.psd1",
+    "Bytes": 3725,
+    "SHA256": "54EE73588E99D3065DAD5B264DAEAFC8EE965095E05EE7CFAF94EBDDB4A9559A"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r5-mtp-draft-kv-parity.psd1",
+    "Bytes": 6156,
+    "SHA256": "7B258FF9F38ED7C7FB9C023C691C735E13200D4FA4006EB768E690A35BAC56E7"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r5-mtp-eh-proj-flatten-rgp-64k.psd1",
+    "Bytes": 3171,
+    "SHA256": "B5CD0DE187335A54F34C92F049336FDE91CC9F7BE6EFD383AEB398DA4D2723C8"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r5-mtp-eh-proj-flatten.psd1",
+    "Bytes": 6177,
+    "SHA256": "9AA8E62F9770092D563AE1718D8755A1FF5A9C3F5002115DDF75399A12F73BE1"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r5-mtp-kv-crop-stage1.psd1",
+    "Bytes": 10153,
+    "SHA256": "A4DE4A297D762F3AF05A76E31D4F714E49148FD8EDFC16693931C8CEA1C7CC29"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r5-mtp-kv-only-rgp-64k.psd1",
+    "Bytes": 3691,
+    "SHA256": "2745BA6AC70DCE2ECD67FC559D2689A80C8756D297DC3A180A7F19235BD00934"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r5-mtp-noop-abba.psd1",
+    "Bytes": 7408,
+    "SHA256": "EE78B0877CD63B6C3E3303BFA6201C0E93B7D40767EF290C3638664F394F9BC2"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r5-mtp-noop-check.psd1",
+    "Bytes": 4434,
+    "SHA256": "4AE5F1E231E59C8854A5460E474166026779CA56508DE87AB7BE7BC5D29753FC"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r5-mtp-noop-rocm-abba.psd1",
+    "Bytes": 7424,
+    "SHA256": "9AB826483085F8E307F09DE8187029C9940238EDFFF4E22539D70D05A57B4691"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r5-mtp-noop-rocm-check.psd1",
+    "Bytes": 4511,
+    "SHA256": "B6FB209ECDB4ACB3BF8CE0E84D9FA2ECF0E6834DA09A61AA8109394DCC5EC726"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r5-mtp-pp-rgp-64k.psd1",
+    "Bytes": 3930,
+    "SHA256": "C70B725BAF1614A5183196D6BD8C498690A2401E62769D2AB0834987ACB92856"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r5-mtp-pp-rgp-dispatch-64k.psd1",
+    "Bytes": 4188,
+    "SHA256": "CF6432F50E3F319BEB62CB61C582857F763C2A898AB6361B2935B23D0B55515B"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r5-mtp-pp-trace-128k.psd1",
+    "Bytes": 2626,
+    "SHA256": "6F296BF8287E6C2EC3791ED4CE7ABDE63C3D3B43E8EFE0A16D3BA0624A97E6E5"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r5-mtp-pp-trace-64k.psd1",
+    "Bytes": 3544,
+    "SHA256": "B14279B2EF3D7993460E501DC88C3F7D28BF3D5F6F2FC927A0EE5BA8EB3E02CE"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r5-mtp-rollback-diagnostic.psd1",
+    "Bytes": 7273,
+    "SHA256": "F4FAD06AB00485BDB68965C5C0C3D13CAFA6E81069E89D86DE940EB8EB5EA10A"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r5-mtp-target-rgp-64k.psd1",
+    "Bytes": 3986,
+    "SHA256": "05981769D1C87BE240687CC7DBFEEAF195B8E4A36D7C7BC29AC9964B7B739D91"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r5-noop-rocmfpx-mtp-32k-abba.psd1",
+    "Bytes": 5210,
+    "SHA256": "77971A8F361E5C4D84CDBC89B726757DCB36AEA0B42231E260F1EF92DF8C3A07"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r5-noop-rocmfpx-mtp-64k128k-abba.psd1",
+    "Bytes": 7370,
+    "SHA256": "3A7395E55963E9180E30A1C891B7B2DCF11C06B4A5CCB8B0B6D31D6C9ADA4F8D"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r5-noop-rocmfpx-nomtp-32k-abba.psd1",
+    "Bytes": 5262,
+    "SHA256": "11D716FC2AD7B050FCC846D4D6E0043180A4B87FA3308DFE03E53D434837F368"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r5-qsa-union-batch.psd1",
+    "Bytes": 4404,
+    "SHA256": "A52ED9EA39B6E81306557D186A91EC543C8B11C9FD0FF46ECE7DA66257D3D212"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r5-qsa-union.psd1",
+    "Bytes": 5188,
+    "SHA256": "C1F359B560B98FE0B8FF91D38F6F4BDCA947C1E3B5079E06B872C8DA6D764281"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r5-rocm-repeatability-64k-v1.psd1",
+    "Bytes": 8830,
+    "SHA256": "C353AB7AEF2E6488BF85C91DAA00FEC6ECDD13550BCF207088A3FA6F0B5FB1A2"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r5-rocm-repeatability-64k-v2.psd1",
+    "Bytes": 7097,
+    "SHA256": "8764059078C61C695445F456CFD10D31023B0AEF8E250DCC4458EE504F8EE9AD"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r5-rocm-runtime-abba.psd1",
+    "Bytes": 6020,
+    "SHA256": "D71CC2FD1F9FF9156A2582ABA00DD683FC6251099BEBBA68D4E73C6771359DF3"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r6-common001.psd1",
+    "Bytes": 3928,
+    "SHA256": "C3CFF3B5D5E103C28389B8A25B70A8E8071856F526BAFCF293219D8B939AC072"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r6-common005-mh128k-quality-20261103.psd1",
+    "Bytes": 5384,
+    "SHA256": "D4BFF61DF653E5A7138F0EFBBDF0AB28B52D16E515C88CEF998D3EE688EF45FF"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r6-flatten-smoke.psd1",
+    "Bytes": 3784,
+    "SHA256": "CCD1196623EEDC8216C63FABAED9D4F5FA8C8039F4D2A450A1990D2365F3AA41"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r6-flatten.psd1",
+    "Bytes": 4655,
+    "SHA256": "E2E05BC944F34B02A4938A0A497321A08F2F60A9513BB5D5F51F6DDBFF4027BB"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r6-rocm-256k-mtp-off-on-20261030.psd1",
+    "Bytes": 4435,
+    "SHA256": "5DACA6CA40C7230BF8B882F2FF2F9072E3A1268C2A623F707242C0513811F0CA"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r6-rocm-common005-gather-20261102.psd1",
+    "Bytes": 4008,
+    "SHA256": "FFEFB27C5AC9B539535E4DE3C596BF9CBF4151D310561B3339F01EBD8B75FE58"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r6-rocm-common005-preflight-20261030.psd1",
+    "Bytes": 4250,
+    "SHA256": "36084B1A55ACD1EC07C91CA9DAF6DCFD825F1C6660D7D04459A5D2766C5C45AD"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r6-rocm-common005-rgp-on-128k-20261103.psd1",
+    "Bytes": 2822,
+    "SHA256": "EBC2EC797CEB95A3BA14B79BC17CBF1AF7DDF5C4AE96F4CB74F62EF1E4E84DC9"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r6-rocm-qsa-rgp-128k-20261102.psd1",
+    "Bytes": 2445,
+    "SHA256": "2CDBFF675E2B6ADD7D04896501032DDCA1954AEC4ABE29A596D51D7A9B5C426C"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r6-rocmfpx.psd1",
+    "Bytes": 3359,
+    "SHA256": "7B599BE2EA0B0DF7CFEBE47D0BF620CDE76D3A241F24722F96690FBDBC63C113"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r6-s3-mtp-native.psd1",
+    "Bytes": 3886,
+    "SHA256": "A4D6499FE7863661A2F41A73EF047DC5361FE352DD75D984858A2163EBF8A7E7"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r6-s4-qsa-union.psd1",
+    "Bytes": 3716,
+    "SHA256": "3F0B667DA2FBD7B072CE57C01BDA65ADAD570A96DD26DF8BF5B62E458A8780EE"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r6-s5-mtp-dense.psd1",
+    "Bytes": 5061,
+    "SHA256": "26285517E1FF0C1219FDAB9CE56F2D6FAB4EDAF202CBC6C381854BE7017BE051"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r6-s6-mtp-noop-smoke.psd1",
+    "Bytes": 3764,
+    "SHA256": "3AE46E46D4C16A595B6D474F715D5C875B439EEECB311B012269CF53F49D66BD"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r6-s6-mtp-noop.psd1",
+    "Bytes": 5126,
+    "SHA256": "57E34B07A25F4C6E2560DAFFBE4672197292AE938E2D20C374982C629E19F9B9"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r6-s8-gate4-stageb-flatten.psd1",
+    "Bytes": 5615,
+    "SHA256": "6D7F7CAC6B5924D41854223EF72BA44B7CF12649241E5B4502E2295C246288C7"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r6-s8-rocm-abba.psd1",
+    "Bytes": 3355,
+    "SHA256": "1785C15FA84F6C9F0142D314C334B4C0EA4C8D883DC7C45C8CA0117EE8A327DB"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r6-s8-rocm-stageb-smoke.psd1",
+    "Bytes": 2542,
+    "SHA256": "A0802AE30A9A73ADFC87B101080DBCA6B9F2D2572695D3DC843D8A192422446C"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r6-s8-smoke.psd1",
+    "Bytes": 7651,
+    "SHA256": "1FC76A81DEEB5B1CF84A9BF2C8C1AE4FEB065F460FDDB08AB03422B9B8D2D760"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r6-s8-vulkan-256k.psd1",
+    "Bytes": 2616,
+    "SHA256": "2448F1D07C3CF2F7F91806E5D03F2CFC5CF3E2291CEE096519F62E5CFC6E669A"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r6-s8-vulkan-abba.psd1",
+    "Bytes": 5350,
+    "SHA256": "D78B0898B15A4BCD21E25E71C6AA0BE3E5F032BF049C2F01B9B492E9239E18F2"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r6-s9-final-models.psd1",
+    "Bytes": 4480,
+    "SHA256": "9C4CECD04DF26BCDBF7558AB31396AFD5C1ECCB76BD37D2779FB92636C59191C"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r6-s9-gapfill-overnight-20261029.psd1",
+    "Bytes": 9668,
+    "SHA256": "25E37587CCB1E400CBB610F2E0471F4F792AE00A2F3B067A2D4F36CA6C340650"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r6-s9-mh128k-seed20261026-a-minimal.psd1",
+    "Bytes": 3642,
+    "SHA256": "8EF2E4A81AE9CF24DD874090856644D568488F6420935DA59E6AD4617A0C3445"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r6-s9-mh128k-seed20261026-b-huihui-only.psd1",
+    "Bytes": 3211,
+    "SHA256": "A3254FBE7B84908B2F78530EBCD3EE966E6ECE28047FD5312F64054CBA2790BC"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r6-s9-mh128k-seed20261026-b-iq4-only.psd1",
+    "Bytes": 3225,
+    "SHA256": "A8FC77067A3B65E9008DE8F14C9B29E68D5370ABCFEF6F9255F590A64FF83107"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r6-s9-rocm-all5-on-manual-64k-20261029.psd1",
+    "Bytes": 3594,
+    "SHA256": "53B096B4F58E937F443C5B9364545D279227F6585CA60A5739155D3779E194AE"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r6-stageb-smoke.psd1",
+    "Bytes": 3983,
+    "SHA256": "B0F7284B7B2E642CC111C1E53EDD48D2FCD9476D0495E710A653AA32000B82C0"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r6-stageb.psd1",
+    "Bytes": 4672,
+    "SHA256": "B63BC049F7C7AE0E1CBE51BCD2E00072EF5A54C8EE99223763C77A1160279147"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-rocm-fmmq-r2r3-longctx-20261213.psd1",
+    "Bytes": 6506,
+    "SHA256": "98DA30913799FFBFBFF3B5637CCE24ADC4CA08CD67D0949FD9F07086FA05E3CE"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen4-mh-repeat-abba-reasoning-20261214.psd1",
+    "Bytes": 14112,
+    "SHA256": "84A6492DBAD9AFDF3B86F4FD08AD1805F5AA439EA4590D46FE01F7248C3ED58F"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen4-q4-embedded-mtp-long-context-20261216.psd1",
+    "Bytes": 3944,
+    "SHA256": "2C8730CFDE1E88E2B2731CD32F2AEAF6A66F397376809F587AE543DE37EDE024"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen4-q4-long-context-512k-1m-20261215.psd1",
+    "Bytes": 3325,
+    "SHA256": "CBDBC1DBDDB204CCC200E8219C94D236E94A511E6DCB00F49403A1EE3F76B191"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen4-q4-speculative-sweep-32k-20261216.psd1",
+    "Bytes": 6685,
+    "SHA256": "8191C5BC34704EA3F6EEF69F45BF9DC4613A73D798062297CBF8414820E41F7E"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen4-qwen38-mh128k-mhh-fmmq-20261213.psd1",
+    "Bytes": 42145,
+    "SHA256": "6409DE441D0CF0E26E2C23BE14586B330B0F4DEA34128F77B0535F7CD0A7069A"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen4-speculative-smoke-20261216.psd1",
+    "Bytes": 2311,
+    "SHA256": "99E14109BCFC65EA0614CA67162908906AB93C406C805F3162FD885934A5A7E1"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\Evox2.Benchmark.psm1",
+    "Bytes": 52821,
+    "SHA256": "ACC4BA039D9350E6CFFBEEB0D17EBC40D84FF6E8C2AF2610405CE6F73A86EAB3"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\Evox2.MatrixComparison.psm1",
+    "Bytes": 11144,
+    "SHA256": "4EAF95D93A6320796796B19C9320608476DECA0AD392CCF437652C75521012FA"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\Evox2.Memory.psm1",
+    "Bytes": 2459,
+    "SHA256": "3FF38634C7D7B5572CC300A019D89DC3EB9183E7FF10F25A1043ADE73FFA80FE"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\Evox2.OsStartup.psm1",
+    "Bytes": 5567,
+    "SHA256": "180ADDAE0C541D11CF903EEFB7EB4CFC8F31A9D6B161361E77F1E01F2ACFF658"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\Evox2.RamDetail.psm1",
+    "Bytes": 19293,
+    "SHA256": "A427A798F907755E371FB976652CFA0E39B6AE67367128B88116EB999C16D07F"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\Invoke-BenchmarkMatrix.ps1",
+    "Bytes": 54316,
+    "SHA256": "3BDC1DEAE61814CE33C001DF9B741FDD625D8993C289582E5C5C1B878F546813"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\Measure-LlamaBench.ps1",
+    "Bytes": 50807,
+    "SHA256": "7F369DDEFDD9E6F7574B6649617B489BCE6F45C074A105AAB2F5A40D355663A9"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\Measure-LlamaCli.ps1",
+    "Bytes": 55005,
+    "SHA256": "15EB7C063D70BAD1798CEC6FA640A83A7E43FEB4BB2C36A17961E6C97B54D23A"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\Monitor-Evox2RamDetail.ps1",
+    "Bytes": 6880,
+    "SHA256": "F979BB14BF5DD536313E4C3D4730AA7A8339B1169A8DE0584E6A3118513FF561"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\Monitor-LlamaProcess.M01.ps1",
+    "Bytes": 18988,
+    "SHA256": "F77292F7907E624B94AE72014CA5F05DA50555C8854EACF8A600A38A634E7423"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\Repair-MtpDiagnostics.ps1",
+    "Bytes": 805,
+    "SHA256": "E3BFDE70280138038CA394F8C610886F6D5315F1FD311A4625D241BE81975550"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\Summarize-MtpDiagnostics.ps1",
+    "Bytes": 724,
+    "SHA256": "C4B85388D01793A7EBF7E497BAD56C71D9EFFED8D018D3F867B9D7D6F7C3C2F0"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\lib\\Evox2.Common.psm1",
+    "Bytes": 39364,
+    "SHA256": "9BD42A69415CB17E59CC4B5F8005268F7586E98646074F040E697464C0871812"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\lib\\Evox2.RuntimeDependencies.psm1",
+    "Bytes": 16785,
+    "SHA256": "1AF296D0ADE1D0164CAB77714734EC0C37B4416662E3D34900504AD51C335E2E"
+  },
+  {
+    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\experiments\\m19-investigation\\Read-Evox2InvestigationState.ps1",
+    "Bytes": 11573,
+    "SHA256": "D5AEE8C95EDC5DE2FB4E1BA924B3F27AF95D7FB7A494F7165F6E9E8BDA23D4CC"
+  }
+]

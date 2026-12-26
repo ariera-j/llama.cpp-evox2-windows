@@ -1,0 +1,20 @@
+scope	suite	expected	passed	result	method_or_pending	local_log_sha256
+baseline	orig01	54	54	PASS	保存済み基準・対象別の隔離試験	10740690b6fc188f4a8f2798a403456565914c5fdfb7af14fdfe11a28adb9890
+candidate	frozen01	54	54	PASS	監視寿命・合成入力	10740690b6fc188f4a8f2798a403456565914c5fdfb7af14fdfe11a28adb9890
+baseline	orig02	168	168	PASS	保存済み基準・対象別の隔離試験	1f4eaeef02c42352eb55f89b5b457e1efb899a122758a4e4194ce01b3ca29ce7
+candidate	frozen02	168	168	PASS	保存XMLと負例	1f4eaeef02c42352eb55f89b5b457e1efb899a122758a4e4194ce01b3ca29ce7
+baseline	orig03	174	174	PASS	保存済み基準・対象別の隔離試験	e52c8723404dee756128b665c1eb1fae7914f5f3c042a3a7536419ef339e16d6
+candidate	frozen03	174	174	PASS	dummy子・Windows依存箇所を試験用コピーで置換	2f3ab8b67f89cd485966384b2e69bb079a88903ba6cda27586400310ea6f5268
+baseline	orig19	23	23	PASS	保存済み基準・対象別の隔離試験	460e1aec4e71a7a4bb22dc374c13d3f78bb1f42b0fa3d201c032f8819332f71b
+candidate	cum19	23	23	PASS	同一バイトの診断・合成入力	460e1aec4e71a7a4bb22dc374c13d3f78bb1f42b0fa3d201c032f8819332f71b
+A1	releasegate	47	47	PASS	競合・順序・残留・親異常・pipe	d259a03fc8299a643e0843ca8408e22c44b88ffdfe6c344086ac8193739e03b8
+A1	frozenboundary	28	28	PASS	AST・異常/拒否注入	45896436329e3b704e396c5a18f32f51bf95b972650ce3f6cacc0e8d944821b0
+A1	frozenStatic	59	59	PASS	Plan・固定ピン破損/欠落・隔離	6d81c48353ad3d7265eac2b3082eb84b9af720427aa4d25d30490151d80801a4
+A1	pipe-release	8	8	PASS	dummy親子・実pipe・PID API代替	a347a2a9bedbd0daa4e31364231ce513cd497c4aa9c6e766d9ddcc47c0a49357
+additional	matrix	1	1	PASS	計画生成	09694942df9a81fb9f741c8f5c4f8b08f1f688c67a61bd7be49242dd3946d038
+additional	background	5	5	PASS	背景負荷合成	c4c780430a0106423c6d209875bc0369e485df3c422d64d8f54379930709812b
+package	verify	5	5	PASS	展開・台帳照合と4負例	791e668375a42b167452bc3d3f54460883575a0674135166d65ab1bf4c057ceb
+B	Windows Desktop 5.1	-	-	UNVERIFIED	AST/BOM・Plan・同一性・Job	-
+B	NTFS / Global	-	-	UNVERIFIED	共有違反、別セッション、ACL拒否、Flush、Replace	-
+B	NamedPipe Windows	-	-	UNVERIFIED	Win32両端PIDと生成FILETIME・短命子	-
+B	External	-	-	UNVERIFIED	329定義と実体の照合	-

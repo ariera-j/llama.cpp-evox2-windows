@@ -1,0 +1,3153 @@
+diff --git a/tools/evox2/benchmark/Monitor-LlamaProcess.M01.ps1 b/tools/evox2/benchmark/Monitor-LlamaProcess.M01.ps1
+new file mode 100644
+index 0000000000000000000000000000000000000000..72e20a9ee26fde86cb36082fd02db735b0cac22e
+--- /dev/null
++++ b/tools/evox2/benchmark/Monitor-LlamaProcess.M01.ps1
+@@ -0,0 +1,411 @@
++﻿#requires -Version 5.1
++[CmdletBinding()]
++param(
++    [Parameter(Mandatory = $true)]
++    [ValidateRange(1, 2147483647)]
++    [int]$TargetProcessId,
++
++    [Parameter(Mandatory = $true)]
++    [ValidateNotNullOrEmpty()]
++    [string]$LogPath,
++
++    [string]$RunId = '',
++
++    [ValidateRange(1, 60)]
++    [int]$IntervalSeconds = 2,
++
++    # Expensive per-process CPU fallback (PerfProc CIM) is decoupled
++    # from the high-frequency GPU/memory/disk resource samples.
++    [ValidateRange(10, 300)]
++    [int]$BackgroundIntervalSeconds = 15,
++
++    [string]$ExpectedTargetPath,
++    [ValidateRange(1, [long]::MaxValue)]
++    [long]$ExpectedCreationFiletime
++)
++
++$ErrorActionPreference = 'Stop'
++$requireCompletion = $PSBoundParameters.ContainsKey('ExpectedTargetPath') -or
++    $PSBoundParameters.ContainsKey('ExpectedCreationFiletime')
++if ($requireCompletion -and (!$ExpectedTargetPath -or !$ExpectedCreationFiletime -or !$RunId)) {
++    throw 'Attended monitoring requires a target path, creation FILETIME and run ID.'
++}
++
++# Reuse the same lightweight process classification as the start/end snapshots.
++Import-Module (Join-Path $PSScriptRoot 'Evox2.Benchmark.psm1') -Force
++
++Import-Module (Join-Path $PSScriptRoot 'Evox2.Memory.psm1')
++
++function ConvertTo-RoundedMetric {
++    param($Value, [double]$Divisor = 1, [int]$Digits = 1)
++
++    if ($null -ne $Value) { [math]::Round($Value / $Divisor, $Digits) }
++}
++
++function Read-CounterBatch {
++    param([string[]]$Paths)
++
++    $issues = @()
++    $terminatingIssue = $null
++    $samples = @(try {
++        Get-Counter -Counter $Paths -ErrorAction SilentlyContinue -ErrorVariable +issues |
++            ForEach-Object { $_.CounterSamples }
++    } catch {
++        $terminatingIssue = $_.Exception.Message
++    })
++    [pscustomobject]@{
++        Samples = $samples
++        Error = $(if ($terminatingIssue) { $terminatingIssue } elseif ($issues.Count) { $issues[0].Exception.Message } else { $null })
++    }
++}
++
++function Test-TargetExited {
++    param([Diagnostics.Process]$Process)
++
++    if ($requireCompletion) { return $Process.WaitForExit(0) }
++    try { return $Process.HasExited } catch {
++        return ($null -eq (Get-Process -Id $Process.Id -ErrorAction SilentlyContinue))
++    }
++}
++
++function Get-CounterMetricSet {
++    param([array]$Samples, [string[]]$Paths)
++
++    $values = @{}
++    $rejected = @{}
++    $matchedPaths = @{}
++    foreach ($sample in $Samples) {
++        if ($null -eq $sample) { continue }
++        foreach ($path in $Paths) {
++            if ($sample.Path -notlike "*$path") { continue }
++            $matchedPaths[$path]++
++            $value = $sample.CookedValue
++            # PDH_CSTATUS_VALID_DATA (0) and PDH_CSTATUS_NEW_DATA (1).
++            $status = $sample.PSObject.Properties['Status']
++            if ($null -eq $value -or $null -eq $status -or $status.Value -notin 0, 1 -or
++                [double]::IsNaN($value) -or [double]::IsInfinity($value) -or
++                $value -lt 0 -or ($path -eq $gpuEnginePath -and $value -gt 100.5)) {
++                $rejected[$path]++
++            } else {
++                $values[$path] += [double]$value
++            }
++            break
++        }
++    }
++    [pscustomobject]@{
++        Values = $values
++        Rejected = $rejected
++        Matches = $matchedPaths
++        Status = $(if ($values.Count -eq 0) { 'Unavailable' }
++            elseif ($values.Count -ne $Paths.Count -or $rejected.Count -gt 0) { 'Partial' }
++            else { 'Complete' })
++    }
++}
++
++function Write-MonitorWarningOnce {
++    param([string]$Key, [string]$Message)
++
++    if (!$warned.ContainsKey($Key)) {
++        $warned[$Key] = $true
++        Write-Warning $Message
++    }
++}
++
++$fullLogPath = [IO.Path]::GetFullPath($LogPath)
++$logDir = Split-Path -Parent $fullLogPath
++if ($logDir) {
++    New-Item -ItemType Directory -Path $logDir -Force | Out-Null
++}
++
++$StaticCounterPaths = @(
++    '\Processor(_Total)\% Processor Time',
++
++    '\PhysicalDisk(_Total)\% Disk Time',
++    '\PhysicalDisk(_Total)\Disk Read Bytes/sec',
++    '\PhysicalDisk(_Total)\Disk Write Bytes/sec',
++
++    '\Memory\% Committed Bytes In Use',
++    '\Memory\Committed Bytes',
++    '\Memory\Commit Limit',
++    '\Memory\Pages Input/sec',
++    '\Memory\Page Reads/sec',
++    '\Memory\Page Faults/sec',
++
++    '\GPU Local Adapter Memory(*)\Local Usage',
++    '\GPU Adapter Memory(*)\Dedicated Usage',
++    '\GPU Adapter Memory(*)\Shared Usage',
++    '\GPU Adapter Memory(*)\Total Committed'
++)
++
++$processCounterPaths = @(
++    "\GPU Process Memory(pid_${TargetProcessId}_*)\Local Usage",
++    "\GPU Process Memory(pid_${TargetProcessId}_*)\Dedicated Usage",
++    "\GPU Process Memory(pid_${TargetProcessId}_*)\Shared Usage",
++    "\GPU Process Memory(pid_${TargetProcessId}_*)\Total Committed",
++    "\GPU Process Memory(pid_${TargetProcessId}_*)\Non Local Usage",
++    "\GPU Engine(pid_${TargetProcessId}_*)\Utilization Percentage"
++)
++$gpuEnginePath = $processCounterPaths[-1]
++$allPaths = $StaticCounterPaths + $processCounterPaths
++
++$target = Get-Process -Id $TargetProcessId -ErrorAction SilentlyContinue -ErrorVariable targetErrors
++if ($null -eq $target) {
++    if ($requireCompletion) { throw 'Attended resource target did not attach.' }
++    if ($targetErrors.Count -gt 0 -and $targetErrors[0].CategoryInfo.Category -ne 'ObjectNotFound') {
++        throw $targetErrors[0]
++    }
++    return
++}
++
++$processPath = $null
++$processStart = $null
++if ($requireCompletion) {
++    # A suspended child can have no enumerated main module yet.
++    if (-not ('Evox2ResourceTargetImage' -as [type])) {
++        Add-Type -TypeDefinition @'
++using System;
++using System.ComponentModel;
++using System.Runtime.InteropServices;
++using System.Text;
++
++public static class Evox2ResourceTargetImage {
++    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
++    private static extern bool QueryFullProcessImageName(
++        IntPtr process, int flags, StringBuilder name, ref int size);
++
++    public static string Read(IntPtr process) {
++        var name = new StringBuilder(32768);
++        int size = name.Capacity;
++        if (!QueryFullProcessImageName(process, 0, name, ref size))
++            throw new Win32Exception(Marshal.GetLastWin32Error());
++        return name.ToString();
++    }
++}
++'@
++    }
++    $processPath = [Evox2ResourceTargetImage]::Read($target.Handle)
++    $startTime = $target.StartTime
++    $creationFiletime = $startTime.ToFileTimeUtc()
++    if ($creationFiletime -ne $ExpectedCreationFiletime -or $processPath -ine $ExpectedTargetPath) {
++        throw 'Attended resource target identity mismatch.'
++    }
++    $processStart = $startTime.ToString('o')
++    $processName = [IO.Path]::GetFileNameWithoutExtension($processPath)
++} else {
++    $processName = $target.ProcessName
++    try { $processPath = $target.Path } catch {}
++    try { $processStart = $target.StartTime.ToString('o') } catch {}
++}
++
++$previousTimestamp = $null
++$sampleIndex = 0
++$warned = @{}
++$previousBackgroundSnapshot = $null
++$backgroundSampleCount = 0
++$nextBackgroundSampleAt = (Get-Date).AddSeconds($BackgroundIntervalSeconds)
++
++while (-not (Test-TargetExited $target)) {
++    $loopStart = Get-Date
++    $sampleClock = [Diagnostics.Stopwatch]::StartNew()
++    $native = $null
++    $nativeError = $null
++    $nativeMemoryUtc = [datetime]::UtcNow
++    $nativeMemoryTick = [Diagnostics.Stopwatch]::GetTimestamp()
++    try { $native = Get-Evox2SystemMemory } catch { $nativeError = $_.Exception.Message }
++    $processMemoryUtc = [datetime]::UtcNow
++    $processMemoryTick = [Diagnostics.Stopwatch]::GetTimestamp()
++    $memory = Get-Evox2ProcessMemory $target
++    $processValues = $memory.Values
++    $processError = $memory.Error
++
++    $batch = Read-CounterBatch $allPaths
++    if (Test-TargetExited $target) { break }
++    $system = Get-CounterMetricSet $batch.Samples $StaticCounterPaths
++    $gpu = Get-CounterMetricSet $batch.Samples $processCounterPaths
++    $counterError = $batch.Error
++    if ($system.Status -eq 'Unavailable' -and $batch.Error) {
++        # At most one fallback. Preserve partial PDH results from either call.
++        $fallback = Read-CounterBatch $StaticCounterPaths
++        if (Test-TargetExited $target) { break }
++        $system = Get-CounterMetricSet $fallback.Samples $StaticCounterPaths
++        if ($fallback.Error -and $fallback.Error -ne $counterError) {
++            $counterError = "$counterError | static fallback: $($fallback.Error)"
++        }
++    }
++    $sys = $system.Values
++    $pidGpu = $gpu.Values
++    $nativeStatus = if ($native) { 'Complete' } else { 'Unavailable' }
++    $processStatus = switch ($processValues.Count) {
++        3 { 'Complete' }
++        0 { 'Unavailable' }
++        default { 'Partial' }
++    }
++    if ($nativeError) { Write-MonitorWarningOnce NativeMemory $nativeError }
++    if ($processError) { Write-MonitorWarningOnce ProcessMemory $processError }
++    if ($counterError) { Write-MonitorWarningOnce PerfMon $counterError }
++    if ($system.Rejected.Count -gt 0 -or $gpu.Rejected.Count -gt 0) {
++        Write-MonitorWarningOnce InvalidCounter 'Invalid PerfMon counter values were omitted. See the rejected-value counts.'
++    }
++
++    # The resource-counter timestamp is taken BEFORE optional slow WMI
++    # collection so it describes the CPU/GPU/disk counter observation, not
++    # the completion of the separate named-process activity snapshot.
++    $timestamp = Get-Date
++    $actualIntervalSeconds = if ($previousTimestamp) {
++        [math]::Round(($timestamp - $previousTimestamp).TotalSeconds, 3)
++    }
++    $previousTimestamp = $timestamp
++    $sampleIndex++
++
++    # The optional named-process CPU fallback may take several seconds on
++    # protected Windows processes (PerfProc CIM). Do NOT invoke it on each
++    # 2-second resource sample. Defer the first probe until the configured
++    # interval and schedule subsequent probes relative to their COMPLETION,
++    # preventing back-to-back probes when acquisition takes longer.
++    #
++    # Start/end snapshots in Measure-LlamaCli / Measure-LlamaBench remain
++    # outside inference execution, including on runs shorter than this period.
++    $backgroundSampleTaken = $false
++    $backgroundNow = $null
++    $backgroundDelta = $null
++    $backgroundCollectionMilliseconds = $null
++    $backgroundSampleIntervalSecondsActual = $null
++    $backgroundError = $null
++    $collectionMilliseconds = [math]::Round($sampleClock.Elapsed.TotalMilliseconds, 0)
++
++    if ((Get-Date) -ge $nextBackgroundSampleAt) {
++        $backgroundSampleTaken = $true
++        $backgroundStopwatch = [Diagnostics.Stopwatch]::StartNew()
++        try {
++            $backgroundNow = Get-Evox2BackgroundActivitySnapshot
++            if ($null -ne $previousBackgroundSnapshot) {
++                $backgroundDelta = Compare-Evox2BackgroundActivitySnapshots `
++                    -Before $previousBackgroundSnapshot -After $backgroundNow
++                $backgroundSampleIntervalSecondsActual = $backgroundDelta.DurationSeconds
++            }
++            $backgroundError = if ($backgroundNow.Error) { $backgroundNow.Error } else { $backgroundNow.CpuProbeError }
++            if ($backgroundError) { Write-MonitorWarningOnce Background $backgroundError }
++            $previousBackgroundSnapshot = $backgroundNow
++            $backgroundSampleCount++
++        } catch {
++            $backgroundError = $_.Exception.Message
++            Write-MonitorWarningOnce Background $backgroundError
++        } finally {
++            $backgroundStopwatch.Stop()
++            $backgroundCollectionMilliseconds = [math]::Round($backgroundStopwatch.Elapsed.TotalMilliseconds, 1)
++            $nextBackgroundSampleAt = (Get-Date).AddSeconds($BackgroundIntervalSeconds)
++        }
++    }
++
++    [pscustomobject][ordered]@{
++        Timestamp                     = $timestamp.ToString('yyyy-MM-dd HH:mm:ss.fff')
++        RunId                         = $RunId
++        SampleIndex                   = $sampleIndex
++        SampleIntervalSecondsActual   = $actualIntervalSeconds
++        CounterCollectionMilliseconds = $collectionMilliseconds
++
++        TargetPID                     = $TargetProcessId
++        TargetProcessName             = $processName
++        TargetProcessPath             = $processPath
++        TargetProcessStart            = $processStart
++        GpuProcessCountersAvailable   = ($gpu.Status -ne 'Unavailable')
++
++        UsedRAM_GiB                   = ConvertTo-RoundedMetric $native.Used 1GB 3
++        FreeRAM_GiB                   = ConvertTo-RoundedMetric $native.Available 1GB 3
++        CommittedPercent              = ConvertTo-RoundedMetric $native.CommitPercent
++        Committed_GiB                 = ConvertTo-RoundedMetric $native.Commit 1GB 3
++        CommitLimit_GiB               = ConvertTo-RoundedMetric $native.CommitLimit 1GB 3
++
++        PagesInput_PerSec             = ConvertTo-RoundedMetric $sys[$StaticCounterPaths[7]]
++        PageReads_PerSec              = ConvertTo-RoundedMetric $sys[$StaticCounterPaths[8]]
++        PageFaults_PerSec             = ConvertTo-RoundedMetric $sys[$StaticCounterPaths[9]]
++
++        TargetWS_GiB                  = ConvertTo-RoundedMetric $processValues.WorkingSet64 1GB 3
++        TargetPrivate_GiB             = ConvertTo-RoundedMetric $processValues.PrivateMemorySize64 1GB 3
++        TargetVirtual_GiB             = ConvertTo-RoundedMetric $processValues.VirtualMemorySize64 1GB 3
++
++        TargetGPULocal_GiB            = ConvertTo-RoundedMetric $pidGpu[$processCounterPaths[0]] 1GB 3
++        TargetGPUDedicated_GiB        = ConvertTo-RoundedMetric $pidGpu[$processCounterPaths[1]] 1GB 3
++        TargetGPUShared_GiB           = ConvertTo-RoundedMetric $pidGpu[$processCounterPaths[2]] 1GB 3
++        TargetGPUTotalCommitted_GiB   = ConvertTo-RoundedMetric $pidGpu[$processCounterPaths[3]] 1GB 3
++        TargetGPUNonLocal_GiB         = ConvertTo-RoundedMetric $pidGpu[$processCounterPaths[4]] 1GB 3
++        TargetGPUEngineSum_Percent    = ConvertTo-RoundedMetric $pidGpu[$gpuEnginePath]
++        GpuEngineCounterInstances     = [int]$gpu.Matches[$gpuEnginePath]
++        GpuEngineRejectedValues       = [int]$gpu.Rejected[$gpuEnginePath]
++
++        AdapterLocal_GiB              = ConvertTo-RoundedMetric $sys[$StaticCounterPaths[10]] 1GB 3
++        AdapterDedicated_GiB          = ConvertTo-RoundedMetric $sys[$StaticCounterPaths[11]] 1GB 3
++        AdapterShared_GiB             = ConvertTo-RoundedMetric $sys[$StaticCounterPaths[12]] 1GB 3
++        AdapterTotalCommitted_GiB     = ConvertTo-RoundedMetric $sys[$StaticCounterPaths[13]] 1GB 3
++
++        CPU_Percent                   = ConvertTo-RoundedMetric $sys[$StaticCounterPaths[0]]
++        Disk_Percent                  = ConvertTo-RoundedMetric $sys[$StaticCounterPaths[1]]
++        DiskRead_MiBps                = ConvertTo-RoundedMetric $sys[$StaticCounterPaths[2]] 1MB 2
++        DiskWrite_MiBps               = ConvertTo-RoundedMetric $sys[$StaticCounterPaths[3]] 1MB 2
++
++        BackgroundIntervalSeconds     = $BackgroundIntervalSeconds
++        BackgroundSampleTaken         = $backgroundSampleTaken
++        BackgroundSampleCount         = $backgroundSampleCount
++        BackgroundSampleTimestampUtc  = if ($backgroundNow) { $backgroundNow.TimestampUtc } else { '' }
++        BackgroundSampleIntervalSecondsActual = $backgroundSampleIntervalSecondsActual
++        BackgroundCollectionMilliseconds = $backgroundCollectionMilliseconds
++        BackgroundProbeStatus         = if ($backgroundNow) { $backgroundNow.Status } elseif ($backgroundSampleTaken) { 'ProbeError' } else { 'NotSampled' }
++        BackgroundCpuCoverage         = if ($backgroundDelta) { $backgroundDelta.CpuCoverage } elseif ($backgroundNow) { 'FirstSample' } else { 'NotSampled' }
++        BackgroundCpuComparedCount    = if ($backgroundDelta) { $backgroundDelta.CpuComparedCount } else { $null }
++        BackgroundCpuKnownCount       = if ($backgroundDelta) { $backgroundDelta.CpuKnownCount } else { $null }
++        BackgroundObservedNames       = if ($backgroundNow) { (@($backgroundNow.Processes | ForEach-Object { $_.Name } | Sort-Object -Unique) -join ';') } else { '' }
++        BackgroundActiveNames         = if ($backgroundDelta) { ($backgroundDelta.ActiveNames -join ';') } else { '' }
++        BackgroundBusyNames           = if ($backgroundDelta) { ($backgroundDelta.BusyNames -join ';') } else { '' }
++        BackgroundCpuDeltaSeconds     = if ($backgroundDelta) { $backgroundDelta.CpuDeltaSeconds } else { $null }
++        BackgroundCpuPercentOfSystem  = if ($backgroundDelta) { $backgroundDelta.CpuPercentOfSystem } else { $null }
++        BackgroundNoisePossible       = if ($backgroundDelta) { $backgroundDelta.PossibleNoise } else { $null }
++
++        ResourceSchemaVersion         = 2
++        TimestampUtc                  = $timestamp.ToUniversalTime().ToString('o')
++        PhysicalTotal_GiB             = ConvertTo-RoundedMetric $native.Total 1GB 3
++        SystemCache_GiB               = ConvertTo-RoundedMetric $native.Cache 1GB 3
++        CommitPeakSinceBoot_GiB       = ConvertTo-RoundedMetric $native.CommitPeak 1GB 3
++        PerfMonCommittedPercent       = ConvertTo-RoundedMetric $sys[$StaticCounterPaths[4]]
++        PerfMonCommitted_GiB          = ConvertTo-RoundedMetric $sys[$StaticCounterPaths[5]] 1GB 3
++        PerfMonCommitLimit_GiB        = ConvertTo-RoundedMetric $sys[$StaticCounterPaths[6]] 1GB 3
++        NativeMemoryStatus            = $nativeStatus
++        ProcessMemoryStatus           = $processStatus
++        PerfMonSystemStatus           = $system.Status
++        PerfMonPidGpuStatus           = $gpu.Status
++        PerfMonRejectedValues         = [int]((@($system.Rejected.Values) + @($gpu.Rejected.Values) | Measure-Object -Sum).Sum)
++        NativeMemoryError             = $nativeError
++        ProcessMemoryError            = $processError
++        PerfMonError                  = $counterError
++        BackgroundProbeError          = $backgroundError
++        NativeMemoryTimestampUtc      = $nativeMemoryUtc.ToString('o')
++        NativeMemoryStopwatchTicks    = $nativeMemoryTick
++        ProcessMemoryTimestampUtc     = $processMemoryUtc.ToString('o')
++        ProcessMemoryStopwatchTicks   = $processMemoryTick
++    } | Export-Csv -LiteralPath $fullLogPath -Append -NoTypeInformation -Encoding UTF8
++
++    $elapsedMilliseconds = ((Get-Date) - $loopStart).TotalMilliseconds
++    $sleepMilliseconds = [math]::Max(
++        0,
++        ($IntervalSeconds * 1000) - $elapsedMilliseconds
++    )
++
++    if ($sleepMilliseconds -gt 0) {
++        Start-Sleep -Milliseconds ([int]$sleepMilliseconds)
++    }
++}
++
++if ($requireCompletion) {
++    # The loop exits only when the retained target handle is signaled.
++    $completion = [ordered]@{
++        run_id = $RunId
++        monitor_pid = $PID
++        child_pid = $TargetProcessId
++        child_path = $processPath
++        child_creation_filetime = $creationFiletime.ToString()
++        child_exit = $target.ExitCode
++        samples_written = $sampleIndex
++    }
++    $completionPath = "$fullLogPath.complete.json"
++    [IO.File]::WriteAllText("$completionPath.tmp", ($completion | ConvertTo-Json -Compress), [Text.UTF8Encoding]::new($false))
++    [IO.File]::Move("$completionPath.tmp", $completionPath)
++}
+diff --git a/tools/evox2/benchmark/Repair-MtpDiagnostics.ps1 b/tools/evox2/benchmark/Repair-MtpDiagnostics.ps1
+index fc92f533eecad168b4067b17272e0b8a671505f0..da50dca4e708339420abf2caf46124754bbc6830 100644
+--- a/tools/evox2/benchmark/Repair-MtpDiagnostics.ps1
++++ b/tools/evox2/benchmark/Repair-MtpDiagnostics.ps1
+@@ -1,4 +1,4 @@
+-#requires -Version 5.1
++﻿#requires -Version 5.1
+ [CmdletBinding()]
+ param([Parameter(Mandatory = $true)][string]$MatrixDirectory, [string]$Python = 'python')
+ $ErrorActionPreference = 'Stop'
+diff --git a/tools/evox2/benchmark/Summarize-MtpDiagnostics.ps1 b/tools/evox2/benchmark/Summarize-MtpDiagnostics.ps1
+index 8e9c6d7f34dcc748db4dd41cbd2530c5d14254b7..8e261b8fbe739396d407f4820daf7b9725476d47 100644
+--- a/tools/evox2/benchmark/Summarize-MtpDiagnostics.ps1
++++ b/tools/evox2/benchmark/Summarize-MtpDiagnostics.ps1
+@@ -1,4 +1,4 @@
+-#requires -Version 5.1
++﻿#requires -Version 5.1
+ [CmdletBinding()]
+ param([Parameter(Mandatory = $true)][string]$RunDirectory, [string]$Python = 'python')
+ $ErrorActionPreference = 'Stop'
+diff --git a/tools/evox2/benchmark/configs/archive/qwen38-r5-mtp-kv-crop-stage1-rewarmup-20261016.psd1 b/tools/evox2/benchmark/configs/archive/qwen38-r5-mtp-kv-crop-stage1-rewarmup-20261016.psd1
+index ac8b34ada92e4cc30beceeaf087d49544fee1bf2..3f975313127ad52242a0a678953d465bd5639901 100644
+--- a/tools/evox2/benchmark/configs/archive/qwen38-r5-mtp-kv-crop-stage1-rewarmup-20261016.psd1
++++ b/tools/evox2/benchmark/configs/archive/qwen38-r5-mtp-kv-crop-stage1-rewarmup-20261016.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r5-mtp-kv-crop-stage1'
+ 
+diff --git a/tools/evox2/benchmark/configs/gemma4-r6-s9-vulkan-smoke.psd1 b/tools/evox2/benchmark/configs/gemma4-r6-s9-vulkan-smoke.psd1
+index 6898db98f6d4610476330133995fb6c418782c40..c7eff22bc60f3fa40468c3a54e887eee7bf61eca 100644
+--- a/tools/evox2/benchmark/configs/gemma4-r6-s9-vulkan-smoke.psd1
++++ b/tools/evox2/benchmark/configs/gemma4-r6-s9-vulkan-smoke.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'gemma4-r6-s9-vulkan-smoke'
+ 
+diff --git a/tools/evox2/benchmark/configs/local.clean.example.psd1 b/tools/evox2/benchmark/configs/local.clean.example.psd1
+index 2ea16642aa4dd06e6ffc916d324e714343aff7ea..32742f8c18e055e7bc5e041cce9fec1e7a7d01fc 100644
+--- a/tools/evox2/benchmark/configs/local.clean.example.psd1
++++ b/tools/evox2/benchmark/configs/local.clean.example.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     # Copy to ignored local.psd1 and set actual paths for the new worktree.
+     # RepoRoot is descriptive; scripts detect their own Git worktree.
+     RepoRoot = ''
+diff --git a/tools/evox2/benchmark/configs/local.example.psd1 b/tools/evox2/benchmark/configs/local.example.psd1
+index b59c40716cc7dcb8ed2aec699158a81a20181265..595e93f682821801355937a3fde6bfedb08ec0b5 100644
+--- a/tools/evox2/benchmark/configs/local.example.psd1
++++ b/tools/evox2/benchmark/configs/local.example.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     # Copy this file to local.psd1 and edit local.psd1.
+     # local.psd1 is ignored by Git.
+ 
+diff --git a/tools/evox2/benchmark/configs/local.huihui-iq4xs-ple16.common001.example.psd1 b/tools/evox2/benchmark/configs/local.huihui-iq4xs-ple16.common001.example.psd1
+index 9b63f05f40e4cd8a6b190d117777e62cb5d3c2ba..f96845066a3d7d5d52fab6bdeb1a4f353eeeb548 100644
+--- a/tools/evox2/benchmark/configs/local.huihui-iq4xs-ple16.common001.example.psd1
++++ b/tools/evox2/benchmark/configs/local.huihui-iq4xs-ple16.common001.example.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     # Copy to local.huihui-iq4xs-ple16.psd1 (ignored by Git) and edit.
+     # Paths below are placeholders; this example contains no private input paths.
+     # For the 128k-paper plan, set Inputs.'128k' in the private copy.
+diff --git a/tools/evox2/benchmark/configs/qwen38-baseline.psd1 b/tools/evox2/benchmark/configs/qwen38-baseline.psd1
+index baee263dd1c248d0b7c5be08740865854cede3af..1f6d0feff1ed895b93e2b98bfc26271a575d63c8 100644
+--- a/tools/evox2/benchmark/configs/qwen38-baseline.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-baseline.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-baseline'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-clean.psd1 b/tools/evox2/benchmark/configs/qwen38-clean.psd1
+index 47a0b6a2323881d16c83059b3e9c4ee584617fb1..adb8a00dde9d248e3ec4a7a669d05ce23e745a08 100644
+--- a/tools/evox2/benchmark/configs/qwen38-clean.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-clean.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-clean'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-common004-ab-256k.psd1 b/tools/evox2/benchmark/configs/qwen38-common004-ab-256k.psd1
+index bcef830cf7c21c8a722beb7037c9c5898f349acd..2713f9a45ab0e2ca755a4ec85e2601f4aa064dcb 100644
+--- a/tools/evox2/benchmark/configs/qwen38-common004-ab-256k.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-common004-ab-256k.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-common004-ab-256k'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-common004-abba-128k.psd1 b/tools/evox2/benchmark/configs/qwen38-common004-abba-128k.psd1
+index e39932283b698cfd01168ecb10c3a2a32306d0e5..28c769b3894d6b7b17040f549a3b1e084cdb3b34 100644
+--- a/tools/evox2/benchmark/configs/qwen38-common004-abba-128k.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-common004-abba-128k.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-common004-abba-128k'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-common004-abba-64k.psd1 b/tools/evox2/benchmark/configs/qwen38-common004-abba-64k.psd1
+index 66aa54a3710f3a78a3802d919b9552c8726e26d5..090ef26ce9db15b473c68295418cd2f8e0a3e629 100644
+--- a/tools/evox2/benchmark/configs/qwen38-common004-abba-64k.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-common004-abba-64k.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-common004-abba-64k'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-common004-rocm-longctx.psd1 b/tools/evox2/benchmark/configs/qwen38-common004-rocm-longctx.psd1
+index f2be4087eb57b3baccdc0bc975401813da132771..c34cbc6e53b09cda711d6b617440608ccc82625c 100644
+--- a/tools/evox2/benchmark/configs/qwen38-common004-rocm-longctx.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-common004-rocm-longctx.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-common004-rocm-longctx'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-common005-rocm-longctx.psd1 b/tools/evox2/benchmark/configs/qwen38-common005-rocm-longctx.psd1
+index ae44dd07d096a9df6dfd271a5ec27e4b876b8360..6b5536df850be53cea1b6041064b3957ff14c871 100644
+--- a/tools/evox2/benchmark/configs/qwen38-common005-rocm-longctx.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-common005-rocm-longctx.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-common005-rocm-longctx'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-common005-vulkan-longctx.psd1 b/tools/evox2/benchmark/configs/qwen38-common005-vulkan-longctx.psd1
+index 72147f97a33ef184b064760e8bbc01f0531efbb5..830dd6410edbb783902ec60f26581a89c534fc02 100644
+--- a/tools/evox2/benchmark/configs/qwen38-common005-vulkan-longctx.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-common005-vulkan-longctx.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-common005-vulkan-longctx'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-huihui-iq4xs-load-check.psd1 b/tools/evox2/benchmark/configs/qwen38-huihui-iq4xs-load-check.psd1
+index 5a821989c3906529cbd175762d271cb7943d0c2d..e6f55f5c5950073fc38343d0ee742ec2ba52ae39 100644
+--- a/tools/evox2/benchmark/configs/qwen38-huihui-iq4xs-load-check.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-huihui-iq4xs-load-check.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-huihui-iq4xs-load-check'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-huihui-iq4xs-ple16-common001-128k-paper.psd1 b/tools/evox2/benchmark/configs/qwen38-huihui-iq4xs-ple16-common001-128k-paper.psd1
+index 750b5256c09137fb7aac7ca219f2576a6a946a0f..0e959a3f8c71d0601accb5b7821a7baef3aea0df 100644
+--- a/tools/evox2/benchmark/configs/qwen38-huihui-iq4xs-ple16-common001-128k-paper.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-huihui-iq4xs-ple16-common001-128k-paper.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-huihui-iq4xs-ple16-common001-128k-full-input'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-huihui-iq4xs-ple16-common001.psd1 b/tools/evox2/benchmark/configs/qwen38-huihui-iq4xs-ple16-common001.psd1
+index 6dab70461ad060d37a43c679f8848d230bc36419..f9540ae641abd1e0309e4ac70990e24f0a823c27 100644
+--- a/tools/evox2/benchmark/configs/qwen38-huihui-iq4xs-ple16-common001.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-huihui-iq4xs-ple16-common001.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-huihui-iq4xs-ple16-common001'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-longctx.psd1 b/tools/evox2/benchmark/configs/qwen38-longctx.psd1
+index 89b0261f061977310c36412d4780b8e02870e597..83dfbae834a635f3cbcb19cd6ba5403a2bd497d1 100644
+--- a/tools/evox2/benchmark/configs/qwen38-longctx.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-longctx.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-longctx'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-mtp.psd1 b/tools/evox2/benchmark/configs/qwen38-mtp.psd1
+index 07a1ab6d193fe364b675bc5347fd7712c0ba7248..7b34b4f9ced63c47d8ebe0351203da18eb97de97 100644
+--- a/tools/evox2/benchmark/configs/qwen38-mtp.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-mtp.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-mtp'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r4-clean.psd1 b/tools/evox2/benchmark/configs/qwen38-r4-clean.psd1
+index 257bae020e302ad79dffafcf2976333e60cf2e2f..79c2e46389eb39b9d7f091578a9868963ada5e20 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r4-clean.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r4-clean.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r4-clean'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r4-cli-bench-comparison.psd1 b/tools/evox2/benchmark/configs/qwen38-r4-cli-bench-comparison.psd1
+index 8f58c56a31c2711c2870f006aedd852538fa3f57..c031a4f6ec0069b86abac61becbfede3cc8d640c 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r4-cli-bench-comparison.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r4-cli-bench-comparison.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r4-cli-bench-comparison'
+     # MTP OFF only: pinned llama-bench has no MTP/speculative execution path.
+diff --git a/tools/evox2/benchmark/configs/qwen38-r4-common001-64k.psd1 b/tools/evox2/benchmark/configs/qwen38-r4-common001-64k.psd1
+index fd3426afbc79fcfa265401ae62a0e3e7c949e20a..1c0a8db36b0ab19b9c07c0de4262a832a02dc874 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r4-common001-64k.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r4-common001-64k.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r4-common001-64k'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r4-common001-longctx.psd1 b/tools/evox2/benchmark/configs/qwen38-r4-common001-longctx.psd1
+index 60a5bc67a2dd511e120e89c51a4dd8697c1167f4..3e29dabb62e35c5fba3958f7376b3a92c1c7c3dd 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r4-common001-longctx.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r4-common001-longctx.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r4-common001-longctx'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r4-getrows-128x4-64k.psd1 b/tools/evox2/benchmark/configs/qwen38-r4-getrows-128x4-64k.psd1
+index 4cedafe30fa36f4fcbb020f885d8b8a59e383008..db37f557d278ade957811fd8a2f5487c12d095c5 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r4-getrows-128x4-64k.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r4-getrows-128x4-64k.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r4-getrows-128x4-64k'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r4-getrows-64k.psd1 b/tools/evox2/benchmark/configs/qwen38-r4-getrows-64k.psd1
+index 78fe51bd0295f8c7bcb01c072e611be2036ce955..ec724b8406fa1337a54cd91621ee1fdb9c9599c0 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r4-getrows-64k.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r4-getrows-64k.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r4-getrows-64k'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r4-moe-tile-64k.psd1 b/tools/evox2/benchmark/configs/qwen38-r4-moe-tile-64k.psd1
+index d5b47e82051c72ee9da2fd2b1c639c9096735fae..634d8dce395fce6294206d2caa07a1b06ca9b5e9 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r4-moe-tile-64k.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r4-moe-tile-64k.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r4-moe-tile-64k'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r4-mtp-check.psd1 b/tools/evox2/benchmark/configs/qwen38-r4-mtp-check.psd1
+index ae34861543721d8463d43440a7d75ec5a5b7c093..01f4f645a1b723c1b322106c00fc2113abd6faeb 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r4-mtp-check.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r4-mtp-check.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r4-mtp-check'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r4-mtp-dense-indexer-abba.psd1 b/tools/evox2/benchmark/configs/qwen38-r4-mtp-dense-indexer-abba.psd1
+index e5a415002cbbe6de92ce86211bef2f6ae9891f17..8651746da899572e3c5b7822a67f52d049cacd31 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r4-mtp-dense-indexer-abba.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r4-mtp-dense-indexer-abba.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r4-mtp-dense-indexer-abba'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r4-mtp-dense-indexer-check.psd1 b/tools/evox2/benchmark/configs/qwen38-r4-mtp-dense-indexer-check.psd1
+index e9b3be2b23645d16a1b9e4682e96e7ec4a730349..bf1933e2dc57eae023cea49649204badbc360913 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r4-mtp-dense-indexer-check.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r4-mtp-dense-indexer-check.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r4-mtp-dense-indexer-check'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r4-mtp-dense-indexer-wall.psd1 b/tools/evox2/benchmark/configs/qwen38-r4-mtp-dense-indexer-wall.psd1
+index 422593a7c6c305f1d0b4c7e9fa88ec5cfa3bd006..5da33904215eb39cc068104a507f0a2fbd50c54a 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r4-mtp-dense-indexer-wall.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r4-mtp-dense-indexer-wall.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r4-mtp-dense-indexer-wall'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r4-mtp-diagnostics-sync.psd1 b/tools/evox2/benchmark/configs/qwen38-r4-mtp-diagnostics-sync.psd1
+index b48f47ccadb2fd9dbe7217cc0cc49623b83a4552..20334c7e6a82b64b5414e88c861739b23cb14614 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r4-mtp-diagnostics-sync.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r4-mtp-diagnostics-sync.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r4-mtp-diagnostics-sync'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r4-mtp-diagnostics.psd1 b/tools/evox2/benchmark/configs/qwen38-r4-mtp-diagnostics.psd1
+index 10db90699ce6e6e86c23af6afe7e2e3fc8dd6b77..745645ea7fecb621942373f8bd90f688ede40f1b 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r4-mtp-diagnostics.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r4-mtp-diagnostics.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r4-mtp-diagnostics'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r4-mtp-overnight.psd1 b/tools/evox2/benchmark/configs/qwen38-r4-mtp-overnight.psd1
+index 0188fbb4cb813933303c65b8ac30423ebac45126..501a3609b39531dca46475db0e098bb979c00093 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r4-mtp-overnight.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r4-mtp-overnight.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r4-mtp-overnight'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r4-qsa-noop-abba.psd1 b/tools/evox2/benchmark/configs/qwen38-r4-qsa-noop-abba.psd1
+index 3f9df7a87ccf6e84a11cf95674996ac7ec546282..81978b1c6eecaa8e02944eee7112b6aa324aa907 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r4-qsa-noop-abba.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r4-qsa-noop-abba.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r4-qsa-noop-abba'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r4-qsa-noop-check.psd1 b/tools/evox2/benchmark/configs/qwen38-r4-qsa-noop-check.psd1
+index 938c18973d0b6ce3ed8d6ba82fd71e171c666b46..2778c9fb8804c7391aed22e756b374399ee149cd 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r4-qsa-noop-check.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r4-qsa-noop-check.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r4-qsa-noop-check'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r4-qsa-noop-rocm-256k.psd1 b/tools/evox2/benchmark/configs/qwen38-r4-qsa-noop-rocm-256k.psd1
+index 573c7059e7c96e3deea3cf383dfbf8a2acf0e554..3a610234236bb703545984f3cdcc213e11470755 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r4-qsa-noop-rocm-256k.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r4-qsa-noop-rocm-256k.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r4-qsa-noop-rocm-256k'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r4-qsa-noop-rocm-check.psd1 b/tools/evox2/benchmark/configs/qwen38-r4-qsa-noop-rocm-check.psd1
+index f85d63f8ca92261570064fb30ac71d8962678b8e..845ef1d3f0cf03c54005607b95a7b82edf3b729f 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r4-qsa-noop-rocm-check.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r4-qsa-noop-rocm-check.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r4-qsa-noop-rocm-check'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r4-qsa-noop-wall.psd1 b/tools/evox2/benchmark/configs/qwen38-r4-qsa-noop-wall.psd1
+index ecc2a4191a4c940b2a4e45a3981ff171b4113d39..9cd57f42cd381480e6d172619910726c3e886605 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r4-qsa-noop-wall.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r4-qsa-noop-wall.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r4-qsa-noop-wall'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r4-qsa-union.psd1 b/tools/evox2/benchmark/configs/qwen38-r4-qsa-union.psd1
+index b093622f135d1ebdd60a77fb7274d261155bcf44..6248ac850ad4ec5e6e398e4765f5a9805aeab352 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r4-qsa-union.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r4-qsa-union.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r4-qsa-union'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r5-mtp-draft-kv-parity.psd1 b/tools/evox2/benchmark/configs/qwen38-r5-mtp-draft-kv-parity.psd1
+index 5b05804d8c1464ea29d8dadd5eea832df4ff2f10..e60e6b917a7f72dd1c685c46c50ed9a4bd27d75f 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r5-mtp-draft-kv-parity.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r5-mtp-draft-kv-parity.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r5-mtp-draft-kv-parity'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r5-mtp-eh-proj-flatten-rgp-64k.psd1 b/tools/evox2/benchmark/configs/qwen38-r5-mtp-eh-proj-flatten-rgp-64k.psd1
+index c50c37914c879a2e14977dfed9392b4a81c13723..26a174b00fa4fa726e783f3cfce9e0f9fc44f853 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r5-mtp-eh-proj-flatten-rgp-64k.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r5-mtp-eh-proj-flatten-rgp-64k.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r5-mtp-eh-proj-flatten-rgp-64k'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r5-mtp-eh-proj-flatten.psd1 b/tools/evox2/benchmark/configs/qwen38-r5-mtp-eh-proj-flatten.psd1
+index 9c24e3d116aeb78bf9a26ecdfdf9b76718f5fa33..ed24b7c88c7c9d855bb2bc605a00f04ee214272c 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r5-mtp-eh-proj-flatten.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r5-mtp-eh-proj-flatten.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r5-mtp-eh-proj-flatten'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r5-mtp-kv-crop-stage1.psd1 b/tools/evox2/benchmark/configs/qwen38-r5-mtp-kv-crop-stage1.psd1
+index dd6a4169d93b2f9fac93e66410a70cbdd22dabc3..ab85eebfd6e7d450e719e3b0efa8c42074ec7055 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r5-mtp-kv-crop-stage1.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r5-mtp-kv-crop-stage1.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r5-mtp-kv-crop-stage1'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r5-mtp-kv-only-rgp-64k.psd1 b/tools/evox2/benchmark/configs/qwen38-r5-mtp-kv-only-rgp-64k.psd1
+index 17273b7c65f73313e6025d421042d44cfe0eeedf..b98bdc5dcc729bad65a3bac25d0b253c25e5da84 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r5-mtp-kv-only-rgp-64k.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r5-mtp-kv-only-rgp-64k.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r5-mtp-kv-only-rgp-64k'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r5-mtp-noop-abba.psd1 b/tools/evox2/benchmark/configs/qwen38-r5-mtp-noop-abba.psd1
+index d48a6c92456bb91a82c522541c84b80ebefdd925..b25a5bfcb708a175db4efb28fd8353e2f18e1722 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r5-mtp-noop-abba.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r5-mtp-noop-abba.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r5-mtp-noop-abba'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r5-mtp-noop-check.psd1 b/tools/evox2/benchmark/configs/qwen38-r5-mtp-noop-check.psd1
+index 8b2953dd65b56faf9b1a280786b65ea9fc1ff3d8..64aad65ef12696eb421a452ce55ce31b4c693b6d 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r5-mtp-noop-check.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r5-mtp-noop-check.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r5-mtp-noop-check'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r5-mtp-noop-rocm-abba.psd1 b/tools/evox2/benchmark/configs/qwen38-r5-mtp-noop-rocm-abba.psd1
+index 39a9d7ca476c28ea20d8e106a98c8d022cb53f52..466b3dcabf1fcad6640fef20033e9ee60a6aa52d 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r5-mtp-noop-rocm-abba.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r5-mtp-noop-rocm-abba.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r5-mtp-noop-rocm-abba'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r5-mtp-noop-rocm-check.psd1 b/tools/evox2/benchmark/configs/qwen38-r5-mtp-noop-rocm-check.psd1
+index d3585cd260d62d4eada4fc296def1b8e7f4de116..cb186b040f117a556f0d010307b807933065f5b4 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r5-mtp-noop-rocm-check.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r5-mtp-noop-rocm-check.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r5-mtp-noop-rocm-check'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r5-mtp-pp-rgp-64k.psd1 b/tools/evox2/benchmark/configs/qwen38-r5-mtp-pp-rgp-64k.psd1
+index dc4e6cb19365006cd77c4da5deb979611ac1f86d..8a5758b59e729b2d825c7f0fd305894985802076 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r5-mtp-pp-rgp-64k.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r5-mtp-pp-rgp-64k.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r5-mtp-pp-rgp-64k'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r5-mtp-pp-rgp-dispatch-64k.psd1 b/tools/evox2/benchmark/configs/qwen38-r5-mtp-pp-rgp-dispatch-64k.psd1
+index 9545e8ad5a7897ad6c7f54023ea2ecb11269b18e..3afb0d7710d4b5cc25c1d48b84dc9730fbbad306 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r5-mtp-pp-rgp-dispatch-64k.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r5-mtp-pp-rgp-dispatch-64k.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r5-mtp-pp-rgp-dispatch-64k'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r5-mtp-pp-trace-128k.psd1 b/tools/evox2/benchmark/configs/qwen38-r5-mtp-pp-trace-128k.psd1
+index 3af293a0becad4333524af99aba775ceefccf371..004ba31d8e9e3ace16bc680caa96fdb6ab75bafc 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r5-mtp-pp-trace-128k.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r5-mtp-pp-trace-128k.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r5-mtp-pp-trace-128k'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r5-mtp-pp-trace-64k.psd1 b/tools/evox2/benchmark/configs/qwen38-r5-mtp-pp-trace-64k.psd1
+index 116f7d2d939078ddddb734b7cf84aa8b508c8228..887691df43a986d920f7b47f649e130031cbbc6a 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r5-mtp-pp-trace-64k.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r5-mtp-pp-trace-64k.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r5-mtp-pp-trace-64k'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r5-mtp-rollback-diagnostic.psd1 b/tools/evox2/benchmark/configs/qwen38-r5-mtp-rollback-diagnostic.psd1
+index e50b2157c4ab932d0c272ab9d7cfa2ab6459d243..774f96fb6d9975330484ddca3f03c2f9625fd657 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r5-mtp-rollback-diagnostic.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r5-mtp-rollback-diagnostic.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r5-mtp-rollback-diagnostic'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r5-mtp-target-rgp-64k.psd1 b/tools/evox2/benchmark/configs/qwen38-r5-mtp-target-rgp-64k.psd1
+index 3c8bc76ef581a91eb9603763f37f08e5e4a1398d..1427b14ef01d5d39bcab4e92b829ba59973b1cbe 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r5-mtp-target-rgp-64k.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r5-mtp-target-rgp-64k.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r5-mtp-target-rgp-64k'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r5-noop-rocmfpx-mtp-32k-abba.psd1 b/tools/evox2/benchmark/configs/qwen38-r5-noop-rocmfpx-mtp-32k-abba.psd1
+index e3f04456854b38e8ab254fc1dc1285bab6281edc..00201ea868819a6a4df7bd1fe433655371823672 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r5-noop-rocmfpx-mtp-32k-abba.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r5-noop-rocmfpx-mtp-32k-abba.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r5-noop-rocmfpx-mtp-32k-abba'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r5-noop-rocmfpx-mtp-64k128k-abba.psd1 b/tools/evox2/benchmark/configs/qwen38-r5-noop-rocmfpx-mtp-64k128k-abba.psd1
+index 10347464ed639708d2007556bf87051d671f132b..40584253eed4a6f78f45450c163101be53fa423e 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r5-noop-rocmfpx-mtp-64k128k-abba.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r5-noop-rocmfpx-mtp-64k128k-abba.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r5-noop-rocmfpx-mtp-64k128k-abba'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r5-noop-rocmfpx-nomtp-32k-abba.psd1 b/tools/evox2/benchmark/configs/qwen38-r5-noop-rocmfpx-nomtp-32k-abba.psd1
+index 24c12e3d1748fba02de51d47736c6ebcf2a56329..528c21478223041367f06a71cf08f3bee591cd94 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r5-noop-rocmfpx-nomtp-32k-abba.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r5-noop-rocmfpx-nomtp-32k-abba.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r5-noop-rocmfpx-nomtp-32k-abba'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r5-qsa-union-batch.psd1 b/tools/evox2/benchmark/configs/qwen38-r5-qsa-union-batch.psd1
+index 591c5f389033c2603152d7268cd7d5e5ae0e80ea..6be2545e7f92394a0c943b6de51f291e1080d5d9 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r5-qsa-union-batch.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r5-qsa-union-batch.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r5-qsa-union-batch'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r5-qsa-union.psd1 b/tools/evox2/benchmark/configs/qwen38-r5-qsa-union.psd1
+index d74f73f7926ba12e13c9ff829b7114009e1b5a08..4178190389ac487adf642834f13f141cf2cf40a8 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r5-qsa-union.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r5-qsa-union.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r5-qsa-union'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r5-rocm-repeatability-64k-v1.psd1 b/tools/evox2/benchmark/configs/qwen38-r5-rocm-repeatability-64k-v1.psd1
+index 3abd45bff77624b78acbb331aa848fca2cfada1b..affa089260334cbe0b28020237a850305ea08b31 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r5-rocm-repeatability-64k-v1.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r5-rocm-repeatability-64k-v1.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r5-rocm-repeatability-64k-v1'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r5-rocm-repeatability-64k-v2.psd1 b/tools/evox2/benchmark/configs/qwen38-r5-rocm-repeatability-64k-v2.psd1
+index fd085faae1e969b6537a2611f50105d78387a461..cf61f41e3f127bb4d4b3729eaf7628ec0e63d03b 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r5-rocm-repeatability-64k-v2.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r5-rocm-repeatability-64k-v2.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r5-rocm-repeatability-64k-v2'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r5-rocm-runtime-abba.psd1 b/tools/evox2/benchmark/configs/qwen38-r5-rocm-runtime-abba.psd1
+index 5ba37eb533a4804b0966e743ed8521368977fdf0..93ecbffdd2de6bfe5d2602702f87a12b1b7eed69 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r5-rocm-runtime-abba.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r5-rocm-runtime-abba.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r5-rocm-runtime-abba'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r6-common001.psd1 b/tools/evox2/benchmark/configs/qwen38-r6-common001.psd1
+index 5c19f100cecd8b2fed4f62637146c5c998093626..bf53923d94d4780731208e009293b55859e59c81 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r6-common001.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r6-common001.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r6-common001'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r6-common005-mh128k-quality-20261103.psd1 b/tools/evox2/benchmark/configs/qwen38-r6-common005-mh128k-quality-20261103.psd1
+index 621ab8e26e6237cd6645f5dbcf82c0414fbb52b6..ba51cb9f6cbb0a050c450e00f1f36b7eb2f52a4e 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r6-common005-mh128k-quality-20261103.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r6-common005-mh128k-quality-20261103.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r6-common005-mh128k-quality-20261103'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r6-flatten-smoke.psd1 b/tools/evox2/benchmark/configs/qwen38-r6-flatten-smoke.psd1
+index e97c7ee239f12e456220000e985bf4d796885979..453fdc41ff68154dd43685e3e88c5fdbdabf1800 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r6-flatten-smoke.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r6-flatten-smoke.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r6-flatten-smoke'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r6-flatten.psd1 b/tools/evox2/benchmark/configs/qwen38-r6-flatten.psd1
+index 621ae071fceaba103fb2c169eee40417b4cfe998..daf2f753cff9259d65660961fef1464b82f5478c 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r6-flatten.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r6-flatten.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r6-flatten'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r6-rocm-256k-mtp-off-on-20261030.psd1 b/tools/evox2/benchmark/configs/qwen38-r6-rocm-256k-mtp-off-on-20261030.psd1
+index 535c467a6d8721b047bc55c2942ca3ef00f84625..f710b0c625b4e9747105f5f2807f596d8b59af56 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r6-rocm-256k-mtp-off-on-20261030.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r6-rocm-256k-mtp-off-on-20261030.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r6-rocm-256k-mtp-off-on-20261030'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r6-rocm-common005-gather-20261102.psd1 b/tools/evox2/benchmark/configs/qwen38-r6-rocm-common005-gather-20261102.psd1
+index 860f383f421a0b710497cb58006d06ff519076ef..53d8c1be059cb15c42a9a2b747e29157c889d3c1 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r6-rocm-common005-gather-20261102.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r6-rocm-common005-gather-20261102.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r6-rocm-common005-gather-20261102'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r6-rocm-common005-preflight-20261030.psd1 b/tools/evox2/benchmark/configs/qwen38-r6-rocm-common005-preflight-20261030.psd1
+index 8fdfddc16a0af1f5d6c47e9e12bbc38bc2c16d16..4772515604067d1798f2d6473dd810f9e960213f 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r6-rocm-common005-preflight-20261030.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r6-rocm-common005-preflight-20261030.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r6-rocm-common005-preflight-20261030'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r6-rocm-common005-rgp-on-128k-20261103.psd1 b/tools/evox2/benchmark/configs/qwen38-r6-rocm-common005-rgp-on-128k-20261103.psd1
+index 1884f5131d1db878441f4467f556922c5ff7f2aa..0c9de8905c5c918d6cec24451ed8cd5a994ea5b2 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r6-rocm-common005-rgp-on-128k-20261103.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r6-rocm-common005-rgp-on-128k-20261103.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r6-rocm-common005-rgp-on-128k-20261103'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r6-rocm-qsa-rgp-128k-20261102.psd1 b/tools/evox2/benchmark/configs/qwen38-r6-rocm-qsa-rgp-128k-20261102.psd1
+index 63a94b491425f384f6aa2f5f63af95db668f1c24..f8456f3122e5e7c30f48c85d388c151b0e15932d 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r6-rocm-qsa-rgp-128k-20261102.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r6-rocm-qsa-rgp-128k-20261102.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r6-rocm-qsa-rgp-128k-20261102'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r6-rocmfpx.psd1 b/tools/evox2/benchmark/configs/qwen38-r6-rocmfpx.psd1
+index d7fef2b4ec9b5bd398420d0109789d1ff248f833..e9bc2531a63f6afcd44b18710a70d16901c046ef 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r6-rocmfpx.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r6-rocmfpx.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r6-rocmfpx'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r6-s3-mtp-native.psd1 b/tools/evox2/benchmark/configs/qwen38-r6-s3-mtp-native.psd1
+index 4d449ddb7d211b7c9b5f1cb22ecee08ad732d917..20259e64ffb38bfaa23c58c92fa08488d84f117f 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r6-s3-mtp-native.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r6-s3-mtp-native.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r6-s3-mtp-native'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r6-s4-qsa-union.psd1 b/tools/evox2/benchmark/configs/qwen38-r6-s4-qsa-union.psd1
+index e358297308cc4a1f0b4b8bc5f9f5c91cf69aef6b..434861dfa74cae262c77ac4896990a49a9f71aba 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r6-s4-qsa-union.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r6-s4-qsa-union.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r6-s4-qsa-union'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r6-s5-mtp-dense.psd1 b/tools/evox2/benchmark/configs/qwen38-r6-s5-mtp-dense.psd1
+index 8fd68714a83626ee9be9ad5b728799252c75db7c..c5f2226ff5ab0662c16b0e2f17bb7ec886b15d1a 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r6-s5-mtp-dense.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r6-s5-mtp-dense.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r6-s5-mtp-dense'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r6-s6-mtp-noop-smoke.psd1 b/tools/evox2/benchmark/configs/qwen38-r6-s6-mtp-noop-smoke.psd1
+index a9da844d67fc343109d38ec6b8147fce33e8ed64..57930252f43b709b9117c2b25f8d1e15dbb6997a 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r6-s6-mtp-noop-smoke.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r6-s6-mtp-noop-smoke.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r6-s6-mtp-noop-smoke'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r6-s6-mtp-noop.psd1 b/tools/evox2/benchmark/configs/qwen38-r6-s6-mtp-noop.psd1
+index 6738383c059d01e02b0252d89b1b48659a7b736c..91cab57dbd6f90397b45dcff5e07004edd8b1408 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r6-s6-mtp-noop.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r6-s6-mtp-noop.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r6-s6-mtp-noop'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r6-s8-gate4-stageb-flatten.psd1 b/tools/evox2/benchmark/configs/qwen38-r6-s8-gate4-stageb-flatten.psd1
+index 83621c6011dad76360eebbe7fc3c45c929974d85..51e6f32b73d0d7148d2e176a6ba0334596c5825a 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r6-s8-gate4-stageb-flatten.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r6-s8-gate4-stageb-flatten.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r6-s8-gate4-stageb-flatten'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r6-s8-rocm-abba.psd1 b/tools/evox2/benchmark/configs/qwen38-r6-s8-rocm-abba.psd1
+index 449ea5f61f009a2d721ce829f722b42ce98b4e20..8db2fe3ae6a2738bf8bbb67c1d36d4dd37f0271d 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r6-s8-rocm-abba.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r6-s8-rocm-abba.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r6-s8-rocm-abba'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r6-s8-rocm-stageb-smoke.psd1 b/tools/evox2/benchmark/configs/qwen38-r6-s8-rocm-stageb-smoke.psd1
+index 83b21d0f8a0d3460aee1e24d2fd54416f381c197..60d78b671f7c700affe18dcd115a765aeb88499b 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r6-s8-rocm-stageb-smoke.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r6-s8-rocm-stageb-smoke.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r6-s8-rocm-stageb-smoke'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r6-s8-smoke.psd1 b/tools/evox2/benchmark/configs/qwen38-r6-s8-smoke.psd1
+index ad1a4584f7788482ae171a1c542013c5e7043904..91fd931a7d2f076b7dd99ad7fd86dd8cff2cc7b4 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r6-s8-smoke.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r6-s8-smoke.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r6-s8-smoke'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r6-s8-vulkan-256k.psd1 b/tools/evox2/benchmark/configs/qwen38-r6-s8-vulkan-256k.psd1
+index 0038bccdc31089e1b1e0ea440f61d36625ca8305..a96a6de4278f01865d7cf419ba9510308e5ff3d4 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r6-s8-vulkan-256k.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r6-s8-vulkan-256k.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r6-s8-vulkan-256k'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r6-s8-vulkan-abba.psd1 b/tools/evox2/benchmark/configs/qwen38-r6-s8-vulkan-abba.psd1
+index 5503dd8e76fd4bca77bf2eacf13231c81a6e7692..46098ad73091f6aadac6bb4afed57865c93b802c 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r6-s8-vulkan-abba.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r6-s8-vulkan-abba.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r6-s8-vulkan-abba'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r6-s9-final-models.psd1 b/tools/evox2/benchmark/configs/qwen38-r6-s9-final-models.psd1
+index f07dd1ff936794f524901814d2bff2d475bd8079..7035626a5c07025867b003481c4d76d73589a3ce 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r6-s9-final-models.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r6-s9-final-models.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r6-s9-final-models'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r6-s9-gapfill-overnight-20261029.psd1 b/tools/evox2/benchmark/configs/qwen38-r6-s9-gapfill-overnight-20261029.psd1
+index f8574cc4f480a296536ee5ea8dd83d0773b1e040..2133e26618b73cf802e10d46a2f2fc13d1cd1e7a 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r6-s9-gapfill-overnight-20261029.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r6-s9-gapfill-overnight-20261029.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r6-s9-gapfill-overnight-20261029'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r6-s9-mh128k-seed20261026-a-minimal.psd1 b/tools/evox2/benchmark/configs/qwen38-r6-s9-mh128k-seed20261026-a-minimal.psd1
+index 28f492e0efdf26d63e96a55c80285188dcb05e51..f53c90dc1c4001cece891e7cf62eb2d8386c6b77 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r6-s9-mh128k-seed20261026-a-minimal.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r6-s9-mh128k-seed20261026-a-minimal.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r6-s9-mh128k-seed20261026-a-minimal'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r6-s9-mh128k-seed20261026-b-huihui-only.psd1 b/tools/evox2/benchmark/configs/qwen38-r6-s9-mh128k-seed20261026-b-huihui-only.psd1
+index a4a414216edc10debdacf5cc46f82c04eb84e40f..076e944a34e909e9ef796e37a819a40d217e1353 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r6-s9-mh128k-seed20261026-b-huihui-only.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r6-s9-mh128k-seed20261026-b-huihui-only.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r6-s9-mh128k-seed20261026-b-huihui-only'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r6-s9-mh128k-seed20261026-b-iq4-only.psd1 b/tools/evox2/benchmark/configs/qwen38-r6-s9-mh128k-seed20261026-b-iq4-only.psd1
+index cb16bcc23579a71f64370c75f3d6fa0c15aa48d5..307947397e29cdc3bb3f6795dd7699703507bbb0 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r6-s9-mh128k-seed20261026-b-iq4-only.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r6-s9-mh128k-seed20261026-b-iq4-only.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r6-s9-mh128k-seed20261026-b-iq4-only'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r6-s9-rocm-all5-on-manual-64k-20261029.psd1 b/tools/evox2/benchmark/configs/qwen38-r6-s9-rocm-all5-on-manual-64k-20261029.psd1
+index 5168490aa4d6b27c74bf231c20b9251c244d9f32..8ec7c16f860ef9a555f345e8e1962577e1589a89 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r6-s9-rocm-all5-on-manual-64k-20261029.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r6-s9-rocm-all5-on-manual-64k-20261029.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r6-s9-rocm-all5-on-manual-64k-20261029'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r6-stageb-smoke.psd1 b/tools/evox2/benchmark/configs/qwen38-r6-stageb-smoke.psd1
+index 97f101f61d4ca6db131c633d3c532a1f2609a4f4..7bf1c6278d75c434db80318f817c0c6fda2139fa 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r6-stageb-smoke.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r6-stageb-smoke.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r6-stageb-smoke'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-r6-stageb.psd1 b/tools/evox2/benchmark/configs/qwen38-r6-stageb.psd1
+index bbda1ec21e28385e962dcc08e037798ac43f1e65..dea4a0384306d4f7b010f8d9351e5c111b4e0642 100644
+--- a/tools/evox2/benchmark/configs/qwen38-r6-stageb.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-r6-stageb.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-r6-stageb'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen38-rocm-fmmq-r2r3-longctx-20261213.psd1 b/tools/evox2/benchmark/configs/qwen38-rocm-fmmq-r2r3-longctx-20261213.psd1
+index 62894bfe55c58f2d9c6737f2fb7ab3445624e842..a4b10d5ff4f44c7bb33fcec1dbf732b7fdff608a 100644
+--- a/tools/evox2/benchmark/configs/qwen38-rocm-fmmq-r2r3-longctx-20261213.psd1
++++ b/tools/evox2/benchmark/configs/qwen38-rocm-fmmq-r2r3-longctx-20261213.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen38-rocm-fmmq-r2r3-longctx-20261213'
+ 
+diff --git a/tools/evox2/benchmark/configs/qwen4-qwen38-mh128k-mhh-fmmq-20261213.psd1 b/tools/evox2/benchmark/configs/qwen4-qwen38-mh128k-mhh-fmmq-20261213.psd1
+index 7c0e229b0fd398e153ddfbb01f76a1ea9df47400..54d1a7e4bc8ccf2bf0a43c25775147e9e73d8d17 100644
+--- a/tools/evox2/benchmark/configs/qwen4-qwen38-mh128k-mhh-fmmq-20261213.psd1
++++ b/tools/evox2/benchmark/configs/qwen4-qwen38-mh128k-mhh-fmmq-20261213.psd1
+@@ -1,4 +1,4 @@
+-@{
++﻿@{
+     SchemaVersion = 1
+     Name = 'qwen4-qwen38-mh128k-mhh-fmmq-20261213'
+ 
+diff --git a/tools/evox2/experiments/hip-5/e2c2-save-20261220/launcher/APPROVED-SEQUENCE.json b/tools/evox2/experiments/hip-5/e2c2-save-20261220/launcher/APPROVED-SEQUENCE.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..54499b57aa3842ef65452b9eb7cf0f9d2955031f
+--- /dev/null
++++ b/tools/evox2/experiments/hip-5/e2c2-save-20261220/launcher/APPROVED-SEQUENCE.json
+@@ -0,0 +1,6 @@
++{
++  "schema": 1,
++  "status": "HOLD",
++  "kind": "None",
++  "cases": []
++}
+diff --git a/tools/evox2/experiments/hip-5/e2c2-save-20261220/launcher/Evox2.AttendedGate.ps1 b/tools/evox2/experiments/hip-5/e2c2-save-20261220/launcher/Evox2.AttendedGate.ps1
+new file mode 100644
+index 0000000000000000000000000000000000000000..873d0bb951ba10d00be149d3092325201346c0f0
+--- /dev/null
++++ b/tools/evox2/experiments/hip-5/e2c2-save-20261220/launcher/Evox2.AttendedGate.ps1
+@@ -0,0 +1,246 @@
++﻿#requires -Version 5.1
++# Shared by attended entry points. This file is pinned before dot-sourcing.
++function Assert-A1([bool]$Ok,[string]$Reason) {
++    if (!$Ok) { throw "A1 HOLD: $Reason" }
++}
++
++function Assert-A1Location([string]$Directory) {
++    Assert-A1 ($Directory -ceq 'C:\llama-build\automation\cum-a1-1226\launcher') 'Wrong canonical launcher'
++    $item = Get-Item -Force -LiteralPath $Directory
++    foreach ($subdir in 'batches','runs') {
++        $outputPath = Join-Path $Directory $subdir
++        if (Test-Path -LiteralPath $outputPath) {
++            $outputItem = Get-Item -Force -LiteralPath $outputPath
++            Assert-A1 ($outputItem.PSIsContainer -and !($outputItem.Attributes -band [IO.FileAttributes]::ReparsePoint)) 'Unsafe write root'
++        }
++    }
++    while ($item) {
++        Assert-A1 (($item -is [IO.DirectoryInfo]) -and !($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) 'Reparse point'
++        $item = $item.Parent
++    }
++}
++
++function Get-A1Hash([string]$Path) {
++    $item = Get-Item -LiteralPath $Path -Force
++    Assert-A1 (!($item -is [IO.DirectoryInfo]) -and !($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) 'Unsafe asset'
++    return (Get-FileHash -LiteralPath $item.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
++}
++
++function Get-A1Digest([string]$Text) {
++    $algorithm = [Security.Cryptography.SHA256]::Create()
++    try {
++        $bytes = $algorithm.ComputeHash([Text.Encoding]::UTF8.GetBytes($Text))
++        return [BitConverter]::ToString($bytes).Replace('-','').ToLowerInvariant()
++    } finally { $algorithm.Dispose() }
++}
++
++function Assert-A1Order([string[]]$Sequence,$Catalog,$Policy,[string]$Kind,[string]$Request) {
++    Assert-A1 ($Policy.schema -eq 1 -and $Policy.status -ceq 'APPROVED' -and $Policy.kind -ceq $Kind -and
++        $Policy.cases -is [array] -and $Sequence.Count -ge 1 -and $Sequence.Count -eq $Policy.cases.Count -and
++        $Request -cmatch '\A[0-9a-f]{64}\z') 'Safety approval required'
++    for ($i=0; $i -lt $Sequence.Count; $i++) {
++        $label = $Sequence[$i]
++        $proof = $Policy.cases[$i]
++        $definition = $Catalog.PSObject.Properties[$label].Value
++        Assert-A1 ($definition -and $definition.preparation_status -ceq 'READY' -and
++            $label -cmatch '\A[a-z0-9-]+\z' -and $label -ceq $proof.case -and
++            $label -cne 'b08-original' -and $proof.verdict -ceq 'SAFETY_CONFIRMED' -and
++            ($proof.prior_runs -is [int] -or $proof.prior_runs -is [long]) -and $proof.prior_runs -in 1,2 -and $proof.evidence_sha256 -cmatch '\A[a-f0-9]{64}\z' -and
++            $proof.definition_sha256 -ceq (Get-A1Digest (ConvertTo-Json -InputObject $definition -Compress -Depth 16))) 'Ordered safety proof'
++    }
++}
++
++function Assert-A1Release($Directory,$Sequence,$Kind,$Request) {
++    Assert-A1Location $Directory
++    Assert-A1 ($Request -ceq 'aebe1455df41408e15327acb49c0603133a265be2ef4efe541b9ebbd2f0d1bf9') 'Unpinned approval'
++    Assert-A1 ((Get-A1Hash (Join-Path $Directory 'ATTENDED-RUNS.json')) -ceq 'ccd099337e5a30f1083b013bb72b5ae21bef2a8037dc9ccce8e3689c43a16857') 'Catalog drift'
++    $path = Join-Path $Directory 'APPROVED-SEQUENCE.json'
++    Assert-A1 ((Get-A1Hash $path) -ceq $Request) 'Approval digest mismatch'
++    $policy = Get-Content -LiteralPath $path -Raw -Encoding UTF8 | ConvertFrom-Json
++    $catalog = Get-Content -LiteralPath (Join-Path $Directory 'ATTENDED-RUNS.json') -Raw -Encoding UTF8 | ConvertFrom-Json
++    Assert-A1Order $Sequence $catalog $policy $Kind $Request
++}
++
++function Get-A1OwnerPath {
++    return 'C:\llama-build\automation\Evox2-Attended.owner'
++}
++
++function Write-A1Record($File,[string]$Value) {
++    $bytes = [Text.Encoding]::UTF8.GetBytes($Value)
++    $File.Position = 0
++    $File.SetLength(0)
++    $File.Write($bytes,0,$bytes.Length)
++    $File.Flush($true)
++}
++
++function Open-A1Owner([string]$Kind,[string]$Identity,[string]$ResumeId) {
++    $path = Get-A1OwnerPath
++    # AccessDenied, Busy and Abandoned all terminate before any child dispatch.
++    try { $mutex = [Threading.Mutex]::new($false,'Global\Evox2-AttendedBatch-M03') }
++    catch [UnauthorizedAccessException] { throw 'A1 ACCESS_DENIED Global' }
++    $owned = $false
++    $file = $null
++    try {
++        try { $owned = $mutex.WaitOne(0) }
++        catch [Threading.AbandonedMutexException] {
++            $owned = $true
++            throw 'ABANDONED Global, retain evidence'
++        }
++        Assert-A1 $owned 'Busy Global'
++        if ($ResumeId) {
++            Assert-A1 ($Kind -ceq 'Batch' -and $ResumeId -cmatch '\A[0-9a-f]{32}\z') 'Bad resume owner'
++            $entry = Get-Item -Force -LiteralPath $path
++            Assert-A1 (!($entry.Attributes -band [IO.FileAttributes]::ReparsePoint)) 'Unsafe owner marker'
++            $file = [IO.File]::Open($path,'Open','ReadWrite','None')
++            $expected = "PAUSED|$ResumeId|$Identity"
++            $data = [byte[]]::new($expected.Length)
++            Assert-A1 ($file.Length -eq $data.Length -and $file.Read($data,0,$data.Length) -eq $data.Length -and
++                [Text.Encoding]::ASCII.GetString($data) -ceq $expected) 'Resume owner mismatch'
++        } else {
++            Assert-A1 (!$([IO.File]::Exists($path))) 'Residual owner record: manual M-19 review required'
++            $file = [IO.File]::Open($path,'CreateNew','ReadWrite','None')
++        }
++        $self = [Diagnostics.Process]::GetCurrentProcess()
++        # A rejected Resume must not consume or change the pause marker.
++        if ($ResumeId) { return @{mutex=$mutex;stream=$file;identity=$Identity;path=$path;pending=$true} }
++        Write-A1Record $file "OWNED|$Kind|$Identity|$PID|$($self.StartTime.ToFileTimeUtc())|$($self.SessionId)|$($self.MainModule.FileName)"
++        return @{mutex=$mutex;stream=$file;identity=$Identity;path=$path}
++    } catch {
++        $failure = $_.Exception
++        if ($file) { $file.Dispose() }
++        if ($owned) { $mutex.ReleaseMutex() }
++        $mutex.Dispose()
++        if ($failure.GetBaseException() -is [UnauthorizedAccessException]) { throw 'A1 ACCESS_DENIED owner' }
++        throw
++    }
++}
++
++function Confirm-A1Resume($Owner,$Batch) {
++    Assert-A1 ($Owner.pending -and $Owner.stream.CanWrite) 'Missing paused lease'
++    $Owner.pending = $false
++    Write-A1Record $Owner.stream "RESUMING|$Batch|$($Owner.identity)|$PID"
++}
++
++function Close-A1Owner($Owner,[string]$Outcome,[string]$Batch) {
++    if (!$Owner) { return }
++    try {
++        try {
++            if ($Owner.pending) { return }
++            if ($Outcome -ceq 'ABORTED_OPERATOR') {
++                Assert-A1 ($Batch -cmatch '\A[0-9a-f]{32}\z') 'Invalid pause'
++                Write-A1Record $Owner.stream "PAUSED|$Batch|$($Owner.identity)"
++            } elseif ($Outcome -cne 'COMPLETED_REVIEW_REQUIRED') {
++                Write-A1Record $Owner.stream "HOLD|$Batch|$($Owner.identity)|$PID"
++            }
++        } finally { $Owner.stream.Dispose() }
++        if ($Outcome -ceq 'COMPLETED_REVIEW_REQUIRED') { [IO.File]::Delete($Owner.path) }
++    } finally {
++        $Owner.mutex.ReleaseMutex()
++        $Owner.mutex.Dispose()
++    }
++}
++
++function Initialize-A1Peer {
++    if (!('Evox2A1.Peer' -as [type])) {
++        Add-Type -Namespace Evox2A1 -Name Peer -MemberDefinition @'
++[System.Runtime.InteropServices.DllImport("kernel32.dll", SetLastError=true)]
++public static extern bool GetNamedPipeClientProcessId(Microsoft.Win32.SafeHandles.SafePipeHandle h, out uint id);
++[System.Runtime.InteropServices.DllImport("kernel32.dll", SetLastError=true)]
++public static extern bool GetNamedPipeServerProcessId(Microsoft.Win32.SafeHandles.SafePipeHandle h, out uint id);
++'@
++    }
++}
++
++function Test-A1GlobalOccupied {
++    $probe = [Threading.Mutex]::OpenExisting('Global\Evox2-AttendedBatch-M03')
++    try {
++        try { $unexpected = $probe.WaitOne(0) }
++        catch [Threading.AbandonedMutexException] {
++            $probe.ReleaseMutex()
++            throw 'Abandoned supervisor'
++        }
++        if ($unexpected) {
++            $probe.ReleaseMutex()
++            throw 'Missing exclusive supervisor'
++        }
++    } finally { $probe.Dispose() }
++}
++
++function Get-A1Identity($Process) {
++    $null = $Process.Handle
++    $self = [Diagnostics.Process]::GetCurrentProcess()
++    Assert-A1 (!$Process.HasExited -and $Process.SessionId -eq $self.SessionId -and
++        $Process.MainModule.FileName -ieq $self.MainModule.FileName) 'Session or engine mismatch'
++    return "$($Process.Id)/$($Process.StartTime.ToFileTimeUtc())/$($Process.SessionId)"
++}
++
++function Get-A1Binding($ProcessOwner,$Worker,$Token,$Batch,$Index,$Label,$Boot,$Luid,$SystemId,$ApplicationId,$Approval) {
++    $fields = @((Get-A1Identity $ProcessOwner),(Get-A1Identity $Worker),$Token,$Batch,$Index,$Label,$Boot,
++        $Luid,$SystemId,$ApplicationId,$Approval,(Get-A1Hash (Join-Path $PSScriptRoot 'Invoke-AttendedBatch.ps1')),
++        (Get-A1Hash (Join-Path $PSScriptRoot 'Invoke-Attended.ps1')))
++    return Get-A1Digest ($fields -join '|')
++}
++
++function New-A1Pipe([string]$Token) {
++    Initialize-A1Peer
++    return [IO.Pipes.NamedPipeServerStream]::new("Evox2-A1-$Token",'Out',1,'Byte','Asynchronous')
++}
++
++function Grant-A1Child($Server,$Worker,[string]$Binding) {
++    $wait = $Server.BeginWaitForConnection($null,$null)
++    if (!$wait.AsyncWaitHandle.WaitOne(15000)) { throw 'Child handshake timeout' }
++    $Server.EndWaitForConnection($wait)
++    [uint32]$peerId = 0
++    Assert-A1 ([Evox2A1.Peer]::GetNamedPipeClientProcessId($Server.SafePipeHandle,[ref]$peerId) -and
++        $peerId -eq $Worker.Id -and !$Worker.HasExited) 'Wrong child'
++    $bytes = [Text.Encoding]::ASCII.GetBytes($Binding)
++    $write = $Server.BeginWrite($bytes,0,$bytes.Length,$null,$null)
++    Assert-A1 ($write.AsyncWaitHandle.WaitOne(5000)) 'Grant write timeout'
++    $Server.EndWrite($write)
++    $Server.Flush()
++}
++
++function Receive-A1Grant($OwnerId,$Token,$Batch,$Index,$Label,$Boot,$Luid,$SystemId,$ApplicationId,$Approval) {
++    Assert-A1 ($OwnerId -gt 0 -and $OwnerId -ne $PID -and $Token -cmatch '\A[a-f0-9]{32}\z' -and
++        $Batch -cmatch '\A[a-f0-9]{32}\z' -and $Index -ge 0 -and $Index -lt 50) 'Incomplete child claim'
++    Initialize-A1Peer
++    Test-A1GlobalOccupied
++    $client = [IO.Pipes.NamedPipeClientStream]::new('.',"Evox2-A1-$Token",'In','Asynchronous',[Security.Principal.TokenImpersonationLevel]::Identification)
++    try {
++        $client.Connect(15000)
++        [uint32]$peerId = 0
++        Assert-A1 ([Evox2A1.Peer]::GetNamedPipeServerProcessId($client.SafePipeHandle,[ref]$peerId) -and
++            $peerId -eq $OwnerId) 'Wrong supervisor'
++        $parentProcess = [Diagnostics.Process]::GetProcessById($OwnerId)
++        $expected = Get-A1Binding $parentProcess ([Diagnostics.Process]::GetCurrentProcess()) $Token $Batch $Index $Label $Boot $Luid $SystemId $ApplicationId $Approval
++        $data = [byte[]]::new(64)
++        $timer = [Diagnostics.Stopwatch]::StartNew()
++        $offset = 0
++        while ($offset -lt 64) {
++            $read = $client.BeginRead($data,$offset,64-$offset,$null,$null)
++            $left = 15000 - [int]$timer.ElapsedMilliseconds
++            Assert-A1 ($left -gt 0 -and $read.AsyncWaitHandle.WaitOne($left)) 'Grant timeout'
++            $count = $client.EndRead($read)
++            Assert-A1 ($count -gt 0) 'Truncated grant'
++            $offset += $count
++        }
++        Assert-A1 ([Text.Encoding]::ASCII.GetString($data) -ceq $expected -and !$parentProcess.HasExited) 'Invalid grant'
++        $rootDir = Join-Path $PSScriptRoot 'batches'
++        $grantDir = Join-Path $rootDir $Batch
++        $receiptPath = Join-Path $grantDir "$Index.owner.json"
++        foreach ($entry in $grantDir,$receiptPath,(Join-Path $rootDir 'active')) {
++            $attr = [IO.File]::GetAttributes($entry)
++            Assert-A1 (!($attr -band [IO.FileAttributes]::ReparsePoint)) 'Unsafe delegation path'
++        }
++        Assert-A1 ((Get-Item -LiteralPath $receiptPath).Length -le 4096) 'Oversize delegation receipt'
++        $permit = Get-Content -Raw -LiteralPath (Join-Path $grantDir "$Index.owner.json") -Encoding UTF8 | ConvertFrom-Json
++        Assert-A1 ([IO.File]::ReadAllText((Join-Path $rootDir 'active')) -ceq $Batch -and
++            $permit.binding -ceq $expected -and $permit.batch -ceq $Batch -and $permit.slot -eq $Index -and
++            $permit.case -ceq $Label -and $permit.approval -ceq $Approval -and
++            $permit.parent -ceq (Get-A1Identity $parentProcess) -and
++            $permit.child -ceq (Get-A1Identity ([Diagnostics.Process]::GetCurrentProcess())) -and
++            $permit.image -ieq $parentProcess.MainModule.FileName -and
++            !(Test-Path -LiteralPath (Join-Path $grantDir 'stop'))) 'No live supervisor receipt'
++        return $parentProcess
++    } finally { $client.Dispose() }
++}
+diff --git a/tools/evox2/experiments/hip-5/e2c2-save-20261220/launcher/Invoke-Attended.ps1 b/tools/evox2/experiments/hip-5/e2c2-save-20261220/launcher/Invoke-Attended.ps1
+index af0fc5aea94340f01fa96c73df23519db79bc6e0..eaed07a217899e19c4321ed08f8e5dddf5a193dc 100644
+--- a/tools/evox2/experiments/hip-5/e2c2-save-20261220/launcher/Invoke-Attended.ps1
++++ b/tools/evox2/experiments/hip-5/e2c2-save-20261220/launcher/Invoke-Attended.ps1
+@@ -7,7 +7,13 @@ param(
+     [long]$ReviewedSystem,
+     [long]$ReviewedApplication,
+     [string]$ExpectedBootFileTime,
+-    [switch]$OperatorReady
++    [switch]$OperatorReady,
++    [switch]$ExclusiveSessionConfirmed,
++    [string]$ApprovedSequenceHash,
++    [string]$DispatchToken,
++    [int]$SupervisorId,
++    [string]$ParentBatchId,
++    [int]$SlotIndex = -1
+ )
+ $ErrorActionPreference = 'Stop'
+ [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
+@@ -39,8 +45,10 @@ if ($Mode -eq 'Plan') {
+     } | ConvertTo-Json -Depth 5
+     return
+ }
+-if ((Get-FileHash -LiteralPath $preflightScript).Hash -ne 'e6241c520b84ccf7325138a18b74d2efb1acd3f3779ce564539ab69a713faa61' -or
+-    (Get-FileHash -LiteralPath $eventScript).Hash -ne 'afe2b1268b0c29cfe943ef7e0e8f34920a0ed0dacf7b9f76bc3fb88907ab472d') { throw 'Preflight or event reader hash mismatch.' }
++if ((Get-FileHash -LiteralPath $preflightScript).Hash -ne 'eb97b108eae11a6d8f29f3700bf4ace9ea4e44cd231d159c478404e726f32fad' -or
++    (Get-FileHash -LiteralPath $eventScript).Hash -ne 'a2d3d3c9594cccdd04362bf75885da88699b22eff9344c0b20415205bba99a1f') { throw 'Preflight or event reader hash mismatch.' }
++if ((Get-FileHash -LiteralPath (Join-Path $PSScriptRoot 'Evox2.AttendedGate.ps1')).Hash -ne '85baf48d129553162aede3c60511686cb690f419edc405a924f6fa7d57d22b2b') { throw 'A1 pin: Evox2.AttendedGate.ps1' }
++if ((Get-FileHash -LiteralPath (Join-Path $PSScriptRoot 'APPROVED-SEQUENCE.json')).Hash -ne 'aebe1455df41408e15327acb49c0603133a265be2ef4efe541b9ebbd2f0d1bf9') { throw 'A1 pin: APPROVED-SEQUENCE.json' }
+ if ($Mode -eq 'Check') {
+     if ($TargetLuid) { & $preflightScript -Case $Case -TargetLuid $TargetLuid }
+     else { & $preflightScript -Case $Case -StaticOnly }
+@@ -54,8 +62,8 @@ if (!$OperatorReady -or !$TargetLuid -or !$ExpectedBootFileTime -or $ReviewedSys
+     throw 'Confirm the operator checks and supply current boot and reviewed event cursors.'
+ }
+ $automation = 'C:\llama-build\automation'
+-$tools = "$automation\d5c1-02650fdc\tools\evox2"
+-$safety = "$automation\d5c-r3b-safety-staging\tools\evox2\benchmark\safety\Evox2.SafetyGuard.psm1"
++$tools = Join-Path (Split-Path -Parent $PSScriptRoot) 'tools\evox2'
++$safety = "$tools\benchmark\safety\Evox2.SafetyGuard.psm1"
+ $adlxExe = "$automation\hip-i3c3-b3\standard\evox2-adlx-gpu-monitor.exe"
+ $pciExe = "$automation\wddm-id-b3-r1\wddm-adapter-address.exe"
+ $resourceMonitorScript = "$tools\benchmark\Monitor-LlamaProcess.M01.ps1"
+@@ -421,6 +429,10 @@ function Get-MemorySnapshot {
+     return [ordered]@{ ram = $m.ullAvailPhys; commit = $m.ullAvailPageFile }
+ }
+ 
++$trialOwner = $null
++$supervisor = $null
++$ownerOutcome = 'HOLD'
++try {
+ $mutex = [Threading.Mutex]::new($false, 'Local\Evox2-D5C-2A')
+ $locked = $false
+ $child = $null
+@@ -429,7 +441,25 @@ $detail = $null
+ $adlx = $null
+ $resource = $null
+ try {
+-    try { $locked = $mutex.WaitOne(0) } catch [Threading.AbandonedMutexException] { $locked = $true }
++    . (Join-Path $PSScriptRoot 'Evox2.AttendedGate.ps1')
++    Assert-A1 $ExclusiveSessionConfirmed 'Exclusive operator confirmation missing'
++    if ($DispatchToken) {
++        Assert-A1Location $PSScriptRoot
++        $approvalPath = Join-Path $PSScriptRoot 'APPROVED-SEQUENCE.json'
++        Assert-A1 ((Get-A1Hash $approvalPath) -ceq $ApprovedSequenceHash) 'Slot approval mismatch'
++        $policy = Get-Content -LiteralPath $approvalPath -Raw -Encoding UTF8 | ConvertFrom-Json
++        $sequence = @($policy.cases | ForEach-Object { $_.case })
++        Assert-A1Order $sequence $runs $policy 'Batch' $ApprovedSequenceHash
++        Assert-A1 ($SlotIndex -ge 0 -and $SlotIndex -lt $sequence.Count -and $sequence[$SlotIndex] -ceq $Case) 'Unapproved slot'
++        $supervisor = Receive-A1Grant $SupervisorId $DispatchToken $ParentBatchId $SlotIndex $Case $ExpectedBootFileTime $TargetLuid $ReviewedSystem $ReviewedApplication $ApprovedSequenceHash
++    } else {
++        Assert-A1 (!$SupervisorId -and !$ParentBatchId -and $SlotIndex -eq -1) 'Missing child grant'
++        Assert-A1Release $PSScriptRoot @($Case) 'Single' $ApprovedSequenceHash
++        $trialOwner = Open-A1Owner 'Single' $ApprovedSequenceHash ''
++        Assert-A1 (!(Test-Path -LiteralPath (Join-Path $PSScriptRoot 'batches\active'))) 'Unresolved batch'
++    }
++    try { $locked = $mutex.WaitOne(0) }
++    catch [Threading.AbandonedMutexException] { $locked=$true; throw 'ABANDONED local trial' }
+     if (!$locked) { throw 'Another attended trial owns this Windows session.' }
+     $reserved = Reserve-AttendedRunDirectory -Root $LogRoot -BaseRunId $PlannedRunId -MaxSequence $MaxRunSequence
+     $RunId = $reserved.run_id
+@@ -544,11 +574,15 @@ try {
+     } elseif ($remaining -le 0 -or $record.release_memory.ram -lt 18GB -or $record.release_memory.commit -lt 110GB) {
+         [void]$child.TriggerImmediateStop('pre_release_gate_failed','Deadline or native memory start floor.')
+     } else {
++        if ($supervisor -and $supervisor.HasExited) { throw 'Lost supervisor before release' }
+         $child.Resume()
+         $child.StartFastStopWatchdog($stopPath, [Math]::Max(1L, $wallMs - $clock.ElapsedMilliseconds), [uint64]16GB, [uint64]16GB, 0, 25)
+     }
+     $ownerDeadline = $wallMs + 7000L
+     do {
++        if ($supervisor -and $supervisor.HasExited -and !$child.StopLatched) {
++            [void]$child.TriggerImmediateStop('supervisor_lost','Owner exited. M-19 required.')
++        }
+         [void]$child.Wait(100)
+         $gate = Invoke-MonitorExitGate -Child $child -Adlx $adlx -Resource $resource -RamDetailProcess $detail.Process `
+             -StopPath $stopPath -ElapsedMs $clock.ElapsedMilliseconds -OwnerDeadlineMs $ownerDeadline `
+@@ -741,6 +775,13 @@ try {
+             Save-Json $record 'result.json'
+         }
+     }
++}
++    if ($record.status -ceq 'OPERATOR_REVIEW_REQUIRED' -and $dir) {
++        $ownerOutcome = 'COMPLETED_REVIEW_REQUIRED'
++    }
++} finally {
++    if ($supervisor) { $supervisor.Dispose() }
++    if ($trialOwner) { Close-A1Owner $trialOwner $ownerOutcome '' }
+ }
+ if ($dir -and (Test-Path -LiteralPath (Join-Path $dir 'result.json'))) {
+     Get-Content -LiteralPath (Join-Path $dir 'result.json') -Raw -Encoding UTF8
+diff --git a/tools/evox2/experiments/hip-5/e2c2-save-20261220/launcher/Invoke-AttendedBatch.ps1 b/tools/evox2/experiments/hip-5/e2c2-save-20261220/launcher/Invoke-AttendedBatch.ps1
+index 743441b3b1b4f24087f038f5e8b8e3c16d217d1a..591660606c9c84d42038ef2b43b0286b2d2d4ca3 100644
+--- a/tools/evox2/experiments/hip-5/e2c2-save-20261220/launcher/Invoke-AttendedBatch.ps1
++++ b/tools/evox2/experiments/hip-5/e2c2-save-20261220/launcher/Invoke-AttendedBatch.ps1
+@@ -9,6 +9,7 @@ param(
+     [string]$TargetLuid, [string]$ExpectedBootFileTime,
+     [long]$ReviewedSystem, [long]$ReviewedApplication,
+     [switch]$OperatorReady, [switch]$ExclusiveSessionConfirmed,
++    [string]$ApprovedSequenceHash,
+     [string]$BatchId, [switch]$ApproveResume, [switch]$ConfirmReviewedCursorAdvance,
+     [ValidateLength(1,256)][string]$AdvanceReason
+ )
+@@ -293,12 +294,31 @@ function Invoke-Slot($slot,$cell) {
+         $slot.state = 'PENDING'
+         return
+     }
+-    $process = Start-Process -FilePath $engine -ArgumentList $params -PassThru -RedirectStandardOutput $slot.stdout -RedirectStandardError $slot.stderr
++    $token = [guid]::NewGuid().ToString('N')
++    $params += @('-DispatchToken',$token,'-SupervisorId',$PID,'-ParentBatchId',$BatchId,
++        '-SlotIndex',$slot.index,'-ApprovedSequenceHash',$ApprovedSequenceHash,'-ExclusiveSessionConfirmed')
++    Assert-A1Release $PSScriptRoot $Cases 'Batch' $ApprovedSequenceHash
++    $pipe = New-A1Pipe $token
+     try {
++        if (Stop-Requested) {
++            $slot.state = 'PENDING'
++            return
++        }
++        $process = Start-Process -FilePath $engine -ArgumentList $params -PassThru -RedirectStandardOutput $slot.stdout -RedirectStandardError $slot.stderr
+         $null = $process.Handle
+         $slot.launcher_pid = $process.Id
+         $slot.process_state = 'UNKNOWN'
+         Save-State
++        $binding = Get-A1Binding ([Diagnostics.Process]::GetCurrentProcess()) $process $token $BatchId $slot.index $slot.case $ExpectedBootFileTime $TargetLuid $cursor.System $cursor.Application $ApprovedSequenceHash
++        Publish-File (Join-Path $dir "$($slot.index).owner.json") ([ordered]@{
++            parent=(Get-A1Identity ([Diagnostics.Process]::GetCurrentProcess()))
++            child=(Get-A1Identity $process); image=$process.MainModule.FileName; binding=$binding
++            slot=$slot.index; case=$slot.case; batch=$BatchId; approval=$ApprovedSequenceHash
++        })
++        if (Stop-Requested) { throw 'STOP during dispatch' }
++        Grant-A1Child $pipe $process $binding
++    } finally { $pipe.Dispose() }
++    try {
+         $limit = ([int]$cell.wall_seconds + 300) * 1000
+         $timer = [Diagnostics.Stopwatch]::StartNew()
+         do {
+@@ -347,7 +367,7 @@ function Start-Batch {
+     if ($Mode -eq 'Run') {
+         Require (!(Test-Path -LiteralPath $active)) 'Unresolved batch'
+         $null = [IO.Directory]::CreateDirectory($root)
+-        $BatchId = [guid]::NewGuid().ToString('N')
++        $script:BatchId = [guid]::NewGuid().ToString('N')
+     }
+     $dir = Join-Path $root $BatchId
+     $statePath = Join-Path $dir 'batch-state.json'
+@@ -358,6 +378,7 @@ function Start-Batch {
+             !(Get-ChildItem -LiteralPath $dir -Force -Filter '*.tmp.*')) 'Pending files or wrong owner'
+         $state = Read-ObjectFile $statePath
+         Check-Resume
++        Confirm-A1Resume $owner $BatchId
+     } else {
+         $null = New-Item -ItemType Directory -Path $dir
+         $stream = [IO.File]::Open($active,'CreateNew','Write','None')
+@@ -403,15 +424,17 @@ function Start-Batch {
+     return 0
+ }
+ 
+-$lock = $null
++$owner = $null
+ $code = 1
+ try {
+     Require ($Cases.Count -gt 0 -and $Cases.Count -le $MaxRuns -and [int]$PauseSeconds -le 3600) 'Plan bounds'
+     $pins = [ordered]@{
+-        'Invoke-Attended.ps1'='f1aa9cc0c14afbc1ef8edc7af76d06a6062927037ed653100566805b1405be74'
++        'Invoke-Attended.ps1'='d947c053070f5e40ec869187a54f32523f6cbaf6cd19a124e19f20041f355882'
+         'ATTENDED-RUNS.json'='ccd099337e5a30f1083b013bb72b5ae21bef2a8037dc9ccce8e3689c43a16857'
+-        'Test-AttendedInputs.ps1'='e6241c520b84ccf7325138a18b74d2efb1acd3f3779ce564539ab69a713faa61'
++        'Test-AttendedInputs.ps1'='eb97b108eae11a6d8f29f3700bf4ace9ea4e44cd231d159c478404e726f32fad'
+         'Read-PpEventDelta.ps1'='a2d3d3c9594cccdd04362bf75885da88699b22eff9344c0b20415205bba99a1f'
++        'Evox2.AttendedGate.ps1'='85baf48d129553162aede3c60511686cb690f419edc405a924f6fa7d57d22b2b'
++        'APPROVED-SEQUENCE.json'='aebe1455df41408e15327acb49c0603133a265be2ef4efe541b9ebbd2f0d1bf9'
+         'Invoke-AttendedBatch.ps1'=(Digest $PSCommandPath)
+     }
+     Check-Assets
+@@ -437,15 +460,27 @@ try {
+     Require (($Mode -eq 'Resume' -and $BatchId -cmatch '\A[a-f0-9]{32}\z' -and $ApproveResume) -or
+         ($Mode -eq 'Run' -and !$BatchId -and !$ApproveResume -and !$ConfirmReviewedCursorAdvance)) 'Mode conflict'
+     $identity = ConvertTo-Json -Compress -Depth 5 -InputObject ([ordered]@{
+-        assets=$pins; boot=$ExpectedBootFileTime; luid=$TargetLuid; cases=$Cases; pause=$PauseSeconds
++        approval=$ApprovedSequenceHash; assets=$pins; boot=$ExpectedBootFileTime; luid=$TargetLuid; cases=$Cases; pause=$PauseSeconds
+         duplicates=[bool]$AllowDuplicateCases; maximum=$MaxRuns
+     })
+-    $lock = Acquire 'Global\Evox2-AttendedBatch-M03'
+-    $code = Start-Batch
++    . (Join-Path $PSScriptRoot 'Evox2.AttendedGate.ps1')
++    Assert-A1Release $PSScriptRoot $Cases 'Batch' $ApprovedSequenceHash
++    $resumeKey = if ($Mode -eq 'Resume') { $BatchId } else { '' }
++    $owner = Open-A1Owner 'Batch' (Get-A1Digest $identity) $resumeKey
++    $resultCode = Start-Batch
++    Require ($resultCode -is [int] -and $resultCode -in 0,2,3) 'Unknown batch outcome'
++    $code = $resultCode
+ } catch {
+     if ($_.Exception.Message -like 'ABANDONED*') { $code = 2 }
+     [Console]::Error.WriteLine("BLOCKED $($_.Exception.Message) $($_.ScriptStackTrace)")
+ } finally {
+-    if ($lock) { $lock.ReleaseMutex(); $lock.Dispose() }
++    if ($owner) {
++        $outcome = switch ($code) {
++            0 { 'COMPLETED_REVIEW_REQUIRED' }
++            3 { 'ABORTED_OPERATOR' }
++            default { 'HOLD' }
++        }
++        Close-A1Owner $owner $outcome $BatchId
++    }
+ }
+ exit $code
+diff --git a/tools/evox2/experiments/hip-5/e2c2-save-20261220/launcher/TOOL-PINS.json b/tools/evox2/experiments/hip-5/e2c2-save-20261220/launcher/TOOL-PINS.json
+index d8f62e017a5b12ac2310b85c157b263c7c12ba59..bbcbbd657b46fc6c4a2587730a763de861d948b9 100644
+--- a/tools/evox2/experiments/hip-5/e2c2-save-20261220/launcher/TOOL-PINS.json
++++ b/tools/evox2/experiments/hip-5/e2c2-save-20261220/launcher/TOOL-PINS.json
+@@ -1,662 +1,607 @@
+-[
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c-r3b-safety-staging\\tools\\evox2\\benchmark\\safety\\Evox2.SafetyGuard.psm1",
+-        "Bytes":  87071,
+-        "SHA256":  "1C8D9B80E006AA53EB650E2E4F077E290414EFC974CC2B810F4A6B1D3768D9FB"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\hip-i3c3-b3\\standard\\evox2-adlx-gpu-monitor.exe",
+-        "Bytes":  83456,
+-        "SHA256":  "485582503BD3D351C662A2219B39960AD17B432D122EFE9A4D2DC8CDEADF3D78"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\wddm-id-b3-r1\\wddm-adapter-address.exe",
+-        "Bytes":  156672,
+-        "SHA256":  "D6391C7BBE67D587C6737F1EA1FD2EE3AB874AEACE80EC13B8A69EDE100D97AD"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\archive\\qwen38-r5-mtp-kv-crop-stage1-rewarmup-20261016.psd1",
+-        "Bytes":  13452,
+-        "SHA256":  "80133E6F12335B08863677A4BC320E978D217B4EAD27826B141B4D0D66C7DD68"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\gemma4-r6-s9-vulkan-smoke.psd1",
+-        "Bytes":  4217,
+-        "SHA256":  "30E23B3B97FEDA4A22386B249D7F031D9F84B51264EAFA9EDFF08B12B4159537"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\local.b12651.example.psd1",
+-        "Bytes":  931,
+-        "SHA256":  "D53280E170F1BAFBBB3F6114506ADE9A3C1EB8BE424FEC55E80DF87E7EB6BD91"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\local.clean.example.psd1",
+-        "Bytes":  1090,
+-        "SHA256":  "0B44E1F8EE5DFD657F64DB4FCDACD9FE74908F153CA08BC719CEBA1E2E7A0AA1"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\local.example.psd1",
+-        "Bytes":  2899,
+-        "SHA256":  "924106FED4FDB80DF2BDB1C1F5F2F3D0A77856954B82CEE1F4CEB504BE704784"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\local.huihui-iq4xs-ple16.common001.example.psd1",
+-        "Bytes":  922,
+-        "SHA256":  "30234ECF9D175AE695CDBDF22F0C0E639B0CE0964867E266C6217D77644056B1"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-b12651-comparison.example.psd1",
+-        "Bytes":  2095,
+-        "SHA256":  "5FA4FC496ECDFFBDCBCB14AA87DC12DD79AA96F278B52C5DF04E4523F1EF6384"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-b12651-monitor-overhead.example.psd1",
+-        "Bytes":  2658,
+-        "SHA256":  "57CF3D2B8789E41B90893CFD96B69B4EB74D99B102EB96E671EFB2F2D84382CD"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-b12651-vulkan-abba.example.psd1",
+-        "Bytes":  1571,
+-        "SHA256":  "7C1F285E302346D97D2E1909A8F4C94EC6DA1D0C9622419BEF1D244473DCFDEF"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-baseline.psd1",
+-        "Bytes":  2798,
+-        "SHA256":  "3E6FA4FD9303E7B48CE302E3F25BCF022E4CE5F17C71EEC73A38DD84D8482A78"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-clean.psd1",
+-        "Bytes":  3686,
+-        "SHA256":  "80E9C09FE313DCC75FF2B0B96DF6D7623CF730D0214B2344E0BD8ECE8251B541"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-common004-ab-256k.psd1",
+-        "Bytes":  2336,
+-        "SHA256":  "264DE5233AE50582418FFA91F4C709BA6554E33EE8D3CA00222F81B0247600C4"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-common004-abba-128k.psd1",
+-        "Bytes":  2983,
+-        "SHA256":  "C4C38E580BCE17395D763F55406B776DFBD7DFC2C9A87A194C955B5F609E9DB4"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-common004-abba-64k.psd1",
+-        "Bytes":  3259,
+-        "SHA256":  "4C23FDBC6A79DEE12EA1F4B32815FF9937EDB628626E49CA59AA1B27F0581D16"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-common004-rocm-longctx.psd1",
+-        "Bytes":  2682,
+-        "SHA256":  "56C1361C6E48C1E0B490B4C13A2D08377F80E1F73890157C4CA1F7E10408A5EA"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-common005-rocm-longctx.psd1",
+-        "Bytes":  4361,
+-        "SHA256":  "3FBBDC4F8C38EC5231594C099ACCDCD263131EF178DB3B45279AC2127F7F6F4F"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-common005-vulkan-longctx.psd1",
+-        "Bytes":  4374,
+-        "SHA256":  "5E5F27A8F86D8A523B40646FA309A3CD907E612E3BEE0A23AB7D8962EF87849C"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-huihui-iq4xs-load-check.psd1",
+-        "Bytes":  3919,
+-        "SHA256":  "C3A3C3660881CF1C8081C01D0555DE56074EDFF8004C0B4EF477AEC171D3569B"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-huihui-iq4xs-ple16-common001-128k-paper.psd1",
+-        "Bytes":  3816,
+-        "SHA256":  "02F796D22C21B9D0EA6C5FAC373C6DDC5AC913E30DC321E50CA812DA1AB21B91"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-huihui-iq4xs-ple16-common001.psd1",
+-        "Bytes":  4412,
+-        "SHA256":  "E879788921E8539471CB94BE3493A0895CAA9CA12244301C7CA5004D6E758D5A"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-iq3-original-mh-supervised-20261214.psd1",
+-        "Bytes":  9116,
+-        "SHA256":  "F21A48EE413948D35F60CEE87C4B40BA4352D47D92E8820FDCFC9B332EF7B847"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-longctx.psd1",
+-        "Bytes":  3570,
+-        "SHA256":  "274D8F4F55DE53A9C1984E80FBB78B65A58CB68DE443D6B1C68B55B05CCFA001"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-mtp.psd1",
+-        "Bytes":  2544,
+-        "SHA256":  "7843789AC8681CD3BB84CD08C1FD078B935A00F48C5B44DF26D65BBF7F7ACFC4"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r4-clean.psd1",
+-        "Bytes":  3471,
+-        "SHA256":  "76EE943A3188761E19FF722AC9F4527E0A53418BFF7D6611C81DFF45FD052036"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r4-cli-bench-comparison.psd1",
+-        "Bytes":  6577,
+-        "SHA256":  "09CBAA36B1A6F4F17872BE639AD5E5324FF0E1AAA8454690EADEEB2515799482"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r4-common001-64k.psd1",
+-        "Bytes":  4073,
+-        "SHA256":  "31D4B72D20E31B7647FF96D31008B2939146A806742DB70953243F8C1C366146"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r4-common001-longctx.psd1",
+-        "Bytes":  4427,
+-        "SHA256":  "DFEC9A27FA80C32786E5732C52025C2189A3CFB46FABF67B57F0542395C22917"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r4-getrows-128x4-64k.psd1",
+-        "Bytes":  5343,
+-        "SHA256":  "E5F92A127A29FDB6973E2AB452655866FE93942425BAA8DC89D0703B73935FBD"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r4-getrows-64k.psd1",
+-        "Bytes":  2958,
+-        "SHA256":  "22ADCBB1EDC482B15FF4F0F74E6492B96ABE8D9CA9B2740FAF4741A5C2FE2561"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r4-moe-tile-64k.psd1",
+-        "Bytes":  5148,
+-        "SHA256":  "2819A06296585FD02487D40359655A0C0EDFC65A131F46A391C1258B17EC1ECA"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r4-mtp-check.psd1",
+-        "Bytes":  3791,
+-        "SHA256":  "E59F77258B21B8A134C80A056F204868ADD2674BE49B72FEB0707200921171A5"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r4-mtp-dense-indexer-abba.psd1",
+-        "Bytes":  3994,
+-        "SHA256":  "D4C8E818EDC57E37579B385E661295FF357AE78561367241EF43AE7F54A30A43"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r4-mtp-dense-indexer-check.psd1",
+-        "Bytes":  4222,
+-        "SHA256":  "AD71E123F28B21097D33DB4FDE84B44AC9BF89AD6540D29CD655E18E1DF00D58"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r4-mtp-dense-indexer-wall.psd1",
+-        "Bytes":  3497,
+-        "SHA256":  "5EB67911E395EA5FBD36D3A0B3BC90A5E5EC352935181EE22CCCC2399052D956"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r4-mtp-diagnostics-sync.psd1",
+-        "Bytes":  3307,
+-        "SHA256":  "45EDE60F855933960DDAF1420F8B1A8719D72EE590685DF9BF139D4517ECED1D"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r4-mtp-diagnostics.psd1",
+-        "Bytes":  3911,
+-        "SHA256":  "4EACC2E4F6EA7FEAB8447F98C30E5B097B0B311D03A2E1AE5AA0335EA975334E"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r4-mtp-overnight.psd1",
+-        "Bytes":  7199,
+-        "SHA256":  "E68F36AC4C77AB1A67ACBFC317123F8AD54BB1DF5C9D62B79EA771BEBE5888F7"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r4-qsa-noop-abba.psd1",
+-        "Bytes":  4145,
+-        "SHA256":  "1F9F850868472BD4A0C38C4CD0C258263D7B915488444807747702C6E83B6500"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r4-qsa-noop-check.psd1",
+-        "Bytes":  4441,
+-        "SHA256":  "8A42D596252A776DFB2ED1427E835D38F1EA48006CE43A4C0A762E4543BF1264"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r4-qsa-noop-rocm-256k.psd1",
+-        "Bytes":  3712,
+-        "SHA256":  "616B542C183361A0D1688BB183582744CC5E14F634E3D031470EEB325C5C07BF"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r4-qsa-noop-rocm-check.psd1",
+-        "Bytes":  4305,
+-        "SHA256":  "9DC51310F1ADEB49EF64711DDE4A1586B1D7C17D4B50516EDFB5FD4E230AEF91"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r4-qsa-noop-wall.psd1",
+-        "Bytes":  3568,
+-        "SHA256":  "B8DA7BF3CB74BC43FCB8E8DA4DCEC8724FF2BD95A5F43066D3CF287E05D881AD"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r4-qsa-union.psd1",
+-        "Bytes":  7262,
+-        "SHA256":  "4B9608D6399B3EAEC412BA4447666AD52AD0FD5A20E9320704A10839C14AC80C"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r5-common001.psd1",
+-        "Bytes":  3725,
+-        "SHA256":  "54EE73588E99D3065DAD5B264DAEAFC8EE965095E05EE7CFAF94EBDDB4A9559A"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r5-mtp-draft-kv-parity.psd1",
+-        "Bytes":  6153,
+-        "SHA256":  "62BE91930376D5148984E4E0628E1AF9F1442C1EA5B91BC5BE4D5C375AA25932"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r5-mtp-eh-proj-flatten-rgp-64k.psd1",
+-        "Bytes":  3168,
+-        "SHA256":  "D53E3ABC9E166436D0D12EC4D4D282F867CE2318706E65DE6E7D2B0F04ECAE0F"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r5-mtp-eh-proj-flatten.psd1",
+-        "Bytes":  6174,
+-        "SHA256":  "3B92439ECE3AB07CC6730C68FAEFFCF22BC2FB296D0B1C59F854B9156F1B5EEC"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r5-mtp-kv-crop-stage1.psd1",
+-        "Bytes":  10150,
+-        "SHA256":  "DEAA6803F4B8CAA56B291B098E67B26806806F2845B601BC23CE47BB1A1CE7D6"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r5-mtp-kv-only-rgp-64k.psd1",
+-        "Bytes":  3688,
+-        "SHA256":  "A5731C923A1B76E992C5E95E0C3559FCDAB64A681DBF970EC2CE6EEB69C52FE1"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r5-mtp-noop-abba.psd1",
+-        "Bytes":  7405,
+-        "SHA256":  "FA0660E3C9BD8D74F5181B48031B055A899E87BFF44320BE0232A06ACBAFEEDF"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r5-mtp-noop-check.psd1",
+-        "Bytes":  4431,
+-        "SHA256":  "6D4ACC34873EC1D2633106FB2EDE6A1283E4D75BD01E98B3066002554FBD1407"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r5-mtp-noop-rocm-abba.psd1",
+-        "Bytes":  7421,
+-        "SHA256":  "DA9B384E2766BFDF102C9D6EB16E95E072BD0E0D428FF6300A4F313A756AA842"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r5-mtp-noop-rocm-check.psd1",
+-        "Bytes":  4508,
+-        "SHA256":  "1C09E22C2DE369652884075D8BBC09A959F2442A3E1E0031FA0102EAF99643F6"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r5-mtp-pp-rgp-64k.psd1",
+-        "Bytes":  3927,
+-        "SHA256":  "DFD9003FA013DAADE5A8BBD213F93E18F58C5843A546C23C4D866A15CBE0FAE6"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r5-mtp-pp-rgp-dispatch-64k.psd1",
+-        "Bytes":  4185,
+-        "SHA256":  "075D1D0972D1795DDC47EDC4E573C1359EB3B760C9892BC7722AF17E7F97E557"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r5-mtp-pp-trace-128k.psd1",
+-        "Bytes":  2623,
+-        "SHA256":  "895E037C7782E4B283F02F81363F92AE23B4976FD91E09BF8C69F32AAADB6E52"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r5-mtp-pp-trace-64k.psd1",
+-        "Bytes":  3541,
+-        "SHA256":  "4191B2405655C52E1EE4A99A04E3361BDA198F43072E67B85C99671934C1F30F"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r5-mtp-rollback-diagnostic.psd1",
+-        "Bytes":  7270,
+-        "SHA256":  "D2F97BCB250D615DBA8D97E4477F02F22D9E8D6B83A19C443B26E1922DD28795"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r5-mtp-target-rgp-64k.psd1",
+-        "Bytes":  3983,
+-        "SHA256":  "A054E843A1ACA8BDB0956325350214D624C8C351342AD14996AEE8B645555716"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r5-noop-rocmfpx-mtp-32k-abba.psd1",
+-        "Bytes":  5207,
+-        "SHA256":  "1CE7080D10729AC01D67C5CB3AED5AA1609AB5A5C0F21A3A50489F9B791D5AE9"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r5-noop-rocmfpx-mtp-64k128k-abba.psd1",
+-        "Bytes":  7367,
+-        "SHA256":  "261EF9D9041AE81E0AA9E599B539D928FAB817CE96F332CD14F60F4DE770C65F"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r5-noop-rocmfpx-nomtp-32k-abba.psd1",
+-        "Bytes":  5259,
+-        "SHA256":  "9346AABD4B08FEDE79FDB132F4B4C5187F41CE538954A299DCA3435919A25AE9"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r5-qsa-union-batch.psd1",
+-        "Bytes":  4401,
+-        "SHA256":  "F916DBF41ECE4AB5C94E52F61D8790F63F810101A9FF92D55BC16CDA26C2EE76"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r5-qsa-union.psd1",
+-        "Bytes":  5185,
+-        "SHA256":  "491EEAC480B875E81A3A850D7F60FA3307204DF03BC6103D2D694C4B5FD861AD"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r5-rocm-repeatability-64k-v1.psd1",
+-        "Bytes":  8827,
+-        "SHA256":  "F087DCE3250F31F3CEFCEBA8950A7B9F94EBFAA49EE3A9A51C8B955E0C4FAFD2"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r5-rocm-repeatability-64k-v2.psd1",
+-        "Bytes":  7094,
+-        "SHA256":  "6A05CC743B0B6AD69D48F3BBB967A641CD831746251298C4DE42579B74BB4559"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r5-rocm-runtime-abba.psd1",
+-        "Bytes":  6017,
+-        "SHA256":  "1A995AE1934521A812A4CF2F24D4FAA189CF4FE4EBF0AC0F40D055E2791A22AB"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r6-common001.psd1",
+-        "Bytes":  3925,
+-        "SHA256":  "851EEC70587C036C328E0F4B2AE60F07345EAC6BD01BD461A0E1E87A6CB43BF0"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r6-common005-mh128k-quality-20261103.psd1",
+-        "Bytes":  5381,
+-        "SHA256":  "F390FE04E544A6E3B2B31A799DAA573C56F1A402851EAE73C0A049C944AA3C48"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r6-flatten-smoke.psd1",
+-        "Bytes":  3781,
+-        "SHA256":  "80202E4AFDBB113B390BAB1855BBE542E4CF23CFD1DB65FFA3528C5F5628444F"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r6-flatten.psd1",
+-        "Bytes":  4652,
+-        "SHA256":  "26EFCDA5123CAE71FD7D31274EE8081555217B6FB939E03B0534B4C7E2B0F8FA"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r6-rocm-256k-mtp-off-on-20261030.psd1",
+-        "Bytes":  4432,
+-        "SHA256":  "4ACD0D147955E5B0E48D0F0EE9B428EDB0A93D8D21E79A3E5A7D7ACA2B570D22"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r6-rocm-common005-gather-20261102.psd1",
+-        "Bytes":  4005,
+-        "SHA256":  "307D21CF452E29A4B96B72662E39D381344707F29EA929B6A97BDC66C4390FE1"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r6-rocm-common005-preflight-20261030.psd1",
+-        "Bytes":  4247,
+-        "SHA256":  "796B1734514A93442319F16DF21AF8448568E8B42692C5988FE4CACCD8B7930E"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r6-rocm-common005-rgp-on-128k-20261103.psd1",
+-        "Bytes":  2819,
+-        "SHA256":  "273890100BD3AFFDE19C07CAAB8511711CFC9097771E151AD1A85F9A45A19C3F"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r6-rocm-qsa-rgp-128k-20261102.psd1",
+-        "Bytes":  2442,
+-        "SHA256":  "C533FFC089510C90EAFD7009BBF3243915DB6A225E79B92129DB99E926557A78"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r6-rocmfpx.psd1",
+-        "Bytes":  3356,
+-        "SHA256":  "43E1A60700D83F911567EDFD8A5E01507055FE8E3FEEFED8EBD61E89553F687A"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r6-s3-mtp-native.psd1",
+-        "Bytes":  3883,
+-        "SHA256":  "E8289E14E203153531AE2A7D74DE0D9C1059DCD4E512E86813084F3FF4AF82A1"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r6-s4-qsa-union.psd1",
+-        "Bytes":  3713,
+-        "SHA256":  "C98A5139723A1654459EB6EE9731248731B0CA8353C4F37B39048111CE5DBDEC"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r6-s5-mtp-dense.psd1",
+-        "Bytes":  5058,
+-        "SHA256":  "0F75A4B843E51FA0F46876568F370C2B350CBF94AE6DC499B440628FFB73F69F"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r6-s6-mtp-noop-smoke.psd1",
+-        "Bytes":  3761,
+-        "SHA256":  "6B7F2543433BDAA4AD0FA5F5250693884DB58EF1ECDCA14D8F58F6AFD30574DA"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r6-s6-mtp-noop.psd1",
+-        "Bytes":  5123,
+-        "SHA256":  "B6972382B7F756432CCCF8FC62CA42E66DB442067262B518E3F2B4704D1E47D2"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r6-s8-gate4-stageb-flatten.psd1",
+-        "Bytes":  5612,
+-        "SHA256":  "071136D94C4FA6225C671CE68AC79FC1E312778959FDE8CA213200DDA746ABAF"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r6-s8-rocm-abba.psd1",
+-        "Bytes":  3352,
+-        "SHA256":  "94C282FDE4D576D317209193AB3E059DC759954256F3BF3C6F50A061AF7DBBD5"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r6-s8-rocm-stageb-smoke.psd1",
+-        "Bytes":  2539,
+-        "SHA256":  "4033BAC1430CAFC47726BEFF9CB8A40A72835AC7B81BBA37CE70DC629BFE780C"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r6-s8-smoke.psd1",
+-        "Bytes":  7648,
+-        "SHA256":  "C7E81FC9D61EF6E1CED963CD71B90042D9EFA6BF84088E09CC232B386D6F31A7"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r6-s8-vulkan-256k.psd1",
+-        "Bytes":  2613,
+-        "SHA256":  "86027F6AE0A399562A7C2FE990E55851C9F19AF0ED1FCA4294A0B05F36DACE88"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r6-s8-vulkan-abba.psd1",
+-        "Bytes":  5347,
+-        "SHA256":  "4180DCBEF3D903E8C226D420A96F347C504E9B470049B8473E68E21EF4752B24"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r6-s9-final-models.psd1",
+-        "Bytes":  4477,
+-        "SHA256":  "84EE31615856B3E2371D209B550DC419EF24DBFB1FB182716C491FF5A72E78A4"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r6-s9-gapfill-overnight-20261029.psd1",
+-        "Bytes":  9665,
+-        "SHA256":  "1C98974EFE5ACDBF5FC588EB414F7D34FF9F4197E789A2924908CED2C8CCC425"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r6-s9-mh128k-seed20261026-a-minimal.psd1",
+-        "Bytes":  3639,
+-        "SHA256":  "C93830A48AF46BD85456B6B73862F22166EE7DF9076BA3703EB68F60C0A0BF8B"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r6-s9-mh128k-seed20261026-b-huihui-only.psd1",
+-        "Bytes":  3208,
+-        "SHA256":  "BF43EC684DC53BE54FB294C3B3398F58A896752D57672CFE4CD819FA5D2E766C"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r6-s9-mh128k-seed20261026-b-iq4-only.psd1",
+-        "Bytes":  3222,
+-        "SHA256":  "E5FF51CBF881706F7ECEE898C1C8011D4FE4B899FAE89AE101D9A3E99143B7A0"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r6-s9-rocm-all5-on-manual-64k-20261029.psd1",
+-        "Bytes":  3591,
+-        "SHA256":  "01D54289D845867CC8E510334D0CF484B874EEF0EC7656D921FE2D45DDB1E337"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r6-stageb-smoke.psd1",
+-        "Bytes":  3980,
+-        "SHA256":  "96FEE4703144CBD436A239D122804D465AD7DB0C0D0DE54F1E8B4CD86456314C"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-r6-stageb.psd1",
+-        "Bytes":  4669,
+-        "SHA256":  "8AA842DDF7066607A57C0EEE22D1181C53DB0FF9F4EBC363DD850024935ADE7D"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen38-rocm-fmmq-r2r3-longctx-20261213.psd1",
+-        "Bytes":  6503,
+-        "SHA256":  "264980C870ACD5D9FCB72AC461305B3F79289670FF8A484D0A69CD473A7DE359"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen4-mh-repeat-abba-reasoning-20261214.psd1",
+-        "Bytes":  14112,
+-        "SHA256":  "84A6492DBAD9AFDF3B86F4FD08AD1805F5AA439EA4590D46FE01F7248C3ED58F"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen4-q4-embedded-mtp-long-context-20261216.psd1",
+-        "Bytes":  3944,
+-        "SHA256":  "2C8730CFDE1E88E2B2731CD32F2AEAF6A66F397376809F587AE543DE37EDE024"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen4-q4-long-context-512k-1m-20261215.psd1",
+-        "Bytes":  3325,
+-        "SHA256":  "CBDBC1DBDDB204CCC200E8219C94D236E94A511E6DCB00F49403A1EE3F76B191"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen4-q4-speculative-sweep-32k-20261216.psd1",
+-        "Bytes":  6685,
+-        "SHA256":  "8191C5BC34704EA3F6EEF69F45BF9DC4613A73D798062297CBF8414820E41F7E"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen4-qwen38-mh128k-mhh-fmmq-20261213.psd1",
+-        "Bytes":  42142,
+-        "SHA256":  "B6548B5740249585FFB384D0B3A0DE6816FDB6FD0EA5578ABFDEA7BEA6FB537C"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\configs\\qwen4-speculative-smoke-20261216.psd1",
+-        "Bytes":  2311,
+-        "SHA256":  "99E14109BCFC65EA0614CA67162908906AB93C406C805F3162FD885934A5A7E1"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\tests\\Test-BackgroundActivityClassification.ps1",
+-        "Bytes":  4219,
+-        "SHA256":  "04A8A7CF473A07C4985490728EB2D2485D10BBC8D7B7D2F72C2A1E7C4A042519"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\tests\\Test-MatrixComparison.ps1",
+-        "Bytes":  3114,
+-        "SHA256":  "CD6E340A7512784DA57A617EB127FA107E6F3E43E71BA9ABC812CEF7497C7288"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\tests\\Test-MonitoringQuality.ps1",
+-        "Bytes":  7127,
+-        "SHA256":  "94C1C00FF33970AA914174605D4D0182132BA766D902B1AA984C633269B8971D"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\tests\\Test-MonitoringQualityMatrix.ps1",
+-        "Bytes":  8417,
+-        "SHA256":  "E5B30B4ACBED874461A5988E3D1DB6D6B8C99067773CCACCE18E7840410A4176"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\tests\\Test-OsStartup.ps1",
+-        "Bytes":  1317,
+-        "SHA256":  "68E80BC7D4336F226F252DEF816ED8114F8EBF6384C16321DC1351FF3EF896A9"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\tests\\Test-RamDetailLifecycle.ps1",
+-        "Bytes":  7630,
+-        "SHA256":  "AA999D3C9AF2D88C29FC4A7FCB3166ACA641703004EADC8A1C143EBD57C9F2F3"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\tests\\Test-RamDetailNonInference.ps1",
+-        "Bytes":  12042,
+-        "SHA256":  "56FD77DCA110876627F509678C8F050AE7221E79921BCBC3BB02A8D4987DE01B"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\tests\\Test-ResourceMonitorCadence.ps1",
+-        "Bytes":  3030,
+-        "SHA256":  "5429A38F03982C3F94E40BCAECC2FFAB828A88DA32E1C7A03B21D504A9EA63A9"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\tests\\Test-RuntimeDependenciesDryRun.ps1",
+-        "Bytes":  5178,
+-        "SHA256":  "2D6E25961F6B9781FD7ED327BC261ECF91FB78E2F3B4488FC61A8FE27F5FAAFD"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\tests\\Test-SpeculativeCli.ps1",
+-        "Bytes":  10850,
+-        "SHA256":  "0158F01BC72EE7FD5CB8BF9ED573EEAFC42546B18C3DD0B65EF05E664BE31BB1"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\Evox2.Benchmark.psm1",
+-        "Bytes":  52821,
+-        "SHA256":  "ACC4BA039D9350E6CFFBEEB0D17EBC40D84FF6E8C2AF2610405CE6F73A86EAB3"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\Evox2.MatrixComparison.psm1",
+-        "Bytes":  11144,
+-        "SHA256":  "4EAF95D93A6320796796B19C9320608476DECA0AD392CCF437652C75521012FA"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\Evox2.Memory.psm1",
+-        "Bytes":  2459,
+-        "SHA256":  "3FF38634C7D7B5572CC300A019D89DC3EB9183E7FF10F25A1043ADE73FFA80FE"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\Evox2.OsStartup.psm1",
+-        "Bytes":  5567,
+-        "SHA256":  "180ADDAE0C541D11CF903EEFB7EB4CFC8F31A9D6B161361E77F1E01F2ACFF658"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\Evox2.RamDetail.psm1",
+-        "Bytes":  19293,
+-        "SHA256":  "A427A798F907755E371FB976652CFA0E39B6AE67367128B88116EB999C16D07F"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\Invoke-BenchmarkMatrix.ps1",
+-        "Bytes":  54316,
+-        "SHA256":  "3BDC1DEAE61814CE33C001DF9B741FDD625D8993C289582E5C5C1B878F546813"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\Measure-LlamaBench.ps1",
+-        "Bytes":  50807,
+-        "SHA256":  "7F369DDEFDD9E6F7574B6649617B489BCE6F45C074A105AAB2F5A40D355663A9"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\Measure-LlamaCli.ps1",
+-        "Bytes":  55005,
+-        "SHA256":  "15EB7C063D70BAD1798CEC6FA640A83A7E43FEB4BB2C36A17961E6C97B54D23A"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\Monitor-Evox2RamDetail.ps1",
+-        "Bytes":  6880,
+-        "SHA256":  "F979BB14BF5DD536313E4C3D4730AA7A8339B1169A8DE0584E6A3118513FF561"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\Monitor-LlamaProcess.ps1",
+-        "Bytes":  16459,
+-        "SHA256":  "D87A50415C6CF2257D1392E6FCDF641ED082580F5C6D6DF9DB81495BF5591763"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\Repair-MtpDiagnostics.ps1",
+-        "Bytes":  802,
+-        "SHA256":  "D63193CD2430C59FFF14526DD24DF7794A3A3B5B74EC3450483CDEFA8DFF05FF"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\Summarize-MtpDiagnostics.ps1",
+-        "Bytes":  721,
+-        "SHA256":  "F72341F256783304227E8994365D0AC6ECA7018E71A394B6A995BB69F70CEE99"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\Test-GetRows128x4.ps1",
+-        "Bytes":  4271,
+-        "SHA256":  "269E4A3C9D2A003FEBDB67854DC50CC8CE2EB81C82846B38543E07931E9E67C0"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\benchmark\\Test-QsaUnion.ps1",
+-        "Bytes":  4766,
+-        "SHA256":  "F400B8BAB3D3D3AC0CE0D964659477B07DBB86BBAF83ED00222A18721FF1F924"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\lib\\Evox2.Common.psm1",
+-        "Bytes":  39364,
+-        "SHA256":  "9BD42A69415CB17E59CC4B5F8005268F7586E98646074F040E697464C0871812"
+-    },
+-    {
+-        "Path":  "C:\\llama-build\\automation\\d5c1-02650fdc\\tools\\evox2\\lib\\Evox2.RuntimeDependencies.psm1",
+-        "Bytes":  16785,
+-        "SHA256":  "1AF296D0ADE1D0164CAB77714734EC0C37B4416662E3D34900504AD51C335E2E"
+-    }
+-]
++[
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\safety\\Evox2.SafetyGuard.psm1",
++    "Bytes": 87071,
++    "SHA256": "1C8D9B80E006AA53EB650E2E4F077E290414EFC974CC2B810F4A6B1D3768D9FB"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\hip-i3c3-b3\\standard\\evox2-adlx-gpu-monitor.exe",
++    "Bytes": 83456,
++    "SHA256": "485582503BD3D351C662A2219B39960AD17B432D122EFE9A4D2DC8CDEADF3D78"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\wddm-id-b3-r1\\wddm-adapter-address.exe",
++    "Bytes": 156672,
++    "SHA256": "D6391C7BBE67D587C6737F1EA1FD2EE3AB874AEACE80EC13B8A69EDE100D97AD"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\archive\\qwen38-r5-mtp-kv-crop-stage1-rewarmup-20261016.psd1",
++    "Bytes": 13455,
++    "SHA256": "7CA538715E3A6E9C07FDAB9921B6BDB0813ADEB9A101CABEA9C0ED859027B8D0"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\gemma4-r6-s9-vulkan-smoke.psd1",
++    "Bytes": 4220,
++    "SHA256": "CB37A43CAE78F3284B17D9BFC50BA42B11D662CD8CD52BF2A213016DE7A37EAA"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\local.b12651.example.psd1",
++    "Bytes": 931,
++    "SHA256": "D53280E170F1BAFBBB3F6114506ADE9A3C1EB8BE424FEC55E80DF87E7EB6BD91"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\local.clean.example.psd1",
++    "Bytes": 1093,
++    "SHA256": "D86E689F1EAB9A156AC3E9FD91C1057F30087396C954B8399B1222A454BFB64D"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\local.example.psd1",
++    "Bytes": 2902,
++    "SHA256": "C74FF85A17C475672765BFFAA3029DC50BBE5D22677FFE897DD9C6253B8F7117"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\local.huihui-iq4xs-ple16.common001.example.psd1",
++    "Bytes": 925,
++    "SHA256": "EFE2B1341815F1623C3B8044B27748ADF6DB8EB3AC3DFD6F84D18F30881FC5DB"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-b12651-comparison.example.psd1",
++    "Bytes": 2095,
++    "SHA256": "5FA4FC496ECDFFBDCBCB14AA87DC12DD79AA96F278B52C5DF04E4523F1EF6384"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-b12651-monitor-overhead.example.psd1",
++    "Bytes": 2658,
++    "SHA256": "57CF3D2B8789E41B90893CFD96B69B4EB74D99B102EB96E671EFB2F2D84382CD"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-b12651-vulkan-abba.example.psd1",
++    "Bytes": 1571,
++    "SHA256": "7C1F285E302346D97D2E1909A8F4C94EC6DA1D0C9622419BEF1D244473DCFDEF"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-baseline.psd1",
++    "Bytes": 2801,
++    "SHA256": "79FF6E06E1F08D3D011507D862A902434F928A2BF36D4296FEEC90FB23F06760"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-clean.psd1",
++    "Bytes": 3689,
++    "SHA256": "BD4FD9454E408B9706BDAD5E6D91EB88F23635073F00E2C7EE6C392CBDDEED67"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-common004-ab-256k.psd1",
++    "Bytes": 2339,
++    "SHA256": "048734C1166E9B965C2140AC4CAFDC3167B4405ED3FDE880FDD6C156D9A4B39F"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-common004-abba-128k.psd1",
++    "Bytes": 2986,
++    "SHA256": "493E68B1C32B8750F9C7E98550E710F4DB275DF79515DFA8FB584018BABD93FC"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-common004-abba-64k.psd1",
++    "Bytes": 3262,
++    "SHA256": "7B0826DF2D7BBAC934F6A6E073ABB35BE05833B2F63CEAAFD0A73D52B47CEF96"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-common004-rocm-longctx.psd1",
++    "Bytes": 2685,
++    "SHA256": "C8EAF5E1661755C6FE19903D1C463802FAC86558AC0B7C56804D4CBC34E62826"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-common005-rocm-longctx.psd1",
++    "Bytes": 4364,
++    "SHA256": "66A81B91CF447CCABE489B5B067540AAA4744A7ACF5978105879AEA0EB1830AE"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-common005-vulkan-longctx.psd1",
++    "Bytes": 4377,
++    "SHA256": "FB6467594A1BC3B1A046F5F7198FB300AFBACF7481C8E15F1D50410A8E13D206"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-huihui-iq4xs-load-check.psd1",
++    "Bytes": 3922,
++    "SHA256": "3971AB2413AC19A9502ED5D944152C7BFBF3FBB9371D536315062A25022E6E4C"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-huihui-iq4xs-ple16-common001-128k-paper.psd1",
++    "Bytes": 3819,
++    "SHA256": "D2871E9856778DDE9648105D5A791BEF751006880C42CF455A2635F9708ED2B7"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-huihui-iq4xs-ple16-common001.psd1",
++    "Bytes": 4415,
++    "SHA256": "0DF62129C37F7EAF2CD8CB2C2651C5B86D7ACB2BC4B39D2F9C0CA6D50844E309"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-iq3-original-mh-supervised-20261214.psd1",
++    "Bytes": 9116,
++    "SHA256": "F21A48EE413948D35F60CEE87C4B40BA4352D47D92E8820FDCFC9B332EF7B847"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-longctx.psd1",
++    "Bytes": 3573,
++    "SHA256": "C910DEA3F0B21DE69D40D967B7ECAF102FD85CD2FC6C9CA4C2ACF56CCA442440"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-mtp.psd1",
++    "Bytes": 2547,
++    "SHA256": "67C8F271D4C802CC0EBD61EC0B9CA766012073BB8143F79FCA532EB6718574DE"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r4-clean.psd1",
++    "Bytes": 3474,
++    "SHA256": "B789EAFB4E56EC997C2EDC991D588FB39357E3F6017014CD8C13C431A410B0DA"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r4-cli-bench-comparison.psd1",
++    "Bytes": 6580,
++    "SHA256": "FA160D50BAE22A8F4E525F37643AE751799EF864D27A9D1841F6D01E3E39D0A2"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r4-common001-64k.psd1",
++    "Bytes": 4076,
++    "SHA256": "606CB9A16ECF96D9AF9D48A5964468E89ECF37D6ADCC1E7575889F117F098708"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r4-common001-longctx.psd1",
++    "Bytes": 4430,
++    "SHA256": "6C0A6D24C5731F03EA77B04223D9F27FA19D56E5C497CA3C7FAA3474120EA77A"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r4-getrows-128x4-64k.psd1",
++    "Bytes": 5346,
++    "SHA256": "7C9966BAC91F33A60FBB85E0375647CF6816C844112263253DC19B37767A5E6D"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r4-getrows-64k.psd1",
++    "Bytes": 2961,
++    "SHA256": "9C7F390A5DE10B1CF92C099151BB832FF4BA6C974FF5CC53BC906585B5B91DE7"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r4-moe-tile-64k.psd1",
++    "Bytes": 5151,
++    "SHA256": "0072EFEB7051CE074B00F28A1BEF44386A57201C1C79EAC3C88B3D840A5958F9"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r4-mtp-check.psd1",
++    "Bytes": 3794,
++    "SHA256": "5820CA6F8BEA22D575E8933FCFB7052F21DBFBF1BE78E6F8D1528AA0D54BD194"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r4-mtp-dense-indexer-abba.psd1",
++    "Bytes": 3997,
++    "SHA256": "506B094EDB09A26AC36AED7D3F118A9E4958D4EDE9075BE90139FC8176F436A0"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r4-mtp-dense-indexer-check.psd1",
++    "Bytes": 4225,
++    "SHA256": "4C80D8EFEA88D67CDBC878F45FE84C0E81CEE5209F9FA7FB5EF76095675C77BF"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r4-mtp-dense-indexer-wall.psd1",
++    "Bytes": 3500,
++    "SHA256": "F937A972F1FE64C6B47C5F5454D0D7143C006A014C1D9141739BB341B20B06AD"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r4-mtp-diagnostics-sync.psd1",
++    "Bytes": 3310,
++    "SHA256": "A32F8A09FDEF8E2C404CD856E233E01A2B68085407EF8809224E4B8FC4422C67"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r4-mtp-diagnostics.psd1",
++    "Bytes": 3914,
++    "SHA256": "4E9C974B5C47F5810F84BFD0351A915B021B38110B7AA63E47B315A2BFE95EB0"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r4-mtp-overnight.psd1",
++    "Bytes": 7202,
++    "SHA256": "19CF45AD4101CDE376168A1D90CBB12E04EBD72217824E9738D8BDBCDD68E70B"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r4-qsa-noop-abba.psd1",
++    "Bytes": 4148,
++    "SHA256": "39E51ABBDA607263F6786428AFF497266D60652951092703718506710F985CEC"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r4-qsa-noop-check.psd1",
++    "Bytes": 4444,
++    "SHA256": "DC357A97BA4C207E7BD156426725112B9EC8BA52183A96BFB85BEC25018C1087"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r4-qsa-noop-rocm-256k.psd1",
++    "Bytes": 3715,
++    "SHA256": "F13A2FD8D7DC936EE7B3A0C3CD9FC2912A954BEA1E72473C8BB2371D229EC1CD"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r4-qsa-noop-rocm-check.psd1",
++    "Bytes": 4308,
++    "SHA256": "FD6137A86E31BFF4A924F5178A3E792816629F3DF8295FC876E36B8C94473D07"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r4-qsa-noop-wall.psd1",
++    "Bytes": 3571,
++    "SHA256": "E0606200FC6CF442CE8D50A0C6C10F11B8D82BC008203A4987D3A90D352CE3DC"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r4-qsa-union.psd1",
++    "Bytes": 7265,
++    "SHA256": "1A6A9A549A6863FF636575C9AF5A5E8172B22D2F54DBBED1C1ABBD56E5C9D394"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r5-common001.psd1",
++    "Bytes": 3725,
++    "SHA256": "54EE73588E99D3065DAD5B264DAEAFC8EE965095E05EE7CFAF94EBDDB4A9559A"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r5-mtp-draft-kv-parity.psd1",
++    "Bytes": 6156,
++    "SHA256": "7B258FF9F38ED7C7FB9C023C691C735E13200D4FA4006EB768E690A35BAC56E7"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r5-mtp-eh-proj-flatten-rgp-64k.psd1",
++    "Bytes": 3171,
++    "SHA256": "B5CD0DE187335A54F34C92F049336FDE91CC9F7BE6EFD383AEB398DA4D2723C8"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r5-mtp-eh-proj-flatten.psd1",
++    "Bytes": 6177,
++    "SHA256": "9AA8E62F9770092D563AE1718D8755A1FF5A9C3F5002115DDF75399A12F73BE1"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r5-mtp-kv-crop-stage1.psd1",
++    "Bytes": 10153,
++    "SHA256": "A4DE4A297D762F3AF05A76E31D4F714E49148FD8EDFC16693931C8CEA1C7CC29"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r5-mtp-kv-only-rgp-64k.psd1",
++    "Bytes": 3691,
++    "SHA256": "2745BA6AC70DCE2ECD67FC559D2689A80C8756D297DC3A180A7F19235BD00934"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r5-mtp-noop-abba.psd1",
++    "Bytes": 7408,
++    "SHA256": "EE78B0877CD63B6C3E3303BFA6201C0E93B7D40767EF290C3638664F394F9BC2"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r5-mtp-noop-check.psd1",
++    "Bytes": 4434,
++    "SHA256": "4AE5F1E231E59C8854A5460E474166026779CA56508DE87AB7BE7BC5D29753FC"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r5-mtp-noop-rocm-abba.psd1",
++    "Bytes": 7424,
++    "SHA256": "9AB826483085F8E307F09DE8187029C9940238EDFFF4E22539D70D05A57B4691"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r5-mtp-noop-rocm-check.psd1",
++    "Bytes": 4511,
++    "SHA256": "B6FB209ECDB4ACB3BF8CE0E84D9FA2ECF0E6834DA09A61AA8109394DCC5EC726"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r5-mtp-pp-rgp-64k.psd1",
++    "Bytes": 3930,
++    "SHA256": "C70B725BAF1614A5183196D6BD8C498690A2401E62769D2AB0834987ACB92856"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r5-mtp-pp-rgp-dispatch-64k.psd1",
++    "Bytes": 4188,
++    "SHA256": "CF6432F50E3F319BEB62CB61C582857F763C2A898AB6361B2935B23D0B55515B"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r5-mtp-pp-trace-128k.psd1",
++    "Bytes": 2626,
++    "SHA256": "6F296BF8287E6C2EC3791ED4CE7ABDE63C3D3B43E8EFE0A16D3BA0624A97E6E5"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r5-mtp-pp-trace-64k.psd1",
++    "Bytes": 3544,
++    "SHA256": "B14279B2EF3D7993460E501DC88C3F7D28BF3D5F6F2FC927A0EE5BA8EB3E02CE"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r5-mtp-rollback-diagnostic.psd1",
++    "Bytes": 7273,
++    "SHA256": "F4FAD06AB00485BDB68965C5C0C3D13CAFA6E81069E89D86DE940EB8EB5EA10A"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r5-mtp-target-rgp-64k.psd1",
++    "Bytes": 3986,
++    "SHA256": "05981769D1C87BE240687CC7DBFEEAF195B8E4A36D7C7BC29AC9964B7B739D91"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r5-noop-rocmfpx-mtp-32k-abba.psd1",
++    "Bytes": 5210,
++    "SHA256": "77971A8F361E5C4D84CDBC89B726757DCB36AEA0B42231E260F1EF92DF8C3A07"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r5-noop-rocmfpx-mtp-64k128k-abba.psd1",
++    "Bytes": 7370,
++    "SHA256": "3A7395E55963E9180E30A1C891B7B2DCF11C06B4A5CCB8B0B6D31D6C9ADA4F8D"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r5-noop-rocmfpx-nomtp-32k-abba.psd1",
++    "Bytes": 5262,
++    "SHA256": "11D716FC2AD7B050FCC846D4D6E0043180A4B87FA3308DFE03E53D434837F368"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r5-qsa-union-batch.psd1",
++    "Bytes": 4404,
++    "SHA256": "A52ED9EA39B6E81306557D186A91EC543C8B11C9FD0FF46ECE7DA66257D3D212"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r5-qsa-union.psd1",
++    "Bytes": 5188,
++    "SHA256": "C1F359B560B98FE0B8FF91D38F6F4BDCA947C1E3B5079E06B872C8DA6D764281"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r5-rocm-repeatability-64k-v1.psd1",
++    "Bytes": 8830,
++    "SHA256": "C353AB7AEF2E6488BF85C91DAA00FEC6ECDD13550BCF207088A3FA6F0B5FB1A2"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r5-rocm-repeatability-64k-v2.psd1",
++    "Bytes": 7097,
++    "SHA256": "8764059078C61C695445F456CFD10D31023B0AEF8E250DCC4458EE504F8EE9AD"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r5-rocm-runtime-abba.psd1",
++    "Bytes": 6020,
++    "SHA256": "D71CC2FD1F9FF9156A2582ABA00DD683FC6251099BEBBA68D4E73C6771359DF3"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r6-common001.psd1",
++    "Bytes": 3928,
++    "SHA256": "C3CFF3B5D5E103C28389B8A25B70A8E8071856F526BAFCF293219D8B939AC072"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r6-common005-mh128k-quality-20261103.psd1",
++    "Bytes": 5384,
++    "SHA256": "D4BFF61DF653E5A7138F0EFBBDF0AB28B52D16E515C88CEF998D3EE688EF45FF"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r6-flatten-smoke.psd1",
++    "Bytes": 3784,
++    "SHA256": "CCD1196623EEDC8216C63FABAED9D4F5FA8C8039F4D2A450A1990D2365F3AA41"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r6-flatten.psd1",
++    "Bytes": 4655,
++    "SHA256": "E2E05BC944F34B02A4938A0A497321A08F2F60A9513BB5D5F51F6DDBFF4027BB"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r6-rocm-256k-mtp-off-on-20261030.psd1",
++    "Bytes": 4435,
++    "SHA256": "5DACA6CA40C7230BF8B882F2FF2F9072E3A1268C2A623F707242C0513811F0CA"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r6-rocm-common005-gather-20261102.psd1",
++    "Bytes": 4008,
++    "SHA256": "FFEFB27C5AC9B539535E4DE3C596BF9CBF4151D310561B3339F01EBD8B75FE58"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r6-rocm-common005-preflight-20261030.psd1",
++    "Bytes": 4250,
++    "SHA256": "36084B1A55ACD1EC07C91CA9DAF6DCFD825F1C6660D7D04459A5D2766C5C45AD"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r6-rocm-common005-rgp-on-128k-20261103.psd1",
++    "Bytes": 2822,
++    "SHA256": "EBC2EC797CEB95A3BA14B79BC17CBF1AF7DDF5C4AE96F4CB74F62EF1E4E84DC9"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r6-rocm-qsa-rgp-128k-20261102.psd1",
++    "Bytes": 2445,
++    "SHA256": "2CDBFF675E2B6ADD7D04896501032DDCA1954AEC4ABE29A596D51D7A9B5C426C"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r6-rocmfpx.psd1",
++    "Bytes": 3359,
++    "SHA256": "7B599BE2EA0B0DF7CFEBE47D0BF620CDE76D3A241F24722F96690FBDBC63C113"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r6-s3-mtp-native.psd1",
++    "Bytes": 3886,
++    "SHA256": "A4D6499FE7863661A2F41A73EF047DC5361FE352DD75D984858A2163EBF8A7E7"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r6-s4-qsa-union.psd1",
++    "Bytes": 3716,
++    "SHA256": "3F0B667DA2FBD7B072CE57C01BDA65ADAD570A96DD26DF8BF5B62E458A8780EE"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r6-s5-mtp-dense.psd1",
++    "Bytes": 5061,
++    "SHA256": "26285517E1FF0C1219FDAB9CE56F2D6FAB4EDAF202CBC6C381854BE7017BE051"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r6-s6-mtp-noop-smoke.psd1",
++    "Bytes": 3764,
++    "SHA256": "3AE46E46D4C16A595B6D474F715D5C875B439EEECB311B012269CF53F49D66BD"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r6-s6-mtp-noop.psd1",
++    "Bytes": 5126,
++    "SHA256": "57E34B07A25F4C6E2560DAFFBE4672197292AE938E2D20C374982C629E19F9B9"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r6-s8-gate4-stageb-flatten.psd1",
++    "Bytes": 5615,
++    "SHA256": "6D7F7CAC6B5924D41854223EF72BA44B7CF12649241E5B4502E2295C246288C7"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r6-s8-rocm-abba.psd1",
++    "Bytes": 3355,
++    "SHA256": "1785C15FA84F6C9F0142D314C334B4C0EA4C8D883DC7C45C8CA0117EE8A327DB"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r6-s8-rocm-stageb-smoke.psd1",
++    "Bytes": 2542,
++    "SHA256": "A0802AE30A9A73ADFC87B101080DBCA6B9F2D2572695D3DC843D8A192422446C"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r6-s8-smoke.psd1",
++    "Bytes": 7651,
++    "SHA256": "1FC76A81DEEB5B1CF84A9BF2C8C1AE4FEB065F460FDDB08AB03422B9B8D2D760"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r6-s8-vulkan-256k.psd1",
++    "Bytes": 2616,
++    "SHA256": "2448F1D07C3CF2F7F91806E5D03F2CFC5CF3E2291CEE096519F62E5CFC6E669A"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r6-s8-vulkan-abba.psd1",
++    "Bytes": 5350,
++    "SHA256": "D78B0898B15A4BCD21E25E71C6AA0BE3E5F032BF049C2F01B9B492E9239E18F2"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r6-s9-final-models.psd1",
++    "Bytes": 4480,
++    "SHA256": "9C4CECD04DF26BCDBF7558AB31396AFD5C1ECCB76BD37D2779FB92636C59191C"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r6-s9-gapfill-overnight-20261029.psd1",
++    "Bytes": 9668,
++    "SHA256": "25E37587CCB1E400CBB610F2E0471F4F792AE00A2F3B067A2D4F36CA6C340650"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r6-s9-mh128k-seed20261026-a-minimal.psd1",
++    "Bytes": 3642,
++    "SHA256": "8EF2E4A81AE9CF24DD874090856644D568488F6420935DA59E6AD4617A0C3445"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r6-s9-mh128k-seed20261026-b-huihui-only.psd1",
++    "Bytes": 3211,
++    "SHA256": "A3254FBE7B84908B2F78530EBCD3EE966E6ECE28047FD5312F64054CBA2790BC"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r6-s9-mh128k-seed20261026-b-iq4-only.psd1",
++    "Bytes": 3225,
++    "SHA256": "A8FC77067A3B65E9008DE8F14C9B29E68D5370ABCFEF6F9255F590A64FF83107"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r6-s9-rocm-all5-on-manual-64k-20261029.psd1",
++    "Bytes": 3594,
++    "SHA256": "53B096B4F58E937F443C5B9364545D279227F6585CA60A5739155D3779E194AE"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r6-stageb-smoke.psd1",
++    "Bytes": 3983,
++    "SHA256": "B0F7284B7B2E642CC111C1E53EDD48D2FCD9476D0495E710A653AA32000B82C0"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-r6-stageb.psd1",
++    "Bytes": 4672,
++    "SHA256": "B63BC049F7C7AE0E1CBE51BCD2E00072EF5A54C8EE99223763C77A1160279147"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen38-rocm-fmmq-r2r3-longctx-20261213.psd1",
++    "Bytes": 6506,
++    "SHA256": "98DA30913799FFBFBFF3B5637CCE24ADC4CA08CD67D0949FD9F07086FA05E3CE"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen4-mh-repeat-abba-reasoning-20261214.psd1",
++    "Bytes": 14112,
++    "SHA256": "84A6492DBAD9AFDF3B86F4FD08AD1805F5AA439EA4590D46FE01F7248C3ED58F"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen4-q4-embedded-mtp-long-context-20261216.psd1",
++    "Bytes": 3944,
++    "SHA256": "2C8730CFDE1E88E2B2731CD32F2AEAF6A66F397376809F587AE543DE37EDE024"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen4-q4-long-context-512k-1m-20261215.psd1",
++    "Bytes": 3325,
++    "SHA256": "CBDBC1DBDDB204CCC200E8219C94D236E94A511E6DCB00F49403A1EE3F76B191"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen4-q4-speculative-sweep-32k-20261216.psd1",
++    "Bytes": 6685,
++    "SHA256": "8191C5BC34704EA3F6EEF69F45BF9DC4613A73D798062297CBF8414820E41F7E"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen4-qwen38-mh128k-mhh-fmmq-20261213.psd1",
++    "Bytes": 42145,
++    "SHA256": "6409DE441D0CF0E26E2C23BE14586B330B0F4DEA34128F77B0535F7CD0A7069A"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\configs\\qwen4-speculative-smoke-20261216.psd1",
++    "Bytes": 2311,
++    "SHA256": "99E14109BCFC65EA0614CA67162908906AB93C406C805F3162FD885934A5A7E1"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\Evox2.Benchmark.psm1",
++    "Bytes": 52821,
++    "SHA256": "ACC4BA039D9350E6CFFBEEB0D17EBC40D84FF6E8C2AF2610405CE6F73A86EAB3"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\Evox2.MatrixComparison.psm1",
++    "Bytes": 11144,
++    "SHA256": "4EAF95D93A6320796796B19C9320608476DECA0AD392CCF437652C75521012FA"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\Evox2.Memory.psm1",
++    "Bytes": 2459,
++    "SHA256": "3FF38634C7D7B5572CC300A019D89DC3EB9183E7FF10F25A1043ADE73FFA80FE"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\Evox2.OsStartup.psm1",
++    "Bytes": 5567,
++    "SHA256": "180ADDAE0C541D11CF903EEFB7EB4CFC8F31A9D6B161361E77F1E01F2ACFF658"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\Evox2.RamDetail.psm1",
++    "Bytes": 19293,
++    "SHA256": "A427A798F907755E371FB976652CFA0E39B6AE67367128B88116EB999C16D07F"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\Invoke-BenchmarkMatrix.ps1",
++    "Bytes": 54316,
++    "SHA256": "3BDC1DEAE61814CE33C001DF9B741FDD625D8993C289582E5C5C1B878F546813"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\Measure-LlamaBench.ps1",
++    "Bytes": 50807,
++    "SHA256": "7F369DDEFDD9E6F7574B6649617B489BCE6F45C074A105AAB2F5A40D355663A9"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\Measure-LlamaCli.ps1",
++    "Bytes": 55005,
++    "SHA256": "15EB7C063D70BAD1798CEC6FA640A83A7E43FEB4BB2C36A17961E6C97B54D23A"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\Monitor-Evox2RamDetail.ps1",
++    "Bytes": 6880,
++    "SHA256": "F979BB14BF5DD536313E4C3D4730AA7A8339B1169A8DE0584E6A3118513FF561"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\Monitor-LlamaProcess.M01.ps1",
++    "Bytes": 18988,
++    "SHA256": "F77292F7907E624B94AE72014CA5F05DA50555C8854EACF8A600A38A634E7423"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\Repair-MtpDiagnostics.ps1",
++    "Bytes": 805,
++    "SHA256": "E3BFDE70280138038CA394F8C610886F6D5315F1FD311A4625D241BE81975550"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\benchmark\\Summarize-MtpDiagnostics.ps1",
++    "Bytes": 724,
++    "SHA256": "C4B85388D01793A7EBF7E497BAD56C71D9EFFED8D018D3F867B9D7D6F7C3C2F0"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\lib\\Evox2.Common.psm1",
++    "Bytes": 39364,
++    "SHA256": "9BD42A69415CB17E59CC4B5F8005268F7586E98646074F040E697464C0871812"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\lib\\Evox2.RuntimeDependencies.psm1",
++    "Bytes": 16785,
++    "SHA256": "1AF296D0ADE1D0164CAB77714734EC0C37B4416662E3D34900504AD51C335E2E"
++  },
++  {
++    "Path": "C:\\llama-build\\automation\\cum-a1-1226\\tools\\evox2\\experiments\\m19-investigation\\Read-Evox2InvestigationState.ps1",
++    "Bytes": 11573,
++    "SHA256": "D5AEE8C95EDC5DE2FB4E1BA924B3F27AF95D7FB7A494F7165F6E9E8BDA23D4CC"
++  }
++]
+diff --git a/tools/evox2/experiments/hip-5/e2c2-save-20261220/launcher/Test-AttendedInputs.ps1 b/tools/evox2/experiments/hip-5/e2c2-save-20261220/launcher/Test-AttendedInputs.ps1
+index 8c6631cced170f1bbe3187f19e10f35acc8eadb0..8f817e2bdf7b2d2ae132a21ce3fe47807a1b8af5 100644
+--- a/tools/evox2/experiments/hip-5/e2c2-save-20261220/launcher/Test-AttendedInputs.ps1
++++ b/tools/evox2/experiments/hip-5/e2c2-save-20261220/launcher/Test-AttendedInputs.ps1
+@@ -21,7 +21,7 @@ function Assert-Files($Rows) {
+ Assert-Hash "$PSScriptRoot\ATTENDED-RUNS.json" 'ccd099337e5a30f1083b013bb72b5ae21bef2a8037dc9ccce8e3689c43a16857'
+ Assert-Hash "$PSScriptRoot\RUNTIME-PINS.json" '9e639545cfeac878e38cbdf93ea2666157c4efe57f760c09b294a8f0255c6804'
+ Assert-Hash "$PSScriptRoot\FIXED-INPUTS.json" '557c9e368905cf76a586ef0aa0d76361763ab1261903dc2efd93a1852888f632'
+-Assert-Hash "$PSScriptRoot\TOOL-PINS.json" 'bd8db100b83514047b895a3b2295fcfe9a4af4ac46b7fda55c26c5d909e61df4'
++Assert-Hash "$PSScriptRoot\TOOL-PINS.json" '116b81b4ba1da50b0e09b40abd397343c22c24964b64e974fde4949f03babf90'
+ $cases = Get-Content -LiteralPath "$PSScriptRoot\ATTENDED-RUNS.json" -Raw -Encoding UTF8 | ConvertFrom-Json
+ $entry = $cases.PSObject.Properties[$Case]
+ if (!$entry) { throw "Unknown case: $Case" }
+@@ -30,6 +30,7 @@ if ($cell.preparation_status -ne 'READY') { throw "HOLD: $($cell.hold_reason)" }
+ $pins = Get-Content -LiteralPath "$PSScriptRoot\RUNTIME-PINS.json" -Raw -Encoding UTF8 | ConvertFrom-Json
+ $inputs = Get-Content -LiteralPath "$PSScriptRoot\FIXED-INPUTS.json" -Raw -Encoding UTF8 | ConvertFrom-Json
+ $toolPins = Get-Content -LiteralPath "$PSScriptRoot\TOOL-PINS.json" -Raw -Encoding UTF8 | ConvertFrom-Json
++if ($PSScriptRoot -cne 'C:\llama-build\automation\cum-a1-1226\launcher') { throw 'A1 wrong stage' }
+ Assert-Files $toolPins
+ $runtime = Split-Path -Parent $cell.executable
+ $selected = $pins.runtimes.PSObject.Properties[$cell.backend].Value
+@@ -76,8 +77,8 @@ if ($StaticOnly) {
+ }
+ if (!$TargetLuid) { throw 'Select the current Radeon LUID.' }
+ $automation = 'C:\llama-build\automation'
+-$tools = "$automation\d5c1-02650fdc\tools\evox2"
+-Import-Module "$automation\d5c-r3b-safety-staging\tools\evox2\benchmark\safety\Evox2.SafetyGuard.psm1"
++$tools = Join-Path (Split-Path -Parent $PSScriptRoot) 'tools\evox2'
++Import-Module "$tools\benchmark\safety\Evox2.SafetyGuard.psm1"
+ Initialize-Evox2LocalSafetyType
+ Import-Module "$tools\lib\Evox2.Common.psm1"
+ $mapRaw = & "$automation\wddm-id-b3-r1\wddm-adapter-address.exe" $TargetLuid

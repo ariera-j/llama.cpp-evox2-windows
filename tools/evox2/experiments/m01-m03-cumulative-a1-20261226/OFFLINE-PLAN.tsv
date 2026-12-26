@@ -1,0 +1,22 @@
+case	run_id	preparation_status	hold_reason	wall_seconds
+b03-off	e2c2-b03-off-001	READY		480
+b03-on	e2c2-b03-on-001	READY		480
+b03-product-anchor	e2c2-b03-product-anchor-001	HOLD	a650同配置なし、P2実行物未確認	480
+b04-off	e2c2-b04-off-001	READY		600
+b04-on	e2c2-b04-on-001	READY		600
+b05-off	e2c2-b05-off-001	READY		900
+b05-on	e2c2-b05-on-001	READY		900
+b06-off	e2c2-b06-off-001	HOLD	w74候補PPL EXE/impl未ビルド、考査用の固定条件のみ	1080
+b06-on	e2c2-b06-on-001	HOLD	w74候補PPL EXE/impl未ビルド、考査用の固定条件のみ	1080
+b07-1110a-off	e2c2-b07-1110a-off-001	READY		960
+b07-1110a-on	e2c2-b07-1110a-on-001	READY		960
+b07-1113b-on	e2c2-b07-1113b-on-001	READY		960
+b07-1113b-off	e2c2-b07-1113b-off-001	READY		960
+b07-1114a-off	e2c2-b07-1114a-off-001	READY		960
+b07-1114a-on	e2c2-b07-1114a-on-001	READY		960
+b07-1025a-on	e2c2-b07-1025a-on-001	READY		960
+b07-1025a-off	e2c2-b07-1025a-off-001	READY		960
+b08-gemma-rocm	e2c2-b08-gemma-rocm-001	READY		300
+b08-gemma-vulkan	e2c2-b08-gemma-vulkan-001	READY		300
+b08-fast-vulkan	e2c2-b08-fast-vulkan-001	READY		300
+b08-original	e2c2-b08-original-001	HOLD	既存96GiB事例で最小空き3.691 MiB。承認済みmmap方式・全3 shard・16GiB床の容量適格化が必要	300

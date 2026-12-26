@@ -246,6 +246,17 @@ host配置制限付きROCM-002を採用した。旧D0でOriginalのjoined PLEが
 - **`M-02`（`CLOSED`・修正採用・非 GPU 検証完了）**: `Read-PpEventDelta.ps1`（SHA-256 `a2d3d3c9...`）および `Invoke-Attended.ps1`（SHA-256 `f1aa9cc0...`）へ `SecurityCenter ID 15`（Windows Defender `SECURITY_PRODUCT_STATE_ON`）と `edgeupdate ID 0`（`Service stopped`）の厳密 XML 分類条件を追加して GitHub `main` へ保存した（[M-02 記録](M-02-KNOWN-BENIGN-EVENTS-20261223.md)）。
 - **制約保持**: 実ログ 6 件の監査（B3）では対象 2 イベント不在のため実ログ陽性は `SKIP`（陽性は保存済み実 XML で PASS）。E2C2 当時の `Record ID 53455`〜`53457` の原 XML は未照合。過去 HOLD の再分類なし。正式配置・有効化・`TOOL-PINS` 更新・有人正式 Run・GPU 実測は `M-01`〜`M-03` 累積検証へ引き継ぐ。
 
+### 2026-12-26 M-01-M-03-CUMULATIVE-A1-SAVE 時点の独立レビュー指摘・B01 中断制約
+
+- **A1 独立レビュー判定**: `READY_FOR_B_REVIEW`（BLOCKER 0 / HIGH 0 / MEDIUM 5 / LOW 3。正式採用・B 開始承認を意味しない）。本保存工程ではコード修正なし（[詳細・全指摘 F-01〜F-08](m01-m03-cumulative-a1-save-20261226/INDEPENDENT-REVIEW-FINDINGS.tsv)）。
+  - `F-01`（MEDIUM）: `Grant-A1Child` の名前付きパイプ `Flush()` にタイムアウトがなく無期限待機リスク。
+  - `F-02`（MEDIUM）: `Start-Process` 直後の `MainModule.FileName` 参照で `Win32Exception (299)` の一過性失敗リスク。
+  - `F-03`（MEDIUM）: dispatch 例外時の `$process` 未待機による子プロセス一時残留リスク。
+  - `F-04`（MEDIUM）: Linux オフライン試験では Windows 固有 API が模擬置換されており実機未検証。
+  - `F-05`（MEDIUM）: `B-NON-GPU-TEST-PLAN.md` への R2 水位・Session 0/1 分担・ACL・GGUF 方針の補完（B01 で補完済みとの運用者報告あり、Codex 原本照合は未実施）。
+  - `F-06`〜`F-08`（LOW）: Resume の `ReparsePoint`/原子保存、正規パス大文字小文字と `ReleaseMutex` 注記、`Plan` モードでの承認 0 件表示明確化。
+- **B01 中断状態（暫定引継ぎ）**: Codex の 5 時間利用枠切れにより B1 書込み前最終再点検直前で停止（B1 転送・書込み 0 件、隔離先・owner 未作成、時刻未同期・相対差約 11 秒、イベント取得 5 ページ中 4 ページ使用）。Codex 作業先は別ユーザー領域のため直接照合未実施（[B01 引継ぎ](m01-m03-cumulative-a1-save-20261226/B01-INTERRUPTION-HANDOFF.md)）。
+
 ### 2026-12-24 M-03 複数ケース連続計測上位コントローラー候補保存・制約（`M-03-SAVE`）
 
 - **`M-03`（`OPEN`・実装候補保存・非 GPU 検証完了・正式採用保留）**: 新設 3 ファイル（+765 / -0 行、既存変更 0）を保存した（[M-03 記録](M-03-ATTENDED-BATCH-20261224.md)）。

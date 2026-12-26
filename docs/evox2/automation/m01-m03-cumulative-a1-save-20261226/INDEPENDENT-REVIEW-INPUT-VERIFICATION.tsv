@@ -1,0 +1,15 @@
+check_id	item	expected	observed	result	notes
+CHK-01	A1 review ZIP external SHA-256	61054aab85a200b8363810cf80d4126bebfd368de0872cce2124a3be1d0d4058	61054aab85a200b8363810cf80d4126bebfd368de0872cce2124a3be1d0d4058	PASS	Copied from /srv/evox2-handover to clean workspace before extraction
+CHK-02	A1 review ZIP CRC & entry count	CRC OK, 139 files	CRC OK, 139 files	PASS	zipfile.testzip() returned None
+CHK-03	A1 review SHA256SUMS	138/138 non-self files match	138/138 match, 0 fail	PASS	Only SHA256SUMS itself excluded as documented
+CHK-04	A1 review MANIFEST.json	137/137 files match bytes & SHA-256	137/137 match, 0 fail	PASS	Excludes MANIFEST.json and SHA256SUMS as documented; M03=OPEN, machine=HOLD, authorization=0
+CHK-05	Deploy ZIP SHA-256	d58f5e4468957c4d20e5bd5a980638eaea4151c6c566a242f66c6f3e33363b43	d58f5e4468957c4d20e5bd5a980638eaea4151c6c566a242f66c6f3e33363b43	PASS	Matches prompt and DEPLOYMENT-SHA256SUMS
+CHK-06	Deploy ZIP CRC & file count	CRC OK, 130 files	CRC OK, 130 files	PASS	Extracted into separate deploy_extracted directory
+CHK-07	DEPLOYMENT-MANIFEST.tsv SHA-256	218d1c86ef87e80009452afcb0d4d81a6d6435851efde2d6bec146f4882dd394	218d1c86ef87e80009452afcb0d4d81a6d6435851efde2d6bec146f4882dd394	PASS	Matches prompt and DEPLOYMENT-SHA256SUMS
+CHK-08	Deploy 130 files vs DEPLOYMENT-MANIFEST.tsv	130/130 bytes & SHA-256 match	130/130 match, 0 mismatch	PASS	Full byte-level verification
+CHK-09	Deploy 130 files vs review candidate-source / rules-main / A0 SafetyGuard	130/130 exact byte match	129/129 vs candidate-source+rules-main; 1/1 Evox2.SafetyGuard.psm1 matches TOOL-PINS A0 hash (1c8d9b80...)	PASS	Evox2.SafetyGuard.psm1 origin documented in DEPLOYMENT-MANIFEST.tsv as A0-verified pin source
+CHK-10	UTF-8 BOM check	125 PS files BOM=1, 5 JSON files BOM=0	125/125 .ps1/.psm1/.psd1 have EF BB BF; 5/5 JSON have no BOM	PASS	Matches DEPLOYMENT-MANIFEST.tsv bom column 130/130
+CHK-11	Fixed pins internal consistency (TOOL-PINS.json + embedded pins)	119 local + 16 embedded PASS; 2 external DEFINED	119/119 local match bytes & SHA-256; 16/16 embedded match target & consumer source; 2 external DEFINED	PASS	Matches PIN-VERIFICATION.tsv (137 rows)
+CHK-12	External dependencies ledger (EXTERNAL-DEPENDENCIES.tsv)	329 rows matching RUNTIME-PINS(316)+FIXED-INPUTS(11)+TOOL-PINS ext(2)	329/329 exact multiset match (bytes+sha256); all marked B required	PASS	Physical verification deferred to Phase B as required
+CHK-13	A1 base main vs rules-main	b4f8949635992b6d45ec50b99882c547ba86cea0 (tree 494cb22f0158384ebfcb8fba2762f2d65bee7aaf)	b4f8949635992b6d45ec50b99882c547ba86cea0 (tree 494cb22f0158384ebfcb8fba2762f2d65bee7aaf)	PASS	Exact match
+CHK-14	Diff between A1 base (b4f89496) and latest audit-save main (42e33a7c)	Docs-only audit records (22 files), 0 code changes to tools/evox2/	22 files under docs/evox2/ (+935/-2), 0 files under tools/evox2/	PASS	Verified via existing local git objects in m01-m03-cumulative-audit-save-20261226/repo

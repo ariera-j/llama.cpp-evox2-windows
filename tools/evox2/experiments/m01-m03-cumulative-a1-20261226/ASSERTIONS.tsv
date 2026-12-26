@@ -1,0 +1,992 @@
+suite	index	passed_assertion
+orig01	1	01a child observed before producer (begin drain)
+orig01	2	01b monitor completion plus CSV (end drain)
+orig01	3	02 old wait timed out, resource notice delivered before child exit observation
+orig01	4	02b reported exit status without a process signal keeps collecting
+orig01	5	03a exit 0/resource receipt cannot clear live child monitor failure
+orig01	6	03b first stop retained when both later report normal
+orig01	7	03c ADLX failure while running stops child
+orig01	8	04 abnormal child exit
+orig01	9	05a monitor hang bounded, unreaped remains observable
+orig01	10	05b forced cleanup stays a timeout even if late exit is zero
+orig01	11	06 child hang reaches owner deadline
+orig01	12	07 watchdog latch wall_deadline_exceeded
+orig01	13	07 watchdog latch ram_floor_reached
+orig01	14	07 watchdog latch commit_floor_reached
+orig01	15	07 watchdog latch memory_query_failed
+orig01	16	07 manual STOP dominates successful shutdown
+orig01	17	08a near-simultaneous valid child and resource
+orig01	18	08b completed RAM exit is deferred to post-window evidence
+orig01	19	08c ADLX nonzero exit remains HOLD after child exit
+orig01	20	09f unreadable child wait fails closed and stops owned Job
+orig01	21	09a child code unreadable
+orig01	22	09b monitor code unavailable
+orig01	23	09c nonzero monitor exit beside child 0
+orig01	24	09d completion file absent
+orig01	25	09e completion size capped
+orig01	26	10 mismatched completion run_id
+orig01	27	10 mismatched completion monitor_pid
+orig01	28	10 mismatched completion child_pid
+orig01	29	10 mismatched completion child_path
+orig01	30	10 mismatched completion child_creation_filetime
+orig01	31	10 mismatched completion child_exit
+orig01	32	10 mismatched completion samples_written
+orig01	33	12a truncated last sample
+orig01	34	12b discontinuous sample index
+orig01	35	review gate requires subsequent operator review
+orig01	36	11/12 review gate rejects ram
+orig01	37	11/12 review gate rejects commit
+orig01	38	11/12 review gate rejects SystemRecovery
+orig01	39	11/12 review gate rejects Status
+orig01	40	11/12 review gate rejects shared_bytes
+orig01	41	11/12 review gate rejects resource_samples_verified
+orig01	42	11/12 review gate rejects adlx_samples
+orig01	43	11/12 review gate rejects adlx_target_exit_verified
+orig01	44	11/12 review gate rejects ram_detail_target_exit_verified
+orig01	45	11/12 review gate rejects NativeMissing
+orig01	46	11/12 review gate rejects event_clean
+orig01	47	11/12 review gate rejects child_exit_verified
+orig01	48	11/12 review gate rejects resource_forced_cleanup
+orig01	49	11/12 review gate rejects stop_reason
+orig01	50	11/12 review gate rejects cleanup_or_collection_error
+orig01	51	EventAudit clean known watermarks
+orig01	52	EventAudit rejects unqualified event
+orig01	53	EventAudit rejects incomplete watermark
+orig01	54	R1B run ID allocation retained
+frozen01	1	01a child observed before producer (begin drain)
+frozen01	2	01b monitor completion plus CSV (end drain)
+frozen01	3	02 old wait timed out, resource notice delivered before child exit observation
+frozen01	4	02b reported exit status without a process signal keeps collecting
+frozen01	5	03a exit 0/resource receipt cannot clear live child monitor failure
+frozen01	6	03b first stop retained when both later report normal
+frozen01	7	03c ADLX failure while running stops child
+frozen01	8	04 abnormal child exit
+frozen01	9	05a monitor hang bounded, unreaped remains observable
+frozen01	10	05b forced cleanup stays a timeout even if late exit is zero
+frozen01	11	06 child hang reaches owner deadline
+frozen01	12	07 watchdog latch wall_deadline_exceeded
+frozen01	13	07 watchdog latch ram_floor_reached
+frozen01	14	07 watchdog latch commit_floor_reached
+frozen01	15	07 watchdog latch memory_query_failed
+frozen01	16	07 manual STOP dominates successful shutdown
+frozen01	17	08a near-simultaneous valid child and resource
+frozen01	18	08b completed RAM exit is deferred to post-window evidence
+frozen01	19	08c ADLX nonzero exit remains HOLD after child exit
+frozen01	20	09f unreadable child wait fails closed and stops owned Job
+frozen01	21	09a child code unreadable
+frozen01	22	09b monitor code unavailable
+frozen01	23	09c nonzero monitor exit beside child 0
+frozen01	24	09d completion file absent
+frozen01	25	09e completion size capped
+frozen01	26	10 mismatched completion run_id
+frozen01	27	10 mismatched completion monitor_pid
+frozen01	28	10 mismatched completion child_pid
+frozen01	29	10 mismatched completion child_path
+frozen01	30	10 mismatched completion child_creation_filetime
+frozen01	31	10 mismatched completion child_exit
+frozen01	32	10 mismatched completion samples_written
+frozen01	33	12a truncated last sample
+frozen01	34	12b discontinuous sample index
+frozen01	35	review gate requires subsequent operator review
+frozen01	36	11/12 review gate rejects ram
+frozen01	37	11/12 review gate rejects commit
+frozen01	38	11/12 review gate rejects SystemRecovery
+frozen01	39	11/12 review gate rejects Status
+frozen01	40	11/12 review gate rejects shared_bytes
+frozen01	41	11/12 review gate rejects resource_samples_verified
+frozen01	42	11/12 review gate rejects adlx_samples
+frozen01	43	11/12 review gate rejects adlx_target_exit_verified
+frozen01	44	11/12 review gate rejects ram_detail_target_exit_verified
+frozen01	45	11/12 review gate rejects NativeMissing
+frozen01	46	11/12 review gate rejects event_clean
+frozen01	47	11/12 review gate rejects child_exit_verified
+frozen01	48	11/12 review gate rejects resource_forced_cleanup
+frozen01	49	11/12 review gate rejects stop_reason
+frozen01	50	11/12 review gate rejects cleanup_or_collection_error
+frozen01	51	EventAudit clean known watermarks
+frozen01	52	EventAudit rejects unqualified event
+frozen01	53	EventAudit rejects incomplete watermark
+frozen01	54	R1B run ID allocation retained
+orig02	1	BOM, AST and reserved variable: Read-PpEventDelta.ps1
+orig02	2	BOM, AST and reserved variable: Invoke-Attended.ps1
+orig02	3	BOM, AST and reserved variable: Test-M02EventAudit.ps1
+orig02	4	saved XML SHA256 50944
+orig02	5	saved XML SHA256 50965
+orig02	6	saved XML SHA256 51888
+orig02	7	saved XML SHA256 53501
+orig02	8	saved XML SHA256 53502
+orig02	9	saved 50965 counts, audit status and effective cursor
+orig02	10	saved 50965 evidence and gate
+orig02	11	classification/reason 50965
+orig02	12	saved 50944 counts, audit status and effective cursor
+orig02	13	saved 50944 evidence and gate
+orig02	14	classification/reason 50944
+orig02	15	saved 51888 counts, audit status and effective cursor
+orig02	16	saved 51888 evidence and gate
+orig02	17	classification/reason 51888
+orig02	18	saved 53501 counts, audit status and effective cursor
+orig02	19	saved 53501 evidence and gate
+orig02	20	classification/reason 53501
+orig02	21	clean-mode label benign_security_spp_only (records=1)
+orig02	22	saved 53502 counts, audit status and effective cursor
+orig02	23	saved 53502 evidence and gate
+orig02	24	classification/reason 53502
+orig02	25	clean-mode label benign_security_spp_only (records=1)
+orig02	26	both M-02 rules in one interval counts, audit status and effective cursor
+orig02	27	both M-02 rules in one interval evidence and gate
+orig02	28	clean-mode label benign_known_only (records=2)
+orig02	29	repeated events and Security-SPP counts, audit status and effective cursor
+orig02	30	repeated events and Security-SPP evidence and gate
+orig02	31	empty delta counts, audit status and effective cursor
+orig02	32	empty delta evidence and gate
+orig02	33	clean-mode label zero_delta (records=0)
+orig02	34	provider counts, audit status and effective cursor
+orig02	35	provider evidence and gate
+orig02	36	event ID counts, audit status and effective cursor
+orig02	37	event ID evidence and gate
+orig02	38	level counts, audit status and effective cursor
+orig02	39	level evidence and gate
+orig02	40	channel counts, audit status and effective cursor
+orig02	41	channel evidence and gate
+orig02	42	product counts, audit status and effective cursor
+orig02	43	product evidence and gate
+orig02	44	off counts, audit status and effective cursor
+orig02	45	off evidence and gate
+orig02	46	unknown state counts, audit status and effective cursor
+orig02	47	unknown state evidence and gate
+orig02	48	state prefix counts, audit status and effective cursor
+orig02	49	state prefix evidence and gate
+orig02	50	state case counts, audit status and effective cursor
+orig02	51	state case evidence and gate
+orig02	52	ordinal state counts, audit status and effective cursor
+orig02	53	ordinal state evidence and gate
+orig02	54	different edge data counts, audit status and effective cursor
+orig02	55	different edge data evidence and gate
+orig02	56	edge substring counts, audit status and effective cursor
+orig02	57	edge substring evidence and gate
+orig02	58	edge whitespace counts, audit status and effective cursor
+orig02	59	edge whitespace evidence and gate
+orig02	60	edge extra unnamed data counts, audit status and effective cursor
+orig02	61	edge extra unnamed data evidence and gate
+orig02	62	edge named data counts, audit status and effective cursor
+orig02	63	edge named data evidence and gate
+orig02	64	missing data with exact message counts, audit status and effective cursor
+orig02	65	missing data with exact message evidence and gate
+orig02	66	missing level counts, audit status and effective cursor
+orig02	67	missing level evidence and gate
+orig02	68	missing provider counts, audit status and effective cursor
+orig02	69	missing provider evidence and gate
+orig02	70	missing ID counts, audit status and effective cursor
+orig02	71	missing ID evidence and gate
+orig02	72	missing qualifiers counts, audit status and effective cursor
+orig02	73	missing qualifiers evidence and gate
+orig02	74	unknown qualifiers counts, audit status and effective cursor
+orig02	75	unknown qualifiers evidence and gate
+orig02	76	provider GUID absent in observed schema counts, audit status and effective cursor
+orig02	77	provider GUID absent in observed schema evidence and gate
+orig02	78	duplicate provider counts, audit status and effective cursor
+orig02	79	duplicate provider evidence and gate
+orig02	80	contradictory level counts, audit status and effective cursor
+orig02	81	contradictory level evidence and gate
+orig02	82	foreign duplicate level counts, audit status and effective cursor
+orig02	83	foreign duplicate level evidence and gate
+orig02	84	duplicate identical ID counts, audit status and effective cursor
+orig02	85	duplicate identical ID evidence and gate
+orig02	86	duplicate XML channel counts, audit status and effective cursor
+orig02	87	duplicate XML channel evidence and gate
+orig02	88	duplicate System counts, audit status and effective cursor
+orig02	89	duplicate System evidence and gate
+orig02	90	duplicate EventData counts, audit status and effective cursor
+orig02	91	duplicate EventData evidence and gate
+orig02	92	UserData counts, audit status and effective cursor
+orig02	93	UserData evidence and gate
+orig02	94	nested text counts, audit status and effective cursor
+orig02	95	nested text evidence and gate
+orig02	96	wrong namespace counts, audit status and effective cursor
+orig02	97	wrong namespace evidence and gate
+orig02	98	nested foreign Data counts, audit status and effective cursor
+orig02	99	nested foreign Data evidence and gate
+orig02	100	record ID mismatch counts, audit status and effective cursor
+orig02	101	record ID mismatch evidence and gate
+orig02	102	version mismatch counts, audit status and effective cursor
+orig02	103	version mismatch evidence and gate
+orig02	104	opcode mismatch counts, audit status and effective cursor
+orig02	105	opcode mismatch evidence and gate
+orig02	106	task mismatch counts, audit status and effective cursor
+orig02	107	task mismatch evidence and gate
+orig02	108	keywords mismatch counts, audit status and effective cursor
+orig02	109	keywords mismatch evidence and gate
+orig02	110	outer channel mismatch counts, audit status and effective cursor
+orig02	111	outer channel mismatch evidence and gate
+orig02	112	outer ID mismatch counts, audit status and effective cursor
+orig02	113	outer ID mismatch evidence and gate
+orig02	114	outer ID missing counts, audit status and effective cursor
+orig02	115	outer ID missing evidence and gate
+orig02	116	outer level mismatch counts, audit status and effective cursor
+orig02	117	outer level mismatch evidence and gate
+orig02	118	outer provider mismatch counts, audit status and effective cursor
+orig02	119	outer provider mismatch evidence and gate
+orig02	120	different rendered message counts, audit status and effective cursor
+orig02	121	different rendered message evidence and gate
+orig02	122	rendered substring counts, audit status and effective cursor
+orig02	123	rendered substring evidence and gate
+orig02	124	missing rendered message counts, audit status and effective cursor
+orig02	125	missing rendered message evidence and gate
+orig02	126	malformed XML remains HOLD
+orig02	127	missing XML remains HOLD
+orig02	128	prohibited DTD remains HOLD
+orig02	129	incomplete Application delta with benign candidate remains HOLD
+orig02	130	incomplete System delta with benign candidates remains HOLD
+orig02	131	cursor predates oldest remains HOLD
+orig02	132	cursor ahead of latest remains HOLD
+orig02	133	cursor beyond maximum range remains HOLD
+orig02	134	count matches but record IDs repeat counts, audit status and effective cursor
+orig02	135	count matches but record IDs repeat evidence and gate
+orig02	136	launcher rejects later watermark
+orig02	137	launcher rejects incomplete channel status
+orig02	138	mixed GPU reset counts, audit status and effective cursor
+orig02	139	mixed GPU reset evidence and gate
+orig02	140	mixed GPU reset original System record remains unqualified
+orig02	141	mixed WHEA counts, audit status and effective cursor
+orig02	142	mixed WHEA evidence and gate
+orig02	143	mixed WHEA original System record remains unqualified
+orig02	144	mixed BugCheck counts, audit status and effective cursor
+orig02	145	mixed BugCheck evidence and gate
+orig02	146	mixed BugCheck original System record remains unqualified
+orig02	147	mixed unexpected shutdown counts, audit status and effective cursor
+orig02	148	mixed unexpected shutdown evidence and gate
+orig02	149	mixed unexpected shutdown original System record remains unqualified
+orig02	150	mixed storage counts, audit status and effective cursor
+orig02	151	mixed storage evidence and gate
+orig02	152	mixed storage original System record remains unqualified
+orig02	153	mixed unknown counts, audit status and effective cursor
+orig02	154	mixed unknown evidence and gate
+orig02	155	mixed unknown original Application record remains unqualified
+orig02	156	mixed WER counts, audit status and effective cursor
+orig02	157	mixed WER evidence and gate
+orig02	158	mixed WER original Application record remains unqualified
+orig02	159	final gate with otherwise healthy simulated run: OPERATOR_REVIEW_REQUIRED
+orig02	160	final independent gate holds for boot_time_filetime
+orig02	161	final independent gate holds for boot_record_id
+orig02	162	final independent gate holds for instance_name
+orig02	163	final independent gate holds for ok
+orig02	164	final independent gate holds for stop_reason
+orig02	165	final independent gate holds for child_exit_verified
+orig02	166	final independent gate holds for resource_samples_verified
+orig02	167	final independent gate holds for cleanup_or_collection_error
+orig02	168	final independent gate holds for event_clean
+frozen02	1	BOM, AST and reserved variable: Read-PpEventDelta.ps1
+frozen02	2	BOM, AST and reserved variable: Invoke-Attended.ps1
+frozen02	3	BOM, AST and reserved variable: Test-M02EventAudit.ps1
+frozen02	4	saved XML SHA256 50944
+frozen02	5	saved XML SHA256 50965
+frozen02	6	saved XML SHA256 51888
+frozen02	7	saved XML SHA256 53501
+frozen02	8	saved XML SHA256 53502
+frozen02	9	saved 50965 counts, audit status and effective cursor
+frozen02	10	saved 50965 evidence and gate
+frozen02	11	classification/reason 50965
+frozen02	12	saved 50944 counts, audit status and effective cursor
+frozen02	13	saved 50944 evidence and gate
+frozen02	14	classification/reason 50944
+frozen02	15	saved 51888 counts, audit status and effective cursor
+frozen02	16	saved 51888 evidence and gate
+frozen02	17	classification/reason 51888
+frozen02	18	saved 53501 counts, audit status and effective cursor
+frozen02	19	saved 53501 evidence and gate
+frozen02	20	classification/reason 53501
+frozen02	21	clean-mode label benign_security_spp_only (records=1)
+frozen02	22	saved 53502 counts, audit status and effective cursor
+frozen02	23	saved 53502 evidence and gate
+frozen02	24	classification/reason 53502
+frozen02	25	clean-mode label benign_security_spp_only (records=1)
+frozen02	26	both M-02 rules in one interval counts, audit status and effective cursor
+frozen02	27	both M-02 rules in one interval evidence and gate
+frozen02	28	clean-mode label benign_known_only (records=2)
+frozen02	29	repeated events and Security-SPP counts, audit status and effective cursor
+frozen02	30	repeated events and Security-SPP evidence and gate
+frozen02	31	empty delta counts, audit status and effective cursor
+frozen02	32	empty delta evidence and gate
+frozen02	33	clean-mode label zero_delta (records=0)
+frozen02	34	provider counts, audit status and effective cursor
+frozen02	35	provider evidence and gate
+frozen02	36	event ID counts, audit status and effective cursor
+frozen02	37	event ID evidence and gate
+frozen02	38	level counts, audit status and effective cursor
+frozen02	39	level evidence and gate
+frozen02	40	channel counts, audit status and effective cursor
+frozen02	41	channel evidence and gate
+frozen02	42	product counts, audit status and effective cursor
+frozen02	43	product evidence and gate
+frozen02	44	off counts, audit status and effective cursor
+frozen02	45	off evidence and gate
+frozen02	46	unknown state counts, audit status and effective cursor
+frozen02	47	unknown state evidence and gate
+frozen02	48	state prefix counts, audit status and effective cursor
+frozen02	49	state prefix evidence and gate
+frozen02	50	state case counts, audit status and effective cursor
+frozen02	51	state case evidence and gate
+frozen02	52	ordinal state counts, audit status and effective cursor
+frozen02	53	ordinal state evidence and gate
+frozen02	54	different edge data counts, audit status and effective cursor
+frozen02	55	different edge data evidence and gate
+frozen02	56	edge substring counts, audit status and effective cursor
+frozen02	57	edge substring evidence and gate
+frozen02	58	edge whitespace counts, audit status and effective cursor
+frozen02	59	edge whitespace evidence and gate
+frozen02	60	edge extra unnamed data counts, audit status and effective cursor
+frozen02	61	edge extra unnamed data evidence and gate
+frozen02	62	edge named data counts, audit status and effective cursor
+frozen02	63	edge named data evidence and gate
+frozen02	64	missing data with exact message counts, audit status and effective cursor
+frozen02	65	missing data with exact message evidence and gate
+frozen02	66	missing level counts, audit status and effective cursor
+frozen02	67	missing level evidence and gate
+frozen02	68	missing provider counts, audit status and effective cursor
+frozen02	69	missing provider evidence and gate
+frozen02	70	missing ID counts, audit status and effective cursor
+frozen02	71	missing ID evidence and gate
+frozen02	72	missing qualifiers counts, audit status and effective cursor
+frozen02	73	missing qualifiers evidence and gate
+frozen02	74	unknown qualifiers counts, audit status and effective cursor
+frozen02	75	unknown qualifiers evidence and gate
+frozen02	76	provider GUID absent in observed schema counts, audit status and effective cursor
+frozen02	77	provider GUID absent in observed schema evidence and gate
+frozen02	78	duplicate provider counts, audit status and effective cursor
+frozen02	79	duplicate provider evidence and gate
+frozen02	80	contradictory level counts, audit status and effective cursor
+frozen02	81	contradictory level evidence and gate
+frozen02	82	foreign duplicate level counts, audit status and effective cursor
+frozen02	83	foreign duplicate level evidence and gate
+frozen02	84	duplicate identical ID counts, audit status and effective cursor
+frozen02	85	duplicate identical ID evidence and gate
+frozen02	86	duplicate XML channel counts, audit status and effective cursor
+frozen02	87	duplicate XML channel evidence and gate
+frozen02	88	duplicate System counts, audit status and effective cursor
+frozen02	89	duplicate System evidence and gate
+frozen02	90	duplicate EventData counts, audit status and effective cursor
+frozen02	91	duplicate EventData evidence and gate
+frozen02	92	UserData counts, audit status and effective cursor
+frozen02	93	UserData evidence and gate
+frozen02	94	nested text counts, audit status and effective cursor
+frozen02	95	nested text evidence and gate
+frozen02	96	wrong namespace counts, audit status and effective cursor
+frozen02	97	wrong namespace evidence and gate
+frozen02	98	nested foreign Data counts, audit status and effective cursor
+frozen02	99	nested foreign Data evidence and gate
+frozen02	100	record ID mismatch counts, audit status and effective cursor
+frozen02	101	record ID mismatch evidence and gate
+frozen02	102	version mismatch counts, audit status and effective cursor
+frozen02	103	version mismatch evidence and gate
+frozen02	104	opcode mismatch counts, audit status and effective cursor
+frozen02	105	opcode mismatch evidence and gate
+frozen02	106	task mismatch counts, audit status and effective cursor
+frozen02	107	task mismatch evidence and gate
+frozen02	108	keywords mismatch counts, audit status and effective cursor
+frozen02	109	keywords mismatch evidence and gate
+frozen02	110	outer channel mismatch counts, audit status and effective cursor
+frozen02	111	outer channel mismatch evidence and gate
+frozen02	112	outer ID mismatch counts, audit status and effective cursor
+frozen02	113	outer ID mismatch evidence and gate
+frozen02	114	outer ID missing counts, audit status and effective cursor
+frozen02	115	outer ID missing evidence and gate
+frozen02	116	outer level mismatch counts, audit status and effective cursor
+frozen02	117	outer level mismatch evidence and gate
+frozen02	118	outer provider mismatch counts, audit status and effective cursor
+frozen02	119	outer provider mismatch evidence and gate
+frozen02	120	different rendered message counts, audit status and effective cursor
+frozen02	121	different rendered message evidence and gate
+frozen02	122	rendered substring counts, audit status and effective cursor
+frozen02	123	rendered substring evidence and gate
+frozen02	124	missing rendered message counts, audit status and effective cursor
+frozen02	125	missing rendered message evidence and gate
+frozen02	126	malformed XML remains HOLD
+frozen02	127	missing XML remains HOLD
+frozen02	128	prohibited DTD remains HOLD
+frozen02	129	incomplete Application delta with benign candidate remains HOLD
+frozen02	130	incomplete System delta with benign candidates remains HOLD
+frozen02	131	cursor predates oldest remains HOLD
+frozen02	132	cursor ahead of latest remains HOLD
+frozen02	133	cursor beyond maximum range remains HOLD
+frozen02	134	count matches but record IDs repeat counts, audit status and effective cursor
+frozen02	135	count matches but record IDs repeat evidence and gate
+frozen02	136	launcher rejects later watermark
+frozen02	137	launcher rejects incomplete channel status
+frozen02	138	mixed GPU reset counts, audit status and effective cursor
+frozen02	139	mixed GPU reset evidence and gate
+frozen02	140	mixed GPU reset original System record remains unqualified
+frozen02	141	mixed WHEA counts, audit status and effective cursor
+frozen02	142	mixed WHEA evidence and gate
+frozen02	143	mixed WHEA original System record remains unqualified
+frozen02	144	mixed BugCheck counts, audit status and effective cursor
+frozen02	145	mixed BugCheck evidence and gate
+frozen02	146	mixed BugCheck original System record remains unqualified
+frozen02	147	mixed unexpected shutdown counts, audit status and effective cursor
+frozen02	148	mixed unexpected shutdown evidence and gate
+frozen02	149	mixed unexpected shutdown original System record remains unqualified
+frozen02	150	mixed storage counts, audit status and effective cursor
+frozen02	151	mixed storage evidence and gate
+frozen02	152	mixed storage original System record remains unqualified
+frozen02	153	mixed unknown counts, audit status and effective cursor
+frozen02	154	mixed unknown evidence and gate
+frozen02	155	mixed unknown original Application record remains unqualified
+frozen02	156	mixed WER counts, audit status and effective cursor
+frozen02	157	mixed WER evidence and gate
+frozen02	158	mixed WER original Application record remains unqualified
+frozen02	159	final gate with otherwise healthy simulated run: OPERATOR_REVIEW_REQUIRED
+frozen02	160	final independent gate holds for boot_time_filetime
+frozen02	161	final independent gate holds for boot_record_id
+frozen02	162	final independent gate holds for instance_name
+frozen02	163	final independent gate holds for ok
+frozen02	164	final independent gate holds for stop_reason
+frozen02	165	final independent gate holds for child_exit_verified
+frozen02	166	final independent gate holds for resource_samples_verified
+frozen02	167	final independent gate holds for cleanup_or_collection_error
+frozen02	168	final independent gate holds for event_clean
+orig03	1	T17 Invoke-AttendedBatch.ps1
+orig03	2	T17 Dummy-InvokeAttended.ps1
+orig03	3	T17 Test-M03AttendedBatch.ps1
+orig03	4	T17 isolated dummy
+orig03	5	T01 exit 0 (got 0)
+orig03	6	T16 Cases
+orig03	7	T16 Cases
+orig03	8	T16 Cases
+orig03	9	T16 Cases
+orig03	10	T16 Cases
+orig03	11	T16 MaxRuns
+orig03	12	T16 PauseSeconds
+orig03	13	T16 PauseSeconds
+orig03	14	T16 PauseSeconds
+orig03	15	T16 OperatorReady
+orig03	16	T16 ExclusiveSessionConfirmed
+orig03	17	T17 blocked LauncherPath
+orig03	18	T17 blocked SkipHaltedSlot
+orig03	19	T17 blocked ResumeAction
+orig03	20	T17 blocked AllowNonAttendedSessionForTest
+orig03	21	T01 no files
+orig03	22	T02 exit 0 (got 0)
+orig03	23	T02 order and cursor
+orig03	24	T16 exit 0 (got 0)
+orig03	25	T16 two reservations
+orig03	26	hold1 exit 2 (got 2)
+orig03	27	T03-07 T12-13 hold1 no later dispatch
+orig03	28	hold2 exit 2 (got 2)
+orig03	29	T03-07 T12-13 hold2 no later dispatch
+orig03	30	No HOLD resume exit 1 (got 1)
+orig03	31	Unresolved blocks new Run exit 1 (got 1)
+orig03	32	No skip
+orig03	33	hold3 exit 2 (got 2)
+orig03	34	T03-07 T12-13 hold3 no later dispatch
+orig03	35	none exit 2 (got 2)
+orig03	36	T03-07 T12-13 none no later dispatch
+orig03	37	crash exit 2 (got 2)
+orig03	38	T03-07 T12-13 crash no later dispatch
+orig03	39	multiple exit 2 (got 2)
+orig03	40	T03-07 T12-13 multiple no later dispatch
+orig03	41	missing exit 2 (got 2)
+orig03	42	T03-07 T12-13 missing no later dispatch
+orig03	43	broken exit 2 (got 2)
+orig03	44	T03-07 T12-13 broken no later dispatch
+orig03	45	encoding exit 2 (got 2)
+orig03	46	T03-07 T12-13 encoding no later dispatch
+orig03	47	duplicatekey exit 2 (got 2)
+orig03	48	T03-07 T12-13 duplicatekey no later dispatch
+orig03	49	over exit 2 (got 2)
+orig03	50	T03-07 T12-13 over no later dispatch
+orig03	51	identity exit 2 (got 2)
+orig03	52	T03-07 T12-13 identity no later dispatch
+orig03	53	adapter exit 2 (got 2)
+orig03	54	T03-07 T12-13 adapter no later dispatch
+orig03	55	boot exit 2 (got 2)
+orig03	56	T03-07 T12-13 boot no later dispatch
+orig03	57	gap exit 2 (got 2)
+orig03	58	T03-07 T12-13 gap no later dispatch
+orig03	59	m02 exit 2 (got 2)
+orig03	60	T03-07 T12-13 m02 no later dispatch
+orig03	61	mem exit 2 (got 2)
+orig03	62	T03-07 T12-13 mem no later dispatch
+orig03	63	overflow exit 2 (got 2)
+orig03	64	T03-07 T12-13 overflow no later dispatch
+orig03	65	mode exit 2 (got 2)
+orig03	66	T03-07 T12-13 mode no later dispatch
+orig03	67	wrong exit 2 (got 2)
+orig03	68	T03-07 T12-13 wrong no later dispatch
+orig03	69	path exit 2 (got 2)
+orig03	70	T03-07 T12-13 path no later dispatch
+orig03	71	job exit 2 (got 2)
+orig03	72	T03-07 T12-13 job no later dispatch
+orig03	73	release exit 2 (got 2)
+orig03	74	T03-07 T12-13 release no later dispatch
+orig03	75	exit exit 2 (got 2)
+orig03	76	T03-07 T12-13 exit no later dispatch
+orig03	77	status exit 2 (got 2)
+orig03	78	T03-07 T12-13 status no later dispatch
+orig03	79	residual exit 2 (got 2)
+orig03	80	T03-07 T12-13 residual no later dispatch
+orig03	81	ram exit 2 (got 2)
+orig03	82	T03-07 T12-13 ram no later dispatch
+orig03	83	gpu exit 2 (got 2)
+orig03	84	T03-07 T12-13 gpu no later dispatch
+orig03	85	floor exit 2 (got 2)
+orig03	86	T03-07 T12-13 floor no later dispatch
+orig03	87	monitor exit 2 (got 2)
+orig03	88	T03-07 T12-13 monitor no later dispatch
+orig03	89	proof exit 2 (got 2)
+orig03	90	T03-07 T12-13 proof no later dispatch
+orig03	91	event exit 2 (got 2)
+orig03	92	T03-07 T12-13 event no later dispatch
+orig03	93	rollback exit 2 (got 2)
+orig03	94	T03-07 T12-13 rollback no later dispatch
+orig03	95	lost exit 2 (got 2)
+orig03	96	T03-07 T12-13 lost no later dispatch
+orig03	97	review exit 2 (got 2)
+orig03	98	T03-07 T12-13 review no later dispatch
+orig03	99	inconsistent exit 2 (got 2)
+orig03	100	T03-07 T12-13 inconsistent no later dispatch
+orig03	101	hang exit 2 (got 2)
+orig03	102	T03-07 T12-13 hang no later dispatch
+orig03	103	Timeout leaves dummy alive
+orig03	104	T09 stop temporary exit 3 (got 3)
+orig03	105	T09 first cell retained
+orig03	106	Latched exit 1 (got 1)
+orig03	107	T08 temporary exit 1 (got 1)
+orig03	108	No restart temporary
+orig03	109	T09 stop empty exit 3 (got 3)
+orig03	110	T09 first cell retained
+orig03	111	Latched exit 1 (got 1)
+orig03	112	T08 empty exit 1 (got 1)
+orig03	113	No restart empty
+orig03	114	T09 stop truncated exit 3 (got 3)
+orig03	115	T09 first cell retained
+orig03	116	Latched exit 1 (got 1)
+orig03	117	T08 truncated exit 1 (got 1)
+orig03	118	No restart truncated
+orig03	119	T09 stop dispatch exit 3 (got 3)
+orig03	120	T09 first cell retained
+orig03	121	Latched exit 1 (got 1)
+orig03	122	T08 dispatch exit 1 (got 1)
+orig03	123	No restart dispatch
+orig03	124	T09 stop changed exit 3 (got 3)
+orig03	125	T09 first cell retained
+orig03	126	Latched exit 1 (got 1)
+orig03	127	T08 changed exit 1 (got 1)
+orig03	128	No restart changed
+orig03	129	T09 stop evidence exit 3 (got 3)
+orig03	130	T09 first cell retained
+orig03	131	Latched exit 1 (got 1)
+orig03	132	T08 evidence exit 1 (got 1)
+orig03	133	No restart evidence
+orig03	134	T09 stop competing exit 3 (got 3)
+orig03	135	T09 first cell retained
+orig03	136	Latched exit 1 (got 1)
+orig03	137	T11-12 competing exit 2 (got 2)
+orig03	138	No later slot competing
+orig03	139	T09 stop audit exit 3 (got 3)
+orig03	140	T09 first cell retained
+orig03	141	Latched exit 1 (got 1)
+orig03	142	T11-12 audit exit 2 (got 2)
+orig03	143	No later slot audit
+orig03	144	T09 stop normal exit 3 (got 3)
+orig03	145	T09 first cell retained
+orig03	146	Latched exit 1 (got 1)
+orig03	147	T10-12 ExpectedBootFileTime exit 1 (got 1)
+orig03	148	T10-12 TargetLuid exit 1 (got 1)
+orig03	149	T10-12 Cases exit 1 (got 1)
+orig03	150	T10-12 PauseSeconds exit 1 (got 1)
+orig03	151	T10-12 ApproveResume exit 1 (got 1)
+orig03	152	T10-12 ReviewedApplication exit 1 (got 1)
+orig03	153	T10-12 ReviewedApplication exit 1 (got 1)
+orig03	154	T10-12 ReviewedSystem ConfirmReviewedCursorAdvance exit 1 (got 1)
+orig03	155	T10 Invoke-Attended.ps1 exit 1 (got 1)
+orig03	156	T10 ATTENDED-RUNS.json exit 1 (got 1)
+orig03	157	Resume failed closed
+orig03	158	T09 normal exit 0 (got 0)
+orig03	159	T09 resume normal
+orig03	160	T09 stop advance exit 3 (got 3)
+orig03	161	T09 first cell retained
+orig03	162	Latched exit 1 (got 1)
+orig03	163	T09 advance exit 0 (got 0)
+orig03	164	T09 resume advance
+orig03	165	T14 simulated Batch Busy exit 1 (got 1)
+orig03	166	T14 no child
+orig03	167	T14 simulated Batch Abandoned exit 2 (got 2)
+orig03	168	T14 no child
+orig03	169	T14 simulated Single Busy exit 1 (got 1)
+orig03	170	T14 no child
+orig03	171	T14 simulated Single Abandoned exit 2 (got 2)
+orig03	172	T14 no child
+orig03	173	T09 pause latch exit 3 (got 3)
+orig03	174	Pause no second call
+frozen03	1	T17 Invoke-AttendedBatch.ps1
+frozen03	2	T17 Dummy-InvokeAttended.ps1
+frozen03	3	T17 Test-M03AttendedBatch.ps1
+frozen03	4	T17 isolated dummy
+frozen03	5	T01 exit 0 (got 0)
+frozen03	6	T16 Cases
+frozen03	7	T16 Cases
+frozen03	8	T16 Cases
+frozen03	9	T16 Cases
+frozen03	10	T16 Cases
+frozen03	11	T16 MaxRuns
+frozen03	12	T16 PauseSeconds
+frozen03	13	T16 PauseSeconds
+frozen03	14	T16 PauseSeconds
+frozen03	15	T16 OperatorReady
+frozen03	16	T16 ExclusiveSessionConfirmed
+frozen03	17	T17 blocked LauncherPath
+frozen03	18	T17 blocked SkipHaltedSlot
+frozen03	19	T17 blocked ResumeAction
+frozen03	20	T17 blocked AllowNonAttendedSessionForTest
+frozen03	21	T01 no files
+frozen03	22	T02 exit 0 (got 0)
+frozen03	23	T02 order and cursor
+frozen03	24	T16 exit 0 (got 0)
+frozen03	25	T16 two reservations
+frozen03	26	hold1 exit 2 (got 2)
+frozen03	27	T03-07 T12-13 hold1 no later dispatch
+frozen03	28	hold2 exit 2 (got 2)
+frozen03	29	T03-07 T12-13 hold2 no later dispatch
+frozen03	30	No HOLD resume exit 1 (got 1)
+frozen03	31	Unresolved blocks new Run exit 1 (got 1)
+frozen03	32	No skip
+frozen03	33	hold3 exit 2 (got 2)
+frozen03	34	T03-07 T12-13 hold3 no later dispatch
+frozen03	35	none exit 2 (got 2)
+frozen03	36	T03-07 T12-13 none no later dispatch
+frozen03	37	crash exit 2 (got 2)
+frozen03	38	T03-07 T12-13 crash no later dispatch
+frozen03	39	multiple exit 2 (got 2)
+frozen03	40	T03-07 T12-13 multiple no later dispatch
+frozen03	41	missing exit 2 (got 2)
+frozen03	42	T03-07 T12-13 missing no later dispatch
+frozen03	43	broken exit 2 (got 2)
+frozen03	44	T03-07 T12-13 broken no later dispatch
+frozen03	45	encoding exit 2 (got 2)
+frozen03	46	T03-07 T12-13 encoding no later dispatch
+frozen03	47	duplicatekey exit 2 (got 2)
+frozen03	48	T03-07 T12-13 duplicatekey no later dispatch
+frozen03	49	over exit 2 (got 2)
+frozen03	50	T03-07 T12-13 over no later dispatch
+frozen03	51	identity exit 2 (got 2)
+frozen03	52	T03-07 T12-13 identity no later dispatch
+frozen03	53	adapter exit 2 (got 2)
+frozen03	54	T03-07 T12-13 adapter no later dispatch
+frozen03	55	boot exit 2 (got 2)
+frozen03	56	T03-07 T12-13 boot no later dispatch
+frozen03	57	gap exit 2 (got 2)
+frozen03	58	T03-07 T12-13 gap no later dispatch
+frozen03	59	m02 exit 2 (got 2)
+frozen03	60	T03-07 T12-13 m02 no later dispatch
+frozen03	61	mem exit 2 (got 2)
+frozen03	62	T03-07 T12-13 mem no later dispatch
+frozen03	63	overflow exit 2 (got 2)
+frozen03	64	T03-07 T12-13 overflow no later dispatch
+frozen03	65	mode exit 2 (got 2)
+frozen03	66	T03-07 T12-13 mode no later dispatch
+frozen03	67	wrong exit 2 (got 2)
+frozen03	68	T03-07 T12-13 wrong no later dispatch
+frozen03	69	path exit 2 (got 2)
+frozen03	70	T03-07 T12-13 path no later dispatch
+frozen03	71	job exit 2 (got 2)
+frozen03	72	T03-07 T12-13 job no later dispatch
+frozen03	73	release exit 2 (got 2)
+frozen03	74	T03-07 T12-13 release no later dispatch
+frozen03	75	exit exit 2 (got 2)
+frozen03	76	T03-07 T12-13 exit no later dispatch
+frozen03	77	status exit 2 (got 2)
+frozen03	78	T03-07 T12-13 status no later dispatch
+frozen03	79	residual exit 2 (got 2)
+frozen03	80	T03-07 T12-13 residual no later dispatch
+frozen03	81	ram exit 2 (got 2)
+frozen03	82	T03-07 T12-13 ram no later dispatch
+frozen03	83	gpu exit 2 (got 2)
+frozen03	84	T03-07 T12-13 gpu no later dispatch
+frozen03	85	floor exit 2 (got 2)
+frozen03	86	T03-07 T12-13 floor no later dispatch
+frozen03	87	monitor exit 2 (got 2)
+frozen03	88	T03-07 T12-13 monitor no later dispatch
+frozen03	89	proof exit 2 (got 2)
+frozen03	90	T03-07 T12-13 proof no later dispatch
+frozen03	91	event exit 2 (got 2)
+frozen03	92	T03-07 T12-13 event no later dispatch
+frozen03	93	rollback exit 2 (got 2)
+frozen03	94	T03-07 T12-13 rollback no later dispatch
+frozen03	95	lost exit 2 (got 2)
+frozen03	96	T03-07 T12-13 lost no later dispatch
+frozen03	97	review exit 2 (got 2)
+frozen03	98	T03-07 T12-13 review no later dispatch
+frozen03	99	inconsistent exit 2 (got 2)
+frozen03	100	T03-07 T12-13 inconsistent no later dispatch
+frozen03	101	hang exit 2 (got 2)
+frozen03	102	T03-07 T12-13 hang no later dispatch
+frozen03	103	Timeout leaves dummy alive
+frozen03	104	T09 stop temporary exit 3 (got 3)
+frozen03	105	T09 first cell retained
+frozen03	106	Latched exit 1 (got 1)
+frozen03	107	T08 temporary exit 1 (got 1)
+frozen03	108	No restart temporary
+frozen03	109	T09 stop empty exit 3 (got 3)
+frozen03	110	T09 first cell retained
+frozen03	111	Latched exit 1 (got 1)
+frozen03	112	T08 empty exit 1 (got 1)
+frozen03	113	No restart empty
+frozen03	114	T09 stop truncated exit 3 (got 3)
+frozen03	115	T09 first cell retained
+frozen03	116	Latched exit 1 (got 1)
+frozen03	117	T08 truncated exit 1 (got 1)
+frozen03	118	No restart truncated
+frozen03	119	T09 stop dispatch exit 3 (got 3)
+frozen03	120	T09 first cell retained
+frozen03	121	Latched exit 1 (got 1)
+frozen03	122	T08 dispatch exit 1 (got 1)
+frozen03	123	No restart dispatch
+frozen03	124	T09 stop changed exit 3 (got 3)
+frozen03	125	T09 first cell retained
+frozen03	126	Latched exit 1 (got 1)
+frozen03	127	T08 changed exit 1 (got 1)
+frozen03	128	No restart changed
+frozen03	129	T09 stop evidence exit 3 (got 3)
+frozen03	130	T09 first cell retained
+frozen03	131	Latched exit 1 (got 1)
+frozen03	132	T08 evidence exit 1 (got 1)
+frozen03	133	No restart evidence
+frozen03	134	T09 stop competing exit 3 (got 3)
+frozen03	135	T09 first cell retained
+frozen03	136	Latched exit 1 (got 1)
+frozen03	137	T11-12 competing exit 2 (got 2)
+frozen03	138	No later slot competing
+frozen03	139	T09 stop audit exit 3 (got 3)
+frozen03	140	T09 first cell retained
+frozen03	141	Latched exit 1 (got 1)
+frozen03	142	T11-12 audit exit 2 (got 2)
+frozen03	143	No later slot audit
+frozen03	144	T09 stop normal exit 3 (got 3)
+frozen03	145	T09 first cell retained
+frozen03	146	Latched exit 1 (got 1)
+frozen03	147	T10-12 ExpectedBootFileTime exit 1 (got 1)
+frozen03	148	T10-12 TargetLuid exit 1 (got 1)
+frozen03	149	T10-12 Cases exit 1 (got 1)
+frozen03	150	T10-12 PauseSeconds exit 1 (got 1)
+frozen03	151	T10-12 ApproveResume exit 1 (got 1)
+frozen03	152	T10-12 ReviewedApplication exit 1 (got 1)
+frozen03	153	T10-12 ReviewedApplication exit 1 (got 1)
+frozen03	154	T10-12 ReviewedSystem ConfirmReviewedCursorAdvance exit 1 (got 1)
+frozen03	155	T10 Invoke-Attended.ps1 exit 1 (got 1)
+frozen03	156	T10 ATTENDED-RUNS.json exit 1 (got 1)
+frozen03	157	Resume failed closed
+frozen03	158	T09 normal exit 0 (got 0)
+frozen03	159	T09 resume normal
+frozen03	160	T09 stop advance exit 3 (got 3)
+frozen03	161	T09 first cell retained
+frozen03	162	Latched exit 1 (got 1)
+frozen03	163	T09 advance exit 0 (got 0)
+frozen03	164	T09 resume advance
+frozen03	165	T14 simulated Batch Busy exit 1 (got 1)
+frozen03	166	T14 no child
+frozen03	167	T14 simulated Batch Abandoned exit 2 (got 2)
+frozen03	168	T14 no child
+frozen03	169	T14 simulated Single Busy exit 1 (got 1)
+frozen03	170	T14 no child
+frozen03	171	T14 simulated Single Abandoned exit 2 (got 2)
+frozen03	172	T14 no child
+frozen03	173	T09 pause latch exit 3 (got 3)
+frozen03	174	Pause no second call
+orig19	1	small primitive JSON
+orig19	2	independent top-ten counts and order
+orig19	3	PID breaks ties in both rankings
+orig19	4	candidate omission is explicit
+orig19	5	UTF-8 bytes including newline, exact and excess
+orig19	6	RAM read failure
+orig19	7	invalid commit counters
+orig19	8	process enumeration failure
+orig19	9	process scan cap reason
+orig19	10	ordinary identity loss preserves complete memory
+orig19	11	candidate identity loss holds with complete memory
+orig19	12	memory failure holds and preserves the named candidate
+orig19	13	unknown process name prevents candidate clearance
+orig19	14	identity exit race preserves memory and does not clear candidate
+orig19	15	counter exit race leaves memory incomplete
+orig19	16	large counters without memory allocation or a new memory threshold
+orig19	17	timeout with residual
+orig19	18	timeout with target absent, review still required
+orig19	19	PID reuse
+orig19	20	path mismatch
+orig19	21	unavailable identity remains HOLD
+orig19	22	identity capture does not resolve unrecorded target
+orig19	23	target exit race is distinct from target absent
+cum19	1	small primitive JSON
+cum19	2	independent top-ten counts and order
+cum19	3	PID breaks ties in both rankings
+cum19	4	candidate omission is explicit
+cum19	5	UTF-8 bytes including newline, exact and excess
+cum19	6	RAM read failure
+cum19	7	invalid commit counters
+cum19	8	process enumeration failure
+cum19	9	process scan cap reason
+cum19	10	ordinary identity loss preserves complete memory
+cum19	11	candidate identity loss holds with complete memory
+cum19	12	memory failure holds and preserves the named candidate
+cum19	13	unknown process name prevents candidate clearance
+cum19	14	identity exit race preserves memory and does not clear candidate
+cum19	15	counter exit race leaves memory incomplete
+cum19	16	large counters without memory allocation or a new memory threshold
+cum19	17	timeout with residual
+cum19	18	timeout with target absent, review still required
+cum19	19	PID reuse
+cum19	20	path mismatch
+cum19	21	unavailable identity remains HOLD
+cum19	22	identity capture does not resolve unrecorded target
+cum19	23	target exit race is distinct from target absent
+releasegate	1	release HOLD
+releasegate	2	copy outside canonical path
+releasegate	3	exact order, approved evidence
+releasegate	4	order drift
+releasegate	5	unapproved duplicate
+releasegate	6	truncated order
+releasegate	7	different admission kind
+releasegate	8	malformed approval
+releasegate	9	prior evidence rejected '0'
+releasegate	10	prior evidence rejected '3'
+releasegate	11	prior evidence rejected '1'
+releasegate	12	prior evidence rejected ''
+releasegate	13	READY alone
+releasegate	14	configuration drift
+releasegate	15	own PID
+releasegate	16	bad nonce
+releasegate	17	negative slot
+releasegate	18	scratch path only
+releasegate	19	Single vs Single
+releasegate	20	Single vs Batch
+releasegate	21	handle denies concurrent open
+releasegate	22	Single clean close
+releasegate	23	Batch vs Single
+releasegate	24	Batch vs Batch
+releasegate	25	handle denies concurrent open
+releasegate	26	Batch clean close
+releasegate	27	pause blocks direct Run
+releasegate	28	bad resume id
+releasegate	29	changed resume pins
+releasegate	30	invalid resume leaves original paused proof
+releasegate	31	no Resume from HOLD
+releasegate	32	no Run after HOLD
+releasegate	33	HOLD persisted
+releasegate	34	empty residual denied
+releasegate	35	live dummy owner
+releasegate	36	other process refused
+releasegate	37	owner crash leaves evidence
+releasegate	38	crash blocks new Batch
+releasegate	39	crash blocks direct Run
+releasegate	40	valid bounded
+releasegate	41	valid child claim
+releasegate	42	badPID bounded
+releasegate	43	badPID child claim
+releasegate	44	changedBinding bounded
+releasegate	45	changedBinding child claim
+releasegate	46	earlyDeath bounded
+releasegate	47	earlyDeath child claim
+frozenboundary	1	stage AST 125
+frozenboundary	2	test AST
+frozenboundary	3	mutex fixture anchor
+frozenboundary	4	Global denied standalone
+frozenboundary	5	Global denied Batch
+frozenboundary	6	no fallback record on denial
+frozenboundary	7	no machine namespace in injected case
+frozenboundary	8	PENDING cannot resume
+frozenboundary	9	RUNNING cannot resume
+frozenboundary	10	UNKNOWN cannot resume
+frozenboundary	11	HALTED_HOLD cannot resume
+frozenboundary	12	missing Resume evidence
+frozenboundary	13	simulated abandonment Batch
+frozenboundary	14	simulated abandonment Single
+frozenboundary	15	no owner created on abandonment
+frozenboundary	16	bad outcome blocks direct UNKNOWN
+frozenboundary	17	bad outcome blocks parent UNKNOWN
+frozenboundary	18	bad outcome blocks direct HALTED_HOLD
+frozenboundary	19	bad outcome blocks parent HALTED_HOLD
+frozenboundary	20	bad outcome blocks direct DISPATCHING
+frozenboundary	21	bad outcome blocks parent DISPATCHING
+frozenboundary	22	bad outcome blocks direct 
+frozenboundary	23	bad outcome blocks parent 
+frozenboundary	24	storage error terminates
+frozenboundary	25	owner marker survives write failure
+frozenboundary	26	new owner refused after write failure
+frozenboundary	27	no runs during faults
+frozenboundary	28	no state during faults
+frozenStatic	1	unmodified child Plan b03-off
+frozenStatic	2	unmodified child Plan b03-on
+frozenStatic	3	unmodified child Plan b03-product-anchor
+frozenStatic	4	unmodified child Plan b04-off
+frozenStatic	5	unmodified child Plan b04-on
+frozenStatic	6	unmodified child Plan b05-off
+frozenStatic	7	unmodified child Plan b05-on
+frozenStatic	8	unmodified child Plan b06-off
+frozenStatic	9	unmodified child Plan b06-on
+frozenStatic	10	unmodified child Plan b07-1110a-off
+frozenStatic	11	unmodified child Plan b07-1110a-on
+frozenStatic	12	unmodified child Plan b07-1113b-on
+frozenStatic	13	unmodified child Plan b07-1113b-off
+frozenStatic	14	unmodified child Plan b07-1114a-off
+frozenStatic	15	unmodified child Plan b07-1114a-on
+frozenStatic	16	unmodified child Plan b07-1025a-on
+frozenStatic	17	unmodified child Plan b07-1025a-off
+frozenStatic	18	unmodified child Plan b08-gemma-rocm
+frozenStatic	19	unmodified child Plan b08-gemma-vulkan
+frozenStatic	20	unmodified child Plan b08-fast-vulkan
+frozenStatic	21	unmodified child Plan b08-original
+frozenStatic	22	unmodified Batch Plan 21 / 17 READY / 4 HOLD
+frozenStatic	23	Plan zero files or directories changed
+frozenStatic	24	Plan invalid case fail without output files b03-off,b03-off
+frozenStatic	25	Plan invalid case fail without output files no-such-case
+frozenStatic	26	Plan invalid case fail without output files ../../trial
+frozenStatic	27	parent rejects drift APPROVED-SEQUENCE.json
+frozenStatic	28	parent rejects drift ATTENDED-RUNS.json
+frozenStatic	29	parent rejects drift Evox2.AttendedGate.ps1
+frozenStatic	30	parent rejects drift Invoke-Attended.ps1
+frozenStatic	31	parent rejects drift Test-AttendedInputs.ps1
+frozenStatic	32	parent rejects drift Read-PpEventDelta.ps1
+frozenStatic	33	direct pin mismatch Read-PpEventDelta.ps1
+frozenStatic	34	direct pin mismatch Test-AttendedInputs.ps1
+frozenStatic	35	direct pin mismatch APPROVED-SEQUENCE.json
+frozenStatic	36	direct pin mismatch ATTENDED-RUNS.json
+frozenStatic	37	direct pin mismatch Evox2.AttendedGate.ps1
+frozenStatic	38	static pin mismatch RUNTIME-PINS.json
+frozenStatic	39	static pin mismatch FIXED-INPUTS.json
+frozenStatic	40	static pin mismatch TOOL-PINS.json
+frozenStatic	41	static pin mismatch ATTENDED-RUNS.json
+frozenStatic	42	missing PS BOM blocks preparation
+frozenStatic	43	scratch restoration + no runs/batches created
+frozenStatic	44	fails closed Monitor-LlamaProcess.M01.ps1 tampered
+frozenStatic	45	fails closed Monitor-LlamaProcess.M01.ps1 absent
+frozenStatic	46	fails closed Evox2.Memory.psm1 tampered
+frozenStatic	47	fails closed Evox2.Memory.psm1 absent
+frozenStatic	48	fails closed Evox2.RamDetail.psm1 tampered
+frozenStatic	49	fails closed Evox2.RamDetail.psm1 absent
+frozenStatic	50	fails closed Evox2.SafetyGuard.psm1 tampered
+frozenStatic	51	fails closed Evox2.SafetyGuard.psm1 absent
+frozenStatic	52	fails closed Read-Evox2InvestigationState.ps1 tampered
+frozenStatic	53	fails closed Read-Evox2InvestigationState.ps1 absent
+frozenStatic	54	fails closed TOOL-PINS.json tampered
+frozenStatic	55	fails closed TOOL-PINS.json absent
+frozenStatic	56	fails closed Invoke-AttendedBatch.ps1 tampered
+frozenStatic	57	fails closed Invoke-AttendedBatch.ps1 absent
+frozenStatic	58	fails closed wrong alias cannot satisfy M01
+frozenStatic	59	inventory restored
+pipe-release	1	ok exit and order
+pipe-release	2	ok durable decision
+pipe-release	3	hold1 exit and order
+pipe-release	4	hold1 durable decision
+pipe-release	5	reverse exit and order
+pipe-release	6	reverse durable decision
+pipe-release	7	gap exit and order
+pipe-release	8	gap durable decision
+matrix	1	ABAB, ABBA, rotation, explicit duplicate, paired PP/TG, failed and missing references, CLI token mismatch
+background	1	unreadable CPU counters => CpuUnavailable / PossibleNoise=null
+background	2	known zero-CPU interval => Observed / PossibleNoise=False
+background	3	synthetic CPU workload => PossibleNoise=True
+background	4	no observed candidates => NoCandidates
+background	5	optional WMI failure preserves independently read values
+verify	1	verified 130 files
+verify	2	extra rejected
+verify	3	same length substitution rejected
+verify	4	absent rejected
+verify	5	manifest drift rejected

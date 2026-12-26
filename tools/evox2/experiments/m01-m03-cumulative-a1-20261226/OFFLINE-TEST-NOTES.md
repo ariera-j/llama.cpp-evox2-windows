@@ -1,0 +1,9 @@
+# 試験の追跡
+
+PowerShell 7.4.22、NoProfile、NonInteractive、専用一時領域、テレメトリと更新検査停止。Linuxの隔離作業先を使用。ログの原本は作業先 logs/ に残し、公開分はPASS行を順番に抽出した。基準と最終の期待値を同じ件数で比較。失敗終了を期待する負例を含む。
+
+1. 配置ZIPはレビュー展開先と別の空のstageへ展開する。offline/Verify-Stage.ps1 は読取専用。B計画の台帳SHAと引数で検査する。展開先をコピーし、追加、同長置換、削除、台帳digest差で拒否することを確認した。
+2. offline/Test-A1.ps1 はLauncherRootにstage下のlauncher、ScratchRootに別の空ディレクトリを指定する。Test-A1Boundary.ps1 はStageとScratchを指定。通常のWorker等の内部引数を与えず各試験を別プロセスで起動する。Linuxでは隔離Mutex、Windows PID API代替、秒単位時刻を使う。排他ファイルは実ファイル。実pipeで実際の別プロセスと通信する。拒否・放棄・書き込み異常は専用コピーへの注入。Windowsでの実施はBの承認後に試験用namespace置換を事前確認する。
+3. offline/のPythonは試験差分の査読用。完全な基準base、候補candidate、A0 input、元のDummyと試験用のツリー、ローカルpwshを前提とする。絶対パスの依存は作業先に限定。TSVの同名ログで照合する。offline_checks.pyは使い捨てstageコピーでPlanと1バイト差・削除を試し復元する。Check負例はpinで停止する。実入力への到達を伴う正常系Checkは保留。
+4. 基準は保存元の親と元Dummy。最終M-03のfixture.pyは一時ツリーで固定値、ダミー、排他名、所有先を調整し、親子許可部分を代替して元の174期待値を検査。T14は模擬。integration.py は専用Linux環境で隔離先の親と同梱dummyだけを使い、仮の承認順とpipeで結合する。子の呼出回数、順序、継承値、永続結果を照合する。試験用dummyの仮許可、置換後の親、Linux移植コードは正式版への適用を禁止する。新規rootや旧配置へfixtureを直接投入しない。
+5. offline/のM-01は子の関数をASTから切り出す。M-02はReaderとLauncherに候補を与える。M-19は診断と同じ相対配置のtestsサブディレクトリで試す。M-03は隔離dummyを置く専用launcher/testsでのみ使う。WindowsResourceは未実行。最終版のB実施ではNative関数の置換を解除して独立採点する。
