@@ -1,0 +1,21 @@
+item	result	evidence	time	static_B1	hold_or_condition
+固定入力・main	PASS	SOURCE-VERIFICATION.tsv / R6-main.tsv	R7	証跡使用可	B1現地照合未着手
+Boot・RAM・commit	PASS	80475・MEMORY.tsv	開始〜終了	床以上	再開時再点検
+M-19原結果	HOLD	R2 identity_unavailable exit 2	R2	DEC-D2別評価	保持
+残留・回復	PASS	R3・R5＋R7 opening.out 旧3件不在・両余裕	R7開始中心	観測時限定	全系譜の証明なし
+並行作業	PASS	申告、対象名列挙、更新作業者不在	開始時	時点限定	不在期間後に失効
+AMD4個体	PASS	R7有人4タプル＋通常SSH、同Boot DEC-D2	R7	個体限定	再生成で失効
+7424・16536	PASS	R6生成値・R7運用者とSSH照合	R6＋R7	用途限定	今回の生成時刻はSSH欠測
+更新と再起動	PASS	最新運用者BITS0・DO0・保留False、SSH更新ワーカー0・保留3 False	R7	時点限定	直前再確認
+同期・逆行	HOLD	DEC-TIME・F-05・RUNBOOK・W32Time停止	R7申告＋既往	静的に限り留保可	同期精度不明・計測前必須
+旧24件	PASS	PRIOR-REVIEW.tsv	R7	履歴受容	元判定維持
+旧VDS4	PASS	VDS-REVIEW.md	R7	個別受容	要求元不明
+旧WER78	PASS	R6-WER-REUSE.tsv	R7	履歴受容	原HOLD保持
+保持変動	PASS	39058→39113開始時停止、明示再承認	R7	固定区間のみ	監査中再変動なし
+Application	PASS	55210–55253連続、Level4 44件	R7	個別決裁範囲のみ	機械HOLD維持
+System 80710	HOLD	Level3、受信1件、送信側STOP_LEVEL	R7	履歴のみ受容	運用者が今回の停止を明示維持
+System 80711–80712	NOT_EXECUTED	未読2件	R7	阻止	5ページ消費
+イベント出力完全性	HOLD	4完全ページ＋1停止ページ	R7	阻止	固定47中45受信
+B1直前配置条件	NOT_EXECUTED	新規rootとowner、ACL・旧台帳と保護状態の直前再照合	後続	未成立	承認前配置不可
+B0	HOLD	F-05 Level3＋未読2	R7	阻止	B01_PARTIAL_HOLD
+B1	NOT_EXECUTED	開始承認なし	R7	不可	配置0、SCP0、外部照合0、Plan0

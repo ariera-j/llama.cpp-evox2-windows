@@ -2,6 +2,16 @@
 
 > **2026-12-16 方針追加（現行 HIP 工程の順序・採用判定は変更しない）:** ROCmFP4 HIP 移植・PP/TG 高速化を一区切りまで進めた後、Qwen3.8 と Qwen4 を使い分けられる新 upstream へ更新し、必要なパッチのみ選別移植する。Qwen4 の旧ベースへの逆移植を優先しない。次期ベースの SHA は更新時点に別途決定する（b13171 は現在の実測基準、将来の採用固定ではない）。[次期移植候補・Stage B調査メモ](QWEN4-NEXT-UPSTREAM-PORT-CANDIDATES-20261216.md)。並行して [b13171 内蔵MTP長文計測](../../tools/evox2/benchmark/configs/qwen4-q4-embedded-mtp-long-context-20261216.md) を行う。
 
+## 2026-12-26 追補（B01 年末保存・年明け優先順位変更・暫定開発ロードマップ）
+
+- **B01-R7 最終状態を保存し 2026 年内実機開発作業を終了**: [m01-m03-cumulative-b01-year-end-save-20261226/](automation/m01-m03-cumulative-b01-year-end-save-20261226/README.md)。`B0: HOLD` / `B01: B01_PARTIAL_HOLD` / `B1: 未承認・未実施` / `M-03: OPEN` / `M-19 原判定: HOLD` / 正式配置・GPU 検証 `HOLD` / 承認済み GPU 計測ケース `0 件` / `TOOL-PINS` 未更新 / 公式カーソル `System 75226` / `Application 49460` 未更新。
+- **年明けの優先順位変更（暫定方針・B01 即時再開より A4 とイベント監査効率化を優先）**:
+  1. **長期停止後の実機再点検**（更新収束待ち、再起動保留・BITS/DO・時刻、Boot 変化後の個体再評価、ログ保持/循環/欠落確認）
+  2. **A4 管理者一括点検ツールの完成**（保存 Commit `945f57dbbbf99fb5a0393e05bdc4fb3e66bd0182` から Phase 1-B `P1B-00〜P1B-09`、B01 非並行条件維持）
+  3. **イベント監査の効率化**（[課題一覧](automation/m01-m03-cumulative-b01-year-end-save-20261226/EVENT-AUDIT-EFFICIENCY-ISSUES.md)、安全規則緩和・自動除外追加は未承認）
+  4. **B01 および `M-01〜M-03` 累積検証の再開**（R7 成果再利用、全バックログ解消は高速化再開の必須条件にしない）
+- **高速化開発の暫定ロードマップ**: ①ROCmFP4 高速化の完成と製品版統合（最優先、[現在地と再開条件](automation/m01-m03-cumulative-b01-year-end-save-20261226/ROCMFP4-STATUS-AND-RESUME.md)） → ②最新 upstream＋最小 PLE16 による独立モデル比較環境案（製品版と別系統） → ③現製品版ベースの新しい高速化研究案（[年明け暫定ロードマップ](automation/m01-m03-cumulative-b01-year-end-save-20261226/NEW-YEAR-PROVISIONAL-ROADMAP.md)）。
+
 ## 2026-12-26 追補（EVENT-AUDIT-EFFICIENCY-PHASE1-A4-SAVE 反映）
 
 - **管理者一括点検スクリプト Phase 1 A4 候補・独立レビュー保存完了（未正式採用候補）**: [tools/evox2/admin-preflight/](../../tools/evox2/admin-preflight/README.md) に A4 配布資産 7 ファイル（バイト単位一致、PS UTF-8 BOM 維持）を保存し、[docs/evox2/automation/event-audit-efficiency-phase1-a4-20261226/](automation/event-audit-efficiency-phase1-a4-20261226/README.md) に設計・検証・独立レビュー結果・Phase 1-B 計画・引継ぎ文書を保存した。独立レビュー判定は **`READY_FOR_CANDIDATE_SAVE_WITH_CONDITIONS` / `READY_FOR_PHASE1_B_WITH_CONDITIONS`**（BLOCKER 0 / HIGH 0 / MEDIUM 0 / LOW 2、候補保存前必須修正 0 件、A5 現時点不要）。**位置づけ**: 実績のある条件での手動計測・初回手動計測・自動計測の 3 種類とも、一連の計測開始前の管理者点検として使用する設計（連続計測では原則各セルごとに繰り返さず、既存のセル単位の安全確認・監視・イベント差分確認・資源回復確認は省略しない）。**Phase 1-B は未実施・運用者承認待ち、管理者実行未承認、正式配置・GPU 検証 `HOLD`、`TOOL-PINS` 未更新、`M-03` `OPEN`、`M-19` 原判定 `HOLD`、公式イベントカーソル `System 75226` / `Application 49460` 未更新**。

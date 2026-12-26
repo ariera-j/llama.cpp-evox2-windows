@@ -1,0 +1,7 @@
+category	count	record_range_or_basis	approval_source	machine_disposition	scope_limit	notes
+旧未分類（非VDS）	24	R6保存の未分類28件中24件（PRIOR-REVIEW.tsv）	R7依頼§4.1	UNCLASSIFIED_HOLD維持	B1非GPU静的に限る履歴受容	原因解消・自動除外・GPU安全性証明ではない
+旧未分類（VDS）	4	System 80704–80707（Virtual Disk Service）	R7回答1	UNCLASSIFIED_HOLD維持	B1非GPU静的に限る履歴受容	起動要求元未確定・R5保存SSHにディスク照会なし
+旧WER再掲	78	原件Application 47400–47438（39件）への2回分の再掲	R7依頼§4.3	KNOWN_WER_REPOST_HOLD維持	B1非GPU静的に限る履歴受容	原HOLD保持・原因解消ではない
+新規Edge	1	Application 55212（Edge 256 GC完了）	R7回答3a	UNCLASSIFIED_HOLD維持	B1非GPU静的に限る履歴受容＋読取続行	第2ページ前に承認取得
+新規WER再掲	39	Application 55215–55253（原件47400–47438と1対1対応）	R7回答3b(5件)・回答4b(34件)	KNOWN_WER_REPOST_HOLD維持	B1非GPU静的に限る履歴受容	再掲4項目一致・原件以後順序確認
+DCOM	1	System 80710（DistributedCOM 10016, Level 3）	R7回答4a	STOP_LEVEL / HOLD維持	履歴限定受容・今回の停止維持	読取続行承認0・要求元未特定

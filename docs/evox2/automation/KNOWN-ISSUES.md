@@ -296,3 +296,13 @@ host配置制限付きROCM-002を採用した。旧D0でOriginalのjoined PLEが
   - `A4-FIND-02`（LOW）: `test_registry.json` の PS ランタイム自己重複検査。
 - **設計上の残存制約**: 起動前保護は運用者の手動配置・ACL/reparse/SHA-256 確認に依存、ハードリンク数未検査、`Process.Start`〜Job 登録間の競合窓、Job 外 COM サービス、Job 登録失敗時の孫プロセス残留可能性、`OverallTimeoutSeconds` は処理予算であり親プロセス内同期処理の厳密なハードタイムアウトではない。
 - **位置づけ**: 実績のある条件での手動計測・初回手動計測・自動計測の 3 種類とも、一連の計測開始前の管理者点検として使用する設計（連続計測では原則各セルごとに繰り返さず、既存のセル単位の安全確認・監視・イベント差分確認・資源回復確認は省略しない）。
+
+## 2026-12-26 B01 再開〜R7 で確認された既知問題・未解決事項（年末保存）
+
+詳細: [B01 年末保存](m01-m03-cumulative-b01-year-end-save-20261226/README.md) · [全体経緯](m01-m03-cumulative-b01-year-end-save-20261226/B01-20261226-TIMELINE.md) · [イベント監査効率化課題一覧](m01-m03-cumulative-b01-year-end-save-20261226/EVENT-AUDIT-EFFICIENCY-ISSUES.md)
+
+- **M-19 ツールの配置差（確認済み事実）**: 既存 automation clone（HEAD `a8b8a6ffd4e74f50de9d9d9a1704c47f38c3f959`、Tree `7efe22bd900e849ef464149e514896f6627a0f2b`）は 2026-11-28 固定版で M-19 が存在しない。B01 固定基準 `8d37e0f` の最小 2 ファイルを専用 root `C:\llama-build\automation\b01-m19-8d37e0f` へ配置済み（現在残存、既存 clone 無変更）。M-19 実行は exit 2 / `HOLD`（`identity_unavailable`）で原判定不変。履歴分岐や shallow clone の影響は断定していない。
+- **ACL・実行主体（確認済み事実・制約）**: 親 `C:\llama-build\automation` の継承 Deny ACE 表示だけでは実効権限を断定できない。通常権限 `evox2-runner` による専用 root 作成・2 ファイル配置は成功（ACL・所有者変更なし）。ただし過去の配置成功だけで将来の実効権限や安全境界は保証しない。
+- **プロセス同一性・管理者確認**: SSH（Session 0）から Session 1 の一部プロセスの生成 FILETIME・パスが取得できず管理者手動確認が必要になった。再起動後や PID 再利用後に過去の個体承認を自動継承しない。
+- **イベント監査の効率課題（`EAE-01〜EAE-08`）**: 通常増分、既知 WER 再掲の大量発生、ページ予算・出力上限到達、Level 3 停止（R7 `System 80710` DCOM 10016）、停止維持と再確認負荷、管理者手動確認頻度、SSH 経由 PowerShell 引用・XPath 誤式（R5 空区間）。規則緩和・自動除外追加は未承認。
+- **時刻同期・Virtual Disk Service（未解決）**: R7 運用者点検で W32Time 停止・`w32tm` 照会不能（`0x80070426`）、約 `11.862` 秒の時計後退（`System 80694`）を保持。Virtual Disk Service（`System 80704–80707`, 21:31:46–53 JST）の起動要求元は未確定（R5 保存 SSH コマンドにディスク照会なし、最初の時刻確認可能 SSH は最終停止約 56.66 秒後）。原因を特定要因に断定しない。

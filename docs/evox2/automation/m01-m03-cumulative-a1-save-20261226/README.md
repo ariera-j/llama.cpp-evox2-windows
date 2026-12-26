@@ -1,5 +1,7 @@
 # M-01〜M-03 累積 A1 保存・独立レビュー・B01 中断引継ぎ（`2026-12-26`）
 
+> **2026-12-26 年末追補**: 本書は A1 保存・初回 B01 中断時点の記録（不変）。その後の B01 再開〜R7 の最終状態（`B0: HOLD` / `B01_PARTIAL_HOLD` / `B1: 未承認・未実施`）および年明けの優先順位変更（A4 Phase 1-B を B01 より優先）は [B01 年末保存](../m01-m03-cumulative-b01-year-end-save-20261226/README.md) と [年明け再開用 HANDOVER](../m01-m03-cumulative-b01-year-end-save-20261226/HANDOVER-NEXT.md) を参照。
+
 - **タスク ID**: `M-01-M-03-CUMULATIVE-A1-SAVE-20261226`
 - **工程種別**: 保存工程のみ（実装修正・実機配置・GPU 計測・設定変更・公式イベントカーソル更新なし）
 - **A1 実装基準 `main`**: `b4f8949635992b6d45ec50b99882c547ba86cea0`（Tree `494cb22f0158384ebfcb8fba2762f2d65bee7aaf`）
